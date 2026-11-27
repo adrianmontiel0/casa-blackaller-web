@@ -1,0 +1,3 @@
+User-agent: *
+Disallow: /propuesta-privada.html
+Disallow: /gracias.html

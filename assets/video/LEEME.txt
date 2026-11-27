@@ -1,0 +1,2 @@
+Coloca aquí el video de entrada como hero.mp4 (H.264, 1920 px, sin audio, < 8 MB idealmente).
+Mientras no exista, el hero muestra la foto terraza-atardecer.jpg como póster.

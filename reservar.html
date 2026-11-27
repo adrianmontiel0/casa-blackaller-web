@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reservar · Casa Blackaller</title>
+<meta name="description" content="Confirmamos disponibilidad personalmente.">
+
+<meta property="og:title" content="Reservar · Casa Blackaller">
+<meta property="og:description" content="Confirmamos disponibilidad personalmente.">
+<meta property="og:image" content="assets/img/silla-tejida.jpg">
+<meta name="theme-color" content="#E7D2C3">
+<link rel="icon" type="image/png" href="assets/img/isotipo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime&amp;family=Josefin+Sans:wght@300;400&amp;family=Jost:wght@300;400;500&amp;family=Mrs+Saint+Delafield&amp;display=swap">
+<link rel="stylesheet" href="assets/css/styles.css">
+<script src="assets/js/main.js" defer></script>
+</head>
+<body>
+<div class="cb">
+<div class="mnav" data-menu hidden role="dialog" aria-label="Menú">
+<button type="button" class="btn btn-line close" data-menu-close>Cerrar</button>
+<a href="index.html#casa">La casa</a><a href="index.html#habitaciones">Habitaciones</a><a href="index.html#galeria">Galería</a><a href="experiencias-agua.html">Experiencias · Agua</a><a href="experiencias-tierra.html">Experiencias · Tierra</a><a href="index.html#llegar">Cómo llegar</a><a href="reservar.html">Reservar</a>
+<div class="lang" role="group" aria-label="Idioma" style="margin-top: 20px"><button class="on" aria-pressed="true">es</button><button aria-pressed="false">en</button><button aria-pressed="false">fr</button><button aria-pressed="false">de</button></div>
+</div>
+<div class="res">
+<aside class="side">
+<img src="assets/img/silla-tejida.jpg" alt="Silla tejida y terraza al atardecer, desenfocadas">
+<div class="veil"></div>
+<div class="txt">
+<p class="mono" style="opacity: .9">reservar · casa blackaller</p>
+<p class="disp h2">Confirmamos disponibilidad personalmente.</p>
+<p class="small" style="opacity: .9; max-width: 26em">No publicamos precios. Cada estancia se responde a mano, con fechas, tarifa y lo que necesites saber.</p>
+</div>
+</aside>
+<main class="sec" style="--c: #F6F1EB; padding-top: 0">
+<header class="hdr pad wrap" style="color: #2A2829">
+<nav class="links" aria-label="Principal">
+<a href="index.html#casa">La casa</a><a href="index.html#habitaciones">Habitaciones</a><a href="experiencias-agua.html">Experiencias</a><a href="index.html#llegar">Cómo llegar</a>
+</nav>
+<button type="button" data-menu-open class="only-m btn btn-line" style="min-height: 44px; padding: 0 18px; color: #2A2829" aria-label="Abrir menú">Menú</button>
+<a href="index.html" aria-label="Casa Blackaller — inicio" style="display: flex; justify-content: center"><img src="assets/img/logo-horizontal.png" alt="Casa Blackaller" style="width: 188px; height: auto"></a>
+<div style="display: flex; align-items: center; gap: 18px">
+<div class="lang hide-m" role="group" aria-label="Idioma"><button class="on" aria-pressed="true">es</button><button aria-pressed="false">en</button><button aria-pressed="false">fr</button><button aria-pressed="false">de</button></div>
+<a class="btn btn-ink" href="reservar.html" style="min-height: 44px; padding: 0 22px">Reservar</a>
+</div>
+</header>
+<div class="pad" style="max-width: 820px; padding-top: clamp(40px,5cqw,80px); display: flex; flex-direction: column; gap: clamp(40px,4cqw,56px)">
+<div style="display: flex; flex-direction: column; gap: 22px">
+<p class="mono" style="color: #5D4A50">solicitud de estancia</p>
+<h1 class="disp h1">Cuéntanos cuándo vienes.</h1>
+</div>
+<form class="fgrid" aria-label="Solicitud de reserva" action="gracias.html" method="get">
+<div class="fld"><label for="r-nom">nombre</label><input id="r-nom" name="nombre" required type="text" placeholder="Tu nombre"></div>
+<div class="fld"><label for="r-cor">correo</label><input id="r-cor" name="correo" required type="email" placeholder="nombre@correo.com"></div>
+<div class="fld"><label for="r-tel">teléfono</label><input id="r-tel" name="telefono" type="tel" placeholder="+52"></div>
+<div class="fld"><span class="mono">huéspedes</span><div class="stepper" data-stepper data-min="1" data-max="16"><button type="button" data-step="-1" aria-label="Un huésped menos">−</button><output class="disp" style="font-size: 30px; min-width: 2ch; text-align: center">2</output><button type="button" data-step="1" aria-label="Un huésped más">+</button><input type="hidden" name="huespedes" value="2"></div></div>
+<div class="fld"><label for="r-lle">llegada</label><input id="r-lle" name="llegada" required type="date"></div>
+<div class="fld"><label for="r-sal">salida</label><input id="r-sal" name="salida" required type="date"></div>
+<div class="fld full"><label for="r-msg">mensaje</label><textarea id="r-msg" name="mensaje" placeholder="Motivo del viaje, experiencias que te interesan, cualquier detalle"></textarea></div>
+<div class="full" style="display: flex; flex-wrap: wrap; align-items: center; gap: 14px"><button class="btn btn-ink" type="submit">Enviar solicitud</button><p class="mono" style="color: #5D4A50">confirmamos disponibilidad personalmente</p></div>
+</form>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; padding-top: 36px; border-top: 1px solid rgba(42,40,41,.18)">
+<a href="#whatsapp" style="display: flex; flex-direction: column; gap: 10px; padding: 22px 24px; border-radius: 4px; background-color: #EFE4DA; text-decoration: none"><span class="mono" style="color: #5D4A50">prefieres hablar</span><span class="disp h3">WhatsApp</span><span class="mono">[+52 — número pendiente]</span></a>
+<a href="#airbnb" style="display: flex; flex-direction: column; gap: 10px; padding: 22px 24px; border-radius: 4px; background-color: #EFE4DA; text-decoration: none"><span class="mono" style="color: #5D4A50">también estamos en</span><span class="disp h3">Airbnb</span><span class="mono">[enlace al anuncio]</span></a>
+</div>
+</div>
+</main>
+</div>
+<footer class="sec" style="--c: #3A2F33; color: #F6F1EB; padding-top: clamp(80px,8cqw,120px); padding-bottom: 48px">
+<div class="tab"><span class="dot"></span><span class="mono">hasta pronto</span></div>
+<div class="pad wrap" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 48px; align-items: start">
+<div style="display: flex; flex-direction: column; gap: 20px">
+<img src="assets/img/logo-vertical-blanco.png" alt="Casa Blackaller" style="width: 190px; height: auto">
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<p class="mono" style="opacity: .7">ubicación</p>
+<p class="small">Pedregal, La Paz<br>Baja California Sur, México</p>
+<p class="small" style="opacity: .75">Frente al Mar de Cortés</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<p class="mono" style="opacity: .7">contacto</p>
+<p class="small">[correo de reservaciones]</p>
+<p class="small">[WhatsApp +52 —]</p>
+<p class="small">@[instagram]</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<p class="mono" style="opacity: .7">idioma</p>
+<div class="lang" role="group" aria-label="Idioma" style="margin-left: -6px"><button class="on" aria-pressed="true">español</button><button aria-pressed="false">english</button><button aria-pressed="false">français</button><button aria-pressed="false">deutsch</button></div>
+</div>
+</div>
+<div class="pad wrap" style="margin-top: 72px; padding-top: 24px; border-top: 1px solid rgba(246,241,235,.18); display: flex; flex-wrap: wrap; gap: 16px 32px; justify-content: space-between">
+<p class="mono" style="opacity: .7">© Casa Blackaller</p>
+<a class="mono" href="#privacidad" style="opacity: .85">aviso de privacidad</a>
+</div>
+</footer>
+</div>
+</body>
+</html>
