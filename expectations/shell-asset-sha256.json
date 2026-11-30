@@ -1,0 +1,33 @@
+{
+  "test_id": "shell-asset-sha256",
+  "spec": "tests/e2e/shell.spec.ts",
+  "requirement": "R01 images kept (DESIGN_MAP §9)",
+  "steps": [
+    {
+      "action": "for each of the 22 images + video/LEEME.txt in docs/DESIGN_MAP.md §9, GET /assets/img/<name> (asset-resolution check)",
+      "expected_response": {
+        "status": 200,
+        "sha256": "equals the registry value"
+      }
+    }
+  ],
+  "side_effects": "none",
+  "rd52_update": {
+    "test": "every image keeps its name and bytes (DESIGN_MAP §9; RD-52: grano.png keeps its pixels)",
+    "steps": [
+      "DESIGN_MAP §9 has 23 rows",
+      "22 assets (incl. terraza-atardecer.jpg, all logo/isotipo files): served SHA-256 === registered",
+      "grano.png: git show 6ae98cd original SHA === registered 747709d3…; served length < 52846; both decode in Chromium to 220x220x4 bytes with 0 differing bytes"
+    ],
+    "note": "Written after the red run (served grano 52846, not smaller) and before the green run."
+  },
+  "rd57_update": {
+    "written": "before the red run",
+    "steps": [
+      "21 assets byte-identical to DESIGN_MAP §9 (logo/isotipo included)",
+      "grano.png pixel-identical (RD-52)",
+      "terraza-atardecer.jpg: 6ae98cd original SHA = registered; served smaller; decodes to 2000x1334; visual sameness bounded by parity ≤ 0.02"
+    ],
+    "expected_red": "served poster is byte-identical (143,472 B, not smaller)"
+  }
+}

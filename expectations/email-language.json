@@ -1,0 +1,15 @@
+{
+  "test_id": "email-language",
+  "spec": "tests/e2e/email-language.spec.ts",
+  "requirement": "task 6.6 (R05-8 storage side)",
+  "steps": [
+    {
+      "action": "/en/reservar fill name, email, arrival, departure; Send request",
+      "expected_response": "200 {id}",
+      "expected_url": "/en/gracias?id=<id>",
+      "expected_db": "idioma en; correo_error mock_testing_authorized (no key) or null"
+    }
+  ],
+  "expected_before": "fails: the form did not POST",
+  "correction_note": "Corrected (test-author-error): after the client navigation, Next's route announcer also reads 'Request received · Casa Blackaller', so getByText('request received') matched 2 elements; now exact: true."
+}

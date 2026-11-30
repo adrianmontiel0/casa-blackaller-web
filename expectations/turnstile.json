@@ -1,0 +1,26 @@
+{
+  "test_id": "turnstile",
+  "spec": "tests/e2e/turnstile.spec.ts",
+  "requirement": "R05 Turnstile, task 6.1",
+  "steps": [
+    {
+      "action": "goto /es/reservar, networkidle",
+      "expected": "no request to challenges.cloudflare.com"
+    },
+    {
+      "action": "fill nombre",
+      "expected": "Turnstile script requested (lazy, first interaction)"
+    },
+    {
+      "action": "inspect [data-turnstile]",
+      "expected": "bounding box 0x0"
+    },
+    {
+      "action": "click Enviar solicitud",
+      "expected_request": "POST /api/solicitud JSON body turnstileToken non-empty string",
+      "expected_url": "/es/gracias?id=<21 chars>"
+    }
+  ],
+  "expected_before": "fails: no widget, GET form",
+  "flake_rca": "The script request is now awaited (waitForRequest registered before the first fill) instead of asserted synchronously; POST wait 30 s; spec timeout 60 s (real external Turnstile)."
+}

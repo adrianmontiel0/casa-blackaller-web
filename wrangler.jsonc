@@ -1,0 +1,92 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // OpenNext Worker (task 1.1; RD-13 environments, task 9.1).
+  // - Top level: local development (`npm run preview`, wrangler dev, tests). Local D1 and R2 live in
+  //   Miniflare under .wrangler/state.
+  // - env.preview / env.production: the deployed Workers (`npm run deploy:preview`, `npm run deploy`).
+  //   Bindings and vars are NOT inherited by Wrangler environments, so each one repeats them.
+  // No Cloudflare account exists yet: every id, domain and address the client has not provided is a
+  // [placeholder] (P-02). README "Puesta en marcha en Cloudflare" lists what to replace and where.
+  // Secrets (TURNSTILE_SECRET, RESEND_API_KEY) never live here: `wrangler secret put <NAME> --env <env>`,
+  // or .dev.vars locally. The dev Access bypass exists only in .dev.vars and only works with
+  // SITE_ENV=development (RD-49); it is never set for a deployed environment.
+  "name": "casa-blackaller",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  // Inquiries and proposals (R05, R07). Local only: Miniflare's D1.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "casa-blackaller",
+      "database_id": "[placeholder]",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Media bucket, prepared for client content (video, room photos); not used by the code yet.
+  "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "casa-blackaller-media-dev" }],
+  // Dev values. Only addresses that cannot reach a person: Resend's test inbox and a placeholder
+  // sender until the client's Resend domain exists (OQ-28). The site origin is the reserved
+  // `.invalid` placeholder, the same default the build uses (src/lib/seo.ts, RD-42).
+  "vars": {
+    "SITE_ENV": "development",
+    "OWNER_EMAIL": "delivered@resend.dev",
+    "FROM_EMAIL": "[placeholder]",
+    "FROM_NAME": "Casa Blackaller",
+    "NEXT_PUBLIC_SITE_URL": "https://sitio-pendiente.invalid",
+    "ACCESS_TEAM_DOMAIN": "[placeholder]",
+    "ACCESS_AUD": "[placeholder]"
+  },
+  "env": {
+    // Deployed preview (client review). Builds with .env.preview (Turnstile TEST site key).
+    "preview": {
+      "name": "casa-blackaller-preview",
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "casa-blackaller-preview",
+          "database_id": "[placeholder]",
+          "migrations_dir": "migrations"
+        }
+      ],
+      "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "casa-blackaller-media-preview" }],
+      "vars": {
+        "SITE_ENV": "preview",
+        "OWNER_EMAIL": "delivered@resend.dev",
+        "FROM_EMAIL": "[placeholder]",
+        "FROM_NAME": "Casa Blackaller",
+        "NEXT_PUBLIC_SITE_URL": "https://sitio-pendiente.invalid",
+        "ACCESS_TEAM_DOMAIN": "[placeholder]",
+        "ACCESS_AUD": "[placeholder]"
+      }
+    },
+    // Production. Builds with .env.production (copy of .env.production.example with the real
+    // Turnstile site key). Needs the RESEND_API_KEY secret: without it POST /api/solicitud answers
+    // 503 (fail closed).
+    "production": {
+      "name": "casa-blackaller-production",
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "casa-blackaller-production",
+          "database_id": "[placeholder]",
+          "migrations_dir": "migrations"
+        }
+      ],
+      "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "casa-blackaller-media" }],
+      "vars": {
+        "SITE_ENV": "production",
+        "OWNER_EMAIL": "[placeholder]",
+        "FROM_EMAIL": "[placeholder]",
+        "FROM_NAME": "Casa Blackaller",
+        "NEXT_PUBLIC_SITE_URL": "https://sitio-pendiente.invalid",
+        "ACCESS_TEAM_DOMAIN": "[placeholder]",
+        "ACCESS_AUD": "[placeholder]"
+      }
+    }
+  }
+}

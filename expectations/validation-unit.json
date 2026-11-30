@@ -1,0 +1,26 @@
+{
+  "test_id": "validation-unit",
+  "spec": "tests/unit/validation.test.ts",
+  "requirement": "inquiry-api/Zod validation of the inquiry payload (R05-2 at the schema level; OQ-10, OQ-11, OQ-12, OQ-22); RD-28, RD-30",
+  "request": "parseSolicitud(payload) from src/lib/validation/solicitud.ts; paquete catalogue from src/lib/paquetes.ts",
+  "steps": [
+    { "input": "valid payload {nombre:'Ana Prueba', correo:'delivered@resend.dev', llegada:'2027-03-10', salida:'2027-03-14', huespedes:2, origen:'reservar', idioma:'es', turnstileToken:'XXXX.DUMMY.TOKEN.XXXX', sitio_web:''}", "expected": "ok:true; data echoes values, optional fields null" },
+    { "input": "llegada '2027-03-14', salida '2027-03-10'", "expected": "ok:false, fields = {salida: 'after_llegada'} (error reported on salida, not llegada)" },
+    { "input": "salida equal to llegada", "expected": "fields.salida = 'after_llegada' (strictly after)" },
+    { "input": "huespedes 25 / 0 / 2.5", "expected": "fields.huespedes set" },
+    { "input": "huespedes '' / null / absent", "expected": "ok, data.huespedes === null" },
+    { "input": "huespedes '3' (string from a form)", "expected": "ok, data.huespedes === 3" },
+    { "input": "paquete 'paquete-inventado'", "expected": "fields.paquete set" },
+    { "input": "paquete 'pinturas-rupestres' and every key of PAQUETE_KEYS", "expected": "ok; '' -> null" },
+    { "input": "nombre '' / 121 chars; correo 'no-es-correo' / 255 chars; telefono 41 chars; mensaje 2001 chars", "expected": "field error on that field; 120 / 254 / 40 / 2000 accepted" },
+    { "input": "origen 'otro'; idioma 'pt'", "expected": "fields.origen / fields.idioma set" },
+    { "input": "llegada '2027-02-30' / '10/03/2027'", "expected": "fields.llegada set (real ISO calendar date)" },
+    { "input": "propuesta_slug present", "expected": "string accepted by the schema (existence is checked by the handler, step 9)" },
+    { "input": "turnstileToken / sitio_web absent", "expected": "default '' (handler fails Turnstile closed on empty token)" },
+    { "input": "nombre '  Ana  '", "expected": "trimmed 'Ana'" },
+    { "input": "paqueteLabel(key, dictionary) for es and en", "expected": "'pinturas-rupestres' -> 'Pinturas rupestres' / 'Cave paintings'; 'aun-no-se' -> form.aunNoSe; every key resolves in all 4 dictionaries" }
+  ],
+  "side_effects": "none (pure module)",
+  "audit_log": "n/a",
+  "expected_before": "fails: modules src/lib/validation/solicitud.ts and src/lib/paquetes.ts do not exist"
+}

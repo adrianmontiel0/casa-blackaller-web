@@ -1,0 +1,60 @@
+{
+  "test_id": "email-templates-unit",
+  "spec": "tests/unit/email-templates.test.ts",
+  "requirement": "inquiry-api/Owner and guest emails through Resend over fetch (scenarios: Guest email in English from /en/reservar = R05-8 at template level; Owner email content); Email failure never loses the inquiry (sendEmail {ok,error}); RD-8, RD-9, RD-10; P-01, P-02, P-04",
+  "request": "guestEmail(input, ctx) / ownerEmail(input, ctx) from src/lib/server/email-templates.ts; sendEmail(transport, email) from src/lib/server/resend.ts",
+  "steps": [
+    {
+      "input": "guestEmail idioma en (origen reservar, nombre 'Ann Test')",
+      "expected": "subject === en.json email.guest.subject; html and text contain en.json email.guest.confirm; to = guest correo; no es.json email.guest.* or gracias.text1/text2 sentence appears; no currency (/[$€£]|\\b(MXN|USD|EUR|pesos?|dollars?)\\b/i); html has <img src='<site>/assets/img/isotipo.png'>, ivory #F6F1EB background; no emoji; html starts <!doctype html> with lang=en"
+    },
+    {
+      "input": "guestEmail for each of es/fr/de",
+      "expected": "subject and confirm sentence of that language's dictionary"
+    },
+    {
+      "input": "nombre '<script>alert(1)</script> & \"Ana\"', mensaje with <b>",
+      "expected": "html contains &lt;script&gt; and &amp; and &quot;, never the raw <script> or <b>; text part keeps the raw characters"
+    },
+    {
+      "input": "ownerEmail (es dictionary) for a full payload: telefono, huespedes 3, paquete pinturas-rupestres, mensaje, origen experiencias-tierra, idioma en, propuesta_slug",
+      "expected": "to = OWNER_EMAIL, replyTo = guest correo, from 'Casa Blackaller <[placeholder]>'; html and text contain every value, the localized paquete label 'Pinturas rupestres' (not the key only), origen, idioma and the absolute link http://localhost:8787/panel/solicitudes/<id>; no currency"
+    },
+    {
+      "input": "ownerEmail with nulls (no telefono/huespedes/paquete/mensaje)",
+      "expected": "no 'null' / 'undefined' text in html or text"
+    },
+    {
+      "input": "sendEmail without apiKey, siteEnv development, recorder injected",
+      "expected": "{ok:true, error:null, recorded:true}; recorder got the email; injected fetch got 0 calls"
+    },
+    {
+      "input": "sendEmail without apiKey, siteEnv production",
+      "expected": "{ok:false, error:'no_api_key'}; recorder 0 calls; fetch 0 calls"
+    },
+    {
+      "input": "sendEmail with apiKey 're_test_key' and injected Resend fetch answering 200 (email is the only authorized mock, P-07)",
+      "expected": "{ok:true, error:null, recorded:false}; one POST to https://api.resend.com/emails with Authorization 'Bearer re_test_key', JSON body {from, to:[to], reply_to, subject, html, text}"
+    },
+    {
+      "input": "same, Resend answers 422 / fetch throws",
+      "expected": "{ok:false, error:'resend_422'} / {ok:false, error:'network'}"
+    },
+    {
+      "input": "ownerEmail with nombre 'Ana\\r\\nBcc: x@evil.example\\u0000\\t' + 300 x 'a'",
+      "expected": "subject has no CR/LF/NUL/TAB or other C0/C1/U+2028/U+2029 control character; the interpolated nombre is capped at 80 characters (ends with '…' when cut); subject still starts 'Nueva solicitud · Ana Bcc: x@evil.example'"
+    },
+    {
+      "input": "logRecorder(email) with console.info captured, for the owner and the guest email of a solicitud (nombre 'Ana Prueba', correo 'ana.prueba@example.com')",
+      "expected": "one line each: 'mail recorder (mock_testing_authorized): solicitud=<id> template=owner|guest idioma=<lang> to=@<domain>'; the line never contains the guest's nombre, correo local part, full address or the subject"
+    },
+    {
+      "input": "sendEmail without apiKey and siteEnv undefined",
+      "expected": "{ok:false, error:'no_api_key'}; recorder 0 calls (unset SITE_ENV behaves as production)"
+    }
+  ],
+  "side_effects": "none (pure templates; the Resend fetch is the injected email recorder, the only authorized mock)",
+  "audit_log": "n/a",
+  "expected_before": "fails: src/lib/server/email-templates.ts and resend.ts do not exist and email.* keys are absent from the dictionaries",
+  "hardening_round": "2026-11-27 reviewer-g1 non-blocking findings; these cases were written before the change and run red first"
+}

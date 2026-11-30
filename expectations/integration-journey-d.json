@@ -1,0 +1,53 @@
+{
+  "test_id": "integration-journey-d",
+  "spec": "tests/e2e/integration/journey-d-prod-sim-denies.spec.ts",
+  "requirement": "R06-1, RD-26, RD-49 (Phase 5 journey d)",
+  "env": "real local Worker :8788 production simulation (SITE_ENV production; ACCESS_DEV_BYPASS=1 inert; Access vars placeholders); its own local D1 .wrangler/state-prod-sim. Not deployed.",
+  "steps": [
+    {
+      "action": "d1: goto :8788/es/",
+      "expected_response": {
+        "status": 200
+      }
+    },
+    {
+      "action": "d1: goto :8788 /panel, /panel/propuestas, /panel/propuestas/nueva without JWT",
+      "expected_response": {
+        "status": 401
+      },
+      "expected_dom": "h1 'Acceso restringido'; no table/form/'Nueva propuesta'"
+    },
+    {
+      "action": "d1: goto :8788/panel with Cf-Access-Jwt-Assertion x.y.z",
+      "expected_response": {
+        "status": 403
+      },
+      "expected_dom": "h1 'Sin permiso'"
+    },
+    {
+      "action": "d2: POST crear, [id], duplicar, activa, solicitudes/<id>/estado with same Origin; no JWT then malformed JWT",
+      "expected_api": {
+        "each": {
+          "no_jwt": {
+            "status": 401,
+            "body": {
+              "error": "unauthorized"
+            }
+          },
+          "bad_jwt": {
+            "status": 403,
+            "body": {
+              "error": "forbidden"
+            }
+          },
+          "cache-control": "no-store"
+        }
+      },
+      "expected_db": "prod-sim propuestas and solicitudes counts unchanged"
+    },
+    {
+      "action": "d2: goto :8788/panel/propuestas/nueva",
+      "expected_dom": "no form, no Guardar"
+    }
+  ]
+}

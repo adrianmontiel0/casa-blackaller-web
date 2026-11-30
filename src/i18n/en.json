@@ -1,0 +1,645 @@
+{
+  "_review": true,
+  "meta": {
+    "home": {
+      "title": "Casa Blackaller · La Paz, Baja California Sur",
+      "description": "Boutique B&B on the Sea of Cortez, with a dive centre and experiences in the sierra and the desert."
+    },
+    "agua": {
+      "title": "Water · Dive centre · Casa Blackaller",
+      "description": "Diving in the Sea of Cortez from Casa Blackaller."
+    },
+    "tierra": {
+      "title": "Land · Sierra and desert · Casa Blackaller",
+      "description": "Sierra de la Laguna, cave paintings and the Tres Vírgenes volcano."
+    },
+    "reservar": {
+      "title": "Book · Casa Blackaller",
+      "description": "We confirm availability personally."
+    },
+    "gracias": {
+      "title": "Request received · Casa Blackaller",
+      "description": "Thank you for writing to us."
+    },
+    "propuesta": {
+      "title": "Private proposal · Casa Blackaller",
+      "description": "Private proposal."
+    },
+    "privacidad": {
+      "title": "Privacy notice · Casa Blackaller",
+      "description": "How we handle the personal data you share with us."
+    }
+  },
+  "chrome": {
+    "nav": {
+      "casa": "The house",
+      "habitaciones": "Rooms",
+      "galeria": "Gallery",
+      "experiencias": "Experiences",
+      "experienciasAgua": "Experiences · Water",
+      "experienciasTierra": "Experiences · Land",
+      "llegar": "Getting here",
+      "reservar": "Book"
+    },
+    "mainNav": "Main",
+    "menu": "Menu",
+    "menuOpen": "Open menu",
+    "menuDialog": "Menu",
+    "close": "Close",
+    "homeLabel": "Casa Blackaller — home",
+    "logoAlt": "Casa Blackaller",
+    "langGroup": "Language",
+    "langNames": {
+      "es": "español",
+      "en": "english",
+      "fr": "français",
+      "de": "deutsch"
+    },
+    "privateChip": "private proposal · unlisted link",
+    "photoPending": "photo · pending"
+  },
+  "footer": {
+    "tab": "until soon",
+    "ubicacion": "location",
+    "address1": "Pedregal, La Paz",
+    "address2": "Baja California Sur, Mexico",
+    "frente": "On the Sea of Cortez",
+    "contacto": "contact",
+    "correo": "[correo de reservaciones]",
+    "whatsapp": "[WhatsApp +52 —]",
+    "instagram": "@[instagram]",
+    "idioma": "language",
+    "copyright": "© Casa Blackaller",
+    "privacy": "privacy notice"
+  },
+  "home": {
+    "hero": {
+      "title": "Living inside a painting.",
+      "tagline": "pedregal · la paz · baja california sur",
+      "cta": "Book",
+      "scroll": "scroll"
+    },
+    "reviews": {
+      "tab": "01 — guests",
+      "kicker": "what they say on airbnb",
+      "rating": "[ — ]",
+      "ratingLine1": "Real Airbnb rating · pending",
+      "ratingLine2": "[n] verified reviews",
+      "airbnbLink": "See the listing on Airbnb",
+      "quote": "“Real Airbnb review pending ({nn}). The guest's full text goes here, unedited, in its original language.”",
+      "caption": "[nombre del huésped] · [mes, año] · review {nn} of {total}",
+      "dotsLabel": "Review",
+      "dot": "Review {n}",
+      "prev": "Previous review",
+      "next": "Next review"
+    },
+    "casa": {
+      "tab": "02 — the house",
+      "title": "A house open to the Sea of Cortez.",
+      "lead": "Concrete, wood and stone that warm up in the afternoon sun. The glass walls slide open and the whole house becomes a terrace.",
+      "amenities1": "pool · jacuzzi · dive pit",
+      "amenities2": "gym · the residence's tennis courts",
+      "photoAlt": "Concrete and wood façade with terraces and cacti",
+      "planNote": "illustrative plan · to be replaced by the client's CAD",
+      "photoPending": "photo of the space · pending",
+      "counter": "{n} / {total}",
+      "spots": [
+        {
+          "title": "Terrace and pool",
+          "text": "Stone, loungers and the sea in front. The place for every sunset."
+        },
+        {
+          "title": "Living room",
+          "text": "Double height, art and a long sofa looking onto the garden."
+        },
+        {
+          "title": "Dining room and kitchen",
+          "text": "One wooden table for everyone, open to the terrace."
+        },
+        {
+          "title": "Bedrooms",
+          "text": "Upper floor, private terraces facing the sea."
+        },
+        {
+          "title": "Guest house",
+          "text": "Separate, a few steps from the main house."
+        },
+        {
+          "title": "Dive pit",
+          "text": "In the residence: practice before heading out to sea."
+        }
+      ]
+    },
+    "rooms": {
+      "tab": "03 — rooms",
+      "title": "Sleeping with the window open.",
+      "listLabel": "Rooms",
+      "names": [
+        "Room 01 · [nombre]",
+        "Room 02 · [nombre]",
+        "Room 03 · [nombre]",
+        "Guest house"
+      ],
+      "photo": "{room} · photo {n} of {total} · pending",
+      "dotsLabel": "Photo",
+      "dot": "Photo {n}",
+      "prev": "Previous photo",
+      "next": "Next photo",
+      "description": "Short description of the room · pending. Two lines about the light, the view and the quiet.",
+      "capacity": "capacity · [n] guests",
+      "features": "[cama] · [baño] · [vista] · [terraza]"
+    },
+    "gallery": {
+      "tab": "04 — gallery",
+      "title": "The house throughout the day.",
+      "tabsLabel": "Time of day",
+      "moments": [
+        {
+          "name": "Dawn",
+          "caption": "dawn · cool light over the sea",
+          "text": "The house wakes up slowly. The sea still blue, the wood still cool.",
+          "alts": [
+            "Dining chairs at dawn",
+            "Dining room open to the sea",
+            "dawn photo · pending"
+          ]
+        },
+        {
+          "name": "Midday",
+          "caption": "midday · shade and concrete",
+          "text": "High sky, short shadows. The pool and the terraces at their best hour.",
+          "alts": [
+            "The house façade at midday",
+            "daytime photo · “day ext” folder",
+            "interior photo · “day int” folder"
+          ]
+        },
+        {
+          "name": "Sunset",
+          "caption": "sunset · the sky as an amenity",
+          "text": "Every evening the sun sets into the sea in front of the terrace. No need to go anywhere.",
+          "alts": [
+            "Loungers facing the sea at sunset",
+            "Agave against the light",
+            "Sculpture against the light"
+          ]
+        },
+        {
+          "name": "Night",
+          "caption": "night · warm light, silence",
+          "text": "Low lamps, dark wood. The house draws inwards.",
+          "alts": [
+            "Dining room lit at night",
+            "Bronze bust in the last sun",
+            "Dining table at dusk"
+          ]
+        }
+      ]
+    },
+    "experiences": {
+      "tab": "05 — experiences",
+      "title": "The sea and the desert, from the same door.",
+      "lead": "Two ways of heading out. Each with its own colour, its own pace and guides who know the place.",
+      "agua": {
+        "tab": "water · dive centre",
+        "alt": "Sea turtle swimming in turquoise water",
+        "title": "Water",
+        "items": [
+          "discover scuba diving",
+          "wrecks and reef",
+          "dive pit · practice"
+        ],
+        "cta": "Explore the water"
+      },
+      "tierra": {
+        "tab": "land · sierra and desert",
+        "alt": "Canyons of the Sierra de San Francisco",
+        "title": "Land",
+        "items": [
+          "sierra de la laguna",
+          "cave paintings",
+          "tres vírgenes volcano"
+        ],
+        "cta": "Explore the land"
+      }
+    },
+    "mesa": {
+      "tab": "06 — the table",
+      "title": "The morning starts at the table.",
+      "lead": "Breakfast served at home, unhurried, with the light coming in sideways. In the evening, the chef's cooking on request.",
+      "note1": "breakfast menu and hours · pending",
+      "note2": "chef's dinners · terms pending",
+      "photoAlt": "Wooden dining room facing the sea at dawn",
+      "smallPhotoAlt": "Wooden table and chairs at dusk"
+    },
+    "llegar": {
+      "tab": "07 — getting here",
+      "title": "The road counts too.",
+      "lead": "Pedregal, on the road to Pichilingue. We send you the exact location and access directions when you confirm.",
+      "airports": [
+        "La Paz International Airport",
+        "Los Cabos International Airport",
+        "Loreto Airport"
+      ],
+      "transfer": "[tiempo de traslado]",
+      "mapHouse": "casa blackaller",
+      "mapSea": "sea of cortez",
+      "mapNote": "map · placeholder (sand style over Google Maps / Mapbox)"
+    },
+    "bitacora": {
+      "tab": "08 — logbook",
+      "title": "What happens out there.",
+      "instagram": "@[cuenta de instagram]",
+      "alts": [
+        "Diver next to a wreck",
+        "Cave paintings in ochre",
+        "Fish around a wreck",
+        "Canyons of the sierra",
+        "Sea turtle",
+        "Agave against the sunset light"
+      ],
+      "note": "instagram feed · connects to the client's account"
+    },
+    "postales": {
+      "tab": "09 — postcards",
+      "title": "Take a postcard with you.",
+      "lead": "The same cards we leave in your room. Download them or send them to someone who should be here.",
+      "script": "from La Paz",
+      "download": "Download",
+      "share": "Share",
+      "copied": "Link copied",
+      "copyFailed": "Copy the link manually",
+      "cards": [
+        {
+          "alt": "Sunset on the terrace",
+          "caption": "the terrace · 18:40",
+          "shareTitle": "Sunset on the terrace · Casa Blackaller"
+        },
+        {
+          "alt": "Sierra de San Francisco",
+          "caption": "sierra de san francisco",
+          "shareTitle": "Sierra de San Francisco · Casa Blackaller"
+        },
+        {
+          "alt": "Sea turtle",
+          "caption": "sea of cortez",
+          "shareTitle": "Sea turtle · Casa Blackaller"
+        },
+        {
+          "alt": "Woven chair at sunset",
+          "caption": "the house · detail",
+          "shareTitle": "Woven chair at sunset · Casa Blackaller"
+        }
+      ]
+    },
+    "book": {
+      "tab": "10 — book",
+      "title": "Write to us.",
+      "lead": "We confirm availability personally. Tell us your dates and we will reply with everything you need.",
+      "whatsapp": "WhatsApp",
+      "airbnb": "See on Airbnb",
+      "note": "no public prices · every stay is quoted by dates"
+    }
+  },
+  "form": {
+    "labelReserva": "Booking request",
+    "labelInfo": "Information request",
+    "nombre": "name",
+    "correo": "email",
+    "telefono": "phone",
+    "huespedes": "guests",
+    "llegada": "arrival",
+    "salida": "departure",
+    "mensaje": "message",
+    "paquete": "package",
+    "personas": "number of people",
+    "placeholderNombre": "Your name",
+    "placeholderCorreo": "name@email.com",
+    "placeholderTelefono": "+52",
+    "placeholderHuespedes": "2",
+    "placeholderMensajeInicio": "Anything you would like to tell us about your trip",
+    "placeholderMensajeReservar": "Reason for the trip, experiences you are interested in, any detail",
+    "placeholderMensajeExperiencia": "Previous experience, ages, anything you would like to tell us",
+    "enviar": "Send request",
+    "solicitar": "Request information",
+    "notaInicio": "we reply personally",
+    "notaReservar": "we confirm availability personally",
+    "whatsapp": "WhatsApp",
+    "aunNoSe": "Not sure yet · I would like recommendations",
+    "huespedMenos": "One guest fewer",
+    "huespedMas": "One more guest",
+    "personaMenos": "One person fewer",
+    "personaMas": "One more person",
+    "consent": "By sending you accept the privacy notice",
+    "errors": {
+      "generic": "We could not send your request. Please try again in a moment.",
+      "required": "This field is required.",
+      "invalid": "Please check this field.",
+      "too_long": "This is too long.",
+      "out_of_range": "Enter a number between 1 and 24.",
+      "after_llegada": "Departure must be after arrival.",
+      "unknown": "Choose an option from the list."
+    },
+    "noscript": "This form needs JavaScript enabled to be sent."
+  },
+  "experience": {
+    "breadcrumb": "experiences / {slug}",
+    "temperature": "temperature of this page",
+    "packagesTitle": "Packages",
+    "packagesNote": "no published prices · we quote by group and dates",
+    "packageNumber": "package {nn}",
+    "packageDetails": "[duración] · [nivel] · [incluye]",
+    "requestTitle": "Request information",
+    "requestLead": "Tell us how many you are and when you are coming. We reply personally with availability and a proposal.",
+    "agua": {
+      "title": "Water",
+      "lead": "Turtles, sea lions, wrecks covered in life. The Sea of Cortez starts a few minutes from the house.",
+      "heroAlt": "Sea turtle swimming in turquoise water",
+      "bandTab": "water · 01 the coast",
+      "bandTitle": "Going down slowly.",
+      "bandLead": "We head out in small groups and with time. First the residence's dive pit; then the open sea.",
+      "bandAlt": "A school of fish around the structure of a wreck",
+      "pointsTab": "water · 02 dive centre",
+      "pointsTitle": "Dive centre",
+      "points": [
+        {
+          "label": "small groups",
+          "text": "Outings with limited capacity · number to be confirmed."
+        },
+        {
+          "label": "dive pit",
+          "text": "In the residence, to practise before the first dive."
+        },
+        {
+          "label": "equipment and certification",
+          "text": "Equipment, guides and certifications · details pending."
+        }
+      ],
+      "packagesTab": "water · 03 packages",
+      "requestTab": "water · 04 request",
+      "packages": [
+        {
+          "title": "Discover scuba diving",
+          "text": "A first contact with the sea, accompanied from start to finish."
+        },
+        {
+          "title": "Wrecks and reef",
+          "text": "Dives on sunken structures that are now reefs."
+        },
+        {
+          "title": "Open sea",
+          "text": "A long outing to see the vastness of the Sea of Cortez."
+        }
+      ]
+    },
+    "tierra": {
+      "title": "Land",
+      "lead": "Granite sierras, canyons with paintings thousands of years old and a volcano in the middle of the desert.",
+      "heroAlt": "Canyons of the Sierra de San Francisco in mid-morning",
+      "bandTab": "land · 01 the desert",
+      "bandTitle": "Walking without hurry.",
+      "bandLead": "The desert is walked early, with water, shade and someone who knows the way.",
+      "bandAlt": "Cave paintings in ochre and black on rock",
+      "pointsTab": "land · 02 outings",
+      "pointsTitle": "Outings on land",
+      "points": [
+        {
+          "label": "local guides",
+          "text": "Access to the sites with an authorised guide · details to be confirmed."
+        },
+        {
+          "label": "from the house",
+          "text": "Transfer logistics and departure times · pending."
+        },
+        {
+          "label": "your own pace",
+          "text": "Day trips or longer routes, depending on the group."
+        }
+      ],
+      "packagesTab": "land · 03 packages",
+      "requestTab": "land · 04 request",
+      "packages": [
+        {
+          "title": "Sierra de la Laguna",
+          "text": "Forest high in the sierra, between the Pacific and the gulf."
+        },
+        {
+          "title": "Cave paintings",
+          "text": "The murals of the Sierra de San Francisco, a World Heritage Site."
+        },
+        {
+          "title": "Tres Vírgenes volcano",
+          "text": "Climbing the volcano and lava landscapes in the north of the state."
+        }
+      ]
+    }
+  },
+  "reservar": {
+    "kicker": "book · casa blackaller",
+    "sideTitle": "We confirm availability personally.",
+    "sideText": "We do not publish prices. Every stay is answered by hand, with dates, rate and anything you need to know.",
+    "sideAlt": "Woven chair and terrace at sunset, out of focus",
+    "eyebrow": "stay request",
+    "title": "Tell us when you are coming.",
+    "whatsappKicker": "prefer to talk",
+    "whatsappTitle": "WhatsApp",
+    "whatsappValue": "[+52 — número pendiente]",
+    "airbnbKicker": "we are also on",
+    "airbnbTitle": "Airbnb",
+    "airbnbValue": "[enlace al anuncio]"
+  },
+  "gracias": {
+    "received": "request received",
+    "thanks": "Thank you,",
+    "namePlaceholder": "[Nombre]",
+    "text1": "We have received your request to come to the house. We will look at your dates calmly and write to you personally to confirm availability.",
+    "text2": "Meanwhile, the sea is still here.",
+    "signature": "Casa Blackaller",
+    "postcardLabel": "Confirmation postcard",
+    "stampAlt": "Casa Blackaller stamp",
+    "postmark1": "la paz · b.c.s.",
+    "postmark3": "mexico",
+    "datePlaceholder": "[fecha]",
+    "para": "to · {nombre}",
+    "nombrePlaceholder": "[nombre]",
+    "correoPlaceholder": "[correo]",
+    "telefonoPlaceholder": "[teléfono]",
+    "datesLine": "arrival {llegada} · departure {salida}",
+    "datePlaceholderShort": "[dd/mm]",
+    "guestsLine": "{n} guests",
+    "guestsPlaceholder": "[n]",
+    "print": "Download postcard",
+    "share": "Share",
+    "shareTitle": "Casa Blackaller",
+    "back": "Back to the house"
+  },
+  "propuesta": {
+    "preparedFor": "prepared for · [nombre del grupo]",
+    "title": "Diving in the Sea of Cortez.",
+    "meta": [
+      {
+        "label": "dates",
+        "value": "[dd — dd mes]"
+      },
+      {
+        "label": "people",
+        "value": "[n]"
+      },
+      {
+        "label": "nights",
+        "value": "[n]"
+      },
+      {
+        "label": "valid until",
+        "value": "[fecha]"
+      }
+    ],
+    "heroAlt": "Diver next to the structure of a wreck",
+    "itineraryTab": "itinerary",
+    "itineraryTitle": "Four days, at a good pace.",
+    "itinerarioDias": {
+      "one": "{n} day.",
+      "other": "{n} days."
+    },
+    "days": [
+      {
+        "day": "day 01",
+        "title": "Arrival",
+        "text": "Check-in from 15:00. Free afternoon on the terrace; dinner at home [opcional]."
+      },
+      {
+        "day": "day 02",
+        "title": "Dive pit and first outing",
+        "text": "Practice in the residence's dive pit. First dive at [sitio]."
+      },
+      {
+        "day": "day 03",
+        "title": "Open sea",
+        "text": "Two dives at [sitio] and [sitio]. Back at sunset."
+      },
+      {
+        "day": "day 04",
+        "title": "Departure",
+        "text": "Unhurried breakfast. Check-out at 11:00."
+      }
+    ],
+    "investmentTab": "investment",
+    "pricesTitle": "Prices for this proposal",
+    "concepts": [
+      {
+        "concept": "Lodging · Casa Blackaller · [n] nights",
+        "amount": "$ [monto] MXN"
+      },
+      {
+        "concept": "Dive package · per person",
+        "amount": "$ [monto] MXN"
+      },
+      {
+        "concept": "Breakfasts",
+        "amount": "[incluido / $ monto]"
+      },
+      {
+        "concept": "Airport transfers",
+        "amount": "$ [monto] MXN"
+      }
+    ],
+    "total": "Group total",
+    "totalAmount": "$ [monto] MXN",
+    "amountsNote": "amounts and taxes · to be defined with the client",
+    "includes": "includes",
+    "includesValue": "[lista de lo incluido]",
+    "excludes": "does not include",
+    "excludesValue": "[lista de exclusiones]",
+    "confirm": "Confirm proposal",
+    "whatsapp": "Talk on WhatsApp",
+    "privateNote": "private proposal · this page does not appear in the menu or in search engines",
+    "dayLabel": "day {nn}",
+    "unavailable": {
+      "kicker": "private proposal",
+      "title": "This proposal is no longer available.",
+      "text": "It may have expired or been withdrawn. Write to us and we will prepare a new one for your dates.",
+      "contacto": "contact",
+      "cta": "Go to booking"
+    }
+  },
+  "email": {
+    "guest": {
+      "subject": "We received your request · Casa Blackaller",
+      "preheader": "Your request to come to the house arrived safely.",
+      "lead": "We received your request to come to Casa Blackaller.",
+      "confirm": "We confirm availability personally.",
+      "summaryTitle": "Your request",
+      "reply": "If you would like to add anything, just reply to this email."
+    },
+    "owner": {
+      "subject": "New request · {nombre} · {llegada}",
+      "lead": "A new request arrived from the website.",
+      "origen": "origin",
+      "idioma": "language",
+      "propuesta": "proposal",
+      "panelLink": "Open in the panel",
+      "replyHint": "Reply to this email to write directly to the guest."
+    }
+  },
+  "privacy": {
+    "kicker": "privacy notice",
+    "title": "Privacy notice",
+    "intro": "This notice explains how we handle the personal data you share with us when you write to us from this site, in accordance with Mexico's Federal Law on the Protection of Personal Data Held by Private Parties (LFPDPPP).",
+    "updated": "Last updated: [fecha de última actualización]",
+    "sections": {
+      "responsable": {
+        "title": "Data controller",
+        "body": [
+          "[razón social], with registered address at [domicilio] and RFC [RFC], is responsible for processing your personal data."
+        ]
+      },
+      "datos": {
+        "title": "Data we collect",
+        "body": [
+          "When you write to us through a form we collect your name, email, phone (optional), arrival and departure dates, number of guests, the package you are interested in and the message you want to send us.",
+          "We do not collect sensitive data or payment data on this site."
+        ]
+      },
+      "finalidades": {
+        "title": "Purposes",
+        "body": [
+          "We use your data to answer your request, confirm availability, prepare a proposal for your stay and contact you about it.",
+          "We do not use your data for advertising and we do not sell it."
+        ]
+      },
+      "arco": {
+        "title": "ARCO rights and how to exercise them",
+        "body": [
+          "You may access, rectify or cancel your data, or object to its processing (ARCO rights), and you may withdraw your consent.",
+          "Send your request to [correo de privacidad] with your name, the right you want to exercise and a way to reply to you. We reply within [plazo de respuesta]."
+        ]
+      },
+      "transferencias": {
+        "title": "Transfers",
+        "body": [
+          "We do not transfer your data to third parties for their own purposes.",
+          "To run the site we use providers that process data on our behalf: hosting and spam protection (Cloudflare) and email delivery (Resend)."
+        ]
+      },
+      "cookies": {
+        "title": "Use of cookies and similar technologies",
+        "body": [
+          "This site does not use advertising or analytics cookies.",
+          "The spam protection on the forms may use technical means needed to tell people from automated programs. [detalle de cookies técnicas por confirmar]"
+        ]
+      },
+      "cambios": {
+        "title": "Changes to this notice",
+        "body": [
+          "We may update this notice. Any change will be published on this page with its update date."
+        ]
+      },
+      "contacto": {
+        "title": "Contact",
+        "body": [
+          "For any question about this notice write to [correo de privacidad] or to [domicilio]."
+        ]
+      }
+    }
+  }
+}

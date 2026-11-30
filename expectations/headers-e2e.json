@@ -1,0 +1,39 @@
+{
+  "test_id": "headers-e2e",
+  "spec": "tests/e2e/headers.spec.ts",
+  "requirement": "deploy-security-docs/Security and cache headers (R08-2; scenarios 'Headers on /es/ and Turnstile still works', 'Long cache on static assets'); task 9.2, RD-18, RD-20, OQ-19",
+  "harness": "Playwright against `npm run preview` (:8787, real Worker, local D1, Turnstile test keys); CSP violations collected with a `securitypolicyviolation` listener added before any page script plus console messages matching /Content Security Policy|Refused to/",
+  "steps": [
+    {
+      "request": "GET /es/",
+      "expected": "Content-Security-Policy exactly the spec value (script-src and frame-src and connect-src include https://challenges.cloudflare.com); Referrer-Policy strict-origin-when-cross-origin; X-Content-Type-Options nosniff; Permissions-Policy camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+    },
+    {
+      "request": "GET /api/solicitud (405) and GET /es/reservar",
+      "expected": "the same four headers (every HTML and API response)"
+    },
+    {
+      "request": "R05-5 flow on /es/reservar: fill nombre/correo/llegada/salida, + once, submit",
+      "expected": "URL /es/gracias?id=<21 chars>; ZERO CSP violations and zero CSP console errors across both pages (Turnstile script and iframe allowed)"
+    },
+    {
+      "request": "GET /panel (dev bypass on :8787)",
+      "expected": "200 and zero CSP violations"
+    },
+    {
+      "request": "GET /assets/img/isotipo.png",
+      "expected": "Cache-Control max-age >= 604800"
+    },
+    {
+      "request": "GET a /_next/static/ chunk referenced by /es/",
+      "expected": "Cache-Control: public, max-age=31536000, immutable"
+    },
+    {
+      "request": "GET / with Accept-Language en, no redirect follow (reviewer-g9 note)",
+      "expected": "307 Location /en/ with Vary Accept-Language AND the same 4 security headers (CSP, Referrer-Policy, nosniff, Permissions-Policy)"
+    }
+  ],
+  "side_effects": "R05-5 stores one solicitud in the local D1 (unique correo)",
+  "audit_log": "n/a",
+  "expected_before": "fails: no security headers in next.config.ts headers() and no public/_headers"
+}

@@ -1,0 +1,16 @@
+{
+  "test_id": "shell-propuesta-template",
+  "spec": "tests/e2e/shell.spec.ts",
+  "requirement": "propuesta template",
+  "steps": [
+    {
+      "action": "goto /es/p/any-slug",
+      "expected_dom": "chip 'propuesta privada · enlace no listado', no header Reservar link, meta robots noindex"
+    },
+    {
+      "action": "click 'Confirmar propuesta'",
+      "expected_url": "/es/reservar"
+    }
+  ],
+  "correction_note": "Updated for 8.4: an arbitrary slug is now 404 (R07-3); the test opens the seeded parity fixture."
+}

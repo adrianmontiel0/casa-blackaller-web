@@ -1,0 +1,15 @@
+{
+  "test_id": "postcard-data-unit",
+  "spec": "tests/unit/panel-data.test.ts (describe getPostcardById)",
+  "requirement": "6.4 data half (R05-5 postcard read by id; OQ-2 keeps correo/telefono; OQ-18 postmark from creado_en); contract agreed with frontend-shell",
+  "request": "getPostcardById(getDb(env.DB), id) against real local D1 (.wrangler/state-test)",
+  "steps": [
+    { "input": "id of a row inserted through insertSolicitud (huespedes 3, telefono '+52 612 000 0000')", "expected": "{nombre, correo, telefono, llegada, salida, huespedes: 3, creado_en} exactly these 7 keys (no origen, mensaje, estado, correo_error, paquete)" },
+    { "input": "row with telefono null and huespedes null", "expected": "telefono null, huespedes null" },
+    { "input": "well-formed but unknown 21-char id", "expected": "null" },
+    { "input": "malformed ids: '', 'abc', 22 chars, \"x' OR '1'='1\" padded, id with '/'", "expected": "null without throwing (shape /^[A-Za-z0-9_-]{21}$/ checked before the query)" }
+  ],
+  "side_effects": "rows inserted into the test-only D1",
+  "audit_log": "n/a",
+  "expected_before": "fails: getPostcardById is not exported from src/db/solicitudes.ts"
+}

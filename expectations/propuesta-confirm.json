@@ -1,0 +1,64 @@
+{
+  "test_id": "propuesta-confirm",
+  "spec": "tests/e2e/propuesta-confirm.spec.ts",
+  "requirement": "R07-2, task 8.5",
+  "steps": [
+    {
+      "action": "/es/p/<slug> click Confirmar propuesta",
+      "expected_url": "/es/reservar?propuesta=<slug>",
+      "expected_dom": "llegada 2027-05-01, salida 2027-05-04, stepper 6"
+    },
+    {
+      "action": "fill nombre, correo; submit",
+      "expected_request": "origen propuesta, propuesta_slug <slug>",
+      "expected_url": "/es/gracias?id=<id>",
+      "expected_db": "origen propuesta, propuesta_slug <slug>, huespedes 6, llegada/salida"
+    },
+    {
+      "action": "/es/reservar?propuesta=<unknown>",
+      "expected_dom": "llegada empty, stepper 2"
+    }
+  ],
+  "expected_before": "fails: Confirmar links /es/reservar without ?propuesta; no prefill",
+  "null_fechas_8_5": {
+    "written": "before the red run",
+    "test": "an active proposal with NULL fechas still confirms as origen propuesta with its slug (8.5)",
+    "steps": [
+      "setup: wrangler d1 execute --local INSERT active proposal, run-unique 24-char slug, fechas/personas NULL, no expiry",
+      "GET /es/reservar?propuesta=<slug>: llegada '' , salida '', huéspedes output '2' (nothing invented)",
+      "fill nombre, correo delivered@resend.dev, llegada 2027-08-01, salida 2027-08-03; click Enviar solicitud",
+      "POST /api/solicitud body origen 'propuesta', propuesta_slug <slug>; 200 {id}; URL /es/gracias?id=<id>",
+      "D1 solicitudes row: origen propuesta, propuesta_slug <slug>, huespedes 2, llegada 2027-08-01, salida 2027-08-03"
+    ],
+    "expected_red": "before the fix the prefill is null → body origen 'reservar', no propuesta_slug"
+  },
+  "sr_batch": {
+    "written": "written before the red run (batch SR-group8 / SR-ED-02 / SR-IX-01..03 / a11y)",
+    "tests": {
+      "no form": "/es/p/<slug> locator('form') count 0 before Confirmar",
+      "confirm 400 (propuesta__confirm-form__error-en-linea-campo__1)": "Confirmar → reservar?propuesta → mensaje 2001 → POST 400 with propuesta_slug → #r-msg-error 'Es demasiado largo.', no generic error, URL and llegada prefill kept"
+    }
+  },
+  "ix_round1": {
+    "written": "written before the tests (interaction convergence gate, round 1)",
+    "tests": {
+      "language switch on the Confirmar form": "create proposal (llegada 2027-05-01, personas 6); goto /es/reservar?propuesta=<slug>; click header 'en' → URL /en/reservar?propuesta=<slug>, html lang en, input[name=llegada] 2027-05-01, output.disp 6; submit nombre+correo → POST body origen propuesta, propuesta_slug <slug>"
+    },
+    "expected_red": "fails: URL becomes /en/reservar, llegada empty, output 2"
+  },
+  "ix_round2": {
+    "written": "written before the tests (interaction convergence gate, round 2)",
+    "tests": {
+      "Confirmar-form guest stepper": "create proposal personas 6; goto /es/reservar?propuesta=<slug>; output.disp 6; click 'Un huésped menos' once → 5; click 'Un huésped más' ×25 → output 24 and input[name=huespedes] 24 (cap 24 with a prefill, not 16); click 'Un huésped menos' once → 23; fill nombre/correo; Enviar solicitud → POST body huespedes 23, origen propuesta, propuesta_slug <slug>; 200; D1 huespedes 23, origen propuesta"
+    },
+    "expected_red": "none expected: InquiryForm.tsx max={prefill ? 24 : 16} already ships; the instance was untested"
+  },
+  "ix_round3": {
+    "written": "written before the tests (interaction convergence gate, round 3)",
+    "tests": {
+      "Confirmar form teléfono + mensaje (propuesta__confirm-form__telefono__1, propuesta__confirm-form__mensaje__1)": "createPropuesta (setup); /es/p/<slug> click 'Confirmar propuesta' → /es/reservar?propuesta=<slug>; fill nombre, correo delivered@resend.dev, teléfono '+52 612 777 8899', mensaje 'Llegamos en dos coches.'; Enviar solicitud → POST /api/solicitud 200, body telefono/mensaje as typed, origen 'propuesta', propuesta_slug <slug>; URL /es/gracias?id=<id>; postcard [data-q=telefono] '+52 612 777 8899'; D1 solicitudes row {telefono, mensaje, origen 'propuesta', propuesta_slug <slug>}"
+    },
+    "expected_red": "mutation build: the payload drops telefono and mensaje when a proposal prefill is present → body / D1 assertions fail",
+    "expected_red_against_shipped_source": "none expected against the shipped source (the wiring exists; the break was the missing test). Red is shown with a deliberate mutation build that breaks only the wiring under test, then the source is restored byte-for-byte and rebuilt."
+  }
+}

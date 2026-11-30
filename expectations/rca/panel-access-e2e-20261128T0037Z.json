@@ -1,0 +1,11 @@
+{
+  "test_id": "panel-access-e2e (8.2, malformed JWT case)",
+  "failure": "apiRequestContext.post: connect ECONNREFUSED ::1:8788 / 127.0.0.1:8788 on the first request of the second 8.2 test; the previous 8 tests (3 of them on :8788) had passed",
+  "pass1_forward": "the :8788 listener disappeared mid-run; no workerd error on the piped stderr; .open-next/worker.js was last written 17:36:24 by this run's own preview build, before :8788 started, so no hot reload",
+  "pass2_backward": "another session had started its own `opennextjs-cloudflare preview` on :8787 at 17:29:56 without the lock (it collided once already, SQLITE_BUSY_RECOVERY) and a new workerd appeared at 17:37:49 right after this run; an external stop of workerd processes is the only change observed in the window",
+  "pass3_alternatives": "product crash on a malformed token (rejected: the same handler returned 403 to the identical request in the estado test and in two later full runs); spec writes restarting wrangler dev (rejected: the identical spec passed 9/9 twice with the port watched, one stable PID)",
+  "category": "environment (shared worktree; unlocked concurrent session) \u2014 caused by this teammate using the retired lock path",
+  "fix": "none in code; re-ran under the lock: 9/9 (g8-green-8.2-panel-access.txt, with :8788 watched every second, single PID) and 9/9 again (g8-green-8.2-panel-access-run2.txt)",
+  "prevention": "reported to the Lead: every session must hold build.lock for preview/Playwright",
+  "correction": "CORRECTION 2026-11-28: the session that started the preview at 17:29:56 and 17:57:30 held the team lock <W>/.build.lock; this run used the retired .architect-team/build.lock. Root cause of the :8788 drop / SQLITE_BUSY_RECOVERY / ENOENT: two lock paths in use at once (this teammate on the old one). Prevention: only <W>/.build.lock."
+}

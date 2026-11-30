@@ -1,0 +1,37 @@
+{
+  "test_id": "shell-mobile-menu",
+  "spec": "tests/e2e/shell.spec.ts",
+  "requirement": "R01-6",
+  "steps": [
+    {
+      "action": "viewport 390x844, goto /es/",
+      "expected_dom": "[data-menu] hidden; button 'Abrir menú' (text Menú) visible"
+    },
+    {
+      "action": "click 'Menú'",
+      "expected_dom": "[data-menu] visible; document.body.style.overflow == 'hidden'"
+    },
+    {
+      "action": "click 'Cerrar'",
+      "expected_dom": "[data-menu] hidden; body overflow ''"
+    },
+    {
+      "action": "open again, click menu link 'Experiencias · Agua'",
+      "expected_url": "/es/experiencias/agua",
+      "expected_dom": "menu hidden after navigation"
+    }
+  ],
+  "side_effects": "none",
+  "a11y_focus": {
+    "written": "written before the red run (batch SR-group8 / SR-ED-02 / SR-IX-01..03 / a11y)",
+    "test": "390 px: click Menú → dialog visible, Cerrar focused; click Cerrar → hidden, Menú trigger focused",
+    "expected_red": "focus stays on the trigger / body"
+  },
+  "ix_round1": {
+    "written": "written before the tests (interaction convergence gate, round 1)",
+    "tests": {
+      "every menu link": "390 px; for each of La casa→/es#casa, Habitaciones→/es#habitaciones, Galería→/es#galeria, Experiencias · Tierra→/es/experiencias/tierra, Cómo llegar→/es#llegar, Reservar→/es/reservar: goto /es/, open Menú, click the link inside [data-menu] → URL matches, [data-menu] hidden, body overflow '' ; for #anchors the target section is in viewport"
+    },
+    "expected_red": "none: behaviour shipped; gap was missing test"
+  }
+}

@@ -1,0 +1,25 @@
+# Local values for `npm run preview` / `wrangler dev` (RD-15, pattern T/.dev.vars.example).
+# Copy to .dev.vars (git-ignored). Never put a real key in either file. Deployed environments set
+# secrets with `wrangler secret put <NAME>`; non-secret vars live in wrangler.jsonc (OWNER_EMAIL,
+# FROM_EMAIL, FROM_NAME, SITE_ENV), per environment from group 9.
+#
+# Cloudflare Turnstile documented TEST keys. The site key pairs with the always-pass secret; the
+# official always-fail secret is 2x0000000000000000000000000000000AA.
+TURNSTILE_SECRET=1x0000000000000000000000000000000AA
+# Build-time (inlined by Next, OQ-8); preview builds read it from the build environment
+# (.env.preview, group 9). Listed here so the pair stays documented together.
+NEXT_PUBLIC_TURNSTILE_SITE_KEY=1x00000000000000000000AA
+#
+# Leave empty locally: outside production both emails go to the mail recorder and the row stores
+# correo_error = mock_testing_authorized (the only authorized mock). Set only with the client's key.
+RESEND_API_KEY=
+#
+# Explicit: an unset SITE_ENV is treated as production (no mail recorder; 503 without a Resend
+# key). wrangler.jsonc sets the same top-level dev value.
+SITE_ENV=development
+#
+# Other variables from design.md "Environment variables" (set by the groups that use them):
+# NEXT_PUBLIC_SITE_URL=http://localhost:8787
+# ACCESS_TEAM_DOMAIN=[placeholder]
+# ACCESS_AUD=[placeholder]
+ACCESS_DEV_BYPASS=1

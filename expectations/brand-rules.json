@@ -1,0 +1,12 @@
+{
+  "test_id": "brand-rules",
+  "spec": "tests/e2e/stepper.spec.ts",
+  "requirement": "P-01/P-03/P-04/P-06",
+  "steps": [
+    {
+      "action": "goto /{es,en,fr,de}{/, /experiencias/agua, /experiencias/tierra, /reservar, /gracias, /aviso-de-privacidad}",
+      "expected_dom": "no /$\\s?\\d/ or <amount> MXN|USD; no emoji (©/® excluded); no h1-h3 with whole words prensa|press|presse|premios|awards|prix|auszeichnungen; every img whose src is a logo/isotipo file is one of the 4 unchanged files"
+    }
+  ],
+  "correction_note": "Corrected (test-author-error): © in the footer matches \\p{Extended_Pictographic} but is not an emoji; ©/® are excluded before the scan. Extended in group 3-4 (reviewer follow-up a): 4 languages, whole-word heading match (French 'presser' false positive), logos found by src instead of the Spanish alt."
+}

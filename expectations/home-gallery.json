@@ -1,0 +1,15 @@
+{
+  "test_id": "home-gallery",
+  "spec": "tests/e2e/home.spec.ts",
+  "requirement": "R01-5",
+  "steps": [
+    {
+      "action": "click tab 'Noche'",
+      "expected_dom": "#galeria style --c '#3A2F33'; computed color rgb(246, 241, 235); night panel 3 visible figures"
+    },
+    {
+      "action": "click tab 'Amanecer'",
+      "expected_dom": "--c '#F6F1EB'"
+    }
+  ]
+}

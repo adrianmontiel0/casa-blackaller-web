@@ -1,0 +1,243 @@
+{
+  "schema": "confirmed-stubs/v1",
+  "source": ".architect-team/interaction/interaction-map-cb2.json",
+  "confirmation": {
+    "user_gate": "Phase -1D INTERACTION_INTUITION_MAP confirmed_at 2026-11-27T19:46:36Z (user bulk-verify with per-element corrections)",
+    "requirement": "requirements/R08 line 14 lists 'contacto' as pending from the client",
+    "documented": "README.md 'Pendiente del cliente'",
+    "context_only": "decisions.jsonl:7"
+  },
+  "confirmed_stubs": [
+    {
+      "element_id": "home__reviews__ver-anuncio-en-airbnb__1",
+      "route": "/[lang]",
+      "label": "Ver anuncio en Airbnb",
+      "kind": "link",
+      "intuition_verdict": "confirmed",
+      "classification": "confirmed-stub",
+      "reasoning": "Intuition map entry home__reviews__ver-anuncio-en-airbnb__1 (user_verdict=confirmed): 'Inert placeholder link (href stays #airbnb until the client supplies the listing URL); a click only appends the hash.'; implemented at src/app/[lang]/page.tsx:122.",
+      "trace": {
+        "element_present": "ok",
+        "handler_bound": "ok",
+        "drives_client_behavior": "n/a",
+        "behavior": "href stays #whatsapp/#airbnb/#instagram (inert hash)",
+        "test_exists": "n/a",
+        "test_is_genuine": "n/a",
+        "test_asserts_effect": "n/a",
+        "test_anchor": null
+      },
+      "target_element_selector": "Ver anuncio en Airbnb",
+      "measured_element_selector": null,
+      "target_match": "n/a",
+      "gap_ref": null,
+      "note": "user-confirmed inert placeholder: decisions.jsonl:7 + intuition map user_verdict=confirmed on action 'Inert placeholder link'",
+      "user_confirmed_at": "2026-11-27T19:46:36Z"
+    },
+    {
+      "element_id": "home__bitacora__cuenta-de-instagram__1",
+      "route": "/[lang]",
+      "label": "@[cuenta de instagram]",
+      "kind": "link",
+      "intuition_verdict": "confirmed",
+      "classification": "confirmed-stub",
+      "reasoning": "Intuition map entry home__bitacora__cuenta-de-instagram__1 (user_verdict=confirmed): 'Inert placeholder link (href stays #instagram until the client supplies the account).'; implemented at src/app/[lang]/page.tsx:257.",
+      "trace": {
+        "element_present": "ok",
+        "handler_bound": "ok",
+        "drives_client_behavior": "n/a",
+        "behavior": "href stays #whatsapp/#airbnb/#instagram (inert hash)",
+        "test_exists": "n/a",
+        "test_is_genuine": "n/a",
+        "test_asserts_effect": "n/a",
+        "test_anchor": null
+      },
+      "target_element_selector": "@[cuenta de instagram]",
+      "measured_element_selector": null,
+      "target_match": "n/a",
+      "gap_ref": null,
+      "note": "user-confirmed inert placeholder: decisions.jsonl:7 + intuition map user_verdict=confirmed on action 'Inert placeholder link'",
+      "user_confirmed_at": "2026-11-27T19:46:36Z"
+    },
+    {
+      "element_id": "home__reservar-section__whatsapp__1",
+      "route": "/[lang]",
+      "label": "WhatsApp",
+      "kind": "link",
+      "intuition_verdict": "confirmed",
+      "classification": "confirmed-stub",
+      "reasoning": "Intuition map entry home__reservar-section__whatsapp__1 (user_verdict=confirmed): 'Inert placeholder link (href stays #whatsapp until the client supplies the number).'; implemented at src/app/[lang]/page.tsx:309.",
+      "trace": {
+        "element_present": "ok",
+        "handler_bound": "ok",
+        "drives_client_behavior": "n/a",
+        "behavior": "href stays #whatsapp/#airbnb/#instagram (inert hash)",
+        "test_exists": "n/a",
+        "test_is_genuine": "n/a",
+        "test_asserts_effect": "n/a",
+        "test_anchor": null
+      },
+      "target_element_selector": "WhatsApp",
+      "measured_element_selector": null,
+      "target_match": "n/a",
+      "gap_ref": null,
+      "note": "user-confirmed inert placeholder: decisions.jsonl:7 + intuition map user_verdict=confirmed on action 'Inert placeholder link'",
+      "user_confirmed_at": "2026-11-27T19:46:36Z"
+    },
+    {
+      "element_id": "home__reservar-section__ver-en-airbnb__1",
+      "route": "/[lang]",
+      "label": "Ver en Airbnb",
+      "kind": "link",
+      "intuition_verdict": "confirmed",
+      "classification": "confirmed-stub",
+      "reasoning": "Intuition map entry home__reservar-section__ver-en-airbnb__1 (user_verdict=confirmed): 'Inert placeholder link (href stays #airbnb).'; implemented at src/app/[lang]/page.tsx:312.",
+      "trace": {
+        "element_present": "ok",
+        "handler_bound": "ok",
+        "drives_client_behavior": "n/a",
+        "behavior": "href stays #whatsapp/#airbnb/#instagram (inert hash)",
+        "test_exists": "n/a",
+        "test_is_genuine": "n/a",
+        "test_asserts_effect": "n/a",
+        "test_anchor": null
+      },
+      "target_element_selector": "Ver en Airbnb",
+      "measured_element_selector": null,
+      "target_match": "n/a",
+      "gap_ref": null,
+      "note": "user-confirmed inert placeholder: decisions.jsonl:7 + intuition map user_verdict=confirmed on action 'Inert placeholder link'",
+      "user_confirmed_at": "2026-11-27T19:46:36Z"
+    },
+    {
+      "element_id": "reservar__contact-cards__whatsapp__1",
+      "route": "/[lang]/reservar",
+      "label": "WhatsApp",
+      "kind": "link",
+      "intuition_verdict": "confirmed",
+      "classification": "confirmed-stub",
+      "reasoning": "Intuition map entry reservar__contact-cards__whatsapp__1 (user_verdict=confirmed): 'Inert placeholder card link (href stays #whatsapp).'; implemented at src/app/[lang]/reservar/page.tsx:104.",
+      "trace": {
+        "element_present": "ok",
+        "handler_bound": "ok",
+        "drives_client_behavior": "n/a",
+        "behavior": "href stays #whatsapp/#airbnb/#instagram (inert hash)",
+        "test_exists": "ok",
+        "test_is_genuine": "ok",
+        "test_asserts_effect": "ok",
+        "test_anchor": "tests/e2e/shell.spec.ts:224-233"
+      },
+      "target_element_selector": "WhatsApp",
+      "measured_element_selector": "see test_anchor (getByRole/getByLabel on the same label)",
+      "target_match": "matched",
+      "gap_ref": null,
+      "note": "user-confirmed inert placeholder: decisions.jsonl:7 + intuition map user_verdict=confirmed on action 'Inert placeholder link'",
+      "user_confirmed_at": "2026-11-27T19:46:36Z"
+    },
+    {
+      "element_id": "reservar__contact-cards__airbnb__1",
+      "route": "/[lang]/reservar",
+      "label": "Airbnb",
+      "kind": "link",
+      "intuition_verdict": "confirmed",
+      "classification": "confirmed-stub",
+      "reasoning": "Intuition map entry reservar__contact-cards__airbnb__1 (user_verdict=confirmed): 'Inert placeholder card link (href stays #airbnb).'; implemented at src/app/[lang]/reservar/page.tsx:111.",
+      "trace": {
+        "element_present": "ok",
+        "handler_bound": "ok",
+        "drives_client_behavior": "n/a",
+        "behavior": "href stays #whatsapp/#airbnb/#instagram (inert hash)",
+        "test_exists": "n/a",
+        "test_is_genuine": "n/a",
+        "test_asserts_effect": "n/a",
+        "test_anchor": null
+      },
+      "target_element_selector": "Airbnb",
+      "measured_element_selector": null,
+      "target_match": "n/a",
+      "gap_ref": null,
+      "note": "user-confirmed inert placeholder: decisions.jsonl:7 + intuition map user_verdict=confirmed on action 'Inert placeholder link'",
+      "user_confirmed_at": "2026-11-27T19:46:36Z"
+    },
+    {
+      "element_id": "exp-agua__form-solicitar__whatsapp__1",
+      "route": "/[lang]/experiencias/agua",
+      "label": "WhatsApp",
+      "kind": "link",
+      "intuition_verdict": "confirmed",
+      "classification": "confirmed-stub",
+      "reasoning": "Intuition map entry exp-agua__form-solicitar__whatsapp__1 (user_verdict=confirmed): 'Inert placeholder link (href stays #whatsapp).'; implemented at src/components/site/InquiryForm.tsx:360.",
+      "trace": {
+        "element_present": "ok",
+        "handler_bound": "ok",
+        "drives_client_behavior": "n/a",
+        "behavior": "href stays #whatsapp/#airbnb/#instagram (inert hash)",
+        "test_exists": "n/a",
+        "test_is_genuine": "n/a",
+        "test_asserts_effect": "n/a",
+        "test_anchor": null
+      },
+      "target_element_selector": "WhatsApp",
+      "measured_element_selector": null,
+      "target_match": "n/a",
+      "gap_ref": null,
+      "note": "user-confirmed inert placeholder: decisions.jsonl:7 + intuition map user_verdict=confirmed on action 'Inert placeholder link'",
+      "user_confirmed_at": "2026-11-27T19:46:36Z"
+    },
+    {
+      "element_id": "exp-tierra__form-solicitar__whatsapp__1",
+      "route": "/[lang]/experiencias/tierra",
+      "label": "WhatsApp",
+      "kind": "link",
+      "intuition_verdict": "confirmed",
+      "classification": "confirmed-stub",
+      "reasoning": "Intuition map entry exp-tierra__form-solicitar__whatsapp__1 (user_verdict=confirmed): 'Inert placeholder link (href stays #whatsapp).'; implemented at src/components/site/InquiryForm.tsx:360.",
+      "trace": {
+        "element_present": "ok",
+        "handler_bound": "ok",
+        "drives_client_behavior": "n/a",
+        "behavior": "href stays #whatsapp/#airbnb/#instagram (inert hash)",
+        "test_exists": "n/a",
+        "test_is_genuine": "n/a",
+        "test_asserts_effect": "n/a",
+        "test_anchor": null
+      },
+      "target_element_selector": "WhatsApp",
+      "measured_element_selector": null,
+      "target_match": "n/a",
+      "gap_ref": null,
+      "note": "user-confirmed inert placeholder: decisions.jsonl:7 + intuition map user_verdict=confirmed on action 'Inert placeholder link'",
+      "user_confirmed_at": "2026-11-27T19:46:36Z"
+    },
+    {
+      "element_id": "propuesta__inversion__hablar-por-whatsapp__1",
+      "route": "/[lang]/p/[slug]",
+      "label": "Hablar por WhatsApp",
+      "kind": "link",
+      "intuition_verdict": "confirmed",
+      "classification": "confirmed-stub",
+      "reasoning": "Intuition map entry propuesta__inversion__hablar-por-whatsapp__1 (user_verdict=confirmed): 'Inert placeholder link (href stays #whatsapp).'; implemented at src/app/[lang]/p/[slug]/page.tsx:234.",
+      "trace": {
+        "element_present": "ok",
+        "handler_bound": "ok",
+        "drives_client_behavior": "n/a",
+        "behavior": "href stays #whatsapp/#airbnb/#instagram (inert hash)",
+        "test_exists": "n/a",
+        "test_is_genuine": "n/a",
+        "test_asserts_effect": "n/a",
+        "test_anchor": null
+      },
+      "target_element_selector": "Hablar por WhatsApp",
+      "measured_element_selector": null,
+      "target_match": "n/a",
+      "gap_ref": null,
+      "note": "user-confirmed inert placeholder: decisions.jsonl:7 + intuition map user_verdict=confirmed on action 'Inert placeholder link'",
+      "user_confirmed_at": "2026-11-27T19:46:36Z"
+    }
+  ],
+  "revisions": [
+    {
+      "at": "2026-11-30T02:10:00Z",
+      "change": "IX-R1-2: test_anchor of reservar__contact-cards__whatsapp__1 re-pointed to the inert-anchor test; propuesta__inversion__hablar-por-whatsapp__1 src anchor 228 → 234"
+    }
+  ]
+}

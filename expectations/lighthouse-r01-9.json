@@ -1,0 +1,7 @@
+{
+  "test_id": "lighthouse-r01-9",
+  "spec": "scripts/lighthouse.ts",
+  "requirement": "R01-9",
+  "steps": [{"action": "3 Lighthouse 13.6.0 runs, default mobile + simulated throttling, http://localhost:8787/es/ on npm run preview", "expected": "median Performance >= 85, Accessibility >= 95, CLS < 0.1; exit 0"}],
+  "side_effects": "none (read-only GET)"
+}

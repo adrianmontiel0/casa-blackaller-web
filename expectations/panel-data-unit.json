@@ -1,0 +1,23 @@
+{
+  "test_id": "panel-data-unit",
+  "spec": "tests/unit/panel-data.test.ts (describe panel list / detail / estado)",
+  "requirement": "panel-solicitudes: Inquiry list with filters, fixed order and pagination; Inquiry detail with status change (Invalid estado rejected); task 7.2",
+  "harness": "real local D1: a freshly migrated database for this file (getFreshMigratedD1) so counts are exact; handleEstadoPost(request, id, env, deps) with ACCESS_DEV_BYPASS=1 + SITE_ENV development (bypass) or SITE_ENV production without a token",
+  "seed": "30 rows origen experiencias-agua (creado_en minute 0..29), 3 reservar, 2 inicio, all estado nueva",
+  "steps": [
+    { "input": "listSolicitudes(db, {})", "expected": "total 35, pageSize 25, page 1, pageCount 2, 25 rows newest first by creado_en (strictly non-increasing), row keys id, creado_en, nombre, origen, idioma, llegada, salida, estado" },
+    { "input": "listSolicitudes(db, {origen:'experiencias-agua', page:1}) / page 2 / page 3 / page 0", "expected": "25 rows all agua, total 30, pageCount 2 / 5 rows / clamped to page 2 (5 rows) / clamped to page 1" },
+    { "input": "parseListQuery(URLSearchParams 'estado=nueva&origen=reservar&page=2') / 'estado=archivada&origen=otro&page=abc'", "expected": "{estado:'nueva', origen:'reservar', page:2} / {estado:null, origen:null, page:1}" },
+    { "input": "getSolicitud(db, id)", "expected": "all 15 columns of that row; unknown or malformed id -> null" },
+    { "input": "updateEstado(db, id, 'respondida')", "expected": "true; D1 estado = 'respondida'; listSolicitudes({estado:'respondida'}) contains it; unknown id -> false" },
+    { "input": "POST /panel/solicitudes/<id>/estado form estado=respondida, bypass, Origin same", "expected": "303 Location http://localhost:8787/panel/solicitudes/<id>?estado=nueva&origen=reservar&page=2 (the action URL's query is kept for Volver); D1 estado respondida" },
+    { "input": "same with estado=archivada", "expected": "400 {error:'validation', fields:{estado:'invalid'}}; D1 unchanged" },
+    { "input": "unknown id / malformed id", "expected": "404 {error:'not_found'}" },
+    { "input": "cross-origin Origin / no Origin", "expected": "403 {error:'origin'}; unchanged" },
+    { "input": "SITE_ENV production, no Cf-Access-Jwt-Assertion / malformed token", "expected": "401 {error:'unauthorized'} / 403 {error:'forbidden'}; D1 unchanged (guard runs first)" },
+    { "input": "no DB binding (bypass)", "expected": "503 {error:'unavailable'}" }
+  ],
+  "side_effects": "rows in this file's fresh test D1",
+  "audit_log": "n/a",
+  "expected_before": "fails: listSolicitudes/getSolicitud/updateEstado, parseListQuery and handleEstadoPost do not exist"
+}

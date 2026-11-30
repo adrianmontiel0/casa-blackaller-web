@@ -1,0 +1,23 @@
+{
+  "test_id": "asset-reencode-unit",
+  "spec": "tests/unit/asset-reencode.test.ts",
+  "requirement": "RD-52",
+  "steps": [
+    {
+      "expected": "grano.png and terraza-atardecer.jpg: same dimensions and 0 differing bytes between the Chromium-decoded RGBA of the 6ae98cd original (git show) and the served file"
+    },
+    {
+      "expected": "served grano.png smaller than the original"
+    }
+  ],
+  "expected_before": "fails: grano.png not re-encoded yet (same size)",
+  "correction_note": "Corrected (test-author-error): returning the 2000x1334 RGBA array from page.evaluate destroyed the evaluation context; the SHA-256 is now computed in the page (crypto.subtle). crypto.subtle is unavailable on about:blank; both images are now decoded in one page and compared byte by byte (only the diff count returns).",
+  "rd57_update": {
+    "written": "before the red run",
+    "steps": [
+      "grano.png 0 differing RGBA bytes",
+      "terraza: both decode 2000x1334; served bytes < 143,472"
+    ],
+    "expected_red": "terraza not smaller"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "test_id": "check-readme-env",
+  "spec": "scripts/check-readme-env.ts",
+  "requirement": "tasks 3.5, 4.5 (R04 icons command, R03 legal review)",
+  "steps": [
+    {
+      "expected": "package.json scripts.icons:generate exists"
+    },
+    {
+      "expected": "README has '## Iconos' documenting `npm run icons:generate`"
+    },
+    {
+      "expected": "README mentions 'revisión legal' of the privacy notice"
+    }
+  ],
+  "expected_before": "exit 1: no Iconos section, no revisión legal",
+  "expected_after": "exit 0"
+}

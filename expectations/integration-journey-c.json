@@ -1,0 +1,56 @@
+{
+  "test_id": "integration-journey-c",
+  "spec": "tests/e2e/integration/journey-c-propuesta-no-amounts.spec.ts",
+  "requirement": "R07-3 (Phase 5 journey c)",
+  "env": "real local Worker :8787, real local D1",
+  "steps": [
+    {
+      "action": "c1: create proposal via panel UI (grupo, llegada, salida, personas, válida hasta +30d, incluye, no incluye, day 1, conceptos 7777 + 3333 MXN)",
+      "expected_db": "activa 1",
+      "expected_api": {
+        "POST /panel/propuestas/crear": {
+          "status": 200
+        }
+      }
+    },
+    {
+      "action": "c1: goto /es/p/<slug> (control)",
+      "expected_dom": "raw HTML contains 7,777; .price shows $ 7,777 MXN"
+    },
+    {
+      "action": "c1: /panel/propuestas row → Desactivar, accept confirm dialog",
+      "expected_api": {
+        "POST /panel/propuestas/<id>/activa": {
+          "status": 200
+        }
+      },
+      "expected_dom": "estado inactiva",
+      "expected_db": "activa 0"
+    },
+    {
+      "action": "c1: goto /es/p/<slug>",
+      "expected_response": {
+        "status": 200
+      },
+      "expected_dom": "raw HTML (minus <style>, unicode-range, RSC $n refs) has none of 7,777 3,333 7777 3333 11,110 MXN USD and no /\\$\\s?\\d/; [data-propuesta-no-disponible] visible; no .price"
+    },
+    {
+      "action": "c1: goto /es/reservar?propuesta=<slug>",
+      "expected_dom": "llegada empty (no prefill from inactive)"
+    },
+    {
+      "action": "c2: create via panel UI (all required fields) with válida hasta = yesterday (La Paz)",
+      "expected_db": "activa 1, vigente_hasta yesterday"
+    },
+    {
+      "action": "c2: goto /es/p/<slug>",
+      "expected_dom": "same no-amount assertions as c1"
+    }
+  ],
+  "correction_log": [
+    {
+      "at": "2026-11-30T00:57:00Z",
+      "why": "original expectation omitted required fields incluye / no incluye (test-author error; RCA .architect-team/phase5/rca/integration-journey-c-20261130T005700Z.json)"
+    }
+  ]
+}

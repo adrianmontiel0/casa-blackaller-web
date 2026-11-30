@@ -1,0 +1,12 @@
+{
+  "test_id": "og-e2e",
+  "spec": "tests/e2e/og.spec.ts",
+  "requirement": "R04-2",
+  "steps": [
+    {
+      "action": "goto /{es,en,fr,de}{/, /experiencias/agua, /experiencias/tierra, /reservar, /aviso-de-privacidad}",
+      "expected_dom": "og:title == meta.<page>.title of that language; og:description == meta.<page>.description; og:image == <origin>/assets/img/{terraza-atardecer|agua-tortuga|tierra-sierra-san-francisco|silla-tejida|terraza-atardecer}.jpg; https when not localhost"
+    }
+  ],
+  "expected_before": "fails: no og tags; aviso-de-privacidad red until 4.2"
+}

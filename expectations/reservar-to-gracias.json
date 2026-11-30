@@ -1,0 +1,18 @@
+{
+  "test_id": "reservar-to-gracias",
+  "spec": "tests/e2e/reservar-to-gracias.spec.ts",
+  "requirement": "R05-5, task 6.4",
+  "steps": [
+    {
+      "action": "/es/reservar fill nombre Ana Prueba, correo delivered@resend.dev, llegada 2027-03-10, salida 2027-03-14, + once (3), submit",
+      "expected_url": "/es/gracias?id=<21 chars>, only key id",
+      "expected_dom": "postcard nombre (headline + address) Ana Prueba, correo, llegada 2027-03-10, salida 2027-03-14, '3 huéspedes', [data-today] == creado_en es-MX America/Mazatlan",
+      "expected_db": "row: huespedes 3, origen reservar, estado nueva, idioma es"
+    },
+    {
+      "action": "goto /es/gracias?id=AAAAAAAAAAAAAAAAAAAAA and ?id=not-an-id",
+      "expected_dom": "[Nombre], [dd/mm], [n], [fecha]"
+    }
+  ],
+  "expected_before": "fails: gracias ignores ?id (always placeholders)"
+}

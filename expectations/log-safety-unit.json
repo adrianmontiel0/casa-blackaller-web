@@ -1,0 +1,41 @@
+{
+  "test_id": "log-safety-unit",
+  "spec": "tests/unit/solicitud-handler.test.ts (describe log safety) + tests/unit/propuestas-data.test.ts (describe log safety)",
+  "requirement": "reviewer-g1 5.5 round 3: no personal data in server logs (repro .architect-team/checks/g55-insertlog.txt); P-02 / privacy",
+  "canaries": {
+    "nombre": "Zyxwa Qorvel",
+    "correo": "pii.canary.7731@example.com",
+    "telefono": "+52 555 7731 9902",
+    "mensaje": "mensaje-canario-7731",
+    "grupo": "Grupo Canario 7731"
+  },
+  "steps": [
+    {
+      "input": "POST /api/solicitud with the canaries against a REAL unmigrated D1 (insert fails: no such table)",
+      "expected": "500 {error:'storage'}; every console.error/warn/info/log line captured during the request contains none of the canaries (nor 'Zyxwa', '7731@', '7731 9902'); at least one line 'solicitud: insert failed: ...' naming the D1 failure (e.g. 'no such table')"
+    },
+    {
+      "input": "same, origen propuesta with a propuesta_slug (lookup fails on the unmigrated D1)",
+      "expected": "500; no canary in any log line"
+    },
+    {
+      "input": "Resend stand-in answering 422 with a body that echoes the recipient address",
+      "expected": "200 {id}; the resend log line has the status and the error name only, never the address"
+    },
+    {
+      "input": "handlePropuestaCreate with the canary grupo/incluye on an unmigrated D1",
+      "expected": "500 {error:'storage'}; no canary in any log line"
+    },
+    {
+      "input": "safeErrorSummary(new DrizzleQueryError-like {message:'Failed query: insert ... params: Zyxwa,...', cause: D1 error})",
+      "expected": "'<Name>: <cause message>' without the SQL text or params; strings in quotes masked; <= 300 chars; non-Error input -> its type only"
+    },
+    {
+      "input": "safeErrorSummary on synthetic causes (RD-53 hardening): cause 'UNIQUE constraint failed: \"Zyxwa Qorvel\" pii.canary.7731@example.com +52 555 7731 9902 (612) 000-0000 6120000000'; a top-level message 'call ana.prueba@example.com at 612-000-0000'; double quotes inside an otherwise safe D1 message",
+      "expected": "double-quoted literals -> \"?\", emails -> [email], phone-shaped tokens (>= 7 digits with + space - . ( ) separators) -> [phone]; none of the canary values or digit runs survive; 'no such table: solicitudes' stays readable"
+    }
+  ],
+  "side_effects": "none beyond the failed requests (unmigrated D1 is empty)",
+  "audit_log": "n/a",
+  "expected_before": "fails: solicitud.ts logs the Drizzle error object whose message carries the bound params (canaries appear), and safeErrorSummary does not exist"
+}

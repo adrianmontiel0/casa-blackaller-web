@@ -1,0 +1,110 @@
+import { and, count, desc, eq, type SQL } from "drizzle-orm";
+import { SOLICITUD_ID_RE } from "@/lib/server/ids";
+import type { Db } from "./client";
+import { solicitudes, type Estado, type NewSolicitud, type Origen, type Solicitud } from "./schema";
+
+// Data access for solicitudes (RD-24). Intake writes (group 5), the gracias postcard read (6.4) and
+// the panel queries (7.2).
+
+export async function insertSolicitud(db: Db, row: NewSolicitud): Promise<void> {
+  await db.insert(solicitudes).values(row);
+}
+
+export async function setCorreoError(db: Db, id: string, correoError: string): Promise<void> {
+  await db.update(solicitudes).set({ correo_error: correoError }).where(eq(solicitudes.id, id));
+}
+
+/** What the gracias postcard shows (OQ-2 keeps correo/teléfono; OQ-18 postmark from creado_en). */
+export type Postcard = {
+  nombre: string;
+  correo: string;
+  telefono: string | null;
+  llegada: string;
+  salida: string;
+  huespedes: number | null;
+  /** ISO-8601 UTC. */
+  creado_en: string;
+};
+
+/**
+ * The postcard of a solicitud, or null for an unknown id. A malformed id (not 21 URL-safe chars,
+ * e.g. the honeypot's or a hand-edited URL) returns null without querying; never throws for input.
+ */
+export async function getPostcardById(db: Db, id: string): Promise<Postcard | null> {
+  if (!SOLICITUD_ID_RE.test(id)) return null;
+  const rows = await db
+    .select({
+      nombre: solicitudes.nombre,
+      correo: solicitudes.correo,
+      telefono: solicitudes.telefono,
+      llegada: solicitudes.llegada,
+      salida: solicitudes.salida,
+      huespedes: solicitudes.huespedes,
+      creado_en: solicitudes.creado_en,
+    })
+    .from(solicitudes)
+    .where(eq(solicitudes.id, id))
+    .limit(1);
+  return rows[0] ?? null;
+}
+
+/** Rows per panel page (R06). */
+export const PAGE_SIZE = 25;
+
+export type ListFilters = { estado?: Estado | null; origen?: Origen | null; page?: number };
+export type SolicitudListRow = Pick<Solicitud, "id" | "creado_en" | "nombre" | "origen" | "idioma" | "llegada" | "salida" | "estado">;
+export type SolicitudList = {
+  rows: SolicitudListRow[];
+  total: number;
+  /** The page actually served: the requested one clamped to [1, pageCount]. */
+  page: number;
+  pageSize: number;
+  /** At least 1, so an empty result is "page 1 of 1". */
+  pageCount: number;
+};
+
+/** The panel list (R06): optional estado/origen filters, newest first by creado_en, 25 per page. */
+export async function listSolicitudes(db: Db, filters: ListFilters): Promise<SolicitudList> {
+  const conditions: SQL[] = [];
+  if (filters.estado) conditions.push(eq(solicitudes.estado, filters.estado));
+  if (filters.origen) conditions.push(eq(solicitudes.origen, filters.origen));
+  const where = conditions.length ? and(...conditions) : undefined;
+
+  const [counted] = await db.select({ n: count() }).from(solicitudes).where(where);
+  const total = counted?.n ?? 0;
+  const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const requested = Number.isInteger(filters.page) ? (filters.page as number) : 1;
+  const page = Math.min(Math.max(1, requested), pageCount);
+
+  const rows = await db
+    .select({
+      id: solicitudes.id,
+      creado_en: solicitudes.creado_en,
+      nombre: solicitudes.nombre,
+      origen: solicitudes.origen,
+      idioma: solicitudes.idioma,
+      llegada: solicitudes.llegada,
+      salida: solicitudes.salida,
+      estado: solicitudes.estado,
+    })
+    .from(solicitudes)
+    .where(where)
+    .orderBy(desc(solicitudes.creado_en), desc(solicitudes.id))
+    .limit(PAGE_SIZE)
+    .offset((page - 1) * PAGE_SIZE);
+  return { rows, total, page, pageSize: PAGE_SIZE, pageCount };
+}
+
+/** Every stored column of one solicitud (panel detail), or null for an unknown/malformed id. */
+export async function getSolicitud(db: Db, id: string): Promise<Solicitud | null> {
+  if (!SOLICITUD_ID_RE.test(id)) return null;
+  const rows = await db.select().from(solicitudes).where(eq(solicitudes.id, id)).limit(1);
+  return rows[0] ?? null;
+}
+
+/** Set the estado of a solicitud. False when no row has that id. */
+export async function updateEstado(db: Db, id: string, estado: Estado): Promise<boolean> {
+  if (!SOLICITUD_ID_RE.test(id)) return false;
+  const updated = await db.update(solicitudes).set({ estado }).where(eq(solicitudes.id, id)).returning({ id: solicitudes.id });
+  return updated.length > 0;
+}

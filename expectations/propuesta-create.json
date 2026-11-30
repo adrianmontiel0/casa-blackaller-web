@@ -1,0 +1,96 @@
+{
+  "test_id": "propuesta-create",
+  "spec": "tests/e2e/propuesta-create.spec.ts",
+  "requirement": "R07-1, task 8.3",
+  "steps": [
+    {
+      "action": "/panel/propuestas click 'Nueva propuesta'",
+      "expected_url": "/panel/propuestas/nueva"
+    },
+    {
+      "action": "fill grupo, idioma es, 2027-05-01→2027-05-04, personas 6, válida hasta +30d, incluye/no incluye; Agregar día x3, Agregar concepto x3; fill 4 days and 4 conceptos 1000..4000 MXN",
+      "expected_dom": "noches 3 (readonly); total prefilled 10000 MXN"
+    },
+    {
+      "action": "click Guardar",
+      "expected_dom": "[data-propuesta-url] a href <site>/es/p/<24-char slug>, target _blank; Copiar button",
+      "expected_db": "grupo, personas 6, noches 3, activa 1"
+    },
+    {
+      "action": "open /es/p/<slug>",
+      "expected_dom": "4 days; $ 1,000/2,000/3,000/4,000 MXN; $ 10,000 MXN"
+    },
+    {
+      "action": "list row [data-propuesta=<slug>]: Copiar",
+      "expected_dom": "grupo, estado activa; button 'Copiado'",
+      "expected": "clipboard == the link href"
+    },
+    {
+      "action": "Duplicar",
+      "expected_url": "/panel/propuestas/<id>/editar",
+      "expected_dom": "fields prefilled (grupo, day 4 title, concepto 3 monto)",
+      "expected_db": "new slug; grupo, fechas, itinerario, conceptos, total identical"
+    },
+    {
+      "action": "Editar: Quitar día 4, Quitar concepto 4, Guardar",
+      "expected_dom": "total 6000",
+      "expected_db": "3 days, 3 conceptos, total {600000, MXN}"
+    },
+    {
+      "action": "Desactivar: dismiss, then accept; Reactivar: accept",
+      "expected_dom": "Reactivar / estado inactiva, then Desactivar",
+      "expected_db": "activa 1 → 0 → 1"
+    },
+    {
+      "action": "/panel/propuestas/nueva conceptos 100 MXN + 50 USD",
+      "expected_dom": "total empty"
+    }
+  ],
+  "expected_before": "fails: /panel/propuestas has no page",
+  "copy_rejected": {
+    "written": "before the red run",
+    "test": "a rejected clipboard write shows Copia manual and leaves the URL link visible",
+    "steps": [
+      "addInitScript: navigator.clipboard.writeText rejects NotAllowedError (browser-API error path; backend real)",
+      "/panel/propuestas row of the serial test's slug: click Copiar → button 'Copia manual' visible, no 'Copiado', the URL link still visible"
+    ],
+    "expected_red": "before the fix the rejection is unhandled and the label stays 'Copiar'"
+  },
+  "sr_batch": {
+    "written": "written before the red run (batch SR-group8 / SR-ED-02 / SR-IX-01..03 / a11y)",
+    "tests": {
+      "copied origin": "clipboard URL origin === NEXT_PUBLIC_SITE_URL from .env.preview or https://sitio-pendiente.invalid; path /es/p/<slug>",
+      "owner total + USD": "1000+2000 MXN → total 3000 prefilled → owner types 2000+run → add USD concepto 50 → total kept → D1 total {monto: owner*100, MXN}, conceptos[2] {Guía, 5000, USD} → public '$ <owner> MXN' and '$ 50 USD'",
+      "validation": "empty grupo, salida < llegada → POST 400 → #p-grupo-error required, #p-salida-error after_llegada, aria-invalid, no [data-propuesta-url]",
+      "row-action error": "create (setup), list loaded, DELETE row in local D1 (setup), Duplicar → 404 → row role=alert 'No se pudo completar la acción. Inténtalo de nuevo.', still on list",
+      "Volver a propuestas": "nueva → list; Editar → editar → Volver → list with h1 Propuestas"
+    },
+    "correction_note": "Corrected (test-author-error, red run): the owner-total flow left válida hasta, incluye, no incluye and día 1 empty; the server rejected them (required, shown inline). The test now fills them; the row-action setup POST sends the same required fields."
+  },
+  "editability_r1": {
+    "written": "before the red run (editability convergence gate, round 1)",
+    "tests": {
+      "invalid total": "valid proposal with mixed MXN 1000 + USD 50 conceptos; owner types total '1,000' MXN; Guardar → POST /panel/propuestas/crear 400 fields {'total.monto':'invalid'} → #p-total-error 'Revisa este dato.', #p-total aria-invalid=true, no [data-propuesta-url]; then total '1000' → Guardar → URL shown, D1 total {100000, MXN}",
+      "itinerario too_long": "valid proposal with 61 filled days (Agregar día x60) → POST 400 fields {itinerario:'too_long'} (no field for it) → [data-form-error] 'No se pudo guardar la propuesta. Revisa los datos e inténtalo de nuevo.' visible, no [data-propuesta-url]",
+      "personas range": "valid proposal, personas 25 → 400 fields {personas:'out_of_range'} → #p-personas-error 'Fuera del rango permitido.'; personas '1.5' → #p-personas-error 'Revisa este dato.'; personas input has max=24 (OQ-11: solicitudes accept huéspedes 1–24, so a confirmed proposal records the same group size)"
+    },
+    "expected_red": "before the fix: invalid total and itinerario too_long show no alert at all (0 [data-form-error], no #p-total-error); personas 25 is accepted (URL shown); personas '1.5' shows 'Este dato es necesario.'"
+  },
+  "ix_round2": {
+    "written": "written before the tests (interaction convergence gate, round 2)",
+    "tests": {
+      "saved-URL block (PropuestaForm [data-propuesta-url])": "after Guardar on /panel/propuestas/nueva: click [data-propuesta-url] button 'Copiar' → same block shows 'Copiado'; navigator.clipboard.readText() === the block link href; click the block link (target=_blank) → popup; the popup's URL === href (origin NEXT_PUBLIC_SITE_URL or https://sitio-pendiente.invalid, path /es/p/<slug>); requests to that non-local origin are proxied (route.fetch) to the real local Worker, so the popup renders the real proposal (h1 == grupo)",
+      "list-row URL link (/panel/propuestas)": "click the row link /es/p/<slug> → popup; popup URL === the row href; popup (proxied to the real Worker) h1 == grupo"
+    },
+    "expected_red": "none: both controls are wired; the gap was visibility/getAttribute-only assertions (proxy-substituted by the list-row CopyButton)"
+  },
+  "ix_round3": {
+    "written": "written before the tests (interaction convergence gate, round 3)",
+    "tests": {
+      "moneda del total (panel-propuesta-form__form-conceptos__moneda-del-total__1)": "fillMinimal (concepto 1 1000 MXN) on /panel/propuestas/nueva; Agregar concepto; concepto 2 'Guía' 50 USD → total empty (mixed); fill total '120'; selectOption 'moneda del total' 'USD' → toHaveValue USD; Guardar → POST /panel/propuestas/crear 200, body total {monto:'120', moneda:'USD'}; D1 propuestas.total {monto:12000, moneda:'USD'}; /es/p/<slug> last .price shows '$ 120 USD'. Then /panel/propuestas/<id>/editar: 'moneda del total' loads USD; selectOption 'MXN'; Guardar → POST /panel/propuestas/<id> 200; D1 total {monto:12000, moneda:'MXN'}; public page shows '$ 120 MXN'",
+      "idioma select (panel-propuesta-form__form__idioma__1)": "fillMinimal (llegada 2027-05-01, salida 2027-05-04) on /panel/propuestas/nueva; selectOption 'idioma' 'en' (not the default es); Guardar → POST body idioma 'en'; D1 propuestas.idioma 'en'; /es/p/<slug> [data-meta=fechas] '1 — May 4, 2027' (English). Then /panel/propuestas/<id>/editar: idioma loads 'en'; selectOption 'fr'; Guardar → POST /panel/propuestas/<id> body idioma 'fr'; D1 idioma 'fr'; public fechas '1 — 4 mai 2027'"
+    },
+    "expected_red": "mutation build: (a) the total-moneda onChange keeps the old moneda → toHaveValue('USD') fails; (b) the submit body sends idioma 'es' regardless of the select → POST body / D1 idioma assertion fails",
+    "expected_red_against_shipped_source": "none expected against the shipped source (the wiring exists; the break was the missing test). Red is shown with a deliberate mutation build that breaks only the wiring under test, then the source is restored byte-for-byte and rebuilt."
+  }
+}

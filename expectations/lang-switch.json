@@ -1,0 +1,60 @@
+{
+  "test_id": "lang-switch",
+  "spec": "tests/e2e/lang-switch.spec.ts",
+  "requirement": "R02-2, OQ-29",
+  "steps": [
+    {
+      "action": "/es/experiencias/agua click header 'en'",
+      "expected_url": "/en/experiencias/agua",
+      "expected_dom": "html lang en; header 'en' button .on aria-pressed true; h1 'Water'"
+    },
+    {
+      "action": "/es/ click footer 'français'",
+      "expected_url": "/fr/",
+      "expected_dom": "html lang fr"
+    },
+    {
+      "action": "390px /es/reservar open menu, click 'de'",
+      "expected_url": "/de/reservar"
+    },
+    {
+      "action": "/es/gracias?id=abc123 click header 'en'",
+      "expected_url": "/en/gracias?id=abc123",
+      "expected_dom": "'request received'"
+    },
+    {
+      "action": "/es/p/<slug> click footer 'english'",
+      "expected_url": "/en/p/<slug>",
+      "expected_dom": "footer 'privacy notice'"
+    },
+    {
+      "action": "count .lang groups",
+      "expected_dom": "home/agua/tierra/reservar 3; gracias 2; propuesta 2"
+    },
+    {
+      "action": "/en/experiencias/tierra click 'Book', logo, 'The house'",
+      "expected_url": "/en/reservar, /en, /en#casa"
+    },
+    {
+      "action": "goto /pt/reservar; goto /{es,en,fr,de}/experiencias/agua",
+      "expected_response": {
+        "/pt/reservar": 404,
+        "others": 200
+      },
+      "expected_dom": "<html lang> == route language"
+    }
+  ],
+  "expected_before": "fails: buttons only toggle pressed state, URL unchanged",
+  "side_effects": "none",
+  "correction_note": "Corrected (test-author-error): the /en/ logo click moved from reservar to tierra; on reservar at 1440 px the approved static header collapses the logo to 0x0 (AP-1).",
+  "ix_round1": {
+    "written": "written before the tests (interaction convergence gate, round 1)",
+    "tests": {
+      "header es/fr/de": "from /en/experiencias/tierra header 'es' → /es/experiencias/tierra lang es; header 'fr' → /fr/experiencias/tierra; header 'de' → /de/experiencias/tierra",
+      "menu es/en/fr": "390 px from /de/reservar open menu: 'es' → /es/reservar; from /de/reservar 'en' → /en/reservar; 'fr' → /fr/reservar; html lang follows",
+      "footer español/deutsch": "from /en/ footer 'español' → /es/ lang es; footer 'deutsch' → /de/ lang de",
+      "reservar?propuesta keeps the slug (see propuesta-confirm.json ix_round1)": "covered in propuesta-confirm.spec.ts"
+    },
+    "expected_red": "none for the per-button coverage"
+  }
+}

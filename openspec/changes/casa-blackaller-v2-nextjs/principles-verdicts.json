@@ -1,0 +1,24 @@
+{
+  "schema": "principles-verdicts/v1",
+  "subject": {"kind": "design", "ref": "openspec/changes/casa-blackaller-v2-nextjs/design.md"},
+  "verdicts": [
+    {"id": "P-R1", "verdict": "respected", "why": "Every module with an existing counterpart is extended first: the static pages/main.js become components (RD-3..RD-5), and tribumarina turnstile, Turnstile widget, resend, escapeHtml, handler pipeline, route wrapper, wrangler.jsonc, env typing, dev vars, playwright worker config, _headers and next.config are copy+edit (RD-6..RD-19).", "where": "design.md ## Reuse Decisions RD-3..RD-19"},
+    {"id": "P-R2", "verdict": "respected", "why": "Where no module can be extended, existing public interfaces are composed: zod, next/font, styles.css classes for the panel, Playwright toHaveScreenshot for parity, Playwright chromium for icons, wrangler getPlatformProxy for D1 tests.", "where": "design.md ## Reuse Decisions RD-28, RD-29, RD-31, RD-33, RD-35, RD-37"},
+    {"id": "P-R3", "verdict": "respected", "why": "styles.css, all images under their current names and open-next.config.ts are reused as-is.", "where": "design.md ## Reuse Decisions RD-1, RD-2, RD-16"},
+    {"id": "P-R4", "verdict": "respected", "why": "Every build-new item (email templates, security headers, i18n helpers, middleware, SEO builder, Drizzle layer, nanoid ids, Access guard, honeypot, package catalogue, static server, lighthouse runner) has a Reuse Decision row naming the compared source and why extend/compose/reuse fail; jose, pixelmatch/odiff, sharp, Resend SDK, http-server are rejected with reasons.", "where": "design.md ## Reuse Decisions RD-10, RD-20..RD-27, RD-30, RD-34, RD-36"},
+    {"id": "P-01", "verdict": "respected", "why": "Prices exist only on /[lang]/p/[slug] for active, non-expired proposals; expired/inactive proposals and every public page are scanned for amounts; the guest email carries no prices.", "where": "specs/propuestas-privadas (Unknown, expired or inactive proposals); specs/site-shell-parity (Visual rules of the brand are preserved); specs/inquiry-api (Owner and guest emails)"},
+    {"id": "P-02", "verdict": "respected", "why": "Reviews, contact, legal data, sending domain, FROM_EMAIL, Access team domain and null proposal fields stay [placeholder]; dictionaries must preserve placeholder tokens in all four languages.", "where": "specs/i18n-routing (Dictionaries...); specs/privacy-notice; design.md OQ-28, data model propuestas"},
+    {"id": "P-03", "verdict": "respected", "why": "No 'Prensa y premios' section is added; the public-page scan asserts no Press/Prensa/Presse heading.", "where": "specs/site-shell-parity (Visual rules of the brand are preserved)"},
+    {"id": "P-04", "verdict": "respected", "why": "The design keeps styles.css byte-identical, adds no UI kit or icon set; the panel composes the existing classes; Turnstile is invisible.", "where": "design.md RD-1, RD-31; specs/site-shell-parity (Visual rules of the brand are preserved)"},
+    {"id": "P-05", "verdict": "respected", "why": "useReveal only fades after hydration and is disabled under prefers-reduced-motion; package preselect performs a single smooth scroll, no scroll capture; reduced-motion test asserts zero animations/transitions.", "where": "specs/site-shell-parity (Reveal motion respects reduced motion and never hijacks scroll); specs/inquiry-forms (Package preselection)"},
+    {"id": "P-06", "verdict": "respected", "why": "Logo files are reused under their names and unchanged; icons are generated from the unchanged isotipo.png, which itself is not modified.", "where": "design.md RD-2, RD-35; specs/metadata-icons"},
+    {"id": "P-07", "verdict": "respected", "why": "Unit/handler tests use real local D1 via getPlatformProxy and real Turnstile siteverify with official test keys; e2e runs against opennextjs-cloudflare preview / wrangler dev with local D1; the only mock is the Resend mail recorder when RESEND_API_KEY is absent (correo_error=mock_testing_authorized), carrying the verbatim authorization quote in coverage-map.json.", "where": "design.md ### Test harness; coverage-map.json R05-1, R05-8, R08-1 mock_authorization"}
+  ],
+  "options": [
+    {"label": "A", "fits": true, "violates": [], "why": "Next.js App Router on OpenNext, styles.css reused, tribumarina modules extended, documented build-new for Drizzle/Access/i18n, real-backend tests with email-only mock."},
+    {"label": "B", "fits": false, "violates": ["P-R1", "P-R4"], "why": "Rewrite Turnstile, Resend, wrangler and test harness from scratch without Reuse Decisions, ignoring the tribumarina modules that fit."},
+    {"label": "C", "fits": false, "violates": ["P-07"], "why": "Mock D1 and Turnstile in tests for speed."}
+  ],
+  "chosen": "A",
+  "auto_mode": true
+}

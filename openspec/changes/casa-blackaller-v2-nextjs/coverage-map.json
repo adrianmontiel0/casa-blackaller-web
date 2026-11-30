@@ -1,0 +1,5225 @@
+[
+  {
+    "source_requirement_id": "R01-1",
+    "spec_requirement_id": "site-shell-parity/Visual parity with the static site",
+    "scenarios": [
+      "Pixel diff per page and viewport within 2 %",
+      "Baselines come from the static site"
+    ],
+    "acceptance_criteria": [
+      "maxDiffPixelRatio <= 0.02 per page per viewport",
+      "6 pages x 3 viewports (1440x900, 834x1194, 390x844) = 18 comparisons",
+      "fonts loaded, animations disabled, clock pinned, [data-today] masked",
+      "baselines from commit 6ae98cd in tests/visual/baseline/"
+    ],
+    "layer": "frontend",
+    "playwright_flow": {
+      "route": "/es/, /es/experiencias/agua, /es/experiencias/tierra, /es/reservar, /es/gracias?id=unknown-id-for-parity00, /es/p/<parity fixture slug>",
+      "login_state": "anonymous",
+      "selectors": [
+        "page (fullPage)",
+        "[data-today] (mask)"
+      ],
+      "input_data": {
+        "viewports": [
+          "1440x900",
+          "834x1194",
+          "390x844"
+        ],
+        "clock": "2026-11-27T12:00:00-07:00"
+      },
+      "expected_assertions": [
+        "expect(page).toHaveScreenshot('<page>-<w>x<h>.png', {fullPage:true, maxDiffPixelRatio:0.02, animations:'disabled'}) passes for all 18 shots"
+      ]
+    },
+    "dev_api_criteria": null,
+    "front_to_back": false,
+    "intuition_triples": [],
+    "task_group": 1,
+    "task_ids": [
+      "1.1",
+      "1.2",
+      "1.3",
+      "1.4",
+      "1.5",
+      "1.6"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/1.1.json",
+      ".architect-team/reviews/1.2.json",
+      ".architect-team/reviews/1.3.json",
+      ".architect-team/reviews/1.4.json",
+      ".architect-team/reviews/1.5.json",
+      ".architect-team/reviews/1.6.json"
+    ]
+  },
+  {
+    "source_requirement_id": "R01-2",
+    "spec_requirement_id": "site-shell-parity/Reviews carousel",
+    "scenarios": [
+      "Next three times then dot 10"
+    ],
+    "acceptance_criteria": [
+      "after 3 clicks on 'Reseña siguiente' counter text == 'reseña 04 de 10' and dot 4 has aria-current",
+      "after click on dot 10 counter == 'reseña 10 de 10'"
+    ],
+    "layer": "frontend",
+    "playwright_flow": {
+      "route": "/es/",
+      "login_state": "anonymous",
+      "selectors": [
+        "getByRole('button',{name:'Reseña siguiente'})",
+        "getByRole('button',{name:'Reseña 10'})",
+        "#huespedes [data-carousel] counter"
+      ],
+      "input_data": {
+        "clicks": {
+          "Reseña siguiente": 3,
+          "Reseña 10": 1
+        }
+      },
+      "expected_assertions": [
+        "counter has text 'reseña 04 de 10'",
+        "dot 'Reseña 4' has class on / aria-current",
+        "counter has text 'reseña 10 de 10'"
+      ]
+    },
+    "dev_api_criteria": null,
+    "front_to_back": false,
+    "intuition_triples": [
+      "home__reviews-carousel__resena-siguiente__1",
+      "home__reviews-carousel__resena-10__1",
+      "home__reviews-carousel__resena-4__1"
+    ],
+    "task_group": 1,
+    "task_ids": [
+      "1.1",
+      "1.2",
+      "1.3",
+      "1.4",
+      "1.5",
+      "1.6"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/1.1.json",
+      ".architect-team/reviews/1.2.json",
+      ".architect-team/reviews/1.3.json",
+      ".architect-team/reviews/1.4.json",
+      ".architect-team/reviews/1.5.json",
+      ".architect-team/reviews/1.6.json"
+    ]
+  },
+  {
+    "source_requirement_id": "R01-3",
+    "spec_requirement_id": "site-shell-parity/Floor plan spots",
+    "scenarios": [
+      "Spot 06 shows Fosa de buceo"
+    ],
+    "acceptance_criteria": [
+      "panel 'Fosa de buceo' visible",
+      "spot 06 aria-pressed == 'true'"
+    ],
+    "layer": "frontend",
+    "playwright_flow": {
+      "route": "/es/",
+      "login_state": "anonymous",
+      "selectors": [
+        "getByRole('button',{name:'06 · Fosa de buceo'})",
+        "[data-spot-panel] heading 'Fosa de buceo'"
+      ],
+      "input_data": {},
+      "expected_assertions": [
+        "panel 'Fosa de buceo' toBeVisible",
+        "spot 06 toHaveAttribute('aria-pressed','true')",
+        "other 5 panels hidden"
+      ]
+    },
+    "dev_api_criteria": null,
+    "front_to_back": false,
+    "intuition_triples": [
+      "home__floor-plan__06-fosa-de-buceo__1"
+    ],
+    "task_group": 1,
+    "task_ids": [
+      "1.1",
+      "1.2",
+      "1.3",
+      "1.4",
+      "1.5",
+      "1.6"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/1.1.json",
+      ".architect-team/reviews/1.2.json",
+      ".architect-team/reviews/1.3.json",
+      ".architect-team/reviews/1.4.json",
+      ".architect-team/reviews/1.5.json",
+      ".architect-team/reviews/1.6.json"
+    ]
+  },
+  {
+    "source_requirement_id": "R01-4",
+    "spec_requirement_id": "site-shell-parity/Rooms tabs with per-room photo carousels",
+    "scenarios": [
+      "Guest house tab and next photo"
+    ],
+    "acceptance_criteria": [
+      "Casa de huéspedes panel visible, other 3 hidden",
+      "'Foto siguiente' moves slide 1 -> 2"
+    ],
+    "layer": "frontend",
+    "playwright_flow": {
+      "route": "/es/",
+      "login_state": "anonymous",
+      "selectors": [
+        "getByRole('tab',{name:'Casa de huéspedes'})",
+        "room panel 4 getByRole('button',{name:'Foto siguiente'})"
+      ],
+      "input_data": {},
+      "expected_assertions": [
+        "panel 4 toBeVisible",
+        "slide 2 of panel 4 visible and slide 1 hidden",
+        "dot 2 active"
+      ]
+    },
+    "dev_api_criteria": null,
+    "front_to_back": false,
+    "intuition_triples": [
+      "home__rooms-tabs__casa-de-huespedes__1",
+      "home__rooms-panel-4-carousel__foto-siguiente__1"
+    ],
+    "task_group": 1,
+    "task_ids": [
+      "1.1",
+      "1.2",
+      "1.3",
+      "1.4",
+      "1.5",
+      "1.6"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/1.1.json",
+      ".architect-team/reviews/1.2.json",
+      ".architect-team/reviews/1.3.json",
+      ".architect-team/reviews/1.4.json",
+      ".architect-team/reviews/1.5.json",
+      ".architect-team/reviews/1.6.json"
+    ]
+  },
+  {
+    "source_requirement_id": "R01-5",
+    "spec_requirement_id": "site-shell-parity/Time-of-day gallery recolours the section",
+    "scenarios": [
+      "Noche then Amanecer"
+    ],
+    "acceptance_criteria": [
+      "after Noche: #galeria style --c == '#3A2F33' and computed color rgb(246, 241, 235)",
+      "3 night photos visible",
+      "after Amanecer: --c == '#F6F1EB'"
+    ],
+    "layer": "frontend",
+    "playwright_flow": {
+      "route": "/es/",
+      "login_state": "anonymous",
+      "selectors": [
+        "getByRole('tab',{name:'Noche'})",
+        "getByRole('tab',{name:'Amanecer'})",
+        "#galeria"
+      ],
+      "input_data": {},
+      "expected_assertions": [
+        "#galeria getPropertyValue('--c') == '#3A2F33'",
+        "#galeria toHaveCSS('color','rgb(246, 241, 235)')",
+        "night panel has 3 visible figures",
+        "after Amanecer --c == '#F6F1EB'"
+      ]
+    },
+    "dev_api_criteria": null,
+    "front_to_back": false,
+    "intuition_triples": [
+      "home__time-of-day-tabs__noche__1",
+      "home__time-of-day-tabs__amanecer__1"
+    ],
+    "task_group": 1,
+    "task_ids": [
+      "1.1",
+      "1.2",
+      "1.3",
+      "1.4",
+      "1.5",
+      "1.6"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/1.1.json",
+      ".architect-team/reviews/1.2.json",
+      ".architect-team/reviews/1.3.json",
+      ".architect-team/reviews/1.4.json",
+      ".architect-team/reviews/1.5.json",
+      ".architect-team/reviews/1.6.json"
+    ]
+  },
+  {
+    "source_requirement_id": "R01-6",
+    "spec_requirement_id": "site-shell-parity/Mobile menu",
+    "scenarios": [
+      "Open and close at 390 px"
+    ],
+    "acceptance_criteria": [
+      "menu visible after 'Menú'",
+      "menu hidden after 'Cerrar'"
+    ],
+    "layer": "frontend",
+    "playwright_flow": {
+      "route": "/es/ (viewport 390x844)",
+      "login_state": "anonymous",
+      "selectors": [
+        "getByRole('button',{name:'Menú'})",
+        "getByRole('button',{name:'Cerrar'})",
+        "[data-menu]"
+      ],
+      "input_data": {},
+      "expected_assertions": [
+        "[data-menu] toBeVisible",
+        "[data-menu] toBeHidden"
+      ]
+    },
+    "dev_api_criteria": null,
+    "front_to_back": false,
+    "intuition_triples": [
+      "chrome__header__menu__1",
+      "chrome__menu__cerrar__1"
+    ],
+    "task_group": 1,
+    "task_ids": [
+      "1.1",
+      "1.2",
+      "1.3",
+      "1.4",
+      "1.5",
+      "1.6"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/1.1.json",
+      ".architect-team/reviews/1.2.json",
+      ".architect-team/reviews/1.3.json",
+      ".architect-team/reviews/1.4.json",
+      ".architect-team/reviews/1.5.json",
+      ".architect-team/reviews/1.6.json"
+    ]
+  },
+  {
+    "source_requirement_id": "R01-7",
+    "spec_requirement_id": "site-shell-parity/Guest stepper",
+    "scenarios": [
+      "Plus twice, minus floors at 1"
+    ],
+    "acceptance_criteria": [
+      "'+' twice from 2 -> 4",
+      "'−' never below 1"
+    ],
+    "layer": "frontend",
+    "playwright_flow": {
+      "route": "/es/reservar",
+      "login_state": "anonymous",
+      "selectors": [
+        "getByRole('button',{name:'Un huésped más'})",
+        "getByRole('button',{name:'Un huésped menos'})",
+        "form output.disp",
+        "input[name=huespedes]"
+      ],
+      "input_data": {},
+      "expected_assertions": [
+        "output text '4' after 2 clicks on +",
+        "after 5 clicks on − output text '1' and hidden input value '1'"
+      ]
+    },
+    "dev_api_criteria": null,
+    "front_to_back": false,
+    "intuition_triples": [
+      "reservar__form-reservar-stepper__un-huesped-mas__1",
+      "reservar__form-reservar-stepper__un-huesped-menos__1"
+    ],
+    "task_group": 1,
+    "task_ids": [
+      "1.1",
+      "1.2",
+      "1.3",
+      "1.4",
+      "1.5",
+      "1.6"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/1.1.json",
+      ".architect-team/reviews/1.2.json",
+      ".architect-team/reviews/1.3.json",
+      ".architect-team/reviews/1.4.json",
+      ".architect-team/reviews/1.5.json",
+      ".architect-team/reviews/1.6.json"
+    ]
+  },
+  {
+    "source_requirement_id": "R01-8",
+    "spec_requirement_id": "site-shell-parity/Reveal motion respects reduced motion and never hijacks scroll",
+    "scenarios": [
+      "Reduced motion has no animations or transitions"
+    ],
+    "acceptance_criteria": [
+      "document.getAnimations().length == 0",
+      "every element computed transition-duration == '0s'",
+      "no .reveal without .in"
+    ],
+    "layer": "frontend",
+    "playwright_flow": {
+      "route": "/es/ (emulateMedia reducedMotion:'reduce')",
+      "login_state": "anonymous",
+      "selectors": [
+        "getByRole('tab',{name:'Noche'})",
+        "getByRole('button',{name:'Reseña 3'})"
+      ],
+      "input_data": {},
+      "expected_assertions": [
+        "page.evaluate(() => document.getAnimations().length) == 0",
+        "all elements transitionDuration '0s'",
+        "document.querySelectorAll('.reveal:not(.in)').length == 0"
+      ]
+    },
+    "dev_api_criteria": null,
+    "front_to_back": false,
+    "intuition_triples": [
+      "home__time-of-day-tabs__noche__1",
+      "home__reviews-carousel__resena-3__1"
+    ],
+    "task_group": 1,
+    "task_ids": [
+      "1.1",
+      "1.2",
+      "1.3",
+      "1.4",
+      "1.5",
+      "1.6"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/1.1.json",
+      ".architect-team/reviews/1.2.json",
+      ".architect-team/reviews/1.3.json",
+      ".architect-team/reviews/1.4.json",
+      ".architect-team/reviews/1.5.json",
+      ".architect-team/reviews/1.6.json"
+    ]
+  },
+  {
+    "source_requirement_id": "R01-9",
+    "spec_requirement_id": "site-shell-parity/Mobile performance budget on the home page",
+    "scenarios": [
+      "Lighthouse mobile on inicio"
+    ],
+    "acceptance_criteria": [
+      "Lighthouse mobile Performance >= 85",
+      "Accessibility >= 95",
+      "CLS < 0.1",
+      "median of 5 runs on local preview (127.0.0.1, RD-39; RD-52 raised it from 3)"
+    ],
+    "layer": "frontend",
+    "playwright_flow": {
+      "route": "/es/",
+      "login_state": "anonymous",
+      "selectors": [
+        "chromium launched by Playwright with --remote-debugging-port; lighthouse(url,{port, formFactor:'mobile'})"
+      ],
+      "input_data": {},
+      "expected_assertions": [
+        "lhr.categories.performance.score*100 >= 85",
+        "lhr.categories.accessibility.score*100 >= 95",
+        "lhr.audits['cumulative-layout-shift'].numericValue < 0.1"
+      ]
+    },
+    "dev_api_criteria": null,
+    "front_to_back": false,
+    "intuition_triples": [],
+    "task_group": 1,
+    "task_ids": [
+      "1.1",
+      "1.2",
+      "1.3",
+      "1.4",
+      "1.5",
+      "1.6"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/1.1.json",
+      ".architect-team/reviews/1.2.json",
+      ".architect-team/reviews/1.3.json",
+      ".architect-team/reviews/1.4.json",
+      ".architect-team/reviews/1.5.json",
+      ".architect-team/reviews/1.6.json"
+    ]
+  },
+  {
+    "source_requirement_id": "R02-1",
+    "spec_requirement_id": "i18n-routing/Root language negotiation",
+    "scenarios": [
+      "Accept-Language de-DE",
+      "No Accept-Language header"
+    ],
+    "acceptance_criteria": [
+      "GET / with Accept-Language: de-DE -> redirect Location /de/",
+      "GET / without header -> redirect Location /es/"
+    ],
+    "layer": "frontend",
+    "playwright_flow": {
+      "route": "/",
+      "login_state": "anonymous",
+      "selectors": [
+        "request.get('/', {maxRedirects:0, headers})"
+      ],
+      "input_data": {
+        "headers": [
+          {
+            "Accept-Language": "de-DE"
+          },
+          {}
+        ]
+      },
+      "expected_assertions": [
+        "status 307 and headers.location == '/de/' for de-DE",
+        "status 307 and headers.location == '/es/' without header"
+      ]
+    },
+    "dev_api_criteria": null,
+    "front_to_back": false,
+    "intuition_triples": [],
+    "task_group": 2,
+    "task_ids": [
+      "2.1",
+      "2.2",
+      "2.3",
+      "2.4",
+      "2.5"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/2.1.json",
+      ".architect-team/reviews/2.2.json",
+      ".architect-team/reviews/2.3.json",
+      ".architect-team/reviews/2.4.json",
+      ".architect-team/reviews/2.5.json"
+    ]
+  },
+  {
+    "source_requirement_id": "R02-2",
+    "spec_requirement_id": "i18n-routing/Language switcher keeps the page",
+    "scenarios": [
+      "Switch agua to English"
+    ],
+    "acceptance_criteria": [
+      "URL == /en/experiencias/agua",
+      "<html lang='en'>"
+    ],
+    "layer": "frontend",
+    "playwright_flow": {
+      "route": "/es/experiencias/agua",
+      "login_state": "anonymous",
+      "selectors": [
+        "header .lang getByRole('button'|'link',{name:'en'})"
+      ],
+      "input_data": {},
+      "expected_assertions": [
+        "expect(page).toHaveURL(/\\/en\\/experiencias\\/agua$/)",
+        "locator('html') toHaveAttribute('lang','en')"
+      ]
+    },
+    "dev_api_criteria": null,
+    "front_to_back": false,
+    "intuition_triples": [
+      "chrome__lang-header__en__1"
+    ],
+    "task_group": 2,
+    "task_ids": [
+      "2.1",
+      "2.2",
+      "2.3",
+      "2.4",
+      "2.5"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/2.1.json",
+      ".architect-team/reviews/2.2.json",
+      ".architect-team/reviews/2.3.json",
+      ".architect-team/reviews/2.4.json",
+      ".architect-team/reviews/2.5.json"
+    ]
+  },
+  {
+    "source_requirement_id": "R02-3",
+    "spec_requirement_id": "i18n-routing/Canonical and hreflang alternates",
+    "scenarios": [
+      "Five absolute hreflang links"
+    ],
+    "acceptance_criteria": [
+      "exactly 5 link[rel=alternate][hreflang] per public page",
+      "values es,en,fr,de,x-default",
+      "absolute https URLs",
+      "x-default == es URL"
+    ],
+    "layer": "frontend",
+    "playwright_flow": {
+      "route": "/{es,en,fr,de}/, /{lang}/experiencias/agua, /{lang}/experiencias/tierra, /{lang}/reservar, /{lang}/aviso-de-privacidad",
+      "login_state": "anonymous",
+      "selectors": [
+        "head link[rel=alternate][hreflang]"
+      ],
+      "input_data": {},
+      "expected_assertions": [
+        "count == 5",
+        "hrefs start with 'https://'",
+        "x-default href == es href"
+      ]
+    },
+    "dev_api_criteria": null,
+    "front_to_back": false,
+    "intuition_triples": [],
+    "task_group": 2,
+    "task_ids": [
+      "2.1",
+      "2.2",
+      "2.3",
+      "2.4",
+      "2.5"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/2.1.json",
+      ".architect-team/reviews/2.2.json",
+      ".architect-team/reviews/2.3.json",
+      ".architect-team/reviews/2.4.json",
+      ".architect-team/reviews/2.5.json"
+    ]
+  },
+  {
+    "source_requirement_id": "R02-4",
+    "spec_requirement_id": "i18n-routing/Dictionaries with identical keys and no hard-coded text",
+    "scenarios": [
+      "Key parity and placeholder preservation",
+      "No page renders text outside the dictionaries"
+    ],
+    "acceptance_criteria": [
+      "tests/unit/i18n-keys.test.ts: identical flattened key sets across es/en/fr/de",
+      "_review true in en/fr/de",
+      "every [placeholder] token preserved",
+      "npm run lint: 0 react/jsx-no-literals violations",
+      "rendered en pages contain no es-only dictionary value"
+    ],
+    "layer": "frontend",
+    "playwright_flow": {
+      "route": "/en/, /en/experiencias/agua, /en/experiencias/tierra, /en/reservar, /en/aviso-de-privacidad, /en/gracias?id=x",
+      "login_state": "anonymous",
+      "selectors": [
+        "body innerText"
+      ],
+      "input_data": {},
+      "expected_assertions": [
+        "for each es value != en value with length > 3: body text does not contain it"
+      ]
+    },
+    "dev_api_criteria": null,
+    "front_to_back": false,
+    "intuition_triples": [],
+    "task_group": 2,
+    "task_ids": [
+      "2.1",
+      "2.2",
+      "2.3",
+      "2.4",
+      "2.5"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/2.1.json",
+      ".architect-team/reviews/2.2.json",
+      ".architect-team/reviews/2.3.json",
+      ".architect-team/reviews/2.4.json",
+      ".architect-team/reviews/2.5.json"
+    ]
+  },
+  {
+    "source_requirement_id": "R02-5",
+    "spec_requirement_id": "i18n-routing/Sitemap and robots exclude private pages",
+    "scenarios": [
+      "Sitemap content",
+      "Private pages are noindex"
+    ],
+    "acceptance_criteria": [
+      "sitemap lists 20 public URLs (5 pages x 4 languages)",
+      "no URL contains gracias, /p/ or panel"
+    ],
+    "layer": "frontend",
+    "playwright_flow": {
+      "route": "/sitemap.xml",
+      "login_state": "anonymous",
+      "selectors": [
+        "request.get('/sitemap.xml')",
+        "<loc> elements"
+      ],
+      "input_data": {},
+      "expected_assertions": [
+        "20 <loc> entries",
+        "none match /gracias|\\/p\\/|panel/"
+      ]
+    },
+    "dev_api_criteria": null,
+    "front_to_back": false,
+    "intuition_triples": [],
+    "task_group": 2,
+    "task_ids": [
+      "2.1",
+      "2.2",
+      "2.3",
+      "2.4",
+      "2.5"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/2.1.json",
+      ".architect-team/reviews/2.2.json",
+      ".architect-team/reviews/2.3.json",
+      ".architect-team/reviews/2.4.json",
+      ".architect-team/reviews/2.5.json"
+    ]
+  },
+  {
+    "source_requirement_id": "R03-1",
+    "spec_requirement_id": "privacy-notice/Privacy link in every footer and beside every form",
+    "scenarios": [
+      "Footer link from home"
+    ],
+    "acceptance_criteria": [
+      "click footer 'aviso de privacidad' -> response 200",
+      "title heading visible"
+    ],
+    "layer": "frontend",
+    "playwright_flow": {
+      "route": "/es/",
+      "login_state": "anonymous",
+      "selectors": [
+        "footer getByRole('link',{name:'aviso de privacidad'})",
+        "h1"
+      ],
+      "input_data": {},
+      "expected_assertions": [
+        "navigation response status 200",
+        "URL /es/aviso-de-privacidad",
+        "h1 toBeVisible"
+      ]
+    },
+    "dev_api_criteria": null,
+    "front_to_back": false,
+    "intuition_triples": [
+      "chrome__footer__aviso-de-privacidad__1"
+    ],
+    "task_group": 4,
+    "task_ids": [
+      "4.1",
+      "4.2",
+      "4.3",
+      "4.4",
+      "4.5"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/4.1.json",
+      ".architect-team/reviews/4.2.json",
+      ".architect-team/reviews/4.3.json",
+      ".architect-team/reviews/4.4.json",
+      ".architect-team/reviews/4.5.json"
+    ]
+  },
+  {
+    "source_requirement_id": "R03-2",
+    "spec_requirement_id": "privacy-notice/Privacy link in every footer and beside every form",
+    "scenarios": [
+      "Every form shows the link"
+    ],
+    "acceptance_criteria": [
+      "inicio, reservar, agua, tierra forms each contain link 'Al enviar aceptas el aviso de privacidad' -> /es/aviso-de-privacidad"
+    ],
+    "layer": "frontend",
+    "playwright_flow": {
+      "route": "/es/, /es/reservar, /es/experiencias/agua, /es/experiencias/tierra",
+      "login_state": "anonymous",
+      "selectors": [
+        "form getByRole('link',{name:/aviso de privacidad/})"
+      ],
+      "input_data": {},
+      "expected_assertions": [
+        "link toBeVisible inside each form",
+        "href == '/es/aviso-de-privacidad'"
+      ]
+    },
+    "dev_api_criteria": null,
+    "front_to_back": false,
+    "intuition_triples": [
+      "home__form-inicio__al-enviar-aceptas-el-aviso-de-privacidad__1",
+      "reservar__form-reservar__al-enviar-aceptas-el-aviso-de-privacidad__1",
+      "exp-agua__form-solicitar__al-enviar-aceptas-el-aviso-de-privacidad__1",
+      "exp-tierra__form-solicitar__al-enviar-aceptas-el-aviso-de-privacidad__1"
+    ],
+    "task_group": 4,
+    "task_ids": [
+      "4.1",
+      "4.2",
+      "4.3",
+      "4.4",
+      "4.5"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/4.1.json",
+      ".architect-team/reviews/4.2.json",
+      ".architect-team/reviews/4.3.json",
+      ".architect-team/reviews/4.4.json",
+      ".architect-team/reviews/4.5.json"
+    ]
+  },
+  {
+    "source_requirement_id": "R03-3",
+    "spec_requirement_id": "privacy-notice/Privacy notice page in four languages",
+    "scenarios": [
+      "Eight sections in every language"
+    ],
+    "acceptance_criteria": [
+      "8 section ids (responsable, datos, finalidades, arco, transferencias, cookies, cambios, contacto) in es, en, fr, de",
+      "non-empty text each"
+    ],
+    "layer": "frontend",
+    "playwright_flow": {
+      "route": "/{es,en,fr,de}/aviso-de-privacidad",
+      "login_state": "anonymous",
+      "selectors": [
+        "#responsable",
+        "#datos",
+        "#finalidades",
+        "#arco",
+        "#transferencias",
+        "#cookies",
+        "#cambios",
+        "#contacto"
+      ],
+      "input_data": {},
+      "expected_assertions": [
+        "each id present and visible in all 4 languages",
+        "each section text non-empty"
+      ]
+    },
+    "dev_api_criteria": null,
+    "front_to_back": false,
+    "intuition_triples": [],
+    "task_group": 4,
+    "task_ids": [
+      "4.1",
+      "4.2",
+      "4.3",
+      "4.4",
+      "4.5"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/4.1.json",
+      ".architect-team/reviews/4.2.json",
+      ".architect-team/reviews/4.3.json",
+      ".architect-team/reviews/4.4.json",
+      ".architect-team/reviews/4.5.json"
+    ]
+  },
+  {
+    "source_requirement_id": "R04-1",
+    "spec_requirement_id": "metadata-icons/Icons and manifest from isotipo.png via Next metadata file conventions",
+    "scenarios": [
+      "Icon endpoints respond"
+    ],
+    "acceptance_criteria": [
+      "/favicon.ico 200",
+      "/apple-icon.png 200 (180x180)",
+      "/manifest.webmanifest 200 with theme_color #E7D2C3"
+    ],
+    "layer": "frontend",
+    "playwright_flow": {
+      "route": "/favicon.ico, /apple-icon.png, /manifest.webmanifest",
+      "login_state": "anonymous",
+      "selectors": [
+        "request.get(...)"
+      ],
+      "input_data": {},
+      "expected_assertions": [
+        "each status 200",
+        "manifest.theme_color == '#E7D2C3'",
+        "manifest.icons include 192x192 and 512x512"
+      ]
+    },
+    "dev_api_criteria": null,
+    "front_to_back": false,
+    "intuition_triples": [],
+    "task_group": 3,
+    "task_ids": [
+      "3.1",
+      "3.2",
+      "3.3",
+      "3.4",
+      "3.5"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/3.1.json",
+      ".architect-team/reviews/3.2.json",
+      ".architect-team/reviews/3.3.json",
+      ".architect-team/reviews/3.4.json",
+      ".architect-team/reviews/3.5.json"
+    ]
+  },
+  {
+    "source_requirement_id": "R04-2",
+    "spec_requirement_id": "metadata-icons/Absolute Open Graph metadata per page",
+    "scenarios": [
+      "OG tags on every public page"
+    ],
+    "acceptance_criteria": [
+      "og:title, og:description, og:image present on every public page in 4 languages",
+      "og:image absolute (starts with configured https origin)",
+      "inicio terraza, agua tortuga, tierra sierra"
+    ],
+    "layer": "frontend",
+    "playwright_flow": {
+      "route": "/{lang}/, /{lang}/experiencias/agua, /{lang}/experiencias/tierra, /{lang}/reservar, /{lang}/aviso-de-privacidad",
+      "login_state": "anonymous",
+      "selectors": [
+        "meta[property='og:title']",
+        "meta[property='og:description']",
+        "meta[property='og:image']"
+      ],
+      "input_data": {},
+      "expected_assertions": [
+        "content non-empty",
+        "og:image content matches ^https://",
+        "inicio og:image endsWith '/assets/img/terraza-atardecer.jpg'"
+      ]
+    },
+    "dev_api_criteria": null,
+    "front_to_back": false,
+    "intuition_triples": [],
+    "task_group": 3,
+    "task_ids": [
+      "3.1",
+      "3.2",
+      "3.3",
+      "3.4",
+      "3.5"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/3.1.json",
+      ".architect-team/reviews/3.2.json",
+      ".architect-team/reviews/3.3.json",
+      ".architect-team/reviews/3.4.json",
+      ".architect-team/reviews/3.5.json"
+    ]
+  },
+  {
+    "source_requirement_id": "R05-1",
+    "spec_requirement_id": "inquiry-api/Single inquiry endpoint with a fixed pipeline",
+    "scenarios": [
+      "Valid inquiry is stored and two emails are sent"
+    ],
+    "acceptance_criteria": [
+      "200 with {id}",
+      "one new D1 row with estado 'nueva'",
+      "2 Resend sends recorded (or, under mock, 2 recorded calls and correo_error='mock_testing_authorized')"
+    ],
+    "layer": "backend",
+    "playwright_flow": null,
+    "dev_api_criteria": {
+      "endpoint": "/api/solicitud",
+      "method": "POST",
+      "payload": {
+        "nombre": "Ana Prueba",
+        "correo": "delivered@resend.dev",
+        "llegada": "2027-03-10",
+        "salida": "2027-03-14",
+        "huespedes": 2,
+        "origen": "reservar",
+        "idioma": "es",
+        "turnstileToken": "<token from test site key 1x00000000000000000000AA>",
+        "sitio_web": ""
+      },
+      "expected_response": {
+        "status": 200,
+        "body": {
+          "id": "<21-char URL-safe>"
+        }
+      },
+      "expected_side_effect": "wrangler d1 execute DB --local --json --command \"SELECT estado,correo_error FROM solicitudes WHERE id='<id>'\" -> 1 row estado='nueva'; mail recorder (vitest handler test) or Resend shows exactly 2 sends: owner to OWNER_EMAIL and guest to delivered@resend.dev"
+    },
+    "front_to_back": false,
+    "intuition_triples": [],
+    "mock_authorization": "Si no hay API key en el entorno de pruebas, la integración de correo puede saltarse y registrarse como `mock_testing_authorized` **solo para el envío de correo**; todo lo demás corre contra el backend real.",
+    "task_group": 5,
+    "task_ids": [
+      "5.1",
+      "5.2",
+      "5.3",
+      "5.4",
+      "5.5",
+      "5.6"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/5.1.json",
+      ".architect-team/reviews/5.2.json",
+      ".architect-team/reviews/5.3.json",
+      ".architect-team/reviews/5.4.json",
+      ".architect-team/reviews/5.5.json",
+      ".architect-team/reviews/5.6.json"
+    ]
+  },
+  {
+    "source_requirement_id": "R05-2",
+    "spec_requirement_id": "inquiry-api/Zod validation of the inquiry payload",
+    "scenarios": [
+      "Departure before arrival"
+    ],
+    "acceptance_criteria": [
+      "400 with field error 'salida'",
+      "solicitudes row count unchanged"
+    ],
+    "layer": "backend",
+    "playwright_flow": null,
+    "dev_api_criteria": {
+      "endpoint": "/api/solicitud",
+      "method": "POST",
+      "payload": {
+        "nombre": "Ana Prueba",
+        "correo": "delivered@resend.dev",
+        "llegada": "2027-03-14",
+        "salida": "2027-03-10",
+        "huespedes": 2,
+        "origen": "reservar",
+        "idioma": "es",
+        "turnstileToken": "<token from test site key 1x00000000000000000000AA>",
+        "sitio_web": ""
+      },
+      "expected_response": {
+        "status": 400,
+        "body": {
+          "error": "validation",
+          "fields": {
+            "salida": "<code>"
+          }
+        }
+      },
+      "expected_side_effect": "wrangler d1 execute DB --local --json --command \"SELECT COUNT(*) FROM solicitudes\" unchanged; 0 mail calls"
+    },
+    "front_to_back": false,
+    "intuition_triples": [],
+    "task_group": 5,
+    "task_ids": [
+      "5.1",
+      "5.2",
+      "5.3",
+      "5.4",
+      "5.5",
+      "5.6"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/5.1.json",
+      ".architect-team/reviews/5.2.json",
+      ".architect-team/reviews/5.3.json",
+      ".architect-team/reviews/5.4.json",
+      ".architect-team/reviews/5.5.json",
+      ".architect-team/reviews/5.6.json"
+    ]
+  },
+  {
+    "source_requirement_id": "R05-3",
+    "spec_requirement_id": "inquiry-api/Turnstile verified server-side before any effect",
+    "scenarios": [
+      "Invalid Turnstile token"
+    ],
+    "acceptance_criteria": [
+      "403",
+      "solicitudes row count unchanged",
+      "no email call"
+    ],
+    "layer": "backend",
+    "playwright_flow": null,
+    "dev_api_criteria": {
+      "endpoint": "/api/solicitud",
+      "method": "POST",
+      "payload": {
+        "nombre": "Ana Prueba",
+        "correo": "delivered@resend.dev",
+        "llegada": "2027-03-10",
+        "salida": "2027-03-14",
+        "huespedes": 2,
+        "origen": "reservar",
+        "idioma": "es",
+        "turnstileToken": "",
+        "sitio_web": ""
+      },
+      "expected_response": {
+        "status": 403,
+        "body": {
+          "error": "turnstile"
+        }
+      },
+      "expected_side_effect": "wrangler d1 execute DB --local --json --command \"SELECT COUNT(*) FROM solicitudes\" unchanged; handler test with secret 2x0000000000000000000000000000000AA also 403 and 0 rows"
+    },
+    "front_to_back": false,
+    "intuition_triples": [],
+    "task_group": 5,
+    "task_ids": [
+      "5.1",
+      "5.2",
+      "5.3",
+      "5.4",
+      "5.5",
+      "5.6"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/5.1.json",
+      ".architect-team/reviews/5.2.json",
+      ".architect-team/reviews/5.3.json",
+      ".architect-team/reviews/5.4.json",
+      ".architect-team/reviews/5.5.json",
+      ".architect-team/reviews/5.6.json"
+    ]
+  },
+  {
+    "source_requirement_id": "R05-4",
+    "spec_requirement_id": "inquiry-api/Honeypot answers 200 without effects",
+    "scenarios": [
+      "Filled honeypot"
+    ],
+    "acceptance_criteria": [
+      "200 with id",
+      "no D1 row",
+      "no email sent or recorded"
+    ],
+    "layer": "backend",
+    "playwright_flow": null,
+    "dev_api_criteria": {
+      "endpoint": "/api/solicitud",
+      "method": "POST",
+      "payload": {
+        "nombre": "Ana Prueba",
+        "correo": "delivered@resend.dev",
+        "llegada": "2027-03-10",
+        "salida": "2027-03-14",
+        "huespedes": 2,
+        "origen": "reservar",
+        "idioma": "es",
+        "turnstileToken": "<token from test site key 1x00000000000000000000AA>",
+        "sitio_web": "http://spam.example"
+      },
+      "expected_response": {
+        "status": 200,
+        "body": {
+          "id": "<random 21-char>"
+        }
+      },
+      "expected_side_effect": "wrangler d1 execute DB --local --json --command \"SELECT COUNT(*) FROM solicitudes WHERE id='<id>'\" == 0 and total count unchanged; mail recorder 0 calls"
+    },
+    "front_to_back": false,
+    "intuition_triples": [],
+    "task_group": 5,
+    "task_ids": [
+      "5.1",
+      "5.2",
+      "5.3",
+      "5.4",
+      "5.5",
+      "5.6"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/5.1.json",
+      ".architect-team/reviews/5.2.json",
+      ".architect-team/reviews/5.3.json",
+      ".architect-team/reviews/5.4.json",
+      ".architect-team/reviews/5.5.json",
+      ".architect-team/reviews/5.6.json"
+    ]
+  },
+  {
+    "source_requirement_id": "R05-5",
+    "spec_requirement_id": "inquiry-forms/Success navigates to the gracias postcard read by id",
+    "scenarios": [
+      "Reservar to gracias, front to back"
+    ],
+    "acceptance_criteria": [
+      "URL /es/gracias?id=<id> with no other query keys",
+      "postcard shows nombre, fechas and '3 huéspedes'",
+      "D1 row exists with huespedes=3"
+    ],
+    "layer": "both",
+    "playwright_flow": {
+      "route": "/es/reservar",
+      "login_state": "anonymous",
+      "selectors": [
+        "#r-nom",
+        "#r-cor",
+        "#r-lle",
+        "#r-sal",
+        "getByRole('button',{name:'Un huésped más'})",
+        "getByRole('button',{name:'Enviar solicitud'})",
+        "article[aria-label='Postal de confirmación']"
+      ],
+      "input_data": {
+        "nombre": "Ana Prueba",
+        "correo": "delivered@resend.dev",
+        "llegada": "2027-03-10",
+        "salida": "2027-03-14",
+        "mas_clicks": 1
+      },
+      "expected_assertions": [
+        "toHaveURL(/\\/es\\/gracias\\?id=[A-Za-z0-9_-]{21}$/)",
+        "postcard contains 'Ana Prueba', '2027-03-10', '2027-03-14', '3 huéspedes'",
+        "wrangler d1 execute DB --local --json --command row with that id has huespedes=3, origen='reservar', estado='nueva'"
+      ]
+    },
+    "dev_api_criteria": {
+      "endpoint": "/api/solicitud",
+      "method": "POST",
+      "payload": {
+        "nombre": "Ana Prueba",
+        "correo": "delivered@resend.dev",
+        "llegada": "2027-03-10",
+        "salida": "2027-03-14",
+        "huespedes": 3,
+        "origen": "reservar",
+        "idioma": "es",
+        "turnstileToken": "<token from test site key 1x00000000000000000000AA>",
+        "sitio_web": ""
+      },
+      "expected_response": {
+        "status": 200,
+        "body": {
+          "id": "<id>"
+        }
+      },
+      "expected_side_effect": "row inserted in local D1 with huespedes=3; then GET /es/gracias?id=<id> renders it"
+    },
+    "front_to_back": true,
+    "intuition_triples": [
+      "reservar__form-reservar__nombre__1",
+      "reservar__form-reservar__correo__1",
+      "reservar__form-reservar__llegada__1",
+      "reservar__form-reservar__salida__1",
+      "reservar__form-reservar-stepper__un-huesped-mas__1",
+      "reservar__form-reservar__enviar-solicitud__1",
+      "reservar__form-reservar__turnstile-invisible__1"
+    ],
+    "task_group": 6,
+    "task_ids": [
+      "6.1",
+      "6.2",
+      "6.3",
+      "6.4",
+      "6.5",
+      "6.6"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/6.1.json",
+      ".architect-team/reviews/6.2.json",
+      ".architect-team/reviews/6.3.json",
+      ".architect-team/reviews/6.4.json",
+      ".architect-team/reviews/6.5.json",
+      ".architect-team/reviews/6.6.json"
+    ]
+  },
+  {
+    "source_requirement_id": "R05-6",
+    "spec_requirement_id": "inquiry-forms/Package preselection on experience pages",
+    "scenarios": [
+      "Pinturas rupestres on tierra"
+    ],
+    "acceptance_criteria": [
+      "paquete select shows 'Pinturas rupestres'",
+      "#solicitar form in viewport"
+    ],
+    "layer": "frontend",
+    "playwright_flow": {
+      "route": "/es/experiencias/tierra",
+      "login_state": "anonymous",
+      "selectors": [
+        "card 'Pinturas rupestres' getByRole('button',{name:'Solicitar información'})",
+        "#x-pkg",
+        "#solicitar"
+      ],
+      "input_data": {},
+      "expected_assertions": [
+        "#x-pkg toHaveValue('pinturas-rupestres') and selected option text 'Pinturas rupestres'",
+        "#solicitar toBeInViewport"
+      ]
+    },
+    "dev_api_criteria": null,
+    "front_to_back": false,
+    "intuition_triples": [
+      "exp-tierra__packages-2__solicitar-informacion__1",
+      "exp-tierra__form-solicitar__paquete__1"
+    ],
+    "task_group": 6,
+    "task_ids": [
+      "6.1",
+      "6.2",
+      "6.3",
+      "6.4",
+      "6.5",
+      "6.6"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/6.1.json",
+      ".architect-team/reviews/6.2.json",
+      ".architect-team/reviews/6.3.json",
+      ".architect-team/reviews/6.4.json",
+      ".architect-team/reviews/6.5.json",
+      ".architect-team/reviews/6.6.json"
+    ]
+  },
+  {
+    "source_requirement_id": "R05-7",
+    "spec_requirement_id": "inquiry-forms/Inline field errors keep the rest of the form",
+    "scenarios": [
+      "Submit without correo"
+    ],
+    "acceptance_criteria": [
+      "inline error on correo field",
+      "other fields keep their values",
+      "no row stored"
+    ],
+    "layer": "frontend",
+    "playwright_flow": {
+      "route": "/es/reservar",
+      "login_state": "anonymous",
+      "selectors": [
+        "#r-nom",
+        "#r-cor",
+        "#r-lle",
+        "#r-sal",
+        "#r-msg",
+        "getByRole('button',{name:'Enviar solicitud'})"
+      ],
+      "input_data": {
+        "nombre": "Ana Prueba",
+        "correo": "",
+        "llegada": "2027-03-10",
+        "salida": "2027-03-14",
+        "mensaje": "Viaje de prueba"
+      },
+      "expected_assertions": [
+        "inline error next to #r-cor visible (aria-invalid=true)",
+        "#r-nom value 'Ana Prueba', #r-lle '2027-03-10', #r-sal '2027-03-14', #r-msg kept",
+        "URL still /es/reservar"
+      ]
+    },
+    "dev_api_criteria": null,
+    "front_to_back": false,
+    "intuition_triples": [
+      "reservar__form-reservar__error-en-linea-campo__1",
+      "reservar__form-reservar__correo__1"
+    ],
+    "task_group": 6,
+    "task_ids": [
+      "6.1",
+      "6.2",
+      "6.3",
+      "6.4",
+      "6.5",
+      "6.6"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/6.1.json",
+      ".architect-team/reviews/6.2.json",
+      ".architect-team/reviews/6.3.json",
+      ".architect-team/reviews/6.4.json",
+      ".architect-team/reviews/6.5.json",
+      ".architect-team/reviews/6.6.json"
+    ]
+  },
+  {
+    "source_requirement_id": "R05-8",
+    "spec_requirement_id": "inquiry-api/Owner and guest emails through Resend over fetch",
+    "scenarios": [
+      "Guest email in English from /en/reservar"
+    ],
+    "acceptance_criteria": [
+      "guest email subject == en.json email.guest.subject",
+      "body contains en sentence for 'We confirm availability personally'",
+      "no Spanish sentence, no currency"
+    ],
+    "layer": "both",
+    "playwright_flow": {
+      "route": "/en/reservar",
+      "login_state": "anonymous",
+      "selectors": [
+        "#r-nom",
+        "#r-cor",
+        "#r-lle",
+        "#r-sal",
+        "getByRole('button',{name:'Send request'})"
+      ],
+      "input_data": {
+        "nombre": "Ann Test",
+        "correo": "delivered@resend.dev",
+        "llegada": "2027-03-10",
+        "salida": "2027-03-14"
+      },
+      "expected_assertions": [
+        "toHaveURL(/\\/en\\/gracias\\?id=/)",
+        "wrangler d1 execute DB --local --json --command row idioma='en'",
+        "correo_error == 'mock_testing_authorized' when RESEND_API_KEY absent, else null"
+      ]
+    },
+    "dev_api_criteria": {
+      "endpoint": "/api/solicitud",
+      "method": "POST",
+      "payload": {
+        "nombre": "Ana Prueba",
+        "correo": "delivered@resend.dev",
+        "llegada": "2027-03-10",
+        "salida": "2027-03-14",
+        "huespedes": 2,
+        "origen": "reservar",
+        "idioma": "en",
+        "turnstileToken": "<token from test site key 1x00000000000000000000AA>",
+        "sitio_web": ""
+      },
+      "expected_response": {
+        "status": 200,
+        "body": {
+          "id": "<id>"
+        }
+      },
+      "expected_side_effect": "vitest handler test (real local D1): recorded guest send subject == en.json email.guest.subject, html+text contain the en confirmation sentence and no es sentence"
+    },
+    "front_to_back": true,
+    "intuition_triples": [
+      "reservar__form-reservar__enviar-solicitud__1"
+    ],
+    "mock_authorization": "Si no hay API key en el entorno de pruebas, la integración de correo puede saltarse y registrarse como `mock_testing_authorized` **solo para el envío de correo**; todo lo demás corre contra el backend real.",
+    "task_group": 5,
+    "task_ids": [
+      "5.1",
+      "5.2",
+      "5.3",
+      "5.4",
+      "5.5",
+      "5.6"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/5.1.json",
+      ".architect-team/reviews/5.2.json",
+      ".architect-team/reviews/5.3.json",
+      ".architect-team/reviews/5.4.json",
+      ".architect-team/reviews/5.5.json",
+      ".architect-team/reviews/5.6.json"
+    ]
+  },
+  {
+    "source_requirement_id": "R06-1",
+    "spec_requirement_id": "panel-solicitudes/Cloudflare Access JWT verified on every panel request",
+    "scenarios": [
+      "No valid JWT in production (simulated)",
+      "Token checks in the guard unit test"
+    ],
+    "acceptance_criteria": [
+      "/panel and its endpoints without valid JWT in simulated production -> 401/403",
+      "bypass inert when SITE_ENV=production",
+      "estado unchanged"
+    ],
+    "layer": "backend",
+    "playwright_flow": null,
+    "dev_api_criteria": {
+      "endpoint": "http://localhost:8788/panel , /panel/solicitudes/<id> , /panel/solicitudes/<id>/estado",
+      "method": "GET/GET/POST",
+      "payload": {
+        "headers": "none or Cf-Access-Jwt-Assertion: not.a.jwt",
+        "form": {
+          "estado": "respondida"
+        }
+      },
+      "expected_response": {
+        "status": "401 (no header) / 403 (malformed or invalid)",
+        "body": "no panel data"
+      },
+      "expected_side_effect": "wrangler d1 execute DB --local --json --command estado of <id> unchanged; unit test: wrong aud/iss/exp/nbf/signature -> 403"
+    },
+    "front_to_back": false,
+    "intuition_triples": [],
+    "task_group": 7,
+    "task_ids": [
+      "7.1",
+      "7.2",
+      "7.3",
+      "7.4",
+      "7.5"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/7.1.json",
+      ".architect-team/reviews/7.2.json",
+      ".architect-team/reviews/7.3.json",
+      ".architect-team/reviews/7.4.json",
+      ".architect-team/reviews/7.5.json"
+    ]
+  },
+  {
+    "source_requirement_id": "R06-2",
+    "spec_requirement_id": "panel-solicitudes/Inquiry list with filters, fixed order and pagination",
+    "scenarios": [
+      "New public inquiry appears first, status change is filterable"
+    ],
+    "acceptance_criteria": [
+      "new public solicitud first in /panel with estado 'nueva'",
+      "after change to 'respondida' the filter shows it",
+      "D1 estado == 'respondida'"
+    ],
+    "layer": "both",
+    "playwright_flow": {
+      "route": "/es/reservar then /panel",
+      "login_state": "dev bypass (ACCESS_DEV_BYPASS=1, SITE_ENV=development)",
+      "selectors": [
+        "reservar form fields",
+        "/panel first row",
+        "detail select[name=estado]",
+        "getByRole('button',{name:'Guardar'})",
+        "filter select estado"
+      ],
+      "input_data": {
+        "nombre": "Panel Prueba <ts>",
+        "estado": "respondida"
+      },
+      "expected_assertions": [
+        "first row nombre == submitted name and estado 'nueva'",
+        "after Guardar and filter estado=respondida the row is listed",
+        "wrangler d1 execute DB --local --json --command estado='respondida'"
+      ]
+    },
+    "dev_api_criteria": {
+      "endpoint": "/panel/solicitudes/<id>/estado",
+      "method": "POST",
+      "payload": {
+        "estado": "respondida"
+      },
+      "expected_response": {
+        "status": 303,
+        "location": "/panel/solicitudes/<id>"
+      },
+      "expected_side_effect": "wrangler d1 execute DB --local --json --command \"SELECT estado FROM solicitudes WHERE id='<id>'\" == 'respondida'"
+    },
+    "front_to_back": true,
+    "intuition_triples": [
+      "panel-solicitudes__lista__fila-de-solicitud-abrir__1",
+      "panel-solicitud-detalle__detalle__cambiar-estado__1",
+      "panel-solicitudes__filtros__filtro-por-estado__1",
+      "panel-solicitudes__lista__orden-por-fecha__1"
+    ],
+    "task_group": 7,
+    "task_ids": [
+      "7.1",
+      "7.2",
+      "7.3",
+      "7.4",
+      "7.5"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/7.1.json",
+      ".architect-team/reviews/7.2.json",
+      ".architect-team/reviews/7.3.json",
+      ".architect-team/reviews/7.4.json",
+      ".architect-team/reviews/7.5.json"
+    ]
+  },
+  {
+    "source_requirement_id": "R06-3",
+    "spec_requirement_id": "panel-solicitudes/Inquiry list with filters, fixed order and pagination",
+    "scenarios": [
+      "Filter by origen"
+    ],
+    "acceptance_criteria": [
+      "origen filter 'experiencias-agua' lists only experiencias-agua rows",
+      "count matches D1"
+    ],
+    "layer": "both",
+    "playwright_flow": {
+      "route": "/panel",
+      "login_state": "dev bypass (ACCESS_DEV_BYPASS=1, SITE_ENV=development)",
+      "selectors": [
+        "filter select origen",
+        "table rows origen cell"
+      ],
+      "input_data": {
+        "seed": "3 solicitudes via POST /api/solicitud with origen experiencias-agua, reservar, inicio",
+        "origen": "experiencias-agua"
+      },
+      "expected_assertions": [
+        "every row origen == 'experiencias-agua'",
+        "row count == min(25, wrangler d1 execute DB --local --json --command COUNT WHERE origen='experiencias-agua')"
+      ]
+    },
+    "dev_api_criteria": {
+      "endpoint": "/api/solicitud",
+      "method": "POST",
+      "payload": {
+        "nombre": "Ana Prueba",
+        "correo": "delivered@resend.dev",
+        "llegada": "2027-03-10",
+        "salida": "2027-03-14",
+        "huespedes": 2,
+        "origen": "experiencias-agua",
+        "idioma": "es",
+        "turnstileToken": "<token from test site key 1x00000000000000000000AA>",
+        "sitio_web": "",
+        "paquete": "bautismo-de-buceo"
+      },
+      "expected_response": {
+        "status": 200,
+        "body": {
+          "id": "<id>"
+        }
+      },
+      "expected_side_effect": "rows exist in local D1 with distinct origen; GET /panel?origen=experiencias-agua lists only those"
+    },
+    "front_to_back": true,
+    "intuition_triples": [
+      "panel-solicitudes__filtros__filtro-por-origen__1"
+    ],
+    "task_group": 7,
+    "task_ids": [
+      "7.1",
+      "7.2",
+      "7.3",
+      "7.4",
+      "7.5"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/7.1.json",
+      ".architect-team/reviews/7.2.json",
+      ".architect-team/reviews/7.3.json",
+      ".architect-team/reviews/7.4.json",
+      ".architect-team/reviews/7.5.json"
+    ]
+  },
+  {
+    "source_requirement_id": "R07-1",
+    "spec_requirement_id": "propuestas-privadas/Panel management of proposals",
+    "scenarios": [
+      "Create a 4-day, 4-concept proposal and open it"
+    ],
+    "acceptance_criteria": [
+      "after Guardar the public URL is shown",
+      "public page shows 4 days, 4 conceptos and total"
+    ],
+    "layer": "both",
+    "playwright_flow": {
+      "route": "/panel/propuestas/nueva",
+      "login_state": "dev bypass (ACCESS_DEV_BYPASS=1, SITE_ENV=development)",
+      "selectors": [
+        "input[name=grupo]",
+        "select[name=idioma]",
+        "input[name=llegada]",
+        "input[name=salida]",
+        "input[name=personas]",
+        "getByRole('button',{name:'Agregar día'})",
+        "getByRole('button',{name:'Agregar concepto'})",
+        "getByRole('button',{name:'Guardar'})",
+        "public URL link"
+      ],
+      "input_data": {
+        "grupo": "Grupo Prueba",
+        "idioma": "es",
+        "llegada": "2027-05-01",
+        "salida": "2027-05-04",
+        "personas": 6,
+        "dias": 4,
+        "conceptos": [
+          1000,
+          2000,
+          3000,
+          4000
+        ],
+        "moneda": "MXN"
+      },
+      "expected_assertions": [
+        "public URL matches /\\/es\\/p\\/[A-Za-z0-9_-]{24}$/",
+        "on public page 4 .day rows, 4 .price concept rows, total '$ 10,000 MXN'"
+      ]
+    },
+    "dev_api_criteria": {
+      "endpoint": "/panel/propuestas/crear",
+      "method": "POST",
+      "payload": {
+        "grupo": "Grupo Prueba",
+        "idioma": "es",
+        "fechas": {
+          "llegada": "2027-05-01",
+          "salida": "2027-05-04"
+        },
+        "itinerario": "4 days",
+        "conceptos": "4 MXN rows"
+      },
+      "expected_response": {
+        "status": 200,
+        "note": "200 JSON {id, slug, url}; the URL is <NEXT_PUBLIC_SITE_URL>/<idioma>/p/<slug> (RD-48)"
+      },
+      "expected_side_effect": "wrangler d1 execute DB --local --json --command propuestas row with 24-char slug, 4 itinerario items, 4 conceptos, total.monto=1000000 centavos"
+    },
+    "front_to_back": true,
+    "intuition_triples": [
+      "panel-propuestas__lista__nueva-propuesta__1",
+      "panel-propuesta-form__form-itinerario__agregar-dia__1",
+      "panel-propuesta-form__form-conceptos__agregar-concepto__1",
+      "panel-propuesta-form__form__guardar__1",
+      "panel-propuesta-form__form-conceptos__total__1",
+      "panel-propuestas__lista__url-de-la-propuesta__1"
+    ],
+    "task_group": 8,
+    "task_ids": [
+      "8.1",
+      "8.2",
+      "8.3",
+      "8.4",
+      "8.5"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/8.1.json",
+      ".architect-team/reviews/8.2.json",
+      ".architect-team/reviews/8.3.json",
+      ".architect-team/reviews/8.4.json",
+      ".architect-team/reviews/8.5.json"
+    ]
+  },
+  {
+    "source_requirement_id": "R07-2",
+    "spec_requirement_id": "propuestas-privadas/Confirmar propuesta reuses the inquiry flow",
+    "scenarios": [
+      "Confirm and send creates a propuesta solicitud"
+    ],
+    "acceptance_criteria": [
+      "a solicitud exists with origen='propuesta' and the correct propuesta_slug"
+    ],
+    "layer": "both",
+    "playwright_flow": {
+      "route": "/es/p/<slug>",
+      "login_state": "anonymous",
+      "selectors": [
+        "getByRole('link',{name:'Confirmar propuesta'})",
+        "#r-nom",
+        "#r-cor",
+        "getByRole('button',{name:'Enviar solicitud'})"
+      ],
+      "input_data": {
+        "nombre": "Grupo Prueba",
+        "correo": "delivered@resend.dev"
+      },
+      "expected_assertions": [
+        "toHaveURL('/es/reservar?propuesta=<slug>') with llegada/salida/huéspedes prefilled",
+        "after submit toHaveURL(/\\/es\\/gracias\\?id=/)",
+        "wrangler d1 execute DB --local --json --command row origen='propuesta' and propuesta_slug='<slug>'"
+      ]
+    },
+    "dev_api_criteria": {
+      "endpoint": "/api/solicitud",
+      "method": "POST",
+      "payload": {
+        "nombre": "Ana Prueba",
+        "correo": "delivered@resend.dev",
+        "llegada": "2027-03-10",
+        "salida": "2027-03-14",
+        "huespedes": 2,
+        "origen": "propuesta",
+        "idioma": "es",
+        "turnstileToken": "<token from test site key 1x00000000000000000000AA>",
+        "sitio_web": "",
+        "propuesta_slug": "<slug>"
+      },
+      "expected_response": {
+        "status": 200,
+        "body": {
+          "id": "<id>"
+        }
+      },
+      "expected_side_effect": "wrangler d1 execute DB --local --json --command row origen='propuesta', propuesta_slug='<slug>'"
+    },
+    "front_to_back": true,
+    "intuition_triples": [
+      "propuesta__inversion__confirmar-propuesta__1",
+      "propuesta__confirm-form__nombre__1",
+      "propuesta__confirm-form__correo__1",
+      "propuesta__confirm-form__enviar-confirmacion__1"
+    ],
+    "task_group": 8,
+    "task_ids": [
+      "8.1",
+      "8.2",
+      "8.3",
+      "8.4",
+      "8.5"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/8.1.json",
+      ".architect-team/reviews/8.2.json",
+      ".architect-team/reviews/8.3.json",
+      ".architect-team/reviews/8.4.json",
+      ".architect-team/reviews/8.5.json"
+    ]
+  },
+  {
+    "source_requirement_id": "R07-3",
+    "spec_requirement_id": "propuestas-privadas/Unknown, expired or inactive proposals",
+    "scenarios": [
+      "Unknown slug",
+      "Expired proposal hides prices"
+    ],
+    "acceptance_criteria": [
+      "unknown slug -> 404",
+      "expired proposal HTML contains no amount, MXN, USD or $<digit>"
+    ],
+    "layer": "backend",
+    "playwright_flow": null,
+    "dev_api_criteria": {
+      "endpoint": "/es/p/doesnotexist000000000000 ; /es/p/<expired slug>",
+      "method": "GET",
+      "payload": {},
+      "expected_response": {
+        "status": "404 for unknown; 200 for expired",
+        "body": "expired: friendly message, no /\\$\\s?\\d|MXN|USD|1,000|2,000/"
+      },
+      "expected_side_effect": "none (read-only); expired fixture seeded in local D1 with vigente_hasta = yesterday"
+    },
+    "front_to_back": false,
+    "intuition_triples": [
+      "propuesta__estado-vencida__aviso-de-propuesta-vencida-o-desactivada__1"
+    ],
+    "task_group": 8,
+    "task_ids": [
+      "8.1",
+      "8.2",
+      "8.3",
+      "8.4",
+      "8.5"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/8.1.json",
+      ".architect-team/reviews/8.2.json",
+      ".architect-team/reviews/8.3.json",
+      ".architect-team/reviews/8.4.json",
+      ".architect-team/reviews/8.5.json"
+    ]
+  },
+  {
+    "source_requirement_id": "R07-4",
+    "spec_requirement_id": "propuestas-privadas/Public unlisted proposal page",
+    "scenarios": [
+      "noindex and not in sitemap"
+    ],
+    "acceptance_criteria": [
+      "proposal response carries noindex (X-Robots-Tag and meta)",
+      "slug absent from sitemap.xml"
+    ],
+    "layer": "backend",
+    "playwright_flow": null,
+    "dev_api_criteria": {
+      "endpoint": "/es/p/<slug> ; /sitemap.xml",
+      "method": "GET",
+      "payload": {},
+      "expected_response": {
+        "status": 200,
+        "headers": {
+          "X-Robots-Tag": "noindex"
+        },
+        "body": "meta robots noindex; sitemap without <slug>"
+      },
+      "expected_side_effect": "none (read-only)"
+    },
+    "front_to_back": false,
+    "intuition_triples": [],
+    "task_group": 8,
+    "task_ids": [
+      "8.1",
+      "8.2",
+      "8.3",
+      "8.4",
+      "8.5"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/8.1.json",
+      ".architect-team/reviews/8.2.json",
+      ".architect-team/reviews/8.3.json",
+      ".architect-team/reviews/8.4.json",
+      ".architect-team/reviews/8.5.json"
+    ]
+  },
+  {
+    "source_requirement_id": "R08-1",
+    "spec_requirement_id": "deploy-security-docs/Wrangler environments and OpenNext scripts",
+    "scenarios": [
+      "Local preview runs the full suite"
+    ],
+    "acceptance_criteria": [
+      "npm run preview serves the site with OpenNext + wrangler locally",
+      "full Playwright suite passes against it",
+      "email sending is the only step allowed to run as mock_testing_authorized (when RESEND_API_KEY is absent); D1, Turnstile and the Worker are real"
+    ],
+    "layer": "infra",
+    "playwright_flow": {
+      "route": "http://localhost:8787/es/",
+      "login_state": "anonymous",
+      "selectors": [
+        "npm run test:e2e (all projects)"
+      ],
+      "input_data": {},
+      "expected_assertions": [
+        "exit code 0",
+        "0 failed tests; only email delivery under mock_testing_authorized"
+      ]
+    },
+    "dev_api_criteria": null,
+    "front_to_back": false,
+    "intuition_triples": [],
+    "mock_authorization": "Si no hay API key en el entorno de pruebas, la integración de correo puede saltarse y registrarse como `mock_testing_authorized` **solo para el envío de correo**; todo lo demás corre contra el backend real.",
+    "task_group": 9,
+    "task_ids": [
+      "9.1",
+      "9.2",
+      "9.3",
+      "9.4",
+      "9.5"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/9.1.json",
+      ".architect-team/reviews/9.2.json",
+      ".architect-team/reviews/9.3.json",
+      ".architect-team/reviews/9.4.json",
+      ".architect-team/reviews/9.5.json"
+    ]
+  },
+  {
+    "source_requirement_id": "R08-2",
+    "spec_requirement_id": "deploy-security-docs/Security and cache headers",
+    "scenarios": [
+      "Headers on /es/ and Turnstile still works",
+      "Long cache on static assets"
+    ],
+    "acceptance_criteria": [
+      "CSP (with https://challenges.cloudflare.com), Referrer-Policy, X-Content-Type-Options, Permissions-Policy on /es/",
+      "R05-5 flow still passes",
+      "no CSP violations in console"
+    ],
+    "layer": "both",
+    "playwright_flow": {
+      "route": "/es/ then /es/reservar",
+      "login_state": "anonymous",
+      "selectors": [
+        "response headers",
+        "R05-5 selectors"
+      ],
+      "input_data": {},
+      "expected_assertions": [
+        "headers present with expected values",
+        "R05-5 assertions pass",
+        "console has 0 'Content Security Policy' messages"
+      ]
+    },
+    "dev_api_criteria": {
+      "endpoint": "/es/",
+      "method": "GET",
+      "payload": {},
+      "expected_response": {
+        "status": 200,
+        "headers": {
+          "Content-Security-Policy": "contains https://challenges.cloudflare.com",
+          "Referrer-Policy": "strict-origin-when-cross-origin",
+          "X-Content-Type-Options": "nosniff",
+          "Permissions-Policy": "camera=()..."
+        }
+      },
+      "expected_side_effect": "none; /assets/img/isotipo.png Cache-Control max-age>=604800"
+    },
+    "front_to_back": true,
+    "intuition_triples": [
+      "reservar__form-reservar__turnstile-invisible__1"
+    ],
+    "task_group": 9,
+    "task_ids": [
+      "9.1",
+      "9.2",
+      "9.3",
+      "9.4",
+      "9.5"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/9.1.json",
+      ".architect-team/reviews/9.2.json",
+      ".architect-team/reviews/9.3.json",
+      ".architect-team/reviews/9.4.json",
+      ".architect-team/reviews/9.5.json"
+    ]
+  },
+  {
+    "source_requirement_id": "R08-3",
+    "spec_requirement_id": "deploy-security-docs/README setup guide and client-pending list",
+    "scenarios": [
+      "README is followable"
+    ],
+    "acceptance_criteria": [
+      "README section 'Puesta en marcha en Cloudflare' with the 6 steps",
+      "every env/binding name in README exists in wrangler.jsonc / cloudflare-env.d.ts / .dev.vars.example",
+      "client-pending list complete"
+    ],
+    "layer": "infra",
+    "playwright_flow": null,
+    "dev_api_criteria": null,
+    "front_to_back": false,
+    "intuition_triples": [],
+    "task_group": 9,
+    "task_ids": [
+      "9.1",
+      "9.2",
+      "9.3",
+      "9.4",
+      "9.5"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/9.1.json",
+      ".architect-team/reviews/9.2.json",
+      ".architect-team/reviews/9.3.json",
+      ".architect-team/reviews/9.4.json",
+      ".architect-team/reviews/9.5.json"
+    ]
+  },
+  {
+    "source_requirement_id": "INTUITION-home__form-inicio__huespedes__1",
+    "element_id": "home__form-inicio__huespedes__1",
+    "spec_requirement_id": "inquiry-forms/One InquiryForm component for every form",
+    "scenarios": [
+      "Home guests field is optional and bounded",
+      "Filled honeypot still lands on gracias with placeholders"
+    ],
+    "acceptance_criteria": [
+      "Optional guest count; when present it must be 1 to 24 (browser min=1 max=24, server 1-24); empty is stored as null.",
+      "endpoint: POST /api/solicitud"
+    ],
+    "layer": "both",
+    "playwright_flow": {
+      "route": "/es/",
+      "login_state": "anonymous",
+      "selectors": [
+        "#h-hue",
+        "#h-nom",
+        "#h-cor",
+        "#h-lle",
+        "#h-sal",
+        "getByRole('button',{name:'Enviar solicitud'})"
+      ],
+      "input_data": {
+        "huespedes": [
+          "",
+          "30"
+        ]
+      },
+      "expected_assertions": [
+        "#h-hue has min=1 max=24",
+        "with #h-hue empty submit -> gracias and D1 huespedes IS NULL",
+        "with #h-hue=30 -> inline error on huéspedes and no POST"
+      ]
+    },
+    "dev_api_criteria": {
+      "endpoint": "/api/solicitud",
+      "method": "POST",
+      "payload": {
+        "nombre": "Ana Prueba",
+        "correo": "delivered@resend.dev",
+        "llegada": "2027-03-10",
+        "salida": "2027-03-14",
+        "huespedes": null,
+        "origen": "reservar",
+        "idioma": "es",
+        "turnstileToken": "<token from test site key 1x00000000000000000000AA>",
+        "sitio_web": ""
+      },
+      "expected_response": {
+        "status": 200,
+        "body": {
+          "id": "<id>"
+        }
+      },
+      "expected_side_effect": "wrangler d1 execute DB --local --json --command huespedes IS NULL for <id>; huespedes 25 -> 400 fields.huespedes"
+    },
+    "front_to_back": true,
+    "intuition_triples": [
+      "home__form-inicio__huespedes__1"
+    ],
+    "task_group": 6,
+    "task_ids": [
+      "6.1",
+      "6.2",
+      "6.3",
+      "6.4",
+      "6.5",
+      "6.6"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/6.1.json",
+      ".architect-team/reviews/6.2.json",
+      ".architect-team/reviews/6.3.json",
+      ".architect-team/reviews/6.4.json",
+      ".architect-team/reviews/6.5.json",
+      ".architect-team/reviews/6.6.json"
+    ],
+    "interaction_map_element_ids": [
+      "home__form-inicio__huespedes__1"
+    ],
+    "covering_test": "tests/e2e/form-states.spec.ts:169-191; tests/e2e/form-states.spec.ts:257-273"
+  },
+  {
+    "source_requirement_id": "INTUITION-home__form-inicio__honeypot-campo-oculto__1",
+    "element_id": "home__form-inicio__honeypot-campo-oculto__1",
+    "spec_requirement_id": "inquiry-forms/One InquiryForm component for every form",
+    "scenarios": [
+      "Home guests field is optional and bounded",
+      "Filled honeypot still lands on gracias with placeholders"
+    ],
+    "acceptance_criteria": [
+      "Hidden honeypot; if filled the API answers 200 with a plausible random id, stores nothing and sends nothing; the client navigates to gracias, which renders the postcard with [placeholders] for an unknown id.",
+      "endpoint: POST /api/solicitud"
+    ],
+    "layer": "both",
+    "playwright_flow": {
+      "route": "/es/",
+      "login_state": "anonymous",
+      "selectors": [
+        "input[name=sitio_web] (fill with {force:true})",
+        "form submit button"
+      ],
+      "input_data": {
+        "valid fields": "Ana Prueba / delivered@resend.dev / 2027-03-10 / 2027-03-14",
+        "sitio_web": "http://spam.example"
+      },
+      "expected_assertions": [
+        "toHaveURL(/\\/es\\/gracias\\?id=[A-Za-z0-9_-]{21}/)",
+        "postcard shows '[Nombre]' and '[n]' placeholders",
+        "wrangler d1 execute DB --local --json --command COUNT WHERE id='<id>' == 0"
+      ]
+    },
+    "dev_api_criteria": {
+      "endpoint": "/api/solicitud",
+      "method": "POST",
+      "payload": {
+        "nombre": "Ana Prueba",
+        "correo": "delivered@resend.dev",
+        "llegada": "2027-03-10",
+        "salida": "2027-03-14",
+        "huespedes": 2,
+        "origen": "reservar",
+        "idioma": "es",
+        "turnstileToken": "<token from test site key 1x00000000000000000000AA>",
+        "sitio_web": "http://spam.example"
+      },
+      "expected_response": {
+        "status": 200,
+        "body": {
+          "id": "<random 21-char>"
+        }
+      },
+      "expected_side_effect": "wrangler d1 execute DB --local --json --command COUNT WHERE id='<id>' == 0; 0 mail calls"
+    },
+    "front_to_back": true,
+    "intuition_triples": [
+      "home__form-inicio__honeypot-campo-oculto__1"
+    ],
+    "task_group": 6,
+    "task_ids": [
+      "6.1",
+      "6.2",
+      "6.3",
+      "6.4",
+      "6.5",
+      "6.6"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/6.1.json",
+      ".architect-team/reviews/6.2.json",
+      ".architect-team/reviews/6.3.json",
+      ".architect-team/reviews/6.4.json",
+      ".architect-team/reviews/6.5.json",
+      ".architect-team/reviews/6.6.json"
+    ],
+    "interaction_map_element_ids": [
+      "home__form-inicio__honeypot-campo-oculto__1"
+    ],
+    "covering_test": "tests/e2e/form-states.spec.ts:217-238; tests/e2e/form-states.spec.ts:212"
+  },
+  {
+    "source_requirement_id": "INTUITION-home__form-inicio__estado-enviando__1",
+    "element_id": "home__form-inicio__estado-enviando__1",
+    "spec_requirement_id": "inquiry-forms/Sending state and generic error",
+    "scenarios": [
+      "Double submit is blocked",
+      "Server error keeps typed values"
+    ],
+    "acceptance_criteria": [
+      "While sending, the submit button is disabled with its label unchanged; double submit blocked.",
+      "endpoint: POST /api/solicitud"
+    ],
+    "layer": "both",
+    "playwright_flow": {
+      "route": "/es/",
+      "login_state": "anonymous",
+      "selectors": [
+        "form submit button",
+        "page.route('**/api/solicitud', r => setTimeout(() => r.continue(), 1500)) (delay only; real backend answers)"
+      ],
+      "input_data": {
+        "double_click": true
+      },
+      "expected_assertions": [
+        "while pending: submit button toBeDisabled and keeps its label",
+        "second click sends no request: exactly 1 POST /api/solicitud observed",
+        "then navigates to gracias"
+      ]
+    },
+    "dev_api_criteria": {
+      "endpoint": "/api/solicitud",
+      "method": "POST",
+      "payload": {
+        "nombre": "Ana Prueba",
+        "correo": "delivered@resend.dev",
+        "llegada": "2027-03-10",
+        "salida": "2027-03-14",
+        "huespedes": 2,
+        "origen": "reservar",
+        "idioma": "es",
+        "turnstileToken": "<token from test site key 1x00000000000000000000AA>",
+        "sitio_web": ""
+      },
+      "expected_response": {
+        "status": 200,
+        "body": {
+          "id": "<id>"
+        }
+      },
+      "expected_side_effect": "exactly 1 row inserted for one double-clicked submission"
+    },
+    "front_to_back": true,
+    "intuition_triples": [
+      "home__form-inicio__estado-enviando__1"
+    ],
+    "task_group": 6,
+    "task_ids": [
+      "6.1",
+      "6.2",
+      "6.3",
+      "6.4",
+      "6.5",
+      "6.6"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/6.1.json",
+      ".architect-team/reviews/6.2.json",
+      ".architect-team/reviews/6.3.json",
+      ".architect-team/reviews/6.4.json",
+      ".architect-team/reviews/6.5.json",
+      ".architect-team/reviews/6.6.json"
+    ],
+    "interaction_map_element_ids": [
+      "home__form-inicio__estado-enviando__1"
+    ],
+    "covering_test": "tests/e2e/form-states.spec.ts:348-388; tests/e2e/form-states.spec.ts:343"
+  },
+  {
+    "source_requirement_id": "INTUITION-home__form-inicio__error-general-403-red__1",
+    "element_id": "home__form-inicio__error-general-403-red__1",
+    "spec_requirement_id": "inquiry-forms/Sending state and generic error",
+    "scenarios": [
+      "Double submit is blocked",
+      "Server error keeps typed values"
+    ],
+    "acceptance_criteria": [
+      "On 403/429/5xx/network failure show one generic inline message above the submit row in the existing .mono style, in the page language; all typed values kept; retry allowed.",
+      "endpoint: POST /api/solicitud"
+    ],
+    "layer": "both",
+    "playwright_flow": {
+      "route": "/es/",
+      "login_state": "anonymous",
+      "selectors": [
+        "form fields",
+        "submit button",
+        "page.route('**/api/solicitud', r => r.continue({postData: body with turnstileToken:''})) (real backend returns 403)",
+        ".mono generic error above submit row"
+      ],
+      "input_data": {
+        "nombre": "Ana Prueba",
+        "correo": "delivered@resend.dev",
+        "llegada": "2027-03-10",
+        "salida": "2027-03-14"
+      },
+      "expected_assertions": [
+        "generic error visible in page language",
+        "typed nombre/correo/fechas still in fields",
+        "submit button enabled again"
+      ]
+    },
+    "dev_api_criteria": {
+      "endpoint": "/api/solicitud",
+      "method": "POST",
+      "payload": {
+        "nombre": "Ana Prueba",
+        "correo": "delivered@resend.dev",
+        "llegada": "2027-03-10",
+        "salida": "2027-03-14",
+        "huespedes": 2,
+        "origen": "reservar",
+        "idioma": "es",
+        "turnstileToken": "",
+        "sitio_web": ""
+      },
+      "expected_response": {
+        "status": 403,
+        "body": {
+          "error": "turnstile"
+        }
+      },
+      "expected_side_effect": "row count unchanged; 0 mail calls"
+    },
+    "front_to_back": true,
+    "intuition_triples": [
+      "home__form-inicio__error-general-403-red__1"
+    ],
+    "task_group": 6,
+    "task_ids": [
+      "6.1",
+      "6.2",
+      "6.3",
+      "6.4",
+      "6.5",
+      "6.6"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/6.1.json",
+      ".architect-team/reviews/6.2.json",
+      ".architect-team/reviews/6.3.json",
+      ".architect-team/reviews/6.4.json",
+      ".architect-team/reviews/6.5.json",
+      ".architect-team/reviews/6.6.json"
+    ],
+    "interaction_map_element_ids": [
+      "home__form-inicio__error-general-403-red__1"
+    ],
+    "covering_test": "tests/e2e/form-states.spec.ts:348-388; tests/e2e/form-states.spec.ts:343"
+  },
+  {
+    "source_requirement_id": "INTUITION-reservar__form-reservar__honeypot-campo-oculto__1",
+    "element_id": "reservar__form-reservar__honeypot-campo-oculto__1",
+    "spec_requirement_id": "inquiry-forms/One InquiryForm component for every form",
+    "scenarios": [
+      "Home guests field is optional and bounded",
+      "Filled honeypot still lands on gracias with placeholders"
+    ],
+    "acceptance_criteria": [
+      "Hidden honeypot; if filled the API answers 200 with a plausible random id, stores nothing and sends nothing; the client navigates to gracias, which renders the postcard with [placeholders] for an unknown id.",
+      "endpoint: POST /api/solicitud"
+    ],
+    "layer": "both",
+    "playwright_flow": {
+      "route": "/es/reservar",
+      "login_state": "anonymous",
+      "selectors": [
+        "input[name=sitio_web] (fill with {force:true})",
+        "form submit button"
+      ],
+      "input_data": {
+        "valid fields": "Ana Prueba / delivered@resend.dev / 2027-03-10 / 2027-03-14",
+        "sitio_web": "http://spam.example"
+      },
+      "expected_assertions": [
+        "toHaveURL(/\\/es\\/gracias\\?id=[A-Za-z0-9_-]{21}/)",
+        "postcard shows '[Nombre]' and '[n]' placeholders",
+        "wrangler d1 execute DB --local --json --command COUNT WHERE id='<id>' == 0"
+      ]
+    },
+    "dev_api_criteria": {
+      "endpoint": "/api/solicitud",
+      "method": "POST",
+      "payload": {
+        "nombre": "Ana Prueba",
+        "correo": "delivered@resend.dev",
+        "llegada": "2027-03-10",
+        "salida": "2027-03-14",
+        "huespedes": 2,
+        "origen": "reservar",
+        "idioma": "es",
+        "turnstileToken": "<token from test site key 1x00000000000000000000AA>",
+        "sitio_web": "http://spam.example"
+      },
+      "expected_response": {
+        "status": 200,
+        "body": {
+          "id": "<random 21-char>"
+        }
+      },
+      "expected_side_effect": "wrangler d1 execute DB --local --json --command COUNT WHERE id='<id>' == 0; 0 mail calls"
+    },
+    "front_to_back": true,
+    "intuition_triples": [
+      "reservar__form-reservar__honeypot-campo-oculto__1"
+    ],
+    "task_group": 6,
+    "task_ids": [
+      "6.1",
+      "6.2",
+      "6.3",
+      "6.4",
+      "6.5",
+      "6.6"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/6.1.json",
+      ".architect-team/reviews/6.2.json",
+      ".architect-team/reviews/6.3.json",
+      ".architect-team/reviews/6.4.json",
+      ".architect-team/reviews/6.5.json",
+      ".architect-team/reviews/6.6.json"
+    ],
+    "interaction_map_element_ids": [
+      "reservar__form-reservar__honeypot-campo-oculto__1"
+    ],
+    "covering_test": "tests/e2e/form-states.spec.ts:193-208"
+  },
+  {
+    "source_requirement_id": "INTUITION-reservar__form-reservar__estado-enviando__1",
+    "element_id": "reservar__form-reservar__estado-enviando__1",
+    "spec_requirement_id": "inquiry-forms/Sending state and generic error",
+    "scenarios": [
+      "Double submit is blocked",
+      "Server error keeps typed values"
+    ],
+    "acceptance_criteria": [
+      "While sending, the submit button is disabled with its label unchanged; double submit blocked.",
+      "endpoint: POST /api/solicitud"
+    ],
+    "layer": "both",
+    "playwright_flow": {
+      "route": "/es/reservar",
+      "login_state": "anonymous",
+      "selectors": [
+        "form submit button",
+        "page.route('**/api/solicitud', r => setTimeout(() => r.continue(), 1500)) (delay only; real backend answers)"
+      ],
+      "input_data": {
+        "double_click": true
+      },
+      "expected_assertions": [
+        "while pending: submit button toBeDisabled and keeps its label",
+        "second click sends no request: exactly 1 POST /api/solicitud observed",
+        "then navigates to gracias"
+      ]
+    },
+    "dev_api_criteria": {
+      "endpoint": "/api/solicitud",
+      "method": "POST",
+      "payload": {
+        "nombre": "Ana Prueba",
+        "correo": "delivered@resend.dev",
+        "llegada": "2027-03-10",
+        "salida": "2027-03-14",
+        "huespedes": 2,
+        "origen": "reservar",
+        "idioma": "es",
+        "turnstileToken": "<token from test site key 1x00000000000000000000AA>",
+        "sitio_web": ""
+      },
+      "expected_response": {
+        "status": 200,
+        "body": {
+          "id": "<id>"
+        }
+      },
+      "expected_side_effect": "exactly 1 row inserted for one double-clicked submission"
+    },
+    "front_to_back": true,
+    "intuition_triples": [
+      "reservar__form-reservar__estado-enviando__1"
+    ],
+    "task_group": 6,
+    "task_ids": [
+      "6.1",
+      "6.2",
+      "6.3",
+      "6.4",
+      "6.5",
+      "6.6"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/6.1.json",
+      ".architect-team/reviews/6.2.json",
+      ".architect-team/reviews/6.3.json",
+      ".architect-team/reviews/6.4.json",
+      ".architect-team/reviews/6.5.json",
+      ".architect-team/reviews/6.6.json"
+    ],
+    "interaction_map_element_ids": [
+      "reservar__form-reservar__estado-enviando__1"
+    ],
+    "covering_test": "tests/e2e/form-states.spec.ts:79-97"
+  },
+  {
+    "source_requirement_id": "INTUITION-reservar__form-reservar__error-general-403-red__1",
+    "element_id": "reservar__form-reservar__error-general-403-red__1",
+    "spec_requirement_id": "inquiry-forms/Sending state and generic error",
+    "scenarios": [
+      "Double submit is blocked",
+      "Server error keeps typed values"
+    ],
+    "acceptance_criteria": [
+      "On 403/429/5xx/network failure show one generic inline message above the submit row in the existing .mono style, in the page language; all typed values kept; retry allowed.",
+      "endpoint: POST /api/solicitud"
+    ],
+    "layer": "both",
+    "playwright_flow": {
+      "route": "/es/reservar",
+      "login_state": "anonymous",
+      "selectors": [
+        "form fields",
+        "submit button",
+        "page.route('**/api/solicitud', r => r.continue({postData: body with turnstileToken:''})) (real backend returns 403)",
+        ".mono generic error above submit row"
+      ],
+      "input_data": {
+        "nombre": "Ana Prueba",
+        "correo": "delivered@resend.dev",
+        "llegada": "2027-03-10",
+        "salida": "2027-03-14"
+      },
+      "expected_assertions": [
+        "generic error visible in page language",
+        "typed nombre/correo/fechas still in fields",
+        "submit button enabled again"
+      ]
+    },
+    "dev_api_criteria": {
+      "endpoint": "/api/solicitud",
+      "method": "POST",
+      "payload": {
+        "nombre": "Ana Prueba",
+        "correo": "delivered@resend.dev",
+        "llegada": "2027-03-10",
+        "salida": "2027-03-14",
+        "huespedes": 2,
+        "origen": "reservar",
+        "idioma": "es",
+        "turnstileToken": "",
+        "sitio_web": ""
+      },
+      "expected_response": {
+        "status": 403,
+        "body": {
+          "error": "turnstile"
+        }
+      },
+      "expected_side_effect": "row count unchanged; 0 mail calls"
+    },
+    "front_to_back": true,
+    "intuition_triples": [
+      "reservar__form-reservar__error-general-403-red__1"
+    ],
+    "task_group": 6,
+    "task_ids": [
+      "6.1",
+      "6.2",
+      "6.3",
+      "6.4",
+      "6.5",
+      "6.6"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/6.1.json",
+      ".architect-team/reviews/6.2.json",
+      ".architect-team/reviews/6.3.json",
+      ".architect-team/reviews/6.4.json",
+      ".architect-team/reviews/6.5.json",
+      ".architect-team/reviews/6.6.json"
+    ],
+    "interaction_map_element_ids": [
+      "reservar__form-reservar__error-general-403-red__1"
+    ],
+    "covering_test": "tests/e2e/form-states.spec.ts:99-123; tests/e2e/form-states.spec.ts:133-148"
+  },
+  {
+    "source_requirement_id": "INTUITION-exp-agua__form-solicitar__paquete__1",
+    "element_id": "exp-agua__form-solicitar__paquete__1",
+    "spec_requirement_id": "inquiry-forms/Package preselection on experience pages",
+    "scenarios": [
+      "Pinturas rupestres on tierra"
+    ],
+    "acceptance_criteria": [
+      "Package select stores a stable language-independent key (e.g. pinturas-rupestres); labels localized; panel and owner email show the localized label.",
+      "endpoint: POST /api/solicitud"
+    ],
+    "layer": "both",
+    "playwright_flow": {
+      "route": "/es/experiencias/agua",
+      "login_state": "anonymous",
+      "selectors": [
+        "card 'Bautismo de buceo' getByRole('button',{name:'Solicitar información'})",
+        "#x-pkg",
+        "#x-nom",
+        "#x-cor",
+        "#x-lle",
+        "#x-sal",
+        "submit"
+      ],
+      "input_data": {
+        "nombre": "Ana Prueba",
+        "correo": "delivered@resend.dev",
+        "llegada": "2027-03-10",
+        "salida": "2027-03-14"
+      },
+      "expected_assertions": [
+        "#x-pkg value 'bautismo-de-buceo' with label 'Bautismo de buceo'",
+        "after submit D1 paquete == 'bautismo-de-buceo'",
+        "panel detail shows the localized label"
+      ]
+    },
+    "dev_api_criteria": {
+      "endpoint": "/api/solicitud",
+      "method": "POST",
+      "payload": {
+        "nombre": "Ana Prueba",
+        "correo": "delivered@resend.dev",
+        "llegada": "2027-03-10",
+        "salida": "2027-03-14",
+        "huespedes": 2,
+        "origen": "experiencias-agua",
+        "idioma": "es",
+        "turnstileToken": "<token from test site key 1x00000000000000000000AA>",
+        "sitio_web": "",
+        "paquete": "bautismo-de-buceo"
+      },
+      "expected_response": {
+        "status": 200,
+        "body": {
+          "id": "<id>"
+        }
+      },
+      "expected_side_effect": "wrangler d1 execute DB --local --json --command paquete stored as the stable key"
+    },
+    "front_to_back": true,
+    "intuition_triples": [
+      "exp-agua__form-solicitar__paquete__1"
+    ],
+    "task_group": 6,
+    "task_ids": [
+      "6.1",
+      "6.2",
+      "6.3",
+      "6.4",
+      "6.5",
+      "6.6"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/6.1.json",
+      ".architect-team/reviews/6.2.json",
+      ".architect-team/reviews/6.3.json",
+      ".architect-team/reviews/6.4.json",
+      ".architect-team/reviews/6.5.json",
+      ".architect-team/reviews/6.6.json"
+    ],
+    "interaction_map_element_ids": [
+      "exp-agua__form-solicitar__paquete__1"
+    ],
+    "covering_test": "tests/e2e/form-states.spec.ts:275-291; tests/e2e/package-pick.spec.ts:19-31; tests/e2e/package-pick.spec.ts:34-50"
+  },
+  {
+    "source_requirement_id": "INTUITION-exp-agua__form-solicitar__honeypot-campo-oculto__1",
+    "element_id": "exp-agua__form-solicitar__honeypot-campo-oculto__1",
+    "spec_requirement_id": "inquiry-forms/One InquiryForm component for every form",
+    "scenarios": [
+      "Home guests field is optional and bounded",
+      "Filled honeypot still lands on gracias with placeholders"
+    ],
+    "acceptance_criteria": [
+      "Hidden honeypot; if filled the API answers 200 with a plausible random id, stores nothing and sends nothing; the client navigates to gracias, which renders the postcard with [placeholders] for an unknown id.",
+      "endpoint: POST /api/solicitud"
+    ],
+    "layer": "both",
+    "playwright_flow": {
+      "route": "/es/experiencias/agua",
+      "login_state": "anonymous",
+      "selectors": [
+        "input[name=sitio_web] (fill with {force:true})",
+        "form submit button"
+      ],
+      "input_data": {
+        "valid fields": "Ana Prueba / delivered@resend.dev / 2027-03-10 / 2027-03-14",
+        "sitio_web": "http://spam.example"
+      },
+      "expected_assertions": [
+        "toHaveURL(/\\/es\\/gracias\\?id=[A-Za-z0-9_-]{21}/)",
+        "postcard shows '[Nombre]' and '[n]' placeholders",
+        "wrangler d1 execute DB --local --json --command COUNT WHERE id='<id>' == 0"
+      ]
+    },
+    "dev_api_criteria": {
+      "endpoint": "/api/solicitud",
+      "method": "POST",
+      "payload": {
+        "nombre": "Ana Prueba",
+        "correo": "delivered@resend.dev",
+        "llegada": "2027-03-10",
+        "salida": "2027-03-14",
+        "huespedes": 2,
+        "origen": "reservar",
+        "idioma": "es",
+        "turnstileToken": "<token from test site key 1x00000000000000000000AA>",
+        "sitio_web": "http://spam.example"
+      },
+      "expected_response": {
+        "status": 200,
+        "body": {
+          "id": "<random 21-char>"
+        }
+      },
+      "expected_side_effect": "wrangler d1 execute DB --local --json --command COUNT WHERE id='<id>' == 0; 0 mail calls"
+    },
+    "front_to_back": true,
+    "intuition_triples": [
+      "exp-agua__form-solicitar__honeypot-campo-oculto__1"
+    ],
+    "task_group": 6,
+    "task_ids": [
+      "6.1",
+      "6.2",
+      "6.3",
+      "6.4",
+      "6.5",
+      "6.6"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/6.1.json",
+      ".architect-team/reviews/6.2.json",
+      ".architect-team/reviews/6.3.json",
+      ".architect-team/reviews/6.4.json",
+      ".architect-team/reviews/6.5.json",
+      ".architect-team/reviews/6.6.json"
+    ],
+    "interaction_map_element_ids": [
+      "exp-agua__form-solicitar__honeypot-campo-oculto__1"
+    ],
+    "covering_test": "tests/e2e/form-states.spec.ts:217-238; tests/e2e/form-states.spec.ts:213"
+  },
+  {
+    "source_requirement_id": "INTUITION-exp-agua__form-solicitar__estado-enviando__1",
+    "element_id": "exp-agua__form-solicitar__estado-enviando__1",
+    "spec_requirement_id": "inquiry-forms/Sending state and generic error",
+    "scenarios": [
+      "Double submit is blocked",
+      "Server error keeps typed values"
+    ],
+    "acceptance_criteria": [
+      "While sending, the submit button is disabled with its label unchanged; double submit blocked.",
+      "endpoint: POST /api/solicitud"
+    ],
+    "layer": "both",
+    "playwright_flow": {
+      "route": "/es/experiencias/agua",
+      "login_state": "anonymous",
+      "selectors": [
+        "form submit button",
+        "page.route('**/api/solicitud', r => setTimeout(() => r.continue(), 1500)) (delay only; real backend answers)"
+      ],
+      "input_data": {
+        "double_click": true
+      },
+      "expected_assertions": [
+        "while pending: submit button toBeDisabled and keeps its label",
+        "second click sends no request: exactly 1 POST /api/solicitud observed",
+        "then navigates to gracias"
+      ]
+    },
+    "dev_api_criteria": {
+      "endpoint": "/api/solicitud",
+      "method": "POST",
+      "payload": {
+        "nombre": "Ana Prueba",
+        "correo": "delivered@resend.dev",
+        "llegada": "2027-03-10",
+        "salida": "2027-03-14",
+        "huespedes": 2,
+        "origen": "reservar",
+        "idioma": "es",
+        "turnstileToken": "<token from test site key 1x00000000000000000000AA>",
+        "sitio_web": ""
+      },
+      "expected_response": {
+        "status": 200,
+        "body": {
+          "id": "<id>"
+        }
+      },
+      "expected_side_effect": "exactly 1 row inserted for one double-clicked submission"
+    },
+    "front_to_back": true,
+    "intuition_triples": [
+      "exp-agua__form-solicitar__estado-enviando__1"
+    ],
+    "task_group": 6,
+    "task_ids": [
+      "6.1",
+      "6.2",
+      "6.3",
+      "6.4",
+      "6.5",
+      "6.6"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/6.1.json",
+      ".architect-team/reviews/6.2.json",
+      ".architect-team/reviews/6.3.json",
+      ".architect-team/reviews/6.4.json",
+      ".architect-team/reviews/6.5.json",
+      ".architect-team/reviews/6.6.json"
+    ],
+    "interaction_map_element_ids": [
+      "exp-agua__form-solicitar__estado-enviando__1"
+    ],
+    "covering_test": "tests/e2e/form-states.spec.ts:348-388; tests/e2e/form-states.spec.ts:344"
+  },
+  {
+    "source_requirement_id": "INTUITION-exp-agua__form-solicitar__error-general-403-red__1",
+    "element_id": "exp-agua__form-solicitar__error-general-403-red__1",
+    "spec_requirement_id": "inquiry-forms/Sending state and generic error",
+    "scenarios": [
+      "Double submit is blocked",
+      "Server error keeps typed values"
+    ],
+    "acceptance_criteria": [
+      "On 403/429/5xx/network failure show one generic inline message above the submit row in the existing .mono style, in the page language; all typed values kept; retry allowed.",
+      "endpoint: POST /api/solicitud"
+    ],
+    "layer": "both",
+    "playwright_flow": {
+      "route": "/es/experiencias/agua",
+      "login_state": "anonymous",
+      "selectors": [
+        "form fields",
+        "submit button",
+        "page.route('**/api/solicitud', r => r.continue({postData: body with turnstileToken:''})) (real backend returns 403)",
+        ".mono generic error above submit row"
+      ],
+      "input_data": {
+        "nombre": "Ana Prueba",
+        "correo": "delivered@resend.dev",
+        "llegada": "2027-03-10",
+        "salida": "2027-03-14"
+      },
+      "expected_assertions": [
+        "generic error visible in page language",
+        "typed nombre/correo/fechas still in fields",
+        "submit button enabled again"
+      ]
+    },
+    "dev_api_criteria": {
+      "endpoint": "/api/solicitud",
+      "method": "POST",
+      "payload": {
+        "nombre": "Ana Prueba",
+        "correo": "delivered@resend.dev",
+        "llegada": "2027-03-10",
+        "salida": "2027-03-14",
+        "huespedes": 2,
+        "origen": "reservar",
+        "idioma": "es",
+        "turnstileToken": "",
+        "sitio_web": ""
+      },
+      "expected_response": {
+        "status": 403,
+        "body": {
+          "error": "turnstile"
+        }
+      },
+      "expected_side_effect": "row count unchanged; 0 mail calls"
+    },
+    "front_to_back": true,
+    "intuition_triples": [
+      "exp-agua__form-solicitar__error-general-403-red__1"
+    ],
+    "task_group": 6,
+    "task_ids": [
+      "6.1",
+      "6.2",
+      "6.3",
+      "6.4",
+      "6.5",
+      "6.6"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/6.1.json",
+      ".architect-team/reviews/6.2.json",
+      ".architect-team/reviews/6.3.json",
+      ".architect-team/reviews/6.4.json",
+      ".architect-team/reviews/6.5.json",
+      ".architect-team/reviews/6.6.json"
+    ],
+    "interaction_map_element_ids": [
+      "exp-agua__form-solicitar__error-general-403-red__1"
+    ],
+    "covering_test": "tests/e2e/form-states.spec.ts:348-388; tests/e2e/form-states.spec.ts:344"
+  },
+  {
+    "source_requirement_id": "INTUITION-exp-tierra__form-solicitar__paquete__1",
+    "element_id": "exp-tierra__form-solicitar__paquete__1",
+    "spec_requirement_id": "inquiry-forms/Package preselection on experience pages",
+    "scenarios": [
+      "Pinturas rupestres on tierra"
+    ],
+    "acceptance_criteria": [
+      "Package select stores a stable language-independent key (e.g. pinturas-rupestres); labels localized; panel and owner email show the localized label.",
+      "endpoint: POST /api/solicitud"
+    ],
+    "layer": "both",
+    "playwright_flow": {
+      "route": "/es/experiencias/tierra",
+      "login_state": "anonymous",
+      "selectors": [
+        "card 'Pinturas rupestres' getByRole('button',{name:'Solicitar información'})",
+        "#x-pkg",
+        "#x-nom",
+        "#x-cor",
+        "#x-lle",
+        "#x-sal",
+        "submit"
+      ],
+      "input_data": {
+        "nombre": "Ana Prueba",
+        "correo": "delivered@resend.dev",
+        "llegada": "2027-03-10",
+        "salida": "2027-03-14"
+      },
+      "expected_assertions": [
+        "#x-pkg value 'pinturas-rupestres' with label 'Pinturas rupestres'",
+        "after submit D1 paquete == 'pinturas-rupestres'",
+        "panel detail shows the localized label"
+      ]
+    },
+    "dev_api_criteria": {
+      "endpoint": "/api/solicitud",
+      "method": "POST",
+      "payload": {
+        "nombre": "Ana Prueba",
+        "correo": "delivered@resend.dev",
+        "llegada": "2027-03-10",
+        "salida": "2027-03-14",
+        "huespedes": 2,
+        "origen": "experiencias-tierra",
+        "idioma": "es",
+        "turnstileToken": "<token from test site key 1x00000000000000000000AA>",
+        "sitio_web": "",
+        "paquete": "pinturas-rupestres"
+      },
+      "expected_response": {
+        "status": 200,
+        "body": {
+          "id": "<id>"
+        }
+      },
+      "expected_side_effect": "wrangler d1 execute DB --local --json --command paquete stored as the stable key"
+    },
+    "front_to_back": true,
+    "intuition_triples": [
+      "exp-tierra__form-solicitar__paquete__1"
+    ],
+    "task_group": 6,
+    "task_ids": [
+      "6.1",
+      "6.2",
+      "6.3",
+      "6.4",
+      "6.5",
+      "6.6"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/6.1.json",
+      ".architect-team/reviews/6.2.json",
+      ".architect-team/reviews/6.3.json",
+      ".architect-team/reviews/6.4.json",
+      ".architect-team/reviews/6.5.json",
+      ".architect-team/reviews/6.6.json"
+    ],
+    "interaction_map_element_ids": [
+      "exp-tierra__form-solicitar__paquete__1"
+    ],
+    "covering_test": "tests/e2e/form-states.spec.ts:310-326; tests/e2e/form-states.spec.ts:151-167; tests/e2e/package-pick.spec.ts:6-17; tests/e2e/package-pick.spec.ts:19-31"
+  },
+  {
+    "source_requirement_id": "INTUITION-exp-tierra__form-solicitar__honeypot-campo-oculto__1",
+    "element_id": "exp-tierra__form-solicitar__honeypot-campo-oculto__1",
+    "spec_requirement_id": "inquiry-forms/One InquiryForm component for every form",
+    "scenarios": [
+      "Home guests field is optional and bounded",
+      "Filled honeypot still lands on gracias with placeholders"
+    ],
+    "acceptance_criteria": [
+      "Hidden honeypot; if filled the API answers 200 with a plausible random id, stores nothing and sends nothing; the client navigates to gracias, which renders the postcard with [placeholders] for an unknown id.",
+      "endpoint: POST /api/solicitud"
+    ],
+    "layer": "both",
+    "playwright_flow": {
+      "route": "/es/experiencias/tierra",
+      "login_state": "anonymous",
+      "selectors": [
+        "input[name=sitio_web] (fill with {force:true})",
+        "form submit button"
+      ],
+      "input_data": {
+        "valid fields": "Ana Prueba / delivered@resend.dev / 2027-03-10 / 2027-03-14",
+        "sitio_web": "http://spam.example"
+      },
+      "expected_assertions": [
+        "toHaveURL(/\\/es\\/gracias\\?id=[A-Za-z0-9_-]{21}/)",
+        "postcard shows '[Nombre]' and '[n]' placeholders",
+        "wrangler d1 execute DB --local --json --command COUNT WHERE id='<id>' == 0"
+      ]
+    },
+    "dev_api_criteria": {
+      "endpoint": "/api/solicitud",
+      "method": "POST",
+      "payload": {
+        "nombre": "Ana Prueba",
+        "correo": "delivered@resend.dev",
+        "llegada": "2027-03-10",
+        "salida": "2027-03-14",
+        "huespedes": 2,
+        "origen": "reservar",
+        "idioma": "es",
+        "turnstileToken": "<token from test site key 1x00000000000000000000AA>",
+        "sitio_web": "http://spam.example"
+      },
+      "expected_response": {
+        "status": 200,
+        "body": {
+          "id": "<random 21-char>"
+        }
+      },
+      "expected_side_effect": "wrangler d1 execute DB --local --json --command COUNT WHERE id='<id>' == 0; 0 mail calls"
+    },
+    "front_to_back": true,
+    "intuition_triples": [
+      "exp-tierra__form-solicitar__honeypot-campo-oculto__1"
+    ],
+    "task_group": 6,
+    "task_ids": [
+      "6.1",
+      "6.2",
+      "6.3",
+      "6.4",
+      "6.5",
+      "6.6"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/6.1.json",
+      ".architect-team/reviews/6.2.json",
+      ".architect-team/reviews/6.3.json",
+      ".architect-team/reviews/6.4.json",
+      ".architect-team/reviews/6.5.json",
+      ".architect-team/reviews/6.6.json"
+    ],
+    "interaction_map_element_ids": [
+      "exp-tierra__form-solicitar__honeypot-campo-oculto__1"
+    ],
+    "covering_test": "tests/e2e/form-states.spec.ts:217-238; tests/e2e/form-states.spec.ts:214"
+  },
+  {
+    "source_requirement_id": "INTUITION-exp-tierra__form-solicitar__estado-enviando__1",
+    "element_id": "exp-tierra__form-solicitar__estado-enviando__1",
+    "spec_requirement_id": "inquiry-forms/Sending state and generic error",
+    "scenarios": [
+      "Double submit is blocked",
+      "Server error keeps typed values"
+    ],
+    "acceptance_criteria": [
+      "While sending, the submit button is disabled with its label unchanged; double submit blocked.",
+      "endpoint: POST /api/solicitud"
+    ],
+    "layer": "both",
+    "playwright_flow": {
+      "route": "/es/experiencias/tierra",
+      "login_state": "anonymous",
+      "selectors": [
+        "form submit button",
+        "page.route('**/api/solicitud', r => setTimeout(() => r.continue(), 1500)) (delay only; real backend answers)"
+      ],
+      "input_data": {
+        "double_click": true
+      },
+      "expected_assertions": [
+        "while pending: submit button toBeDisabled and keeps its label",
+        "second click sends no request: exactly 1 POST /api/solicitud observed",
+        "then navigates to gracias"
+      ]
+    },
+    "dev_api_criteria": {
+      "endpoint": "/api/solicitud",
+      "method": "POST",
+      "payload": {
+        "nombre": "Ana Prueba",
+        "correo": "delivered@resend.dev",
+        "llegada": "2027-03-10",
+        "salida": "2027-03-14",
+        "huespedes": 2,
+        "origen": "reservar",
+        "idioma": "es",
+        "turnstileToken": "<token from test site key 1x00000000000000000000AA>",
+        "sitio_web": ""
+      },
+      "expected_response": {
+        "status": 200,
+        "body": {
+          "id": "<id>"
+        }
+      },
+      "expected_side_effect": "exactly 1 row inserted for one double-clicked submission"
+    },
+    "front_to_back": true,
+    "intuition_triples": [
+      "exp-tierra__form-solicitar__estado-enviando__1"
+    ],
+    "task_group": 6,
+    "task_ids": [
+      "6.1",
+      "6.2",
+      "6.3",
+      "6.4",
+      "6.5",
+      "6.6"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/6.1.json",
+      ".architect-team/reviews/6.2.json",
+      ".architect-team/reviews/6.3.json",
+      ".architect-team/reviews/6.4.json",
+      ".architect-team/reviews/6.5.json",
+      ".architect-team/reviews/6.6.json"
+    ],
+    "interaction_map_element_ids": [
+      "exp-tierra__form-solicitar__estado-enviando__1"
+    ],
+    "covering_test": "tests/e2e/form-states.spec.ts:348-388; tests/e2e/form-states.spec.ts:345"
+  },
+  {
+    "source_requirement_id": "INTUITION-exp-tierra__form-solicitar__error-general-403-red__1",
+    "element_id": "exp-tierra__form-solicitar__error-general-403-red__1",
+    "spec_requirement_id": "inquiry-forms/Sending state and generic error",
+    "scenarios": [
+      "Double submit is blocked",
+      "Server error keeps typed values"
+    ],
+    "acceptance_criteria": [
+      "On 403/429/5xx/network failure show one generic inline message above the submit row in the existing .mono style, in the page language; all typed values kept; retry allowed.",
+      "endpoint: POST /api/solicitud"
+    ],
+    "layer": "both",
+    "playwright_flow": {
+      "route": "/es/experiencias/tierra",
+      "login_state": "anonymous",
+      "selectors": [
+        "form fields",
+        "submit button",
+        "page.route('**/api/solicitud', r => r.continue({postData: body with turnstileToken:''})) (real backend returns 403)",
+        ".mono generic error above submit row"
+      ],
+      "input_data": {
+        "nombre": "Ana Prueba",
+        "correo": "delivered@resend.dev",
+        "llegada": "2027-03-10",
+        "salida": "2027-03-14"
+      },
+      "expected_assertions": [
+        "generic error visible in page language",
+        "typed nombre/correo/fechas still in fields",
+        "submit button enabled again"
+      ]
+    },
+    "dev_api_criteria": {
+      "endpoint": "/api/solicitud",
+      "method": "POST",
+      "payload": {
+        "nombre": "Ana Prueba",
+        "correo": "delivered@resend.dev",
+        "llegada": "2027-03-10",
+        "salida": "2027-03-14",
+        "huespedes": 2,
+        "origen": "reservar",
+        "idioma": "es",
+        "turnstileToken": "",
+        "sitio_web": ""
+      },
+      "expected_response": {
+        "status": 403,
+        "body": {
+          "error": "turnstile"
+        }
+      },
+      "expected_side_effect": "row count unchanged; 0 mail calls"
+    },
+    "front_to_back": true,
+    "intuition_triples": [
+      "exp-tierra__form-solicitar__error-general-403-red__1"
+    ],
+    "task_group": 6,
+    "task_ids": [
+      "6.1",
+      "6.2",
+      "6.3",
+      "6.4",
+      "6.5",
+      "6.6"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/6.1.json",
+      ".architect-team/reviews/6.2.json",
+      ".architect-team/reviews/6.3.json",
+      ".architect-team/reviews/6.4.json",
+      ".architect-team/reviews/6.5.json",
+      ".architect-team/reviews/6.6.json"
+    ],
+    "interaction_map_element_ids": [
+      "exp-tierra__form-solicitar__error-general-403-red__1"
+    ],
+    "covering_test": "tests/e2e/form-states.spec.ts:348-388; tests/e2e/form-states.spec.ts:345"
+  },
+  {
+    "source_requirement_id": "INTUITION-gracias__actions__compartir__1",
+    "element_id": "gracias__actions__compartir__1",
+    "spec_requirement_id": "inquiry-forms/Gracias actions and chrome",
+    "scenarios": [
+      "Compartir shares the home URL",
+      "Gracias has no footer privacy link"
+    ],
+    "acceptance_criteria": [
+      "Share the home URL /[lang]/ with the site title (Web Share API, copy-link fallback); never the postcard URL. Solicitud ids are unguessable; the postcard keeps the correo/teléfono line (parity)."
+    ],
+    "layer": "frontend",
+    "playwright_flow": {
+      "route": "/es/gracias?id=<id>",
+      "login_state": "anonymous",
+      "selectors": [
+        "addInitScript stub navigator.share recording its argument",
+        "getByRole('button',{name:'Compartir'})"
+      ],
+      "input_data": {},
+      "expected_assertions": [
+        "recorded share url == '<site>/es/' and title 'Casa Blackaller'",
+        "url does not contain 'gracias'",
+        "postcard shows correo/teléfono line"
+      ]
+    },
+    "dev_api_criteria": null,
+    "front_to_back": false,
+    "intuition_triples": [
+      "gracias__actions__compartir__1"
+    ],
+    "task_group": 6,
+    "task_ids": [
+      "6.1",
+      "6.2",
+      "6.3",
+      "6.4",
+      "6.5",
+      "6.6"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/6.1.json",
+      ".architect-team/reviews/6.2.json",
+      ".architect-team/reviews/6.3.json",
+      ".architect-team/reviews/6.4.json",
+      ".architect-team/reviews/6.5.json",
+      ".architect-team/reviews/6.6.json"
+    ],
+    "interaction_map_element_ids": [
+      "gracias__actions__compartir__1"
+    ],
+    "covering_test": "tests/e2e/gracias-actions.spec.ts:7-30; tests/e2e/gracias-actions.spec.ts:34-51; tests/e2e/shell.spec.ts:236-257"
+  },
+  {
+    "source_requirement_id": "INTUITION-gracias__footer__aviso-de-privacidad-ausente-la-pagina-no-tiene-pie__1",
+    "element_id": "gracias__footer__aviso-de-privacidad-ausente-la-pagina-no-tiene-pie__1",
+    "spec_requirement_id": "inquiry-forms/Gracias actions and chrome",
+    "scenarios": [
+      "Compartir shares the home URL",
+      "Gracias has no footer privacy link"
+    ],
+    "acceptance_criteria": [
+      "No privacy link on gracias (no footer; parity); the notice is linked beside every form."
+    ],
+    "layer": "frontend",
+    "playwright_flow": {
+      "route": "/es/gracias?id=<id>",
+      "login_state": "anonymous",
+      "selectors": [
+        "footer",
+        "a[href='/es/aviso-de-privacidad']"
+      ],
+      "input_data": {},
+      "expected_assertions": [
+        "locator('footer') toHaveCount(0)",
+        "no link to /es/aviso-de-privacidad on gracias",
+        "/es/reservar form does show the privacy link"
+      ]
+    },
+    "dev_api_criteria": null,
+    "front_to_back": false,
+    "intuition_triples": [
+      "gracias__footer__aviso-de-privacidad-ausente-la-pagina-no-tiene-pie__1"
+    ],
+    "task_group": 6,
+    "task_ids": [
+      "6.1",
+      "6.2",
+      "6.3",
+      "6.4",
+      "6.5",
+      "6.6"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/6.1.json",
+      ".architect-team/reviews/6.2.json",
+      ".architect-team/reviews/6.3.json",
+      ".architect-team/reviews/6.4.json",
+      ".architect-team/reviews/6.5.json",
+      ".architect-team/reviews/6.6.json"
+    ],
+    "interaction_map_element_ids": [
+      "gracias__footer__aviso-de-privacidad-ausente-la-pagina-no-tiene-pie__1"
+    ],
+    "covering_test": "absence asserted: gracias-actions.spec.ts:20-21 and privacy.spec.ts:65-66 (no footer, a[href$=\"/aviso-de-privacidad\"] count 0)"
+  },
+  {
+    "source_requirement_id": "INTUITION-propuesta__inversion__confirmar-propuesta__1",
+    "element_id": "propuesta__inversion__confirmar-propuesta__1",
+    "spec_requirement_id": "propuestas-privadas/Confirmar propuesta reuses the inquiry flow",
+    "scenarios": [
+      "Confirm and send creates a propuesta solicitud"
+    ],
+    "acceptance_criteria": [
+      "Navigate to /[lang]/reservar?propuesta=<slug>; the reservar form opens with llegada, salida and huéspedes prefilled from the proposal, origen=propuesta and propuesta_slug hidden; the guest types nombre and correo and submits to POST /api/solicitud; success goes to /[lang]/gracias?id=<id>. Prices are already visible on the proposal; the button only records acceptance.",
+      "endpoint: GET /[lang]/reservar?propuesta=<slug> then POST /api/solicitud"
+    ],
+    "layer": "both",
+    "playwright_flow": {
+      "route": "/es/p/<slug>",
+      "login_state": "anonymous",
+      "selectors": [
+        "/es/p/<slug> getByRole('link',{name:'Confirmar propuesta'})",
+        "reservar form"
+      ],
+      "input_data": {
+        "nombre": "Grupo Prueba",
+        "correo": "delivered@resend.dev"
+      },
+      "expected_assertions": [
+        "toHaveURL('/es/reservar?propuesta=<slug>')",
+        "proposal page itself has no <form>",
+        "hidden origen='propuesta' and propuesta_slug='<slug>' in form",
+        "after typing nombre/correo and submit: gracias URL and wrangler d1 execute DB --local --json --command origen='propuesta', propuesta_slug='<slug>'"
+      ]
+    },
+    "dev_api_criteria": {
+      "endpoint": "/api/solicitud",
+      "method": "POST",
+      "payload": {
+        "nombre": "Ana Prueba",
+        "correo": "delivered@resend.dev",
+        "llegada": "2027-03-10",
+        "salida": "2027-03-14",
+        "huespedes": 2,
+        "origen": "propuesta",
+        "idioma": "es",
+        "turnstileToken": "<token from test site key 1x00000000000000000000AA>",
+        "sitio_web": "",
+        "propuesta_slug": "<slug>"
+      },
+      "expected_response": {
+        "status": 200,
+        "body": {
+          "id": "<id>"
+        }
+      },
+      "expected_side_effect": "wrangler d1 execute DB --local --json --command row origen='propuesta', propuesta_slug='<slug>'"
+    },
+    "front_to_back": true,
+    "intuition_triples": [
+      "propuesta__inversion__confirmar-propuesta__1"
+    ],
+    "task_group": 8,
+    "task_ids": [
+      "8.1",
+      "8.2",
+      "8.3",
+      "8.4",
+      "8.5"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/8.1.json",
+      ".architect-team/reviews/8.2.json",
+      ".architect-team/reviews/8.3.json",
+      ".architect-team/reviews/8.4.json",
+      ".architect-team/reviews/8.5.json"
+    ],
+    "interaction_map_element_ids": [
+      "propuesta__inversion__confirmar-propuesta__1"
+    ],
+    "covering_test": "tests/e2e/propuesta-confirm.spec.ts:55-79; tests/e2e/shell.spec.ts:260-268"
+  },
+  {
+    "source_requirement_id": "INTUITION-propuesta__confirm-form__nombre__1",
+    "element_id": "propuesta__confirm-form__nombre__1",
+    "spec_requirement_id": "propuestas-privadas/Confirmar propuesta reuses the inquiry flow",
+    "scenarios": [
+      "Confirm and send creates a propuesta solicitud"
+    ],
+    "acceptance_criteria": [
+      "No form on the proposal page; this field/control lives in the prefilled /[lang]/reservar form (origen=propuesta, propuesta_slug hidden), which already carries the privacy link, Turnstile, honeypot, sending state and errors of the reservar form.",
+      "endpoint: GET /[lang]/reservar?propuesta=<slug> then POST /api/solicitud"
+    ],
+    "layer": "both",
+    "playwright_flow": {
+      "route": "/es/p/<slug>",
+      "login_state": "anonymous",
+      "selectors": [
+        "/es/p/<slug> getByRole('link',{name:'Confirmar propuesta'})",
+        "#r-nom"
+      ],
+      "input_data": {
+        "nombre": "Grupo Prueba",
+        "correo": "delivered@resend.dev"
+      },
+      "expected_assertions": [
+        "toHaveURL('/es/reservar?propuesta=<slug>')",
+        "proposal page itself has no <form>",
+        "hidden origen='propuesta' and propuesta_slug='<slug>' in form",
+        "after typing nombre/correo and submit: gracias URL and wrangler d1 execute DB --local --json --command origen='propuesta', propuesta_slug='<slug>'"
+      ]
+    },
+    "dev_api_criteria": {
+      "endpoint": "/api/solicitud",
+      "method": "POST",
+      "payload": {
+        "nombre": "Ana Prueba",
+        "correo": "delivered@resend.dev",
+        "llegada": "2027-03-10",
+        "salida": "2027-03-14",
+        "huespedes": 2,
+        "origen": "propuesta",
+        "idioma": "es",
+        "turnstileToken": "<token from test site key 1x00000000000000000000AA>",
+        "sitio_web": "",
+        "propuesta_slug": "<slug>"
+      },
+      "expected_response": {
+        "status": 200,
+        "body": {
+          "id": "<id>"
+        }
+      },
+      "expected_side_effect": "wrangler d1 execute DB --local --json --command row origen='propuesta', propuesta_slug='<slug>'"
+    },
+    "front_to_back": true,
+    "intuition_triples": [
+      "propuesta__confirm-form__nombre__1"
+    ],
+    "task_group": 8,
+    "task_ids": [
+      "8.1",
+      "8.2",
+      "8.3",
+      "8.4",
+      "8.5"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/8.1.json",
+      ".architect-team/reviews/8.2.json",
+      ".architect-team/reviews/8.3.json",
+      ".architect-team/reviews/8.4.json",
+      ".architect-team/reviews/8.5.json"
+    ],
+    "interaction_map_element_ids": [
+      "propuesta__confirm-form__nombre__1"
+    ],
+    "covering_test": "tests/e2e/propuesta-confirm.spec.ts:55-79; tests/e2e/propuesta-confirm.spec.ts:81-110; tests/e2e/propuesta-confirm.spec.ts:135-157"
+  },
+  {
+    "source_requirement_id": "INTUITION-propuesta__confirm-form__correo__1",
+    "element_id": "propuesta__confirm-form__correo__1",
+    "spec_requirement_id": "propuestas-privadas/Confirmar propuesta reuses the inquiry flow",
+    "scenarios": [
+      "Confirm and send creates a propuesta solicitud"
+    ],
+    "acceptance_criteria": [
+      "No form on the proposal page; this field/control lives in the prefilled /[lang]/reservar form (origen=propuesta, propuesta_slug hidden), which already carries the privacy link, Turnstile, honeypot, sending state and errors of the reservar form.",
+      "endpoint: GET /[lang]/reservar?propuesta=<slug> then POST /api/solicitud"
+    ],
+    "layer": "both",
+    "playwright_flow": {
+      "route": "/es/p/<slug>",
+      "login_state": "anonymous",
+      "selectors": [
+        "/es/p/<slug> getByRole('link',{name:'Confirmar propuesta'})",
+        "#r-cor"
+      ],
+      "input_data": {
+        "nombre": "Grupo Prueba",
+        "correo": "delivered@resend.dev"
+      },
+      "expected_assertions": [
+        "toHaveURL('/es/reservar?propuesta=<slug>')",
+        "proposal page itself has no <form>",
+        "hidden origen='propuesta' and propuesta_slug='<slug>' in form",
+        "after typing nombre/correo and submit: gracias URL and wrangler d1 execute DB --local --json --command origen='propuesta', propuesta_slug='<slug>'"
+      ]
+    },
+    "dev_api_criteria": {
+      "endpoint": "/api/solicitud",
+      "method": "POST",
+      "payload": {
+        "nombre": "Ana Prueba",
+        "correo": "delivered@resend.dev",
+        "llegada": "2027-03-10",
+        "salida": "2027-03-14",
+        "huespedes": 2,
+        "origen": "propuesta",
+        "idioma": "es",
+        "turnstileToken": "<token from test site key 1x00000000000000000000AA>",
+        "sitio_web": "",
+        "propuesta_slug": "<slug>"
+      },
+      "expected_response": {
+        "status": 200,
+        "body": {
+          "id": "<id>"
+        }
+      },
+      "expected_side_effect": "wrangler d1 execute DB --local --json --command row origen='propuesta', propuesta_slug='<slug>'"
+    },
+    "front_to_back": true,
+    "intuition_triples": [
+      "propuesta__confirm-form__correo__1"
+    ],
+    "task_group": 8,
+    "task_ids": [
+      "8.1",
+      "8.2",
+      "8.3",
+      "8.4",
+      "8.5"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/8.1.json",
+      ".architect-team/reviews/8.2.json",
+      ".architect-team/reviews/8.3.json",
+      ".architect-team/reviews/8.4.json",
+      ".architect-team/reviews/8.5.json"
+    ],
+    "interaction_map_element_ids": [
+      "propuesta__confirm-form__correo__1"
+    ],
+    "covering_test": "tests/e2e/propuesta-confirm.spec.ts:55-79; tests/e2e/propuesta-confirm.spec.ts:81-110; tests/e2e/propuesta-confirm.spec.ts:135-157"
+  },
+  {
+    "source_requirement_id": "INTUITION-propuesta__confirm-form__llegada__1",
+    "element_id": "propuesta__confirm-form__llegada__1",
+    "spec_requirement_id": "propuestas-privadas/Confirmar propuesta reuses the inquiry flow",
+    "scenarios": [
+      "Confirm and send creates a propuesta solicitud"
+    ],
+    "acceptance_criteria": [
+      "No form on the proposal page; this field/control lives in the prefilled /[lang]/reservar form (origen=propuesta, propuesta_slug hidden), which already carries the privacy link, Turnstile, honeypot, sending state and errors of the reservar form.",
+      "endpoint: GET /[lang]/reservar?propuesta=<slug> then POST /api/solicitud"
+    ],
+    "layer": "both",
+    "playwright_flow": {
+      "route": "/es/p/<slug>",
+      "login_state": "anonymous",
+      "selectors": [
+        "/es/p/<slug> getByRole('link',{name:'Confirmar propuesta'})",
+        "#r-lle"
+      ],
+      "input_data": {
+        "nombre": "Grupo Prueba",
+        "correo": "delivered@resend.dev"
+      },
+      "expected_assertions": [
+        "toHaveURL('/es/reservar?propuesta=<slug>')",
+        "proposal page itself has no <form>",
+        "hidden origen='propuesta' and propuesta_slug='<slug>' in form",
+        "#r-lle prefilled with propuesta fechas.llegada"
+      ]
+    },
+    "dev_api_criteria": {
+      "endpoint": "/api/solicitud",
+      "method": "POST",
+      "payload": {
+        "nombre": "Ana Prueba",
+        "correo": "delivered@resend.dev",
+        "llegada": "2027-03-10",
+        "salida": "2027-03-14",
+        "huespedes": 2,
+        "origen": "propuesta",
+        "idioma": "es",
+        "turnstileToken": "<token from test site key 1x00000000000000000000AA>",
+        "sitio_web": "",
+        "propuesta_slug": "<slug>"
+      },
+      "expected_response": {
+        "status": 200,
+        "body": {
+          "id": "<id>"
+        }
+      },
+      "expected_side_effect": "wrangler d1 execute DB --local --json --command row origen='propuesta', propuesta_slug='<slug>'"
+    },
+    "front_to_back": true,
+    "intuition_triples": [
+      "propuesta__confirm-form__llegada__1"
+    ],
+    "task_group": 8,
+    "task_ids": [
+      "8.1",
+      "8.2",
+      "8.3",
+      "8.4",
+      "8.5"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/8.1.json",
+      ".architect-team/reviews/8.2.json",
+      ".architect-team/reviews/8.3.json",
+      ".architect-team/reviews/8.4.json",
+      ".architect-team/reviews/8.5.json"
+    ],
+    "interaction_map_element_ids": [
+      "propuesta__confirm-form__llegada__1"
+    ],
+    "covering_test": "tests/e2e/propuesta-confirm.spec.ts:55-79; tests/e2e/propuesta-confirm.spec.ts:81-110; tests/e2e/propuesta-confirm.spec.ts:135-157"
+  },
+  {
+    "source_requirement_id": "INTUITION-propuesta__confirm-form__salida__1",
+    "element_id": "propuesta__confirm-form__salida__1",
+    "spec_requirement_id": "propuestas-privadas/Confirmar propuesta reuses the inquiry flow",
+    "scenarios": [
+      "Confirm and send creates a propuesta solicitud"
+    ],
+    "acceptance_criteria": [
+      "No form on the proposal page; this field/control lives in the prefilled /[lang]/reservar form (origen=propuesta, propuesta_slug hidden), which already carries the privacy link, Turnstile, honeypot, sending state and errors of the reservar form.",
+      "endpoint: GET /[lang]/reservar?propuesta=<slug> then POST /api/solicitud"
+    ],
+    "layer": "both",
+    "playwright_flow": {
+      "route": "/es/p/<slug>",
+      "login_state": "anonymous",
+      "selectors": [
+        "/es/p/<slug> getByRole('link',{name:'Confirmar propuesta'})",
+        "#r-sal"
+      ],
+      "input_data": {
+        "nombre": "Grupo Prueba",
+        "correo": "delivered@resend.dev"
+      },
+      "expected_assertions": [
+        "toHaveURL('/es/reservar?propuesta=<slug>')",
+        "proposal page itself has no <form>",
+        "hidden origen='propuesta' and propuesta_slug='<slug>' in form",
+        "#r-sal prefilled with propuesta fechas.salida"
+      ]
+    },
+    "dev_api_criteria": {
+      "endpoint": "/api/solicitud",
+      "method": "POST",
+      "payload": {
+        "nombre": "Ana Prueba",
+        "correo": "delivered@resend.dev",
+        "llegada": "2027-03-10",
+        "salida": "2027-03-14",
+        "huespedes": 2,
+        "origen": "propuesta",
+        "idioma": "es",
+        "turnstileToken": "<token from test site key 1x00000000000000000000AA>",
+        "sitio_web": "",
+        "propuesta_slug": "<slug>"
+      },
+      "expected_response": {
+        "status": 200,
+        "body": {
+          "id": "<id>"
+        }
+      },
+      "expected_side_effect": "wrangler d1 execute DB --local --json --command row origen='propuesta', propuesta_slug='<slug>'"
+    },
+    "front_to_back": true,
+    "intuition_triples": [
+      "propuesta__confirm-form__salida__1"
+    ],
+    "task_group": 8,
+    "task_ids": [
+      "8.1",
+      "8.2",
+      "8.3",
+      "8.4",
+      "8.5"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/8.1.json",
+      ".architect-team/reviews/8.2.json",
+      ".architect-team/reviews/8.3.json",
+      ".architect-team/reviews/8.4.json",
+      ".architect-team/reviews/8.5.json"
+    ],
+    "interaction_map_element_ids": [
+      "propuesta__confirm-form__salida__1"
+    ],
+    "covering_test": "tests/e2e/propuesta-confirm.spec.ts:55-79; tests/e2e/propuesta-confirm.spec.ts:81-110; tests/e2e/propuesta-confirm.spec.ts:135-157"
+  },
+  {
+    "source_requirement_id": "INTUITION-propuesta__confirm-form__huespedes__1",
+    "element_id": "propuesta__confirm-form__huespedes__1",
+    "spec_requirement_id": "propuestas-privadas/Confirmar propuesta reuses the inquiry flow",
+    "scenarios": [
+      "Confirm and send creates a propuesta solicitud"
+    ],
+    "acceptance_criteria": [
+      "Optional guest count; when present it must be 1 to 24 (browser min=1 max=24, server 1-24); empty is stored as null.",
+      "endpoint: POST /api/solicitud"
+    ],
+    "layer": "both",
+    "playwright_flow": {
+      "route": "/es/reservar?propuesta=<slug>",
+      "login_state": "anonymous",
+      "selectors": [
+        "huéspedes stepper output",
+        "getByRole('button',{name:'Un huésped más'})"
+      ],
+      "input_data": {},
+      "expected_assertions": [
+        "huéspedes prefilled from propuesta.personas",
+        "after submit D1 huespedes == shown value (1-24)"
+      ]
+    },
+    "dev_api_criteria": {
+      "endpoint": "/api/solicitud",
+      "method": "POST",
+      "payload": {
+        "nombre": "Ana Prueba",
+        "correo": "delivered@resend.dev",
+        "llegada": "2027-03-10",
+        "salida": "2027-03-14",
+        "huespedes": null,
+        "origen": "reservar",
+        "idioma": "es",
+        "turnstileToken": "<token from test site key 1x00000000000000000000AA>",
+        "sitio_web": ""
+      },
+      "expected_response": {
+        "status": 200,
+        "body": {
+          "id": "<id>"
+        }
+      },
+      "expected_side_effect": "wrangler d1 execute DB --local --json --command huespedes IS NULL for <id>; huespedes 25 -> 400 fields.huespedes"
+    },
+    "front_to_back": true,
+    "intuition_triples": [
+      "propuesta__confirm-form__huespedes__1"
+    ],
+    "task_group": 8,
+    "task_ids": [
+      "8.1",
+      "8.2",
+      "8.3",
+      "8.4",
+      "8.5"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/8.1.json",
+      ".architect-team/reviews/8.2.json",
+      ".architect-team/reviews/8.3.json",
+      ".architect-team/reviews/8.4.json",
+      ".architect-team/reviews/8.5.json"
+    ],
+    "interaction_map_element_ids": [
+      "propuesta__confirm-form__huespedes__1"
+    ],
+    "covering_test": "tests/e2e/propuesta-confirm.spec.ts:161-190; tests/e2e/propuesta-confirm.spec.ts:55-79; tests/e2e/propuesta-confirm.spec.ts:135-157"
+  },
+  {
+    "source_requirement_id": "INTUITION-propuesta__confirm-form__enviar-confirmacion__1",
+    "element_id": "propuesta__confirm-form__enviar-confirmacion__1",
+    "spec_requirement_id": "propuestas-privadas/Confirmar propuesta reuses the inquiry flow",
+    "scenarios": [
+      "Confirm and send creates a propuesta solicitud"
+    ],
+    "acceptance_criteria": [
+      "No form on the proposal page; this field/control lives in the prefilled /[lang]/reservar form (origen=propuesta, propuesta_slug hidden), which already carries the privacy link, Turnstile, honeypot, sending state and errors of the reservar form.",
+      "endpoint: GET /[lang]/reservar?propuesta=<slug> then POST /api/solicitud"
+    ],
+    "layer": "both",
+    "playwright_flow": {
+      "route": "/es/p/<slug>",
+      "login_state": "anonymous",
+      "selectors": [
+        "/es/p/<slug> getByRole('link',{name:'Confirmar propuesta'})",
+        "getByRole('button',{name:'Enviar solicitud'})"
+      ],
+      "input_data": {
+        "nombre": "Grupo Prueba",
+        "correo": "delivered@resend.dev"
+      },
+      "expected_assertions": [
+        "toHaveURL('/es/reservar?propuesta=<slug>')",
+        "proposal page itself has no <form>",
+        "hidden origen='propuesta' and propuesta_slug='<slug>' in form",
+        "after typing nombre/correo and submit: gracias URL and wrangler d1 execute DB --local --json --command origen='propuesta', propuesta_slug='<slug>'"
+      ]
+    },
+    "dev_api_criteria": {
+      "endpoint": "/api/solicitud",
+      "method": "POST",
+      "payload": {
+        "nombre": "Ana Prueba",
+        "correo": "delivered@resend.dev",
+        "llegada": "2027-03-10",
+        "salida": "2027-03-14",
+        "huespedes": 2,
+        "origen": "propuesta",
+        "idioma": "es",
+        "turnstileToken": "<token from test site key 1x00000000000000000000AA>",
+        "sitio_web": "",
+        "propuesta_slug": "<slug>"
+      },
+      "expected_response": {
+        "status": 200,
+        "body": {
+          "id": "<id>"
+        }
+      },
+      "expected_side_effect": "wrangler d1 execute DB --local --json --command row origen='propuesta', propuesta_slug='<slug>'"
+    },
+    "front_to_back": true,
+    "intuition_triples": [
+      "propuesta__confirm-form__enviar-confirmacion__1"
+    ],
+    "task_group": 8,
+    "task_ids": [
+      "8.1",
+      "8.2",
+      "8.3",
+      "8.4",
+      "8.5"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/8.1.json",
+      ".architect-team/reviews/8.2.json",
+      ".architect-team/reviews/8.3.json",
+      ".architect-team/reviews/8.4.json",
+      ".architect-team/reviews/8.5.json"
+    ],
+    "interaction_map_element_ids": [
+      "propuesta__confirm-form__enviar-confirmacion__1"
+    ],
+    "covering_test": "tests/e2e/propuesta-confirm.spec.ts:55-79; tests/e2e/propuesta-confirm.spec.ts:81-110; tests/e2e/propuesta-confirm.spec.ts:135-157"
+  },
+  {
+    "source_requirement_id": "INTUITION-propuesta__confirm-form__al-enviar-aceptas-el-aviso-de-privacidad__1",
+    "element_id": "propuesta__confirm-form__al-enviar-aceptas-el-aviso-de-privacidad__1",
+    "spec_requirement_id": "propuestas-privadas/Confirmar propuesta reuses the inquiry flow",
+    "scenarios": [
+      "Confirm and send creates a propuesta solicitud"
+    ],
+    "acceptance_criteria": [
+      "No form on the proposal page; this field/control lives in the prefilled /[lang]/reservar form (origen=propuesta, propuesta_slug hidden), which already carries the privacy link, Turnstile, honeypot, sending state and errors of the reservar form.",
+      "endpoint: GET /[lang]/reservar?propuesta=<slug> then POST /api/solicitud"
+    ],
+    "layer": "both",
+    "playwright_flow": {
+      "route": "/es/p/<slug>",
+      "login_state": "anonymous",
+      "selectors": [
+        "/es/p/<slug> getByRole('link',{name:'Confirmar propuesta'})",
+        "form getByRole('link',{name:/aviso de privacidad/})"
+      ],
+      "input_data": {
+        "nombre": "Grupo Prueba",
+        "correo": "delivered@resend.dev"
+      },
+      "expected_assertions": [
+        "toHaveURL('/es/reservar?propuesta=<slug>')",
+        "proposal page itself has no <form>",
+        "hidden origen='propuesta' and propuesta_slug='<slug>' in form",
+        "privacy link visible, href /es/aviso-de-privacidad"
+      ]
+    },
+    "dev_api_criteria": {
+      "endpoint": "/api/solicitud",
+      "method": "POST",
+      "payload": {
+        "nombre": "Ana Prueba",
+        "correo": "delivered@resend.dev",
+        "llegada": "2027-03-10",
+        "salida": "2027-03-14",
+        "huespedes": 2,
+        "origen": "propuesta",
+        "idioma": "es",
+        "turnstileToken": "<token from test site key 1x00000000000000000000AA>",
+        "sitio_web": "",
+        "propuesta_slug": "<slug>"
+      },
+      "expected_response": {
+        "status": 200,
+        "body": {
+          "id": "<id>"
+        }
+      },
+      "expected_side_effect": "wrangler d1 execute DB --local --json --command row origen='propuesta', propuesta_slug='<slug>'"
+    },
+    "front_to_back": true,
+    "intuition_triples": [
+      "propuesta__confirm-form__al-enviar-aceptas-el-aviso-de-privacidad__1"
+    ],
+    "task_group": 8,
+    "task_ids": [
+      "8.1",
+      "8.2",
+      "8.3",
+      "8.4",
+      "8.5"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/8.1.json",
+      ".architect-team/reviews/8.2.json",
+      ".architect-team/reviews/8.3.json",
+      ".architect-team/reviews/8.4.json",
+      ".architect-team/reviews/8.5.json"
+    ],
+    "interaction_map_element_ids": [
+      "propuesta__confirm-form__al-enviar-aceptas-el-aviso-de-privacidad__1"
+    ],
+    "covering_test": "tests/e2e/privacy.spec.ts:105-114; tests/e2e/privacy.spec.ts:103"
+  },
+  {
+    "source_requirement_id": "INTUITION-propuesta__confirm-form__honeypot-campo-oculto__1",
+    "element_id": "propuesta__confirm-form__honeypot-campo-oculto__1",
+    "spec_requirement_id": "propuestas-privadas/Confirmar propuesta reuses the inquiry flow",
+    "scenarios": [
+      "Confirm and send creates a propuesta solicitud"
+    ],
+    "acceptance_criteria": [
+      "Hidden honeypot; if filled the API answers 200 with a plausible random id, stores nothing and sends nothing; the client navigates to gracias, which renders the postcard with [placeholders] for an unknown id.",
+      "endpoint: POST /api/solicitud"
+    ],
+    "layer": "both",
+    "playwright_flow": {
+      "route": "/es/reservar?propuesta=<slug>",
+      "login_state": "anonymous",
+      "selectors": [
+        "input[name=sitio_web] (fill with {force:true})",
+        "form submit button"
+      ],
+      "input_data": {
+        "valid fields": "Ana Prueba / delivered@resend.dev / 2027-03-10 / 2027-03-14",
+        "sitio_web": "http://spam.example"
+      },
+      "expected_assertions": [
+        "toHaveURL(/\\/es\\/gracias\\?id=[A-Za-z0-9_-]{21}/)",
+        "postcard shows '[Nombre]' and '[n]' placeholders",
+        "wrangler d1 execute DB --local --json --command COUNT WHERE id='<id>' == 0"
+      ]
+    },
+    "dev_api_criteria": {
+      "endpoint": "/api/solicitud",
+      "method": "POST",
+      "payload": {
+        "nombre": "Ana Prueba",
+        "correo": "delivered@resend.dev",
+        "llegada": "2027-03-10",
+        "salida": "2027-03-14",
+        "huespedes": 2,
+        "origen": "reservar",
+        "idioma": "es",
+        "turnstileToken": "<token from test site key 1x00000000000000000000AA>",
+        "sitio_web": "http://spam.example"
+      },
+      "expected_response": {
+        "status": 200,
+        "body": {
+          "id": "<random 21-char>"
+        }
+      },
+      "expected_side_effect": "wrangler d1 execute DB --local --json --command COUNT WHERE id='<id>' == 0; 0 mail calls"
+    },
+    "front_to_back": true,
+    "intuition_triples": [
+      "propuesta__confirm-form__honeypot-campo-oculto__1"
+    ],
+    "task_group": 8,
+    "task_ids": [
+      "8.1",
+      "8.2",
+      "8.3",
+      "8.4",
+      "8.5"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/8.1.json",
+      ".architect-team/reviews/8.2.json",
+      ".architect-team/reviews/8.3.json",
+      ".architect-team/reviews/8.4.json",
+      ".architect-team/reviews/8.5.json"
+    ],
+    "interaction_map_element_ids": [
+      "propuesta__confirm-form__honeypot-campo-oculto__1"
+    ],
+    "covering_test": "tests/e2e/form-states.spec.ts:217-238; tests/e2e/form-states.spec.ts:215"
+  },
+  {
+    "source_requirement_id": "INTUITION-propuesta__confirm-form__estado-enviando__1",
+    "element_id": "propuesta__confirm-form__estado-enviando__1",
+    "spec_requirement_id": "propuestas-privadas/Confirmar propuesta reuses the inquiry flow",
+    "scenarios": [
+      "Confirm and send creates a propuesta solicitud"
+    ],
+    "acceptance_criteria": [
+      "While sending, the submit button is disabled with its label unchanged; double submit blocked.",
+      "endpoint: POST /api/solicitud"
+    ],
+    "layer": "both",
+    "playwright_flow": {
+      "route": "/es/reservar?propuesta=<slug>",
+      "login_state": "anonymous",
+      "selectors": [
+        "form submit button",
+        "page.route('**/api/solicitud', r => setTimeout(() => r.continue(), 1500)) (delay only; real backend answers)"
+      ],
+      "input_data": {
+        "double_click": true
+      },
+      "expected_assertions": [
+        "while pending: submit button toBeDisabled and keeps its label",
+        "second click sends no request: exactly 1 POST /api/solicitud observed",
+        "then navigates to gracias"
+      ]
+    },
+    "dev_api_criteria": {
+      "endpoint": "/api/solicitud",
+      "method": "POST",
+      "payload": {
+        "nombre": "Ana Prueba",
+        "correo": "delivered@resend.dev",
+        "llegada": "2027-03-10",
+        "salida": "2027-03-14",
+        "huespedes": 2,
+        "origen": "reservar",
+        "idioma": "es",
+        "turnstileToken": "<token from test site key 1x00000000000000000000AA>",
+        "sitio_web": ""
+      },
+      "expected_response": {
+        "status": 200,
+        "body": {
+          "id": "<id>"
+        }
+      },
+      "expected_side_effect": "exactly 1 row inserted for one double-clicked submission"
+    },
+    "front_to_back": true,
+    "intuition_triples": [
+      "propuesta__confirm-form__estado-enviando__1"
+    ],
+    "task_group": 8,
+    "task_ids": [
+      "8.1",
+      "8.2",
+      "8.3",
+      "8.4",
+      "8.5"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/8.1.json",
+      ".architect-team/reviews/8.2.json",
+      ".architect-team/reviews/8.3.json",
+      ".architect-team/reviews/8.4.json",
+      ".architect-team/reviews/8.5.json"
+    ],
+    "interaction_map_element_ids": [
+      "propuesta__confirm-form__estado-enviando__1"
+    ],
+    "covering_test": "tests/e2e/form-states.spec.ts:348-388; tests/e2e/form-states.spec.ts:346"
+  },
+  {
+    "source_requirement_id": "INTUITION-propuesta__confirm-form__error-general-403-red__1",
+    "element_id": "propuesta__confirm-form__error-general-403-red__1",
+    "spec_requirement_id": "propuestas-privadas/Confirmar propuesta reuses the inquiry flow",
+    "scenarios": [
+      "Confirm and send creates a propuesta solicitud"
+    ],
+    "acceptance_criteria": [
+      "On 403/429/5xx/network failure show one generic inline message above the submit row in the existing .mono style, in the page language; all typed values kept; retry allowed.",
+      "endpoint: POST /api/solicitud"
+    ],
+    "layer": "both",
+    "playwright_flow": {
+      "route": "/es/reservar?propuesta=<slug>",
+      "login_state": "anonymous",
+      "selectors": [
+        "form fields",
+        "submit button",
+        "page.route('**/api/solicitud', r => r.continue({postData: body with turnstileToken:''})) (real backend returns 403)",
+        ".mono generic error above submit row"
+      ],
+      "input_data": {
+        "nombre": "Ana Prueba",
+        "correo": "delivered@resend.dev",
+        "llegada": "2027-03-10",
+        "salida": "2027-03-14"
+      },
+      "expected_assertions": [
+        "generic error visible in page language",
+        "typed nombre/correo/fechas still in fields",
+        "submit button enabled again"
+      ]
+    },
+    "dev_api_criteria": {
+      "endpoint": "/api/solicitud",
+      "method": "POST",
+      "payload": {
+        "nombre": "Ana Prueba",
+        "correo": "delivered@resend.dev",
+        "llegada": "2027-03-10",
+        "salida": "2027-03-14",
+        "huespedes": 2,
+        "origen": "reservar",
+        "idioma": "es",
+        "turnstileToken": "",
+        "sitio_web": ""
+      },
+      "expected_response": {
+        "status": 403,
+        "body": {
+          "error": "turnstile"
+        }
+      },
+      "expected_side_effect": "row count unchanged; 0 mail calls"
+    },
+    "front_to_back": true,
+    "intuition_triples": [
+      "propuesta__confirm-form__error-general-403-red__1"
+    ],
+    "task_group": 8,
+    "task_ids": [
+      "8.1",
+      "8.2",
+      "8.3",
+      "8.4",
+      "8.5"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/8.1.json",
+      ".architect-team/reviews/8.2.json",
+      ".architect-team/reviews/8.3.json",
+      ".architect-team/reviews/8.4.json",
+      ".architect-team/reviews/8.5.json"
+    ],
+    "interaction_map_element_ids": [
+      "propuesta__confirm-form__error-general-403-red__1"
+    ],
+    "covering_test": "tests/e2e/form-states.spec.ts:348-388; tests/e2e/form-states.spec.ts:346"
+  },
+  {
+    "source_requirement_id": "INTUITION-propuesta__confirm-form__error-en-linea-campo__1",
+    "element_id": "propuesta__confirm-form__error-en-linea-campo__1",
+    "spec_requirement_id": "propuestas-privadas/Confirmar propuesta reuses the inquiry flow",
+    "scenarios": [
+      "Confirm and send creates a propuesta solicitud"
+    ],
+    "acceptance_criteria": [
+      "No form on the proposal page; this field/control lives in the prefilled /[lang]/reservar form (origen=propuesta, propuesta_slug hidden), which already carries the privacy link, Turnstile, honeypot, sending state and errors of the reservar form.",
+      "endpoint: GET /[lang]/reservar?propuesta=<slug> then POST /api/solicitud"
+    ],
+    "layer": "both",
+    "playwright_flow": {
+      "route": "/es/p/<slug>",
+      "login_state": "anonymous",
+      "selectors": [
+        "/es/p/<slug> getByRole('link',{name:'Confirmar propuesta'})",
+        "#r-cor inline error"
+      ],
+      "input_data": {
+        "nombre": "Grupo Prueba",
+        "correo": "delivered@resend.dev"
+      },
+      "expected_assertions": [
+        "toHaveURL('/es/reservar?propuesta=<slug>')",
+        "proposal page itself has no <form>",
+        "hidden origen='propuesta' and propuesta_slug='<slug>' in form",
+        "submit with empty correo -> inline error on correo, other values kept"
+      ]
+    },
+    "dev_api_criteria": {
+      "endpoint": "/api/solicitud",
+      "method": "POST",
+      "payload": {
+        "nombre": "Ana Prueba",
+        "correo": "delivered@resend.dev",
+        "llegada": "2027-03-10",
+        "salida": "2027-03-14",
+        "huespedes": 2,
+        "origen": "propuesta",
+        "idioma": "es",
+        "turnstileToken": "<token from test site key 1x00000000000000000000AA>",
+        "sitio_web": "",
+        "propuesta_slug": "<slug>"
+      },
+      "expected_response": {
+        "status": 200,
+        "body": {
+          "id": "<id>"
+        }
+      },
+      "expected_side_effect": "wrangler d1 execute DB --local --json --command row origen='propuesta', propuesta_slug='<slug>'"
+    },
+    "front_to_back": true,
+    "intuition_triples": [
+      "propuesta__confirm-form__error-en-linea-campo__1"
+    ],
+    "task_group": 8,
+    "task_ids": [
+      "8.1",
+      "8.2",
+      "8.3",
+      "8.4",
+      "8.5"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/8.1.json",
+      ".architect-team/reviews/8.2.json",
+      ".architect-team/reviews/8.3.json",
+      ".architect-team/reviews/8.4.json",
+      ".architect-team/reviews/8.5.json"
+    ],
+    "interaction_map_element_ids": [
+      "propuesta__confirm-form__error-en-linea-campo__1"
+    ],
+    "covering_test": "tests/e2e/propuesta-confirm.spec.ts:114-131"
+  },
+  {
+    "source_requirement_id": "INTUITION-propuesta__estado-vencida__aviso-de-propuesta-vencida-o-desactivada__1",
+    "element_id": "propuesta__estado-vencida__aviso-de-propuesta-vencida-o-desactivada__1",
+    "spec_requirement_id": "propuestas-privadas/Unknown, expired or inactive proposals",
+    "scenarios": [
+      "Unknown slug",
+      "Expired proposal hides prices"
+    ],
+    "acceptance_criteria": [
+      "Expired/deactivated proposal: friendly message, contact as [placeholders], a link to /[lang]/reservar, and no price or amount anywhere in the HTML."
+    ],
+    "layer": "frontend",
+    "playwright_flow": {
+      "route": "/es/p/<expired slug>",
+      "login_state": "anonymous",
+      "selectors": [
+        "friendly message",
+        "getByRole('link',{name:/reservar/i})"
+      ],
+      "input_data": {},
+      "expected_assertions": [
+        "friendly message visible",
+        "contact shows [placeholders]",
+        "raw HTML has no /\\$\\s?\\d|MXN|USD/",
+        "link to /es/reservar works (click -> 200)"
+      ]
+    },
+    "dev_api_criteria": null,
+    "front_to_back": false,
+    "intuition_triples": [
+      "propuesta__estado-vencida__aviso-de-propuesta-vencida-o-desactivada__1"
+    ],
+    "task_group": 8,
+    "task_ids": [
+      "8.1",
+      "8.2",
+      "8.3",
+      "8.4",
+      "8.5"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/8.1.json",
+      ".architect-team/reviews/8.2.json",
+      ".architect-team/reviews/8.3.json",
+      ".architect-team/reviews/8.4.json",
+      ".architect-team/reviews/8.5.json"
+    ],
+    "interaction_map_element_ids": [
+      "propuesta__estado-vencida__aviso-de-propuesta-vencida-o-desactivada__1"
+    ],
+    "covering_test": "tests/e2e/propuesta-public.spec.ts:171-202"
+  },
+  {
+    "source_requirement_id": "INTUITION-propuesta__footer__idioma-grupo-de-4-botones__1",
+    "element_id": "propuesta__footer__idioma-grupo-de-4-botones__1",
+    "spec_requirement_id": "propuestas-privadas/Public unlisted proposal page",
+    "scenarios": [
+      "noindex and not in sitemap",
+      "Footer language changes chrome only"
+    ],
+    "acceptance_criteria": [
+      "Language buttons change the interface chrome only; the proposal content stays in its stored idioma; URL /[other-lang]/p/<slug>."
+    ],
+    "layer": "frontend",
+    "playwright_flow": {
+      "route": "/es/p/<slug>",
+      "login_state": "anonymous",
+      "selectors": [
+        "footer getByRole('button'|'link',{name:'english'})"
+      ],
+      "input_data": {},
+      "expected_assertions": [
+        "toHaveURL('/en/p/<slug>')",
+        "footer/meta labels English",
+        "itinerary titles and concept texts unchanged (stored idioma es)"
+      ]
+    },
+    "dev_api_criteria": null,
+    "front_to_back": false,
+    "intuition_triples": [
+      "propuesta__footer__idioma-grupo-de-4-botones__1"
+    ],
+    "task_group": 8,
+    "task_ids": [
+      "8.1",
+      "8.2",
+      "8.3",
+      "8.4",
+      "8.5"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/8.1.json",
+      ".architect-team/reviews/8.2.json",
+      ".architect-team/reviews/8.3.json",
+      ".architect-team/reviews/8.4.json",
+      ".architect-team/reviews/8.5.json"
+    ],
+    "interaction_map_element_ids": [
+      "propuesta__footer__idioma-grupo-de-4-botones__1"
+    ],
+    "covering_test": "tests/e2e/propuesta-public.spec.ts:205-216; tests/e2e/lang-switch.spec.ts:45-50"
+  },
+  {
+    "source_requirement_id": "INTUITION-panel-solicitudes__lista__orden-por-fecha__1",
+    "element_id": "panel-solicitudes__lista__orden-por-fecha__1",
+    "spec_requirement_id": "panel-solicitudes/Inquiry list with filters, fixed order and pagination",
+    "scenarios": [
+      "New public inquiry appears first, status change is filterable",
+      "Filter by origen",
+      "Pagination bounds"
+    ],
+    "acceptance_criteria": [
+      "Fixed newest-first order; no sort control."
+    ],
+    "layer": "frontend",
+    "playwright_flow": {
+      "route": "/panel",
+      "login_state": "dev bypass (ACCESS_DEV_BYPASS=1, SITE_ENV=development)",
+      "selectors": [
+        "table rows creado_en cells",
+        "(no sort control)"
+      ],
+      "input_data": {
+        "seed": "3 solicitudes created in sequence"
+      },
+      "expected_assertions": [
+        "rows sorted by creado_en descending",
+        "no element with role button/columnheader sort control"
+      ]
+    },
+    "dev_api_criteria": null,
+    "front_to_back": false,
+    "intuition_triples": [
+      "panel-solicitudes__lista__orden-por-fecha__1"
+    ],
+    "task_group": 7,
+    "task_ids": [
+      "7.1",
+      "7.2",
+      "7.3",
+      "7.4",
+      "7.5"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/7.1.json",
+      ".architect-team/reviews/7.2.json",
+      ".architect-team/reviews/7.3.json",
+      ".architect-team/reviews/7.4.json",
+      ".architect-team/reviews/7.5.json"
+    ],
+    "interaction_map_element_ids": [
+      "panel-solicitudes__lista__orden-por-fecha__1"
+    ],
+    "covering_test": "fixed newest-first order asserted by panel-list.spec.ts:89-94 (data-creado-en sorted desc); SolicitudesTable.tsx:12 \"no sort control, R06\""
+  },
+  {
+    "source_requirement_id": "INTUITION-panel-solicitudes__navegacion__navegacion-solicitudes-propuestas__1",
+    "element_id": "panel-solicitudes__navegacion__navegacion-solicitudes-propuestas__1",
+    "spec_requirement_id": "panel-solicitudes/Inquiry list with filters, fixed order and pagination",
+    "scenarios": [
+      "New public inquiry appears first, status change is filterable",
+      "Filter by origen",
+      "Pagination bounds"
+    ],
+    "acceptance_criteria": [
+      "Persistent panel header with links 'Solicitudes' (/panel) and 'Propuestas' (/panel/propuestas)."
+    ],
+    "layer": "frontend",
+    "playwright_flow": {
+      "route": "/panel",
+      "login_state": "dev bypass (ACCESS_DEV_BYPASS=1, SITE_ENV=development)",
+      "selectors": [
+        "header getByRole('link',{name:'Propuestas'})",
+        "header getByRole('link',{name:'Solicitudes'})"
+      ],
+      "input_data": {},
+      "expected_assertions": [
+        "click Propuestas -> /panel/propuestas",
+        "click Solicitudes -> /panel",
+        "header present on both"
+      ]
+    },
+    "dev_api_criteria": null,
+    "front_to_back": false,
+    "intuition_triples": [
+      "panel-solicitudes__navegacion__navegacion-solicitudes-propuestas__1"
+    ],
+    "task_group": 7,
+    "task_ids": [
+      "7.1",
+      "7.2",
+      "7.3",
+      "7.4",
+      "7.5"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/7.1.json",
+      ".architect-team/reviews/7.2.json",
+      ".architect-team/reviews/7.3.json",
+      ".architect-team/reviews/7.4.json",
+      ".architect-team/reviews/7.5.json"
+    ],
+    "interaction_map_element_ids": [
+      "panel-solicitudes__navegacion__navegacion-solicitudes-propuestas__1"
+    ],
+    "covering_test": "tests/e2e/panel-list.spec.ts:48-57; tests/e2e/panel-list.spec.ts:60-77"
+  },
+  {
+    "source_requirement_id": "INTUITION-panel-solicitud-detalle__detalle__cambiar-estado__1",
+    "element_id": "panel-solicitud-detalle__detalle__cambiar-estado__1",
+    "spec_requirement_id": "panel-solicitudes/Inquiry detail with status change",
+    "scenarios": [
+      "Volver keeps filters",
+      "Invalid estado rejected"
+    ],
+    "acceptance_criteria": [
+      "Estado select plus an explicit 'Guardar' button; no extra confirmation for descartada.",
+      "endpoint: panel endpoint/Server Action under /panel (UPDATE solicitudes.estado)"
+    ],
+    "layer": "both",
+    "playwright_flow": {
+      "route": "/panel/solicitudes/<id>",
+      "login_state": "dev bypass (ACCESS_DEV_BYPASS=1, SITE_ENV=development)",
+      "selectors": [
+        "select[name=estado]",
+        "getByRole('button',{name:'Guardar'})"
+      ],
+      "input_data": {},
+      "expected_assertions": [
+        "select 'descartada' + Guardar -> no confirmation dialog, estado shown 'descartada'",
+        "wrangler d1 execute DB --local --json --command estado='descartada'"
+      ]
+    },
+    "dev_api_criteria": {
+      "endpoint": "/panel/solicitudes/<id>/estado",
+      "method": "POST",
+      "payload": {
+        "estado": "descartada"
+      },
+      "expected_response": {
+        "status": 303
+      },
+      "expected_side_effect": "wrangler d1 execute DB --local --json --command estado='descartada'"
+    },
+    "front_to_back": true,
+    "intuition_triples": [
+      "panel-solicitud-detalle__detalle__cambiar-estado__1"
+    ],
+    "task_group": 7,
+    "task_ids": [
+      "7.1",
+      "7.2",
+      "7.3",
+      "7.4",
+      "7.5"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/7.1.json",
+      ".architect-team/reviews/7.2.json",
+      ".architect-team/reviews/7.3.json",
+      ".architect-team/reviews/7.4.json",
+      ".architect-team/reviews/7.5.json"
+    ],
+    "interaction_map_element_ids": [
+      "panel-solicitud-detalle__detalle__cambiar-estado__1"
+    ],
+    "covering_test": "tests/e2e/panel-flow.spec.ts:46-75; tests/e2e/panel-flow.spec.ts:90-144"
+  },
+  {
+    "source_requirement_id": "INTUITION-panel-solicitud-detalle__detalle__volver-a-la-lista__1",
+    "element_id": "panel-solicitud-detalle__detalle__volver-a-la-lista__1",
+    "spec_requirement_id": "panel-solicitudes/Inquiry detail with status change",
+    "scenarios": [
+      "Volver keeps filters",
+      "Invalid estado rejected"
+    ],
+    "acceptance_criteria": [
+      "'Volver' returns to /panel keeping filters and page (state in the URL query)."
+    ],
+    "layer": "frontend",
+    "playwright_flow": {
+      "route": "/panel?estado=nueva&origen=reservar&page=2",
+      "login_state": "dev bypass (ACCESS_DEV_BYPASS=1, SITE_ENV=development)",
+      "selectors": [
+        "first row link",
+        "getByRole('link',{name:'Volver'})"
+      ],
+      "input_data": {
+        "seed": ">=26 solicitudes nueva/reservar"
+      },
+      "expected_assertions": [
+        "after Volver toHaveURL('/panel?estado=nueva&origen=reservar&page=2')"
+      ]
+    },
+    "dev_api_criteria": null,
+    "front_to_back": false,
+    "intuition_triples": [
+      "panel-solicitud-detalle__detalle__volver-a-la-lista__1"
+    ],
+    "task_group": 7,
+    "task_ids": [
+      "7.1",
+      "7.2",
+      "7.3",
+      "7.4",
+      "7.5"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/7.1.json",
+      ".architect-team/reviews/7.2.json",
+      ".architect-team/reviews/7.3.json",
+      ".architect-team/reviews/7.4.json",
+      ".architect-team/reviews/7.5.json"
+    ],
+    "interaction_map_element_ids": [
+      "panel-solicitud-detalle__detalle__volver-a-la-lista__1"
+    ],
+    "covering_test": "tests/e2e/panel-flow.spec.ts:77-84"
+  },
+  {
+    "source_requirement_id": "INTUITION-panel-propuestas__lista__duplicar__1",
+    "element_id": "panel-propuestas__lista__duplicar__1",
+    "spec_requirement_id": "propuestas-privadas/Panel management of proposals",
+    "scenarios": [
+      "Create a 4-day, 4-concept proposal and open it",
+      "Duplicate and deactivate"
+    ],
+    "acceptance_criteria": [
+      "Duplicate copies every field with a new unguessable slug and opens the copy's edit form.",
+      "endpoint: panel endpoint/Server Action under /panel (INSERT propuestas)"
+    ],
+    "layer": "both",
+    "playwright_flow": {
+      "route": "/panel/propuestas",
+      "login_state": "dev bypass (ACCESS_DEV_BYPASS=1, SITE_ENV=development)",
+      "selectors": [
+        "row getByRole('button',{name:'Duplicar'})"
+      ],
+      "input_data": {},
+      "expected_assertions": [
+        "navigates to /panel/propuestas/<newId>/editar with every field copied",
+        "wrangler d1 execute DB --local --json --command two rows with equal fields and different slug"
+      ]
+    },
+    "dev_api_criteria": {
+      "endpoint": "/panel/propuestas/<id>/duplicar",
+      "method": "POST",
+      "payload": {},
+      "expected_response": {
+        "status": 200,
+        "note": "JSON {id, slug, url} of the copy; the UI then opens /panel/propuestas/<newId>/editar (RD-48)"
+      },
+      "expected_side_effect": "wrangler d1 execute DB --local --json --command new propuestas row with same fields and a new 24-char slug"
+    },
+    "front_to_back": true,
+    "intuition_triples": [
+      "panel-propuestas__lista__duplicar__1"
+    ],
+    "task_group": 8,
+    "task_ids": [
+      "8.1",
+      "8.2",
+      "8.3",
+      "8.4",
+      "8.5"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/8.1.json",
+      ".architect-team/reviews/8.2.json",
+      ".architect-team/reviews/8.3.json",
+      ".architect-team/reviews/8.4.json",
+      ".architect-team/reviews/8.5.json"
+    ],
+    "interaction_map_element_ids": [
+      "panel-propuestas__lista__duplicar__1"
+    ],
+    "covering_test": "tests/e2e/propuesta-create.spec.ts:157-169"
+  },
+  {
+    "source_requirement_id": "INTUITION-panel-propuestas__lista__desactivar__1",
+    "element_id": "panel-propuestas__lista__desactivar__1",
+    "spec_requirement_id": "propuestas-privadas/Panel management of proposals",
+    "scenarios": [
+      "Create a 4-day, 4-concept proposal and open it",
+      "Duplicate and deactivate"
+    ],
+    "acceptance_criteria": [
+      "Deactivate after a confirmation prompt; toggles with Reactivar.",
+      "endpoint: panel endpoint/Server Action under /panel (UPDATE propuestas.activa)"
+    ],
+    "layer": "both",
+    "playwright_flow": {
+      "route": "/panel/propuestas",
+      "login_state": "dev bypass (ACCESS_DEV_BYPASS=1, SITE_ENV=development)",
+      "selectors": [
+        "row getByRole('button',{name:'Desactivar'})",
+        "page.on('dialog', d => d.accept())"
+      ],
+      "input_data": {},
+      "expected_assertions": [
+        "confirmation dialog shown",
+        "button now 'Reactivar'",
+        "wrangler d1 execute DB --local --json --command activa=0",
+        "public page shows inactive message without prices"
+      ]
+    },
+    "dev_api_criteria": {
+      "endpoint": "/panel/propuestas/<id>/activa",
+      "method": "POST",
+      "payload": {
+        "activa": 0
+      },
+      "expected_response": {
+        "status": 200,
+        "note": "JSON {id, slug, url} or {id, activa} (RD-48: proposal mutations are JSON handlers; only the estado form 303s)"
+      },
+      "expected_side_effect": "wrangler d1 execute DB --local --json --command activa=0"
+    },
+    "front_to_back": true,
+    "intuition_triples": [
+      "panel-propuestas__lista__desactivar__1"
+    ],
+    "task_group": 8,
+    "task_ids": [
+      "8.1",
+      "8.2",
+      "8.3",
+      "8.4",
+      "8.5"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/8.1.json",
+      ".architect-team/reviews/8.2.json",
+      ".architect-team/reviews/8.3.json",
+      ".architect-team/reviews/8.4.json",
+      ".architect-team/reviews/8.5.json"
+    ],
+    "interaction_map_element_ids": [
+      "panel-propuestas__lista__desactivar__1"
+    ],
+    "covering_test": "tests/e2e/propuesta-create.spec.ts:187-205"
+  },
+  {
+    "source_requirement_id": "INTUITION-panel-propuestas__lista__reactivar__1",
+    "element_id": "panel-propuestas__lista__reactivar__1",
+    "spec_requirement_id": "propuestas-privadas/Panel management of proposals",
+    "scenarios": [
+      "Create a 4-day, 4-concept proposal and open it",
+      "Duplicate and deactivate"
+    ],
+    "acceptance_criteria": [
+      "Reactivate after a confirmation prompt (toggle of Desactivar).",
+      "endpoint: panel endpoint/Server Action under /panel (UPDATE propuestas.activa)"
+    ],
+    "layer": "both",
+    "playwright_flow": {
+      "route": "/panel/propuestas",
+      "login_state": "dev bypass (ACCESS_DEV_BYPASS=1, SITE_ENV=development)",
+      "selectors": [
+        "row getByRole('button',{name:'Reactivar'})",
+        "page.on('dialog', d => d.accept())"
+      ],
+      "input_data": {},
+      "expected_assertions": [
+        "confirmation dialog shown",
+        "button now 'Desactivar'",
+        "wrangler d1 execute DB --local --json --command activa=1"
+      ]
+    },
+    "dev_api_criteria": {
+      "endpoint": "/panel/propuestas/<id>/activa",
+      "method": "POST",
+      "payload": {
+        "activa": 1
+      },
+      "expected_response": {
+        "status": 200,
+        "note": "JSON {id, slug, url} or {id, activa} (RD-48: proposal mutations are JSON handlers; only the estado form 303s)"
+      },
+      "expected_side_effect": "wrangler d1 execute DB --local --json --command activa=1"
+    },
+    "front_to_back": true,
+    "intuition_triples": [
+      "panel-propuestas__lista__reactivar__1"
+    ],
+    "task_group": 8,
+    "task_ids": [
+      "8.1",
+      "8.2",
+      "8.3",
+      "8.4",
+      "8.5"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/8.1.json",
+      ".architect-team/reviews/8.2.json",
+      ".architect-team/reviews/8.3.json",
+      ".architect-team/reviews/8.4.json",
+      ".architect-team/reviews/8.5.json"
+    ],
+    "interaction_map_element_ids": [
+      "panel-propuestas__lista__reactivar__1"
+    ],
+    "covering_test": "tests/e2e/propuesta-create.spec.ts:187-205"
+  },
+  {
+    "source_requirement_id": "INTUITION-panel-propuestas__lista__url-de-la-propuesta__1",
+    "element_id": "panel-propuestas__lista__url-de-la-propuesta__1",
+    "spec_requirement_id": "propuestas-privadas/Panel management of proposals",
+    "scenarios": [
+      "Create a 4-day, 4-concept proposal and open it",
+      "Duplicate and deactivate"
+    ],
+    "acceptance_criteria": [
+      "Show the absolute public URL as a link (new tab) plus a 'Copiar' button; origin from the configured site URL (metadataBase)."
+    ],
+    "layer": "frontend",
+    "playwright_flow": {
+      "route": "/panel/propuestas",
+      "login_state": "dev bypass (ACCESS_DEV_BYPASS=1, SITE_ENV=development)",
+      "selectors": [
+        "row link to public URL",
+        "getByRole('button',{name:'Copiar'})"
+      ],
+      "input_data": {},
+      "expected_assertions": [
+        "link href == NEXT_PUBLIC_SITE_URL + '/<idioma>/p/<slug>' and target='_blank'",
+        "after Copiar, clipboard (granted permission) == that URL"
+      ]
+    },
+    "dev_api_criteria": null,
+    "front_to_back": false,
+    "intuition_triples": [
+      "panel-propuestas__lista__url-de-la-propuesta__1"
+    ],
+    "task_group": 8,
+    "task_ids": [
+      "8.1",
+      "8.2",
+      "8.3",
+      "8.4",
+      "8.5"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/8.1.json",
+      ".architect-team/reviews/8.2.json",
+      ".architect-team/reviews/8.3.json",
+      ".architect-team/reviews/8.4.json",
+      ".architect-team/reviews/8.5.json"
+    ],
+    "interaction_map_element_ids": [
+      "panel-propuestas__lista__url-de-la-propuesta__1"
+    ],
+    "covering_test": "tests/e2e/propuesta-create.spec.ts:117-139; tests/e2e/propuesta-create.spec.ts:141-155"
+  },
+  {
+    "source_requirement_id": "INTUITION-panel-propuesta-form__form__fechas__1",
+    "element_id": "panel-propuesta-form__form__fechas__1",
+    "spec_requirement_id": "propuestas-privadas/Panel management of proposals",
+    "scenarios": [
+      "Create a 4-day, 4-concept proposal and open it",
+      "Duplicate and deactivate"
+    ],
+    "acceptance_criteria": [
+      "Two date pickers (llegada, salida); fechas text formatted per the proposal idioma."
+    ],
+    "layer": "frontend",
+    "playwright_flow": {
+      "route": "/panel/propuestas/nueva",
+      "login_state": "dev bypass (ACCESS_DEV_BYPASS=1, SITE_ENV=development)",
+      "selectors": [
+        "input[name=llegada][type=date]",
+        "input[name=salida][type=date]"
+      ],
+      "input_data": {
+        "llegada": "2027-05-01",
+        "salida": "2027-05-04",
+        "idioma": "en"
+      },
+      "expected_assertions": [
+        "two date pickers present",
+        "after Guardar with idioma en, public page fechas text formatted in English"
+      ]
+    },
+    "dev_api_criteria": null,
+    "front_to_back": false,
+    "intuition_triples": [
+      "panel-propuesta-form__form__fechas__1"
+    ],
+    "task_group": 8,
+    "task_ids": [
+      "8.1",
+      "8.2",
+      "8.3",
+      "8.4",
+      "8.5"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/8.1.json",
+      ".architect-team/reviews/8.2.json",
+      ".architect-team/reviews/8.3.json",
+      ".architect-team/reviews/8.4.json",
+      ".architect-team/reviews/8.5.json"
+    ],
+    "interaction_map_element_ids": [
+      "panel-propuesta-form__form__fechas__1"
+    ],
+    "covering_test": "tests/e2e/propuesta-create.spec.ts:54-79; tests/e2e/propuesta-create.spec.ts:81-115; tests/e2e/propuesta-create.spec.ts:171-185"
+  },
+  {
+    "source_requirement_id": "INTUITION-panel-propuesta-form__form__noches__1",
+    "element_id": "panel-propuesta-form__form__noches__1",
+    "spec_requirement_id": "propuestas-privadas/Panel management of proposals",
+    "scenarios": [
+      "Create a 4-day, 4-concept proposal and open it",
+      "Duplicate and deactivate"
+    ],
+    "acceptance_criteria": [
+      "Noches calculated from the two dates (read-only)."
+    ],
+    "layer": "frontend",
+    "playwright_flow": {
+      "route": "/panel/propuestas/nueva",
+      "login_state": "dev bypass (ACCESS_DEV_BYPASS=1, SITE_ENV=development)",
+      "selectors": [
+        "input[name=llegada]",
+        "input[name=salida]",
+        "input[name=noches]"
+      ],
+      "input_data": {},
+      "expected_assertions": [
+        "noches readonly",
+        "noches value '3' after filling 2027-05-01 / 2027-05-04"
+      ]
+    },
+    "dev_api_criteria": null,
+    "front_to_back": false,
+    "intuition_triples": [
+      "panel-propuesta-form__form__noches__1"
+    ],
+    "task_group": 8,
+    "task_ids": [
+      "8.1",
+      "8.2",
+      "8.3",
+      "8.4",
+      "8.5"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/8.1.json",
+      ".architect-team/reviews/8.2.json",
+      ".architect-team/reviews/8.3.json",
+      ".architect-team/reviews/8.4.json",
+      ".architect-team/reviews/8.5.json"
+    ],
+    "interaction_map_element_ids": [
+      "panel-propuesta-form__form__noches__1"
+    ],
+    "covering_test": "tests/e2e/propuesta-create.spec.ts:54-79; tests/e2e/propuesta-create.spec.ts:81-115; tests/e2e/propuesta-create.spec.ts:171-185"
+  },
+  {
+    "source_requirement_id": "INTUITION-panel-propuesta-form__form-conceptos__moneda__1",
+    "element_id": "panel-propuesta-form__form-conceptos__moneda__1",
+    "spec_requirement_id": "propuestas-privadas/Panel management of proposals",
+    "scenarios": [
+      "Create a 4-day, 4-concept proposal and open it",
+      "Duplicate and deactivate"
+    ],
+    "acceptance_criteria": [
+      "Per-concept currency select: MXN or USD."
+    ],
+    "layer": "frontend",
+    "playwright_flow": {
+      "route": "/panel/propuestas/nueva",
+      "login_state": "dev bypass (ACCESS_DEV_BYPASS=1, SITE_ENV=development)",
+      "selectors": [
+        "concept row select[name$='moneda']"
+      ],
+      "input_data": {},
+      "expected_assertions": [
+        "options exactly MXN and USD",
+        "selecting USD stores moneda 'USD' in D1 conceptos"
+      ]
+    },
+    "dev_api_criteria": null,
+    "front_to_back": false,
+    "intuition_triples": [
+      "panel-propuesta-form__form-conceptos__moneda__1"
+    ],
+    "task_group": 8,
+    "task_ids": [
+      "8.1",
+      "8.2",
+      "8.3",
+      "8.4",
+      "8.5"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/8.1.json",
+      ".architect-team/reviews/8.2.json",
+      ".architect-team/reviews/8.3.json",
+      ".architect-team/reviews/8.4.json",
+      ".architect-team/reviews/8.5.json"
+    ],
+    "interaction_map_element_ids": [
+      "panel-propuesta-form__form-conceptos__moneda__1"
+    ],
+    "covering_test": "tests/e2e/propuesta-create.spec.ts:54-79; tests/e2e/propuesta-create.spec.ts:81-115; tests/e2e/propuesta-create.spec.ts:207-215; tests/e2e/propuesta-create.spec.ts:218-254"
+  },
+  {
+    "source_requirement_id": "INTUITION-panel-propuesta-form__form-conceptos__total__1",
+    "element_id": "panel-propuesta-form__form-conceptos__total__1",
+    "spec_requirement_id": "propuestas-privadas/Panel management of proposals",
+    "scenarios": [
+      "Create a 4-day, 4-concept proposal and open it",
+      "Duplicate and deactivate"
+    ],
+    "acceptance_criteria": [
+      "Total prefilled with the sum of the conceptos and editable by the owner; stored in propuestas.total."
+    ],
+    "layer": "frontend",
+    "playwright_flow": {
+      "route": "/panel/propuestas/nueva",
+      "login_state": "dev bypass (ACCESS_DEV_BYPASS=1, SITE_ENV=development)",
+      "selectors": [
+        "concept monto inputs",
+        "input[name=total]"
+      ],
+      "input_data": {},
+      "expected_assertions": [
+        "after montos 1000,2000 MXN total prefilled '3000'",
+        "owner edits total to 2800 and Guardar -> D1 total.monto == 280000"
+      ]
+    },
+    "dev_api_criteria": null,
+    "front_to_back": false,
+    "intuition_triples": [
+      "panel-propuesta-form__form-conceptos__total__1"
+    ],
+    "task_group": 8,
+    "task_ids": [
+      "8.1",
+      "8.2",
+      "8.3",
+      "8.4",
+      "8.5"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/8.1.json",
+      ".architect-team/reviews/8.2.json",
+      ".architect-team/reviews/8.3.json",
+      ".architect-team/reviews/8.4.json",
+      ".architect-team/reviews/8.5.json"
+    ],
+    "interaction_map_element_ids": [
+      "panel-propuesta-form__form-conceptos__total__1"
+    ],
+    "covering_test": "tests/e2e/propuesta-create.spec.ts:54-79; tests/e2e/propuesta-create.spec.ts:81-115; tests/e2e/propuesta-create.spec.ts:207-215; tests/e2e/propuesta-create.spec.ts:218-254"
+  },
+  {
+    "source_requirement_id": "CONFIRMED-STUBS",
+    "spec_requirement_id": "site-shell-parity/inert contact anchors",
+    "scenarios": [
+      "#whatsapp, #airbnb, #instagram stay inert [placeholder] anchors until the client provides contact data"
+    ],
+    "acceptance_criteria": [
+      "9 anchors render as inert links",
+      "no invented contact data (P-02)"
+    ],
+    "layer": "frontend",
+    "confirmed_stubs": [
+      {
+        "element_id": "home__reviews__ver-anuncio-en-airbnb__1",
+        "route": "/[lang]",
+        "label": "Ver anuncio en Airbnb",
+        "kind": "link",
+        "intuition_verdict": "confirmed",
+        "classification": "confirmed-stub",
+        "reasoning": "Intuition map entry home__reviews__ver-anuncio-en-airbnb__1 (user_verdict=confirmed): 'Inert placeholder link (href stays #airbnb until the client supplies the listing URL); a click only appends the hash.'; implemented at src/app/[lang]/page.tsx:122.",
+        "trace": {
+          "element_present": "ok",
+          "handler_bound": "ok",
+          "drives_client_behavior": "n/a",
+          "behavior": "href stays #whatsapp/#airbnb/#instagram (inert hash)",
+          "test_exists": "n/a",
+          "test_is_genuine": "n/a",
+          "test_asserts_effect": "n/a",
+          "test_anchor": null
+        },
+        "target_element_selector": "Ver anuncio en Airbnb",
+        "measured_element_selector": null,
+        "target_match": "n/a",
+        "gap_ref": null,
+        "note": "user-confirmed inert placeholder: decisions.jsonl:7 + intuition map user_verdict=confirmed on action 'Inert placeholder link'",
+        "user_confirmed_at": "2026-11-27T19:46:36Z"
+      },
+      {
+        "element_id": "home__bitacora__cuenta-de-instagram__1",
+        "route": "/[lang]",
+        "label": "@[cuenta de instagram]",
+        "kind": "link",
+        "intuition_verdict": "confirmed",
+        "classification": "confirmed-stub",
+        "reasoning": "Intuition map entry home__bitacora__cuenta-de-instagram__1 (user_verdict=confirmed): 'Inert placeholder link (href stays #instagram until the client supplies the account).'; implemented at src/app/[lang]/page.tsx:257.",
+        "trace": {
+          "element_present": "ok",
+          "handler_bound": "ok",
+          "drives_client_behavior": "n/a",
+          "behavior": "href stays #whatsapp/#airbnb/#instagram (inert hash)",
+          "test_exists": "n/a",
+          "test_is_genuine": "n/a",
+          "test_asserts_effect": "n/a",
+          "test_anchor": null
+        },
+        "target_element_selector": "@[cuenta de instagram]",
+        "measured_element_selector": null,
+        "target_match": "n/a",
+        "gap_ref": null,
+        "note": "user-confirmed inert placeholder: decisions.jsonl:7 + intuition map user_verdict=confirmed on action 'Inert placeholder link'",
+        "user_confirmed_at": "2026-11-27T19:46:36Z"
+      },
+      {
+        "element_id": "home__reservar-section__whatsapp__1",
+        "route": "/[lang]",
+        "label": "WhatsApp",
+        "kind": "link",
+        "intuition_verdict": "confirmed",
+        "classification": "confirmed-stub",
+        "reasoning": "Intuition map entry home__reservar-section__whatsapp__1 (user_verdict=confirmed): 'Inert placeholder link (href stays #whatsapp until the client supplies the number).'; implemented at src/app/[lang]/page.tsx:309.",
+        "trace": {
+          "element_present": "ok",
+          "handler_bound": "ok",
+          "drives_client_behavior": "n/a",
+          "behavior": "href stays #whatsapp/#airbnb/#instagram (inert hash)",
+          "test_exists": "n/a",
+          "test_is_genuine": "n/a",
+          "test_asserts_effect": "n/a",
+          "test_anchor": null
+        },
+        "target_element_selector": "WhatsApp",
+        "measured_element_selector": null,
+        "target_match": "n/a",
+        "gap_ref": null,
+        "note": "user-confirmed inert placeholder: decisions.jsonl:7 + intuition map user_verdict=confirmed on action 'Inert placeholder link'",
+        "user_confirmed_at": "2026-11-27T19:46:36Z"
+      },
+      {
+        "element_id": "home__reservar-section__ver-en-airbnb__1",
+        "route": "/[lang]",
+        "label": "Ver en Airbnb",
+        "kind": "link",
+        "intuition_verdict": "confirmed",
+        "classification": "confirmed-stub",
+        "reasoning": "Intuition map entry home__reservar-section__ver-en-airbnb__1 (user_verdict=confirmed): 'Inert placeholder link (href stays #airbnb).'; implemented at src/app/[lang]/page.tsx:312.",
+        "trace": {
+          "element_present": "ok",
+          "handler_bound": "ok",
+          "drives_client_behavior": "n/a",
+          "behavior": "href stays #whatsapp/#airbnb/#instagram (inert hash)",
+          "test_exists": "n/a",
+          "test_is_genuine": "n/a",
+          "test_asserts_effect": "n/a",
+          "test_anchor": null
+        },
+        "target_element_selector": "Ver en Airbnb",
+        "measured_element_selector": null,
+        "target_match": "n/a",
+        "gap_ref": null,
+        "note": "user-confirmed inert placeholder: decisions.jsonl:7 + intuition map user_verdict=confirmed on action 'Inert placeholder link'",
+        "user_confirmed_at": "2026-11-27T19:46:36Z"
+      },
+      {
+        "element_id": "reservar__contact-cards__whatsapp__1",
+        "route": "/[lang]/reservar",
+        "label": "WhatsApp",
+        "kind": "link",
+        "intuition_verdict": "confirmed",
+        "classification": "confirmed-stub",
+        "reasoning": "Intuition map entry reservar__contact-cards__whatsapp__1 (user_verdict=confirmed): 'Inert placeholder card link (href stays #whatsapp).'; implemented at src/app/[lang]/reservar/page.tsx:104.",
+        "trace": {
+          "element_present": "ok",
+          "handler_bound": "ok",
+          "drives_client_behavior": "n/a",
+          "behavior": "href stays #whatsapp/#airbnb/#instagram (inert hash)",
+          "test_exists": "ok",
+          "test_is_genuine": "ok",
+          "test_asserts_effect": "ok",
+          "test_anchor": "tests/e2e/shell.spec.ts:224-233"
+        },
+        "target_element_selector": "WhatsApp",
+        "measured_element_selector": "see test_anchor (getByRole/getByLabel on the same label)",
+        "target_match": "matched",
+        "gap_ref": null,
+        "note": "user-confirmed inert placeholder: decisions.jsonl:7 + intuition map user_verdict=confirmed on action 'Inert placeholder link'",
+        "user_confirmed_at": "2026-11-27T19:46:36Z"
+      },
+      {
+        "element_id": "reservar__contact-cards__airbnb__1",
+        "route": "/[lang]/reservar",
+        "label": "Airbnb",
+        "kind": "link",
+        "intuition_verdict": "confirmed",
+        "classification": "confirmed-stub",
+        "reasoning": "Intuition map entry reservar__contact-cards__airbnb__1 (user_verdict=confirmed): 'Inert placeholder card link (href stays #airbnb).'; implemented at src/app/[lang]/reservar/page.tsx:111.",
+        "trace": {
+          "element_present": "ok",
+          "handler_bound": "ok",
+          "drives_client_behavior": "n/a",
+          "behavior": "href stays #whatsapp/#airbnb/#instagram (inert hash)",
+          "test_exists": "n/a",
+          "test_is_genuine": "n/a",
+          "test_asserts_effect": "n/a",
+          "test_anchor": null
+        },
+        "target_element_selector": "Airbnb",
+        "measured_element_selector": null,
+        "target_match": "n/a",
+        "gap_ref": null,
+        "note": "user-confirmed inert placeholder: decisions.jsonl:7 + intuition map user_verdict=confirmed on action 'Inert placeholder link'",
+        "user_confirmed_at": "2026-11-27T19:46:36Z"
+      },
+      {
+        "element_id": "exp-agua__form-solicitar__whatsapp__1",
+        "route": "/[lang]/experiencias/agua",
+        "label": "WhatsApp",
+        "kind": "link",
+        "intuition_verdict": "confirmed",
+        "classification": "confirmed-stub",
+        "reasoning": "Intuition map entry exp-agua__form-solicitar__whatsapp__1 (user_verdict=confirmed): 'Inert placeholder link (href stays #whatsapp).'; implemented at src/components/site/InquiryForm.tsx:360.",
+        "trace": {
+          "element_present": "ok",
+          "handler_bound": "ok",
+          "drives_client_behavior": "n/a",
+          "behavior": "href stays #whatsapp/#airbnb/#instagram (inert hash)",
+          "test_exists": "n/a",
+          "test_is_genuine": "n/a",
+          "test_asserts_effect": "n/a",
+          "test_anchor": null
+        },
+        "target_element_selector": "WhatsApp",
+        "measured_element_selector": null,
+        "target_match": "n/a",
+        "gap_ref": null,
+        "note": "user-confirmed inert placeholder: decisions.jsonl:7 + intuition map user_verdict=confirmed on action 'Inert placeholder link'",
+        "user_confirmed_at": "2026-11-27T19:46:36Z"
+      },
+      {
+        "element_id": "exp-tierra__form-solicitar__whatsapp__1",
+        "route": "/[lang]/experiencias/tierra",
+        "label": "WhatsApp",
+        "kind": "link",
+        "intuition_verdict": "confirmed",
+        "classification": "confirmed-stub",
+        "reasoning": "Intuition map entry exp-tierra__form-solicitar__whatsapp__1 (user_verdict=confirmed): 'Inert placeholder link (href stays #whatsapp).'; implemented at src/components/site/InquiryForm.tsx:360.",
+        "trace": {
+          "element_present": "ok",
+          "handler_bound": "ok",
+          "drives_client_behavior": "n/a",
+          "behavior": "href stays #whatsapp/#airbnb/#instagram (inert hash)",
+          "test_exists": "n/a",
+          "test_is_genuine": "n/a",
+          "test_asserts_effect": "n/a",
+          "test_anchor": null
+        },
+        "target_element_selector": "WhatsApp",
+        "measured_element_selector": null,
+        "target_match": "n/a",
+        "gap_ref": null,
+        "note": "user-confirmed inert placeholder: decisions.jsonl:7 + intuition map user_verdict=confirmed on action 'Inert placeholder link'",
+        "user_confirmed_at": "2026-11-27T19:46:36Z"
+      },
+      {
+        "element_id": "propuesta__inversion__hablar-por-whatsapp__1",
+        "route": "/[lang]/p/[slug]",
+        "label": "Hablar por WhatsApp",
+        "kind": "link",
+        "intuition_verdict": "confirmed",
+        "classification": "confirmed-stub",
+        "reasoning": "Intuition map entry propuesta__inversion__hablar-por-whatsapp__1 (user_verdict=confirmed): 'Inert placeholder link (href stays #whatsapp).'; implemented at src/app/[lang]/p/[slug]/page.tsx:234.",
+        "trace": {
+          "element_present": "ok",
+          "handler_bound": "ok",
+          "drives_client_behavior": "n/a",
+          "behavior": "href stays #whatsapp/#airbnb/#instagram (inert hash)",
+          "test_exists": "n/a",
+          "test_is_genuine": "n/a",
+          "test_asserts_effect": "n/a",
+          "test_anchor": null
+        },
+        "target_element_selector": "Hablar por WhatsApp",
+        "measured_element_selector": null,
+        "target_match": "n/a",
+        "gap_ref": null,
+        "note": "user-confirmed inert placeholder: decisions.jsonl:7 + intuition map user_verdict=confirmed on action 'Inert placeholder link'",
+        "user_confirmed_at": "2026-11-27T19:46:36Z"
+      }
+    ],
+    "confirmed_stubs_ref": "openspec/changes/casa-blackaller-v2-nextjs/confirmed-stubs.json",
+    "task_group": 1,
+    "task_ids": [
+      "1.1",
+      "1.2",
+      "1.3",
+      "1.4",
+      "1.5",
+      "1.6"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/1.1.json",
+      ".architect-team/reviews/1.2.json",
+      ".architect-team/reviews/1.3.json",
+      ".architect-team/reviews/1.4.json",
+      ".architect-team/reviews/1.5.json",
+      ".architect-team/reviews/1.6.json"
+    ]
+  }
+]

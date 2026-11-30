@@ -1,0 +1,18 @@
+{
+  "test_id": "stepper-experience-max",
+  "spec": "tests/e2e/stepper.spec.ts",
+  "requirement": "OQ-11",
+  "steps": [
+    {
+      "action": "/es/experiencias/agua click 'Una persona más' x30",
+      "expected_dom": "output 24"
+    }
+  ],
+  "ix_round1": {
+    "written": "written before the tests (interaction convergence gate, round 1)",
+    "tests": {
+      "agua and tierra − and +": "for agua and tierra: #solicitar output 2; Una persona más → 3, hidden 3; Una persona menos ×3 → floors at 1, hidden 1"
+    },
+    "expected_red": "none: behaviour shipped; gap was the missing test"
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "test_id": "api-solicitud-e2e",
+  "spec": "tests/e2e/api-solicitud.spec.ts",
+  "requirement": "R05-1, R05-2, R05-3, R05-4 (dev_api_criteria in coverage-map.json) against the REAL running Worker",
+  "harness": "Playwright `request` against `npm run preview` on http://localhost:8787 (OpenNext build served by wrangler dev; local D1 in .wrangler/state migrated with `wrangler d1 migrations apply DB --local`; .dev.vars: TURNSTILE_SECRET=1x0000000000000000000000000000000AA, no RESEND_API_KEY, SITE_ENV=development). D1 asserted with `wrangler d1 execute DB --local --json --command <sql>`.",
+  "request_base": {
+    "method": "POST",
+    "url": "/api/solicitud",
+    "headers": {
+      "Content-Type": "application/json",
+      "Origin": "http://localhost:8787"
+    },
+    "body": {
+      "nombre": "Ana Prueba",
+      "correo": "<unique per test>@example.com (R05-1 uses delivered@resend.dev)",
+      "llegada": "2027-03-10",
+      "salida": "2027-03-14",
+      "huespedes": 2,
+      "origen": "reservar",
+      "idioma": "es",
+      "turnstileToken": "XXXX.DUMMY.TOKEN.XXXX (the token test site key 1x00000000000000000000AA issues)",
+      "sitio_web": ""
+    }
+  },
+  "cases": [
+    {
+      "id": "R05-1",
+      "expected_response": "200 {id: /^[A-Za-z0-9_-]{21}$/}; Cache-Control no-store; X-Robots-Tag noindex",
+      "side_effects": "SELECT estado, correo_error, nombre, huespedes, idioma, origen FROM solicitudes WHERE id=<id> -> 1 row: estado 'nueva', correo_error 'mock_testing_authorized' (no RESEND_API_KEY in the preview), huespedes 2"
+    },
+    {
+      "id": "R05-2",
+      "body": "llegada 2027-03-14, salida 2027-03-10, unique correo",
+      "expected_response": "400 {error:'validation', fields:{salida:'after_llegada'}}",
+      "side_effects": "COUNT(*) WHERE correo=<unique> = 0 and total count unchanged"
+    },
+    {
+      "id": "R05-3",
+      "body": "turnstileToken '' (coverage-map: empty token against the real Worker), unique correo",
+      "expected_response": "403 {error:'turnstile'}",
+      "side_effects": "COUNT(*) WHERE correo=<unique> = 0 and total count unchanged"
+    },
+    {
+      "id": "R05-4",
+      "body": "sitio_web 'http://spam.example', unique correo",
+      "expected_response": "200 {id: 21 chars}",
+      "side_effects": "COUNT(*) WHERE id=<id> = 0, COUNT(*) WHERE correo=<unique> = 0, total count unchanged"
+    },
+    {
+      "id": "H5-no-contention",
+      "expected": "beforeAll only READS sqlite_master and runs `wrangler d1 migrations apply DB --local` only when solicitudes is missing (the webServer migrates first once frontend-shell's change lands); read-backs are single SELECTs run after the HTTP response has settled, so the Worker holds no write transaction; the spec passes 3 consecutive runs with no SQLITE_BUSY in output"
+    },
+    {
+      "id": "H2-origin-required",
+      "request": "POST without Origin",
+      "expected_response": "403 {error:'origin'}; nothing in D1"
+    }
+  ],
+  "audit_log": "n/a",
+  "expected_before": "fails: POST /api/solicitud is a 404 on a Worker built before src/app/api/solicitud/route.ts existed / solicitudes table absent in local D1",
+  "hardening_round": "2026-11-27 reviewer-g1 non-blocking findings; these cases were written before the change and run red first"
+}

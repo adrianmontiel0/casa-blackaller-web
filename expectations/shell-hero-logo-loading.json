@@ -1,0 +1,16 @@
+{
+  "test_id": "shell-hero-logo-loading",
+  "spec": "tests/e2e/shell.spec.ts",
+  "requirement": "R01-9: the hero logo reserves its box before decode so the hero heading never shifts (CLS); rendering unchanged",
+  "steps": [
+    {
+      "action": "goto /es/ at 412x823 (Lighthouse mobile viewport)",
+      "expected_response": "GET /assets/img/logo-vertical-blanco.png -> 200, bytes unchanged (shell-asset-sha256 covers the hash)",
+      "expected_dom": "#inicio .mid img[src='/assets/img/logo-vertical-blanco.png'] has width='1400', height='1099' (= naturalWidth/naturalHeight after load); inline style still width:clamp(170px, 16cqw, 240px);height:auto; rendered box 170 px wide with height 170*1099/1400 (+-1 px)",
+      "expected_layout": "the hero h1 layout offset (offsetTop, which ignores the .fade translateY keyframe) measured while the logo response is held equals its offset after the logo has loaded (the box is reserved from the width/height attributes)"
+    }
+  ],
+  "side_effects": "none (read-only GET)",
+  "correction_note": "First draft compared boundingBox().y, which includes the .fade keyframe transform (translateY 8px -> none over 1.6s) and differed by 0.8px with no layout shift; corrected to offsetTop. See expectations/rca/shell-hero-logo-loading-20261130T040500Z.json",
+  "revision_note": "fetchpriority='low' was dropped: in .architect-team/checks/mr2-fix/lighthouse-1.txt Chrome still reported the logo at High priority in runs 3-5, so the hint had no demonstrable effect and is not shipped."
+}

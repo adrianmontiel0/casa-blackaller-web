@@ -1,0 +1,28 @@
+{
+  "test_id": "gracias-actions",
+  "spec": "tests/e2e/gracias-actions.spec.ts",
+  "requirement": "task 6.5",
+  "steps": [
+    {
+      "action": "goto /es/gracias?id=<unknown>",
+      "expected_dom": "no footer, no aviso link"
+    },
+    {
+      "action": "click Compartir, Descargar postal (stubs)",
+      "expected": "share({title:'Casa Blackaller', url:'<baseURL>/es/'}), print; nothing mentions gracias"
+    },
+    {
+      "action": "click Volver a la casa",
+      "expected_url": "/es"
+    }
+  ],
+  "expected_before": "fails: share URL was /es without trailing slash",
+  "ix_round3": {
+    "written": "written before the tests (interaction convergence gate, round 3)",
+    "tests": {
+      "Compartir copy-link fallback (gracias__actions__compartir__1)": "for es and en: grant clipboard-read/write; addInitScript sets navigator.share undefined (browser API absent, nothing else stubbed); goto /<lang>/gracias?id=<unknown>; the button reads 'Compartir' / 'Share'; click → it reads 'Enlace copiado' / 'Link copied'; navigator.clipboard.readText() === '<baseURL>/<lang>/' (absolute home URL, never the gracias URL)"
+    },
+    "expected_red": "mutation build: the fallback copies the relative url prop instead of the absolute URL → clipboard assertion fails",
+    "expected_red_against_shipped_source": "none expected against the shipped source (the wiring exists; the break was the missing test). Red is shown with a deliberate mutation build that breaks only the wiring under test, then the source is restored byte-for-byte and rebuilt."
+  }
+}

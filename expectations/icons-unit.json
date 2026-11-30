@@ -1,0 +1,23 @@
+{
+  "test_id": "icons-unit",
+  "spec": "tests/unit/icons.test.ts",
+  "requirement": "R04-1, P-06",
+  "steps": [
+    {
+      "expected": "isotipo.png sha256 5a32f654… unchanged"
+    },
+    {
+      "expected": "apple-icon 180, icon.png 512, icon-192 192, icon-512 512: PNG signature + IHDR dims"
+    },
+    {
+      "expected": "apple-icon.png pixel (0,0) == RGBA F6 F1 EB FF (ivory, RD-45)"
+    },
+    {
+      "expected": "favicon.ico: 00 00 01 00, 3 PNG entries 16/32/48 with matching IHDR"
+    },
+    {
+      "expected": "package.json scripts.icons:generate == node scripts/generate-icons.ts"
+    }
+  ],
+  "expected_before": "fails: icon files and script missing"
+}

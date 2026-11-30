@@ -1,0 +1,49 @@
+{
+  "name": "casa-blackaller-web",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "lint": "eslint .",
+    "cf:build": "opennextjs-cloudflare build",
+    "preview": "node --env-file=.env.preview node_modules/.bin/opennextjs-cloudflare build && opennextjs-cloudflare preview --port 8787",
+    "deploy:preview": "node --env-file=.env.preview node_modules/.bin/opennextjs-cloudflare build && opennextjs-cloudflare deploy --env preview",
+    "deploy": "node --env-file=.env.production node_modules/.bin/opennextjs-cloudflare build && opennextjs-cloudflare deploy --env production",
+    "test": "vitest run && node scripts/check-readme-env.ts",
+    "test:e2e": "playwright test",
+    "test:visual": "playwright test --project=visual",
+    "baseline:capture": "node tests/visual/capture-baseline.ts",
+    "lighthouse": "node scripts/lighthouse.ts",
+    "icons:generate": "node scripts/generate-icons.ts",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate:local": "wrangler d1 migrations apply DB --local"
+  },
+  "dependencies": {
+    "@opennextjs/cloudflare": "1.20.16",
+    "drizzle-orm": "0.45.4",
+    "nanoid": "6.0.2",
+    "next": "16.4.5",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "^1.65.0",
+    "@types/node": "^22.16.5",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "drizzle-kit": "0.31.11",
+    "eslint": "^9.32.0",
+    "eslint-config-next": "16.4.5",
+    "lighthouse": "13.6.0",
+    "typescript": "^5.8.3",
+    "vite": "^8.3.7",
+    "vitest": "^4.1.10",
+    "wrangler": "4.159.0"
+  }
+}

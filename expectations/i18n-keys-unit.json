@@ -1,0 +1,32 @@
+{
+  "test_id": "i18n-keys-unit",
+  "spec": "tests/unit/i18n-keys.test.ts",
+  "requirement": "R02-4",
+  "steps": [
+    {
+      "expected": "es has >100 flattened keys and no _review"
+    },
+    {
+      "expected": "en/fr/de: _review === true"
+    },
+    {
+      "expected": "en/fr/de flattened keys (minus _review) == es keys"
+    },
+    {
+      "expected": "every [..] token of each es value appears in the same en/fr/de key"
+    },
+    {
+      "expected": "same {interpolation} names per key"
+    },
+    {
+      "expected": "no empty values, no emoji"
+    },
+    {
+      "expected": "(task 4.1) privacy.sections keys == [responsable,datos,finalidades,arco,transferencias,cookies,cambios,contacto] in es/en/fr/de, each with non-empty title and body[]; privacy.title, privacy.updated, meta.privacidad.{title,description}, form.consent exist"
+    },
+    {
+      "expected": "(task 4.1) es privacy contains the legal placeholders [razón social], [domicilio], [RFC], [correo de privacidad], [fecha de última actualización]"
+    }
+  ],
+  "expected_before": "fails: dictionaries do not exist"
+}

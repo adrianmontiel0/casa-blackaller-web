@@ -1,0 +1,644 @@
+{
+  "meta": {
+    "home": {
+      "title": "Casa Blackaller · La Paz, Baja California Sur",
+      "description": "B&B boutique frente al Mar de Cortés, con centro de buceo y experiencias en la sierra y el desierto."
+    },
+    "agua": {
+      "title": "Agua · Centro de buceo · Casa Blackaller",
+      "description": "Buceo en el Mar de Cortés desde Casa Blackaller."
+    },
+    "tierra": {
+      "title": "Tierra · Sierra y desierto · Casa Blackaller",
+      "description": "Sierra de la Laguna, pinturas rupestres y el Volcán de las Tres Vírgenes."
+    },
+    "reservar": {
+      "title": "Reservar · Casa Blackaller",
+      "description": "Confirmamos disponibilidad personalmente."
+    },
+    "gracias": {
+      "title": "Solicitud recibida · Casa Blackaller",
+      "description": "Gracias por escribirnos."
+    },
+    "propuesta": {
+      "title": "Propuesta privada · Casa Blackaller",
+      "description": "Propuesta privada."
+    },
+    "privacidad": {
+      "title": "Aviso de privacidad · Casa Blackaller",
+      "description": "Cómo tratamos los datos personales que nos compartes."
+    }
+  },
+  "chrome": {
+    "nav": {
+      "casa": "La casa",
+      "habitaciones": "Habitaciones",
+      "galeria": "Galería",
+      "experiencias": "Experiencias",
+      "experienciasAgua": "Experiencias · Agua",
+      "experienciasTierra": "Experiencias · Tierra",
+      "llegar": "Cómo llegar",
+      "reservar": "Reservar"
+    },
+    "mainNav": "Principal",
+    "menu": "Menú",
+    "menuOpen": "Abrir menú",
+    "menuDialog": "Menú",
+    "close": "Cerrar",
+    "homeLabel": "Casa Blackaller — inicio",
+    "logoAlt": "Casa Blackaller",
+    "langGroup": "Idioma",
+    "langNames": {
+      "es": "español",
+      "en": "english",
+      "fr": "français",
+      "de": "deutsch"
+    },
+    "privateChip": "propuesta privada · enlace no listado",
+    "photoPending": "foto · pendiente"
+  },
+  "footer": {
+    "tab": "hasta pronto",
+    "ubicacion": "ubicación",
+    "address1": "Pedregal, La Paz",
+    "address2": "Baja California Sur, México",
+    "frente": "Frente al Mar de Cortés",
+    "contacto": "contacto",
+    "correo": "[correo de reservaciones]",
+    "whatsapp": "[WhatsApp +52 —]",
+    "instagram": "@[instagram]",
+    "idioma": "idioma",
+    "copyright": "© Casa Blackaller",
+    "privacy": "aviso de privacidad"
+  },
+  "home": {
+    "hero": {
+      "title": "Vivir dentro de una pintura.",
+      "tagline": "pedregal · la paz · baja california sur",
+      "cta": "Reservar",
+      "scroll": "desliza"
+    },
+    "reviews": {
+      "tab": "01 — huéspedes",
+      "kicker": "lo que dicen en airbnb",
+      "rating": "[ — ]",
+      "ratingLine1": "Calificación real de Airbnb · pendiente",
+      "ratingLine2": "[n] reseñas verificadas",
+      "airbnbLink": "Ver anuncio en Airbnb",
+      "quote": "“Reseña real de Airbnb pendiente ({nn}). Aquí va el texto completo del huésped, sin editar, en su idioma original.”",
+      "caption": "[nombre del huésped] · [mes, año] · reseña {nn} de {total}",
+      "dotsLabel": "Reseña",
+      "dot": "Reseña {n}",
+      "prev": "Reseña anterior",
+      "next": "Reseña siguiente"
+    },
+    "casa": {
+      "tab": "02 — la casa",
+      "title": "Una casa abierta al Mar de Cortés.",
+      "lead": "Concreto, madera y piedra que se entibian con el sol de la tarde. Los ventanales se recorren y la casa entera se vuelve terraza.",
+      "amenities1": "alberca · jacuzzi · fosa de buceo",
+      "amenities2": "gimnasio · canchas de tenis del residencial",
+      "photoAlt": "Fachada de concreto y madera con terrazas y cactus",
+      "planNote": "planta ilustrativa · sustituir por el CAD del cliente",
+      "photoPending": "foto del espacio · pendiente",
+      "counter": "{n} / {total}",
+      "spots": [
+        {
+          "title": "Terraza y alberca",
+          "text": "Piedra, camastros y el mar enfrente. El lugar de cada atardecer."
+        },
+        {
+          "title": "Sala",
+          "text": "Doble altura, arte y un sofá largo mirando al jardín."
+        },
+        {
+          "title": "Comedor y cocina",
+          "text": "Una mesa de madera para todos, abierta a la terraza."
+        },
+        {
+          "title": "Habitaciones",
+          "text": "Planta alta, terrazas propias hacia el mar."
+        },
+        {
+          "title": "Casa de huéspedes",
+          "text": "Independiente, a unos pasos de la casa principal."
+        },
+        {
+          "title": "Fosa de buceo",
+          "text": "En el residencial: práctica antes de salir al mar."
+        }
+      ]
+    },
+    "rooms": {
+      "tab": "03 — habitaciones",
+      "title": "Dormir con la ventana abierta.",
+      "listLabel": "Habitaciones",
+      "names": [
+        "Habitación 01 · [nombre]",
+        "Habitación 02 · [nombre]",
+        "Habitación 03 · [nombre]",
+        "Casa de huéspedes"
+      ],
+      "photo": "{room} · foto {n} de {total} · pendiente",
+      "dotsLabel": "Foto",
+      "dot": "Foto {n}",
+      "prev": "Foto anterior",
+      "next": "Foto siguiente",
+      "description": "Descripción breve de la habitación · pendiente. Dos líneas sobre la luz, la vista y el silencio.",
+      "capacity": "capacidad · [n] huéspedes",
+      "features": "[cama] · [baño] · [vista] · [terraza]"
+    },
+    "gallery": {
+      "tab": "04 — galería",
+      "title": "La casa a lo largo del día.",
+      "tabsLabel": "Momento del día",
+      "moments": [
+        {
+          "name": "Amanecer",
+          "caption": "amanecer · luz fría sobre el mar",
+          "text": "La casa despierta despacio. El mar todavía azul, la madera aún fresca.",
+          "alts": [
+            "Sillas del comedor al amanecer",
+            "Comedor abierto al mar",
+            "foto de amanecer · pendiente"
+          ]
+        },
+        {
+          "name": "Mediodía",
+          "caption": "mediodía · sombra y concreto",
+          "text": "Cielo alto, sombra corta. La alberca y las terrazas en su mejor hora.",
+          "alts": [
+            "Fachada de la casa a mediodía",
+            "foto de día · carpeta “day ext”",
+            "foto de interior · carpeta “day int”"
+          ]
+        },
+        {
+          "name": "Atardecer",
+          "caption": "atardecer · el cielo como amenidad",
+          "text": "Cada tarde el sol se mete en el mar frente a la terraza. No hay que ir a ningún lado.",
+          "alts": [
+            "Camastros frente al mar al atardecer",
+            "Agave a contraluz",
+            "Escultura a contraluz"
+          ]
+        },
+        {
+          "name": "Noche",
+          "caption": "noche · luz cálida, silencio",
+          "text": "Lámparas bajas, madera oscura. La casa se recoge hacia adentro.",
+          "alts": [
+            "Comedor iluminado de noche",
+            "Busto de bronce con el último sol",
+            "Mesa del comedor al anochecer"
+          ]
+        }
+      ]
+    },
+    "experiences": {
+      "tab": "05 — experiencias",
+      "title": "El mar y el desierto, desde la misma puerta.",
+      "lead": "Dos maneras de salir de casa. Cada una con su propio color, su propio ritmo y guías que conocen el lugar.",
+      "agua": {
+        "tab": "agua · centro de buceo",
+        "alt": "Tortuga marina nadando en agua turquesa",
+        "title": "Agua",
+        "items": [
+          "bautismo de buceo",
+          "pecios y arrecife",
+          "fosa de buceo · práctica"
+        ],
+        "cta": "Explorar el agua"
+      },
+      "tierra": {
+        "tab": "tierra · sierra y desierto",
+        "alt": "Cañones de la Sierra de San Francisco",
+        "title": "Tierra",
+        "items": [
+          "sierra de la laguna",
+          "pinturas rupestres",
+          "volcán de las tres vírgenes"
+        ],
+        "cta": "Explorar la tierra"
+      }
+    },
+    "mesa": {
+      "tab": "06 — la mesa",
+      "title": "La mañana empieza en la mesa.",
+      "lead": "Desayuno servido en casa, sin prisa, con la luz entrando de lado. Por la noche, la cocina del chef bajo pedido.",
+      "note1": "menú y horario del desayuno · pendiente",
+      "note2": "cenas del chef · condiciones pendientes",
+      "photoAlt": "Comedor de madera frente al mar al amanecer",
+      "smallPhotoAlt": "Mesa de madera y sillas al anochecer"
+    },
+    "llegar": {
+      "tab": "07 — cómo llegar",
+      "title": "El camino también cuenta.",
+      "lead": "Pedregal, sobre la carretera a Pichilingue. Te enviamos la ubicación exacta y las indicaciones de acceso al confirmar.",
+      "airports": [
+        "Aeropuerto Internacional de La Paz",
+        "Aeropuerto Internacional de Los Cabos",
+        "Aeropuerto de Loreto"
+      ],
+      "transfer": "[tiempo de traslado]",
+      "mapHouse": "casa blackaller",
+      "mapSea": "mar de cortés",
+      "mapNote": "mapa · placeholder (estilo arena sobre Google Maps / Mapbox)"
+    },
+    "bitacora": {
+      "tab": "08 — bitácora",
+      "title": "Lo que pasa allá afuera.",
+      "instagram": "@[cuenta de instagram]",
+      "alts": [
+        "Buzo junto a un pecio",
+        "Pinturas rupestres en ocre",
+        "Peces alrededor de un pecio",
+        "Cañones de la sierra",
+        "Tortuga marina",
+        "Agave a contraluz al atardecer"
+      ],
+      "note": "feed de instagram · se conecta a la cuenta del cliente"
+    },
+    "postales": {
+      "tab": "09 — postales",
+      "title": "Llévate una postal.",
+      "lead": "Las mismas tarjetas que dejamos en tu habitación. Descárgalas o envíaselas a alguien que debería estar aquí.",
+      "script": "desde La Paz",
+      "download": "Descargar",
+      "share": "Compartir",
+      "copied": "Enlace copiado",
+      "copyFailed": "Copia el enlace manualmente",
+      "cards": [
+        {
+          "alt": "Atardecer en la terraza",
+          "caption": "la terraza · 18:40",
+          "shareTitle": "Atardecer en la terraza · Casa Blackaller"
+        },
+        {
+          "alt": "Sierra de San Francisco",
+          "caption": "sierra de san francisco",
+          "shareTitle": "Sierra de San Francisco · Casa Blackaller"
+        },
+        {
+          "alt": "Tortuga marina",
+          "caption": "mar de cortés",
+          "shareTitle": "Tortuga marina · Casa Blackaller"
+        },
+        {
+          "alt": "Silla tejida al atardecer",
+          "caption": "la casa · detalle",
+          "shareTitle": "Silla tejida al atardecer · Casa Blackaller"
+        }
+      ]
+    },
+    "book": {
+      "tab": "10 — reservar",
+      "title": "Escríbenos.",
+      "lead": "Confirmamos disponibilidad personalmente. Cuéntanos tus fechas y te respondemos con todo lo necesario.",
+      "whatsapp": "WhatsApp",
+      "airbnb": "Ver en Airbnb",
+      "note": "sin precios públicos · cada estancia se cotiza por fechas"
+    }
+  },
+  "form": {
+    "labelReserva": "Solicitud de reserva",
+    "labelInfo": "Solicitud de información",
+    "nombre": "nombre",
+    "correo": "correo",
+    "telefono": "teléfono",
+    "huespedes": "huéspedes",
+    "llegada": "llegada",
+    "salida": "salida",
+    "mensaje": "mensaje",
+    "paquete": "paquete",
+    "personas": "número de personas",
+    "placeholderNombre": "Tu nombre",
+    "placeholderCorreo": "nombre@correo.com",
+    "placeholderTelefono": "+52",
+    "placeholderHuespedes": "2",
+    "placeholderMensajeInicio": "Lo que quieras contarnos sobre tu viaje",
+    "placeholderMensajeReservar": "Motivo del viaje, experiencias que te interesan, cualquier detalle",
+    "placeholderMensajeExperiencia": "Experiencia previa, edades, lo que quieras contarnos",
+    "enviar": "Enviar solicitud",
+    "solicitar": "Solicitar información",
+    "notaInicio": "te respondemos personalmente",
+    "notaReservar": "confirmamos disponibilidad personalmente",
+    "whatsapp": "WhatsApp",
+    "aunNoSe": "Aún no sé · quiero recomendaciones",
+    "huespedMenos": "Un huésped menos",
+    "huespedMas": "Un huésped más",
+    "personaMenos": "Una persona menos",
+    "personaMas": "Una persona más",
+    "consent": "Al enviar aceptas el aviso de privacidad",
+    "errors": {
+      "generic": "No pudimos enviar tu solicitud. Inténtalo de nuevo en un momento.",
+      "required": "Este dato es necesario.",
+      "invalid": "Revisa este dato.",
+      "too_long": "Es demasiado largo.",
+      "out_of_range": "Indica un número entre 1 y 24.",
+      "after_llegada": "La salida debe ser posterior a la llegada.",
+      "unknown": "Elige una opción de la lista."
+    },
+    "noscript": "Este formulario necesita JavaScript activado para enviarse."
+  },
+  "experience": {
+    "breadcrumb": "experiencias / {slug}",
+    "temperature": "temperatura de esta página",
+    "packagesTitle": "Paquetes",
+    "packagesNote": "sin precios publicados · cotizamos según grupo y fechas",
+    "packageNumber": "paquete {nn}",
+    "packageDetails": "[duración] · [nivel] · [incluye]",
+    "requestTitle": "Solicitar información",
+    "requestLead": "Dinos cuántos son y cuándo vienen. Te respondemos personalmente con disponibilidad y propuesta.",
+    "agua": {
+      "title": "Agua",
+      "lead": "Tortugas, lobos marinos, pecios cubiertos de vida. El Mar de Cortés empieza a unos minutos de la casa.",
+      "heroAlt": "Tortuga marina nadando en agua turquesa",
+      "bandTab": "agua · 01 la costa",
+      "bandTitle": "Bajar despacio.",
+      "bandLead": "Salimos en grupos pequeños y con tiempo. Primero la fosa de buceo del residencial; después, el mar abierto.",
+      "bandAlt": "Cardumen alrededor de la estructura de un pecio",
+      "pointsTab": "agua · 02 centro de buceo",
+      "pointsTitle": "Centro de buceo",
+      "points": [
+        {
+          "label": "grupos pequeños",
+          "text": "Salidas con capacidad limitada · número por confirmar."
+        },
+        {
+          "label": "fosa de buceo",
+          "text": "En el residencial, para practicar antes de la primera inmersión."
+        },
+        {
+          "label": "equipo y certificación",
+          "text": "Equipo, guías y certificaciones · detalle pendiente."
+        }
+      ],
+      "packagesTab": "agua · 03 paquetes",
+      "requestTab": "agua · 04 solicitar",
+      "packages": [
+        {
+          "title": "Bautismo de buceo",
+          "text": "Primer contacto con el mar, acompañado de principio a fin."
+        },
+        {
+          "title": "Pecios y arrecife",
+          "text": "Inmersiones en estructuras hundidas que hoy son arrecife."
+        },
+        {
+          "title": "Mar abierto",
+          "text": "Una salida larga para ver lo grande del Mar de Cortés."
+        }
+      ]
+    },
+    "tierra": {
+      "title": "Tierra",
+      "lead": "Sierras de granito, cañones con pinturas de miles de años y un volcán en medio del desierto.",
+      "heroAlt": "Cañones de la Sierra de San Francisco a media mañana",
+      "bandTab": "tierra · 01 el desierto",
+      "bandTitle": "Caminar sin prisa.",
+      "bandLead": "El desierto se recorre temprano, con agua, sombra y alguien que conoce el camino.",
+      "bandAlt": "Pinturas rupestres en ocre y negro sobre roca",
+      "pointsTab": "tierra · 02 salidas",
+      "pointsTitle": "Salidas a tierra",
+      "points": [
+        {
+          "label": "guías locales",
+          "text": "Acceso a los sitios con guía autorizado · detalle por confirmar."
+        },
+        {
+          "label": "desde la casa",
+          "text": "Logística de traslado y horarios de salida · pendiente."
+        },
+        {
+          "label": "ritmo propio",
+          "text": "Recorridos de un día o de varios, según el grupo."
+        }
+      ],
+      "packagesTab": "tierra · 03 paquetes",
+      "requestTab": "tierra · 04 solicitar",
+      "packages": [
+        {
+          "title": "Sierra de la Laguna",
+          "text": "Bosque en lo alto de la sierra, entre el Pacífico y el golfo."
+        },
+        {
+          "title": "Pinturas rupestres",
+          "text": "Los murales de la Sierra de San Francisco, Patrimonio de la Humanidad."
+        },
+        {
+          "title": "Volcán de las Tres Vírgenes",
+          "text": "Ascenso al volcán y paisaje de lava en el norte del estado."
+        }
+      ]
+    }
+  },
+  "reservar": {
+    "kicker": "reservar · casa blackaller",
+    "sideTitle": "Confirmamos disponibilidad personalmente.",
+    "sideText": "No publicamos precios. Cada estancia se responde a mano, con fechas, tarifa y lo que necesites saber.",
+    "sideAlt": "Silla tejida y terraza al atardecer, desenfocadas",
+    "eyebrow": "solicitud de estancia",
+    "title": "Cuéntanos cuándo vienes.",
+    "whatsappKicker": "prefieres hablar",
+    "whatsappTitle": "WhatsApp",
+    "whatsappValue": "[+52 — número pendiente]",
+    "airbnbKicker": "también estamos en",
+    "airbnbTitle": "Airbnb",
+    "airbnbValue": "[enlace al anuncio]"
+  },
+  "gracias": {
+    "received": "solicitud recibida",
+    "thanks": "Gracias,",
+    "namePlaceholder": "[Nombre]",
+    "text1": "Recibimos tu solicitud para venir a la casa. Revisamos tus fechas con calma y te escribimos personalmente para confirmar disponibilidad.",
+    "text2": "Mientras tanto, el mar sigue aquí.",
+    "signature": "Casa Blackaller",
+    "postcardLabel": "Postal de confirmación",
+    "stampAlt": "Sello de Casa Blackaller",
+    "postmark1": "la paz · b.c.s.",
+    "postmark3": "méxico",
+    "datePlaceholder": "[fecha]",
+    "para": "para · {nombre}",
+    "nombrePlaceholder": "[nombre]",
+    "correoPlaceholder": "[correo]",
+    "telefonoPlaceholder": "[teléfono]",
+    "datesLine": "llegada {llegada} · salida {salida}",
+    "datePlaceholderShort": "[dd/mm]",
+    "guestsLine": "{n} huéspedes",
+    "guestsPlaceholder": "[n]",
+    "print": "Descargar postal",
+    "share": "Compartir",
+    "shareTitle": "Casa Blackaller",
+    "back": "Volver a la casa"
+  },
+  "propuesta": {
+    "preparedFor": "preparada para · [nombre del grupo]",
+    "title": "Buceo en el Mar de Cortés.",
+    "meta": [
+      {
+        "label": "fechas",
+        "value": "[dd — dd mes]"
+      },
+      {
+        "label": "personas",
+        "value": "[n]"
+      },
+      {
+        "label": "noches",
+        "value": "[n]"
+      },
+      {
+        "label": "válida hasta",
+        "value": "[fecha]"
+      }
+    ],
+    "heroAlt": "Buzo junto a la estructura de un pecio",
+    "itineraryTab": "itinerario",
+    "itineraryTitle": "Cuatro días, a buen ritmo.",
+    "itinerarioDias": {
+      "one": "{n} día.",
+      "other": "{n} días."
+    },
+    "days": [
+      {
+        "day": "día 01",
+        "title": "Llegada",
+        "text": "Check-in desde las 15:00. Tarde libre en la terraza; cena en casa [opcional]."
+      },
+      {
+        "day": "día 02",
+        "title": "Fosa y primera salida",
+        "text": "Práctica en la fosa de buceo del residencial. Primera inmersión en [sitio]."
+      },
+      {
+        "day": "día 03",
+        "title": "Mar abierto",
+        "text": "Dos inmersiones en [sitio] y [sitio]. Regreso al atardecer."
+      },
+      {
+        "day": "día 04",
+        "title": "Salida",
+        "text": "Desayuno sin prisa. Check-out a las 11:00."
+      }
+    ],
+    "investmentTab": "inversión",
+    "pricesTitle": "Precios de esta propuesta",
+    "concepts": [
+      {
+        "concept": "Hospedaje · Casa Blackaller · [n] noches",
+        "amount": "$ [monto] MXN"
+      },
+      {
+        "concept": "Paquete de buceo · por persona",
+        "amount": "$ [monto] MXN"
+      },
+      {
+        "concept": "Desayunos",
+        "amount": "[incluido / $ monto]"
+      },
+      {
+        "concept": "Traslados aeropuerto",
+        "amount": "$ [monto] MXN"
+      }
+    ],
+    "total": "Total del grupo",
+    "totalAmount": "$ [monto] MXN",
+    "amountsNote": "montos e impuestos · por definir con el cliente",
+    "includes": "incluye",
+    "includesValue": "[lista de lo incluido]",
+    "excludes": "no incluye",
+    "excludesValue": "[lista de exclusiones]",
+    "confirm": "Confirmar propuesta",
+    "whatsapp": "Hablar por WhatsApp",
+    "privateNote": "propuesta privada · esta página no aparece en el menú ni en buscadores",
+    "dayLabel": "día {nn}",
+    "unavailable": {
+      "kicker": "propuesta privada",
+      "title": "Esta propuesta ya no está disponible.",
+      "text": "Puede que haya vencido o que la hayamos retirado. Escríbenos y te preparamos una nueva para tus fechas.",
+      "contacto": "contacto",
+      "cta": "Ir a reservar"
+    }
+  },
+  "email": {
+    "guest": {
+      "subject": "Recibimos tu solicitud · Casa Blackaller",
+      "preheader": "Tu solicitud para venir a la casa llegó bien.",
+      "lead": "Recibimos tu solicitud para venir a Casa Blackaller.",
+      "confirm": "Confirmamos disponibilidad personalmente.",
+      "summaryTitle": "Tu solicitud",
+      "reply": "Si quieres agregar algo, responde a este correo."
+    },
+    "owner": {
+      "subject": "Nueva solicitud · {nombre} · {llegada}",
+      "lead": "Llegó una solicitud nueva desde el sitio.",
+      "origen": "origen",
+      "idioma": "idioma",
+      "propuesta": "propuesta",
+      "panelLink": "Abrir en el panel",
+      "replyHint": "Responde a este correo para escribirle directamente al huésped."
+    }
+  },
+  "privacy": {
+    "kicker": "aviso de privacidad",
+    "title": "Aviso de privacidad",
+    "intro": "Este aviso explica cómo tratamos los datos personales que nos compartes al escribirnos desde este sitio, conforme a la Ley Federal de Protección de Datos Personales en Posesión de los Particulares.",
+    "updated": "Última actualización: [fecha de última actualización]",
+    "sections": {
+      "responsable": {
+        "title": "Responsable",
+        "body": [
+          "[razón social], con domicilio en [domicilio] y RFC [RFC], es responsable del tratamiento de tus datos personales."
+        ]
+      },
+      "datos": {
+        "title": "Datos que recabamos",
+        "body": [
+          "Cuando nos escribes desde un formulario recabamos tu nombre, correo, teléfono (opcional), fechas de llegada y salida, número de huéspedes, el paquete que te interesa y el mensaje que quieras contarnos.",
+          "No recabamos datos sensibles ni datos de pago en este sitio."
+        ]
+      },
+      "finalidades": {
+        "title": "Finalidades",
+        "body": [
+          "Usamos tus datos para responder tu solicitud, confirmar disponibilidad, preparar una propuesta para tu estancia y comunicarnos contigo sobre ella.",
+          "No usamos tus datos para publicidad ni los vendemos."
+        ]
+      },
+      "arco": {
+        "title": "Derechos ARCO y cómo ejercerlos",
+        "body": [
+          "Puedes acceder a tus datos, rectificarlos, cancelarlos u oponerte a su tratamiento (derechos ARCO), así como revocar tu consentimiento.",
+          "Envía tu solicitud a [correo de privacidad] indicando tu nombre, el derecho que quieres ejercer y un medio para responderte. Te respondemos en un plazo de [plazo de respuesta]."
+        ]
+      },
+      "transferencias": {
+        "title": "Transferencias",
+        "body": [
+          "No transferimos tus datos a terceros para fines propios de ellos.",
+          "Para operar el sitio usamos proveedores que tratan los datos por nuestra cuenta: alojamiento y protección contra spam (Cloudflare) y envío de correos (Resend)."
+        ]
+      },
+      "cookies": {
+        "title": "Uso de cookies y tecnologías similares",
+        "body": [
+          "Este sitio no usa cookies de publicidad ni de analítica.",
+          "La protección contra spam de los formularios puede usar tecnologías técnicas necesarias para distinguir personas de programas automáticos. [detalle de cookies técnicas por confirmar]"
+        ]
+      },
+      "cambios": {
+        "title": "Cambios al aviso",
+        "body": [
+          "Podemos actualizar este aviso. Publicaremos cualquier cambio en esta página con su fecha de actualización."
+        ]
+      },
+      "contacto": {
+        "title": "Contacto",
+        "body": [
+          "Para cualquier duda sobre este aviso escríbenos a [correo de privacidad] o a [domicilio]."
+        ]
+      }
+    }
+  }
+}

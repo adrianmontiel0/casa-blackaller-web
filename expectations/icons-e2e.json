@@ -1,0 +1,24 @@
+{
+  "test_id": "icons-e2e",
+  "spec": "tests/e2e/icons.spec.ts",
+  "requirement": "R04-1",
+  "steps": [
+    {
+      "action": "GET /favicon.ico",
+      "expected": "200, ICO magic 00 00 01 00"
+    },
+    {
+      "action": "GET /apple-icon.png",
+      "expected": "200, 180x180"
+    },
+    {
+      "action": "GET /manifest.webmanifest",
+      "expected": "200, theme_color #E7D2C3, icons 192x192 + 512x512 each 200"
+    },
+    {
+      "action": "goto /es/, /en/experiencias/agua, /fr/reservar, /de/gracias",
+      "expected_dom": "link rel=icon /icon.png, apple-touch-icon /apple-icon.png, manifest link, meta theme-color #E7D2C3"
+    }
+  ],
+  "expected_before": "fails: no manifest/icon routes"
+}

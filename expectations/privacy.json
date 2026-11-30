@@ -1,0 +1,47 @@
+{
+  "test_id": "privacy",
+  "spec": "tests/e2e/privacy.spec.ts",
+  "requirement": "R03-1, R03-2, R03-3",
+  "steps": [
+    {
+      "action": "goto /{es,en,fr,de}/aviso-de-privacidad",
+      "expected_response": {
+        "status": 200
+      },
+      "expected_dom": "h1 == privacy.title; [data-privacy] h2[id] == responsable,datos,finalidades,arco,transferencias,cookies,cambios,contacto in order; each title and first paragraph == dictionary"
+    },
+    {
+      "action": "measure [data-privacy] at 1440",
+      "expected": "computed max-width and rendered width <= 68ch (in the element's font); font-family includes Jost"
+    },
+    {
+      "action": "/es/ click footer 'aviso de privacidad'",
+      "expected_response": {
+        "document /es/aviso-de-privacidad": 200
+      },
+      "expected_url": "/es/aviso-de-privacidad",
+      "expected_dom": "h1 'Aviso de privacidad' visible"
+    },
+    {
+      "action": "every page with a footer in 4 langs",
+      "expected_dom": "footer link (footer.privacy text) href /<lang>/aviso-de-privacidad; gracias has no privacy link"
+    },
+    {
+      "action": "/<lang>/, reservar, agua, tierra",
+      "expected_dom": "the form has a link text form.consent, href /<lang>/aviso-de-privacidad, visible, inside the submit row div.full; class mono, computed font-size 13px, letter-spacing 0.65px, font-family Courier Prime (RD-46)"
+    },
+    {
+      "action": "/es/reservar click the consent link",
+      "expected_url": "/es/aviso-de-privacidad"
+    }
+  ],
+  "expected_before": "fails: no page, footer #privacidad, no consent link",
+  "side_effects": "none",
+  "ix_round2": {
+    "written": "written before the tests (interaction convergence gate, round 2)",
+    "tests": {
+      "consent link clicked on every form instance": "for /es/ (#reservar form), /es/experiencias/agua and /es/experiencias/tierra (#solicitar form), /es/reservar?propuesta=paritypropuestafixture01 (form.fgrid): click the form's link 'Al enviar aceptas el aviso de privacidad' (exact) → document /es/aviso-de-privacidad 200, URL /es/aviso-de-privacidad, h2#responsable visible"
+    },
+    "expected_red": "none: Consent is wired on every form (shared InquiryForm Consent); the gap was the href-only assertion on home/agua/tierra and no test on the Confirmar instance"
+  }
+}

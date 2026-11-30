@@ -1,0 +1,42 @@
+import type { Viewport } from "next";
+import { notFound } from "next/navigation";
+import type { ReactNode } from "react";
+import { MenuProvider, MobileMenu } from "@/components/site/MobileMenu";
+import { isLocale, LOCALES } from "@/i18n/config";
+import { getDictionary } from "@/i18n/dictionary";
+import { Reveal } from "@/components/site/useReveal";
+import { fontVariables } from "@/styles/fonts";
+import "@/styles/font-map.css";
+
+// es, en, fr and de are prerendered; any other first segment is a 404 (R02, OQ-23).
+export const dynamicParams = false;
+export function generateStaticParams() {
+  return LOCALES.map((lang) => ({ lang }));
+}
+
+export const viewport: Viewport = { themeColor: "#E7D2C3" };
+
+export default async function LangLayout({
+  children,
+  params,
+}: {
+  children: ReactNode;
+  params: Promise<{ lang: string }>;
+}) {
+  const { lang } = await params;
+  if (!isLocale(lang)) notFound();
+  const t = getDictionary(lang).chrome;
+  return (
+    <html lang={lang} className={fontVariables}>
+      <body>
+        <div className="cb">
+          <MenuProvider>
+            <MobileMenu lang={lang} t={t} />
+            {children}
+          </MenuProvider>
+          <Reveal />
+        </div>
+      </body>
+    </html>
+  );
+}

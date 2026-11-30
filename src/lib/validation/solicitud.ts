@@ -1,0 +1,140 @@
+import { z } from "zod";
+import { LOCALES } from "@/i18n/config";
+import { PAQUETE_KEYS } from "@/lib/paquetes";
+
+// Inquiry payload (RD-28: zod composed with the fieldErrors pattern of
+// T/src/lib/booking/schema.ts). Limits: OQ-22. huéspedes: OQ-11. paquete keys: OQ-10.
+// turnstileToken / sitio_web: OQ-12. Shared by the API handler and the forms (group 6).
+
+// Closed lists shared with the D1 CHECK constraints (src/db/schema.ts). Kept here, free of
+// drizzle-orm, so the forms can import this module without shipping the ORM to the browser.
+export const ORIGENES = ["inicio", "reservar", "experiencias-agua", "experiencias-tierra", "propuesta"] as const;
+export const IDIOMAS = LOCALES;
+export const ESTADOS = ["nueva", "respondida", "confirmada", "descartada"] as const;
+export type Origen = (typeof ORIGENES)[number];
+export type Idioma = (typeof IDIOMAS)[number];
+export type Estado = (typeof ESTADOS)[number];
+
+export const LIMITS = { nombre: 120, correo: 254, telefono: 40, mensaje: 2000, huespedesMin: 1, huespedesMax: 24 } as const;
+
+/** Closed set of field error codes; the forms map each code to a localized message. */
+export const ERROR_CODES = ["required", "invalid", "too_long", "out_of_range", "after_llegada", "unknown"] as const;
+export type ErrorCode = (typeof ERROR_CODES)[number];
+export type FieldErrors = Record<string, ErrorCode>;
+
+const trimmed = (v: unknown) => (typeof v === "string" ? v.trim() : v);
+/** "" and null become undefined, so optional fields store NULL. */
+const blankToUndefined = (v: unknown) => {
+  const t = trimmed(v);
+  return t === "" || t === null ? undefined : t;
+};
+
+const requiredText = (max: number) =>
+  z.preprocess(trimmed, z.string({ message: "required" }).min(1, "required").max(max, "too_long"));
+const optionalText = (max: number) =>
+  z.preprocess(blankToUndefined, z.string({ message: "invalid" }).max(max, "too_long").optional());
+
+export const isCalendarDate = (s: string) => {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+  const d = new Date(`${s}T00:00:00Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === s;
+};
+const isoDate = z.preprocess(
+  trimmed,
+  z.string({ message: "required" }).min(1, "required").refine(isCalendarDate, "invalid"),
+);
+
+const huespedes = z.preprocess(
+  (v) => {
+    const t = blankToUndefined(v);
+    return typeof t === "string" && /^-?\d+(\.\d+)?$/.test(t) ? Number(t) : t;
+  },
+  z
+    .number({ message: "invalid" })
+    .int("invalid")
+    .min(LIMITS.huespedesMin, "out_of_range")
+    .max(LIMITS.huespedesMax, "out_of_range")
+    .optional(),
+);
+
+export const solicitudSchema = z
+  .object({
+    nombre: requiredText(LIMITS.nombre),
+    correo: z.preprocess(
+      trimmed,
+      z.string({ message: "required" }).min(1, "required").max(LIMITS.correo, "too_long").email("invalid"),
+    ),
+    telefono: optionalText(LIMITS.telefono),
+    llegada: isoDate,
+    salida: isoDate,
+    huespedes,
+    origen: z.enum(ORIGENES, { message: "invalid" }),
+    idioma: z.enum(IDIOMAS, { message: "invalid" }),
+    paquete: z.preprocess(blankToUndefined, z.enum(PAQUETE_KEYS, { message: "unknown" }).optional()),
+    /** Existence in propuestas is checked by the handler (pipeline step 9). */
+    propuesta_slug: optionalText(64),
+    mensaje: optionalText(LIMITS.mensaje),
+    turnstileToken: z.string({ message: "invalid" }).max(4096, "too_long").default(""),
+    /** Honeypot (OQ-12): any non-empty value means a bot. */
+    sitio_web: z.string({ message: "invalid" }).max(4096, "too_long").default(""),
+  })
+  .superRefine((v, ctx) => {
+    // ISO dates compare correctly as strings. The error belongs to salida (R05-2).
+    if (v.salida <= v.llegada) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["salida"], message: "after_llegada" });
+  });
+
+export type SolicitudInput = {
+  nombre: string;
+  correo: string;
+  telefono: string | null;
+  llegada: string;
+  salida: string;
+  huespedes: number | null;
+  origen: Origen;
+  idioma: Idioma;
+  paquete: (typeof PAQUETE_KEYS)[number] | null;
+  propuesta_slug: string | null;
+  mensaje: string | null;
+  turnstileToken: string;
+  sitio_web: string;
+};
+
+const codeOf = (issue: z.ZodIssue): ErrorCode =>
+  (ERROR_CODES as readonly string[]).includes(issue.message) ? (issue.message as ErrorCode) : "invalid";
+
+/** First code per field, keyed by field name (pattern T fieldErrors). */
+export function fieldErrors(error: z.ZodError): FieldErrors {
+  const out: FieldErrors = {};
+  for (const issue of error.issues) {
+    const key = String(issue.path[0] ?? "form");
+    if (!(key in out)) out[key] = codeOf(issue);
+  }
+  return out;
+}
+
+export type ParseResult = { ok: true; data: SolicitudInput } | { ok: false; fields: FieldErrors };
+
+export function parseSolicitud(body: unknown): ParseResult {
+  if (body === null || typeof body !== "object" || Array.isArray(body)) return { ok: false, fields: { form: "invalid" } };
+  const parsed = solicitudSchema.safeParse(body);
+  if (!parsed.success) return { ok: false, fields: fieldErrors(parsed.error) };
+  const d = parsed.data;
+  return {
+    ok: true,
+    data: {
+      nombre: d.nombre,
+      correo: d.correo,
+      telefono: d.telefono ?? null,
+      llegada: d.llegada,
+      salida: d.salida,
+      huespedes: d.huespedes ?? null,
+      origen: d.origen,
+      idioma: d.idioma,
+      paquete: d.paquete ?? null,
+      propuesta_slug: d.propuesta_slug ?? null,
+      mensaje: d.mensaje ?? null,
+      turnstileToken: d.turnstileToken,
+      sitio_web: d.sitio_web,
+    },
+  };
+}

@@ -1,0 +1,20 @@
+{
+  "test_id": "shell-gracias-actions",
+  "spec": "tests/e2e/shell.spec.ts",
+  "requirement": "gracias Descargar postal / Compartir / Volver",
+  "steps": [
+    {
+      "action": "goto /es/gracias, click 'Descargar postal' (window.print stubbed)",
+      "expected": "print called once"
+    },
+    {
+      "action": "click 'Compartir' (navigator.share stubbed)",
+      "expected": "share({title:'Casa Blackaller', url:'http://localhost:8787/es'})"
+    },
+    {
+      "action": "click 'Volver a la casa'",
+      "expected_url": "/es"
+    }
+  ],
+  "expected_dom": "no <footer> on gracias"
+}

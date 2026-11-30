@@ -1,0 +1,23 @@
+{
+  "test_id": "package-pick",
+  "spec": "tests/e2e/package-pick.spec.ts",
+  "requirement": "R05-6, task 6.3",
+  "steps": [
+    {
+      "action": "/es/experiencias/tierra click Sierra de la Laguna then Pinturas rupestres 'Solicitar información'",
+      "expected_dom": "select value sierra-de-la-laguna then pinturas-rupestres, selected text 'Pinturas rupestres', card .on, #solicitar in viewport"
+    },
+    {
+      "action": "/en/experiencias/agua options",
+      "expected_dom": "values bautismo-de-buceo, pecios-y-arrecife, mar-abierto, aun-no-se with English labels; default pecios-y-arrecife"
+    }
+  ],
+  "expected_before": "fails: option values are Spanish labels",
+  "ix_round1": {
+    "written": "written before the tests (interaction convergence gate, round 1)",
+    "tests": {
+      "agua: every card button": "/es/experiencias/agua: click Solicitar información on Bautismo de buceo, Pecios y arrecife, Mar abierto → select value bautismo-de-buceo / pecios-y-arrecife / mar-abierto, that .card .on, others not .on, #solicitar in viewport"
+    },
+    "expected_red": "none: behaviour shipped; gap was the missing agua click (tierra proxy)"
+  }
+}

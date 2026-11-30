@@ -1,0 +1,56 @@
+{
+  "test_id": "panel-flow",
+  "spec": "tests/e2e/panel-flow.spec.ts",
+  "requirement": "R06-2, task 7.4",
+  "steps": [
+    {
+      "action": "/es/reservar fill + submit",
+      "expected_url": "/es/gracias?id=<id>"
+    },
+    {
+      "action": "goto /panel",
+      "expected_dom": "first row nombre == the new one, estado nueva"
+    },
+    {
+      "action": "click the row name",
+      "expected_url": "/panel/solicitudes/<id>",
+      "expected_dom": "h1 == nombre"
+    },
+    {
+      "action": "Cambiar estado = respondida, Guardar",
+      "expected_url": "/panel/solicitudes/<id> (303 back)",
+      "expected_dom": "[data-estado-actual] respondida",
+      "expected_db": "estado respondida"
+    },
+    {
+      "action": "Volver, filter estado respondida",
+      "expected_dom": "the row is listed"
+    },
+    {
+      "action": "/panel?estado=nueva&origen=reservar&page=2 (seeded >=26), open first row, Volver",
+      "expected_url": "/panel?estado=nueva&origen=reservar&page=2"
+    },
+    {
+      "action": "detail of a row",
+      "expected_dom": "dl[data-detalle] has dt recibida, origen, idioma, correo, teléfono, llegada, salida, huéspedes, paquete, mensaje, estado"
+    },
+    {
+      "action": "goto /panel/solicitudes/AAAAAAAAAAAAAAAAAAAAA",
+      "expected_response": {
+        "status": 404
+      }
+    }
+  ],
+  "expected_before": "fails: no detail page",
+  "followups_tcv_g1": {
+    "written": "before the run (tcv-g1 follow-ups)",
+    "R06-2": "the submitted inquiry's row is found by its run-unique nombre (exactly 1 row), estado 'nueva'; no first-row assumption",
+    "detail": [
+      "real POST /api/solicitud (setup): experiencias-tierra, idioma en, paquete pinturas-rupestres, telefono, mensaje, 3 huespedes → 200 {id}",
+      "/panel?origen=experiencias-tierra → click the row link with that nombre → /panel/solicitudes/<id>",
+      "dd values: origen experiencias-tierra, idioma en, correo, teléfono, llegada 2027-07-01, salida 2027-07-05, huéspedes 3, paquete 'Pinturas rupestres' (es.json experience.tierra.packages[1].title, the Spanish label of the key), propuesta '—', mensaje, estado nueva, 'correo · error de envío' = mock_testing_authorized (mail recorder, P-07); recibida non-empty",
+      "Cambiar estado → descartada + Guardar → [data-estado-actual] 'descartada'; D1 estado = 'descartada'",
+      "unknown id → 404"
+    ]
+  }
+}

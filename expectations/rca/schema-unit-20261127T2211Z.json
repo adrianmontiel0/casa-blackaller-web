@@ -1,0 +1,10 @@
+{
+  "test_id": "schema-unit",
+  "failure": "expect(by['huespedes'].type).toBe('integer') -> Received 'INTEGER'",
+  "pass1_forward": "migrations/0000_sudden_black_panther.sql declares `huespedes` integer (lowercase, drizzle-kit output); wrangler applied it to .wrangler/state-test; PRAGMA table_info(solicitudes) through getPlatformProxy D1 returned type 'INTEGER'",
+  "pass2_backward": "assertion compares the declared type string verbatim; the D1/workerd PRAGMA returns the type name uppercased, so the string differs only in case; affinity is INTEGER either way",
+  "pass3_alternatives": "column declared as TEXT (rejected: received INTEGER); migration not applied (rejected: 4 other assertions on the same table passed)",
+  "category": "test-author-error",
+  "fix": "compare type case-insensitively (type.toLowerCase() === 'integer'); the schema is correct",
+  "prevention": "assert SQLite type affinity case-insensitively in schema tests"
+}

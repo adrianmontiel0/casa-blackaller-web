@@ -1,0 +1,11 @@
+{
+  "test_id": "home-reveal-after-hydration",
+  "spec": "tests/e2e/home.spec.ts",
+  "requirement": "OQ-26",
+  "steps": [
+    {
+      "action": "default motion, goto /es/",
+      "expected_dom": "after hydration .post/.card/.world/.sec h2 get .reveal; elements in view get .in; scrolling to #postales reveals the 4 postcards (.in)"
+    }
+  ]
+}

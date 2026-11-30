@@ -1,0 +1,19 @@
+{
+  "test_id": "home-reviews",
+  "spec": "tests/e2e/home.spec.ts",
+  "requirement": "R01-2",
+  "steps": [
+    {
+      "action": "click 'Reseña siguiente' x3",
+      "expected_dom": "visible figcaption contains 'reseña 04 de 10'; dot 'Reseña 4' has class on and aria-current true"
+    },
+    {
+      "action": "click 'Reseña 10'",
+      "expected_dom": "visible figcaption contains 'reseña 10 de 10'"
+    },
+    {
+      "action": "click 'Reseña siguiente'",
+      "expected_dom": "wraps to 'reseña 01 de 10'"
+    }
+  ]
+}

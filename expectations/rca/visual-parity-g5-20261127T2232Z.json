@@ -1,0 +1,10 @@
+{
+  "test_id": "visual-parity (existing suite, regression run at the end of group 5)",
+  "failure": "11/18 parity shots fail: inicio, agua, tierra at 3 viewports and reservar at 834/390; gracias and propuesta pass. Playwright: 'Expected an image 1440px by 10665px, received 1440px by 10705px' (inicio), 4530 -> 4563 (agua), 4523 -> 4557 (tierra), 12594 -> 12634 (inicio 834).",
+  "pass1_forward": "every failing page renders <InquiryForm>; the two passing pages have no form. src/components/site/InquiryForm.tsx (modified 15:20:54 by frontend-shell, task 4.4 R03-2) now renders 'Al enviar aceptas el aviso de privacidad' beside the submit row (InquiryForm.tsx:8-11); pages grow 33-40 px, so the full-page screenshot height differs from the 6ae98cd baseline",
+  "pass2_backward": "no group-5 file renders on any public page: src/db/**, src/lib/server/**, src/lib/validation/**, src/lib/paquetes.ts and src/app/api/** are server-only and unimported by components; the dictionary change is add-only email.* keys (prefix byte-identical, verified), read only by src/lib/server/email-templates.ts",
+  "pass3_alternatives": "build from a stale tree (rejected: gracias/propuesta identical, the delta is exactly the form pages); font/clock drift (rejected: height changes, not pixel noise, and only on form pages); group-5 dictionary keys (rejected: not rendered)",
+  "category": "outside this slice: the design-mandated R03-2 text delta (design 'Visual-parity method details': a mandated delta over the 2% budget is reported and needs an explicit user decision, never a silent baseline update)",
+  "fix": "none in group 5; reported to the Lead for routing to frontend-shell / user decision",
+  "prevention": "n/a"
+}

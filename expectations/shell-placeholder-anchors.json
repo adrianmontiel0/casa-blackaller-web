@@ -1,0 +1,13 @@
+{
+  "test_id": "shell-placeholder-anchors",
+  "spec": "tests/e2e/shell.spec.ts",
+  "requirement": "placeholder anchors inert (P-02)",
+  "steps": [
+    {
+      "action": "goto /es/reservar, click WhatsApp card",
+      "expected_url": "/es/reservar#whatsapp",
+      "expected_requests": "no document request after the click"
+    }
+  ],
+  "note": "footer 'aviso de privacidad' moved to the R03 page in task 4.3 (shell.spec rewritten test + privacy.spec)"
+}

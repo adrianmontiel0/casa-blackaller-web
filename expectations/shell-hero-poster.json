@@ -1,0 +1,22 @@
+{
+  "test_id": "shell-hero-poster",
+  "spec": "tests/e2e/shell.spec.ts",
+  "requirement": "R01 hero falls back to the poster",
+  "steps": [
+    {
+      "action": "goto /es/",
+      "expected_response": "GET /assets/video/hero.mp4 -> 404",
+      "expected_dom": "#inicio video[poster='/assets/img/terraza-atardecer.jpg'] with source /assets/video/hero.mp4; video has no playable source (networkState NETWORK_NO_SOURCE or error set); poster image request 200"
+    }
+  ],
+  "phase7_preload_lazy": {
+    "written": "before the mutation run",
+    "test": "the hero poster is preloaded first and below-the-fold photos load lazily (R01-9)",
+    "steps": [
+      "GET /es/: exactly one head link[rel=preload][as=image][href=/assets/img/terraza-atardecer.jpg] with fetchpriority high",
+      "casa-fachada, comedor-amanecer, comedor-anochecer, isotipo.png imgs have loading=lazy",
+      "#inicio .mid img (hero logo) and #inicio header img have no loading attribute (eager)"
+    ],
+    "expected_red": "mutation (preload and lazy removed) → no preload link / no loading attr"
+  }
+}

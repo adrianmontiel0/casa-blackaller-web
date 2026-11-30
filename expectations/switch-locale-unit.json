@@ -1,0 +1,35 @@
+{
+  "test_id": "switch-locale-unit",
+  "spec": "tests/unit/switch-locale.test.ts",
+  "requirement": "R02-2",
+  "steps": [
+    {
+      "input": "/es/experiencias/agua,en",
+      "expected": "/en/experiencias/agua"
+    },
+    {
+      "input": "/es or /es/",
+      "expected": "/<lang>/"
+    },
+    {
+      "input": "/es/gracias?id=abc123",
+      "expected": "/en/gracias?id=abc123"
+    },
+    {
+      "input": "?nombre=..&id=x1&correo=..",
+      "expected": "only ?id kept"
+    },
+    {
+      "input": "/es/p/<slug>",
+      "expected": "slug untouched"
+    }
+  ],
+  "expected_before": "fails: switchLocaleHref not exported",
+  "ix_round1": {
+    "written": "written before the tests (interaction convergence gate, round 1)",
+    "tests": {
+      "keeps ?propuesta": "switchLocaleHref('/es/reservar','?propuesta=AbC_123-xyz','en') === '/en/reservar?propuesta=AbC_123-xyz'; with personal keys mixed in ('?nombre=Ana&propuesta=s1&correo=x') only propuesta survives"
+    },
+    "expected_red": "fails: switchLocaleHref keeps only id, returns '/en/reservar'"
+  }
+}

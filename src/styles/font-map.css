@@ -1,0 +1,27 @@
+/*
+ * next/font self-hosts the four families under generated family names exposed as CSS variables
+ * (--font-josefin, --font-jost, --font-courier, --font-script, declared in src/app/[lang]/layout.tsx).
+ * styles.css (byte-identical, RD-1) names the original families, so this file re-declares ONLY the
+ * font-family of every styles.css rule that names a family (longhand or inside the `font:`
+ * shorthand), with the same selectors: original family first, the next/font variable next, then the
+ * original fallbacks. Loaded after styles.css. No other property is touched (docs/DESIGN_MAP.md §1.4).
+ */
+
+/* font-family longhands */
+.cb{font-family:'Jost',var(--font-jost),system-ui,sans-serif}
+.disp{font-family:'Josefin Sans',var(--font-josefin),sans-serif}
+.mono{font-family:'Courier Prime',var(--font-courier),ui-monospace,monospace}
+.script{font-family:'Mrs Saint Delafield',var(--font-script),cursive}
+.fld label{font-family:'Courier Prime',var(--font-courier),monospace}
+.mnav a{font-family:'Josefin Sans',var(--font-josefin),sans-serif}
+
+/* families named inside `font:` shorthands */
+.btn{font-family:'Jost',var(--font-jost),sans-serif}
+.lnk{font-family:'Jost',var(--font-jost),sans-serif}
+.hdr .links a{font-family:'Jost',var(--font-jost),sans-serif}
+.lang button{font-family:'Courier Prime',var(--font-courier),monospace}
+.fld input,.fld textarea,.fld select{font-family:'Jost',var(--font-jost),sans-serif}
+.spot{font-family:'Courier Prime',var(--font-courier),monospace}
+.tod button .t{font-family:'Jost',var(--font-jost),sans-serif}
+.stepper button{font-family:'Jost',var(--font-jost),sans-serif}
+button.lnk{font-family:'Jost',var(--font-jost),sans-serif}

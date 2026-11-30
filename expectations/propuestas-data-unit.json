@@ -1,0 +1,100 @@
+{
+  "test_id": "propuestas-data-unit",
+  "spec": "tests/unit/propuestas-data.test.ts",
+  "requirement": "propuestas-privadas: Proposal storage in D1 (Schema and slug format), Panel management (total prefill, mixed currencies, duplicate, deactivate), Unknown/expired/inactive (vigencia in America/Mazatlan); task 8.1",
+  "harness": "real local D1: a freshly migrated database for this file (getFreshMigratedD1)",
+  "input_contract": "parsePropuesta(json) with amounts in PESOS (the form's unit; up to 2 decimals) -> stored as integer CENTAVOS (design data model)",
+  "steps": [
+    {
+      "input": "the R07-1 proposal: grupo 'Grupo Prueba', idioma es, llegada 2027-05-01, salida 2027-05-04, personas 6, 4 days, conceptos MXN 1000/2000/3000/4000, no total",
+      "expected": "ok; noches 3; conceptos monto 100000/200000/300000/400000 centavos; total prefilled {monto: 1000000, moneda: 'MXN'}"
+    },
+    {
+      "input": "explicit total {monto: 9500, moneda: MXN} with matching conceptos",
+      "expected": "kept as owner-edited: 950000 centavos"
+    },
+    {
+      "input": "mixed MXN + USD conceptos, no total / with total USD 700",
+      "expected": "fields['total'] = 'required' / total 70000 USD"
+    },
+    {
+      "input": "salida <= llegada; monto -1, 'abc', 10.555; moneda EUR; 0 days; 0 conceptos; empty grupo; idioma pt; vigente_hasta 2027-02-30",
+      "expected": "field error on salida / conceptos.0.monto / conceptos.0.moneda / itinerario / conceptos / grupo / idioma / vigente_hasta (dotted paths for rows)"
+    },
+    {
+      "input": "createPropuesta(db, data)",
+      "expected": "{id, slug}; slug matches ^[A-Za-z0-9_-]{24}$; row: activa 1, JSON columns round-trip, creado_en == actualizado_en ISO"
+    },
+    {
+      "input": "PRAGMA table_info(propuestas)",
+      "expected": "the 16 columns the spec lists by name (the spec text says '17'; its own list, R07 and design all name 16 — reported to the Lead)"
+    },
+    {
+      "input": "duplicatePropuesta(db, id)",
+      "expected": "new id and different 24-char slug; every content field identical (idioma, grupo, fechas, personas, noches, itinerario, conceptos, total, incluye, no_incluye, vigente_hasta, activa); unknown id -> null"
+    },
+    {
+      "input": "updatePropuesta(db, id, data2)",
+      "expected": "true; fields replaced, slug and creado_en unchanged, actualizado_en advanced; unknown id -> false"
+    },
+    {
+      "input": "setActiva(db, id, false) then true",
+      "expected": "activa 0 then 1; unknown id -> false"
+    },
+    {
+      "input": "getPropuestaBySlug(slug) / unknown / malformed; getPropuestaById; listPropuestas",
+      "expected": "row / null / null without query; row; newest updated first with list columns"
+    },
+    {
+      "input": "isPropuestaPublic(p, now) with vigente_hasta yesterday / today / tomorrow in America/Mazatlan (now 2026-11-28T05:30Z = 2026-11-27 22:30 local), inactive, null vigente_hasta",
+      "expected": "false / true / true / false / true"
+    },
+    {
+      "input": "8.2 handlePropuestaCreate POST /panel/propuestas JSON R07-1 body (bypass, same Origin)",
+      "expected": "200 {id, slug, url:'http://localhost:8787/es/p/<slug>'}; row stored with total 1000000 MXN; no-store"
+    },
+    {
+      "input": "handlePropuestaCreate with salida before llegada / invalid JSON / no Origin / no DB",
+      "expected": "400 {error:'validation', fields:{salida:'after_llegada'}} / 400 invalid_json / 403 origin / 503 unavailable; no row"
+    },
+    {
+      "input": "handlePropuestaUpdate POST /panel/propuestas/<id>",
+      "expected": "200 {id, slug, url}; content replaced; unknown or non-numeric id -> 404 not_found"
+    },
+    {
+      "input": "handlePropuestaDuplicate POST /panel/propuestas/<id>/duplicar",
+      "expected": "200 {id: new, slug: new, url}; unknown -> 404"
+    },
+    {
+      "input": "handlePropuestaActiva POST /panel/propuestas/<id>/activa {activa:false} then {activa:true}; {activa:'no'}",
+      "expected": "200 {id, activa:false} / {id, activa:true}; 400 validation fields.activa; unknown -> 404"
+    },
+    {
+      "input": "each handler with SITE_ENV production and no token / malformed token",
+      "expected": "401 unauthorized / 403 forbidden before any body read; D1 unchanged"
+    },
+    {
+      "input": "8.2 round 2: handlePropuestaCreate with a valid 8-day proposal whose body is > 16 KiB (about 40 KB: long titulo/texto, 10 conceptos)",
+      "expected": "200 and stored (8 itinerary days round-trip); the proposal routes read up to PROPUESTA_MAX_BODY_BYTES (512 KiB)"
+    },
+    {
+      "input": "a body of more than 512 KiB",
+      "expected": "413 {error:'too_large'}, nothing stored"
+    },
+    {
+      "input": "/api/solicitud and the estado form",
+      "expected": "still 16 KiB (the 413 tests of the handler stay green)"
+    },
+    {
+      "input": "isUniqueSlugViolation on the REAL Drizzle error from inserting a duplicate slug into D1 (and on a non-unique failure)",
+      "expected": "true (detected through err.cause) / false"
+    },
+    {
+      "input": "editability r1: personas 24 / 25 / 0 / '1.5' / 'abc' / '' / absent; total {monto:'1,000'|'abc'|'10.555'|'-5', moneda MXN}",
+      "expected": "ok 24 / personas out_of_range / out_of_range / invalid / invalid / required / required; fields {'total.monto':'invalid'} (the form places it on the total input)"
+    }
+  ],
+  "side_effects": "rows in this file's fresh test D1",
+  "audit_log": "n/a",
+  "expected_before": "fails: src/lib/validation/propuesta.ts and the propuestas data functions do not exist"
+}

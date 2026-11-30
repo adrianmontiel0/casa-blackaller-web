@@ -1,0 +1,36 @@
+{
+  "test_id": "schema-unit",
+  "spec": "tests/unit/schema.test.ts",
+  "requirement": "inquiry-api/D1 persistence with Drizzle (scenario: Migrations create the schema in local D1); R07 propuestas table",
+  "harness": "tests/unit/setup/d1.ts globalSetup: rm -rf .wrangler/state-test, then `wrangler d1 migrations apply DB --local --persist-to .wrangler/state-test`; tests read env.DB from wrangler getPlatformProxy({ persist: { path: '.wrangler/state-test/v3' } }) (real local D1, Miniflare)",
+  "request": "none (direct D1 statements)",
+  "steps": [
+    {
+      "action": "PRAGMA table_info(solicitudes)",
+      "expected": "exactly 15 columns in order: id, creado_en, origen, idioma, nombre, correo, telefono, llegada, salida, huespedes, paquete, propuesta_slug, mensaje, estado, correo_error; id pk=1; telefono/huespedes/paquete/propuesta_slug/mensaje/correo_error nullable; estado notnull with dflt_value 'nueva'; huespedes type INTEGER"
+    },
+    {
+      "action": "INSERT INTO solicitudes (all NOT NULL columns except estado) then SELECT estado, correo_error",
+      "expected": "estado = 'nueva', correo_error = null"
+    },
+    {
+      "action": "INSERT with estado = 'inventada'",
+      "expected": "throws (CHECK constraint failed)"
+    },
+    {
+      "action": "INSERT with idioma = 'pt' / origen = 'otro'",
+      "expected": "throws (CHECK constraint failed)"
+    },
+    {
+      "action": "PRAGMA table_info(propuestas)",
+      "expected": "16 columns: id, slug, idioma, grupo, fechas, personas, noches, itinerario, conceptos, total, incluye, no_incluye, vigente_hasta, creado_en, actualizado_en, activa; slug UNIQUE (PRAGMA index_list has a unique index on slug); activa default 1"
+    },
+    {
+      "action": "PRAGMA index_list(solicitudes)",
+      "expected": "contains the 3 design indexes on (creado_en), (estado, creado_en), (origen, creado_en)"
+    }
+  ],
+  "side_effects": "rows inserted into the test-only local D1 at .wrangler/state-test (wiped by globalSetup each run); the dev D1 at .wrangler/state is untouched",
+  "audit_log": "n/a (no audit table in this project)",
+  "expected_before": "fails: migrations/ does not exist and wrangler.jsonc has no DB binding, so globalSetup's migrations apply errors (or table_info returns 0 columns)"
+}

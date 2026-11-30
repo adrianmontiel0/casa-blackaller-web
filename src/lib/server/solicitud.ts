@@ -1,0 +1,120 @@
+import { getDb } from "@/db/client";
+import { propuestaSlugExists } from "@/db/propuestas";
+import { insertSolicitud, setCorreoError } from "@/db/solicitudes";
+import { parseSolicitud, type SolicitudInput } from "@/lib/validation/solicitud";
+import { guestEmail, ownerEmail, type EmailContext } from "./email-templates";
+import { readSolicitudEnv, type SolicitudEnv } from "./env";
+import { isHoneypotFilled } from "./honeypot";
+import { json, readBody, sameOrigin } from "./http";
+import { newId } from "./ids";
+import { formatFrom, sendEmail, type MailRecorder, type SendResult } from "./resend";
+import { verifyTurnstile } from "./turnstile";
+import { safeErrorSummary } from "./log";
+
+// POST /api/solicitud core (RD-11: extends the step order and IntakeDeps of
+// T/src/lib/server/reservations.ts). Pure: bindings and secrets arrive in `env`, every network call
+// goes through `deps.fetch`, so the handler test drives it against real local D1 and the real
+// Turnstile siteverify. The order is fixed by the inquiry-api spec and stops at the first failure:
+//  1 method · 2 same origin · 3 size · 4 JSON · 5 zod · 6 bindings/secrets (503) · 7 Turnstile
+//  · 8 honeypot · 9 propuesta_slug · 10 INSERT (500) · 11 two emails · 12 correo_error · 13 200 {id}
+
+export type SolicitudDeps = {
+  fetch: typeof fetch;
+  /** Receives the emails when RESEND_API_KEY is absent outside production (P-07, OQ-16). */
+  recorder?: MailRecorder;
+  now?: () => Date;
+};
+
+/** What `correo_error` stores for the two send results; null when both went out. */
+export function correoError(owner: SendResult, guest: SendResult): string | null {
+  if (owner.ok && guest.ok) return owner.recorded && guest.recorded ? "mock_testing_authorized" : null;
+  const reason = (r: SendResult) => (r.ok ? "ok" : r.error);
+  return `owner:${reason(owner)};guest:${reason(guest)}`;
+}
+
+export async function handleSolicitud(req: Request, env: SolicitudEnv, deps: SolicitudDeps): Promise<Response> {
+  if (req.method !== "POST") return json(405, { error: "method" });
+  if (!sameOrigin(req)) return json(403, { error: "origin" });
+  const raw = await readBody(req);
+  if (raw === null) return json(413, { error: "too_large" });
+
+  let body: unknown;
+  try {
+    body = JSON.parse(raw);
+  } catch {
+    return json(400, { error: "invalid_json" });
+  }
+  const parsed = parseSolicitud(body);
+  if (!parsed.ok) return json(400, { error: "validation", fields: parsed.fields });
+  const input = parsed.data;
+
+  const ready = readSolicitudEnv(env);
+  if (!ready) return json(503, { error: "unavailable" });
+
+  const human = await verifyTurnstile(deps.fetch, ready.turnstileSecret, input.turnstileToken, req.headers.get("cf-connecting-ip"));
+  if (!human) return json(403, { error: "turnstile" });
+
+  // A filled honeypot looks like a success to the bot: a fresh id, nothing stored, nothing sent.
+  if (isHoneypotFilled(input.sitio_web)) return json(200, { id: newId() });
+
+  const db = getDb(ready.db);
+  if (input.propuesta_slug !== null) {
+    let exists: boolean;
+    try {
+      exists = await propuestaSlugExists(db, input.propuesta_slug);
+    } catch (err) {
+      console.error(`solicitud: propuesta lookup failed: ${safeErrorSummary(err)}`);
+      return json(500, { error: "storage" });
+    }
+    if (!exists) return json(400, { error: "validation", fields: { propuesta_slug: "unknown" } });
+  }
+
+  const id = newId();
+  const now = (deps.now ?? (() => new Date()))();
+  try {
+    await insertSolicitud(db, toRow(input, id, now));
+  } catch (err) {
+    console.error(`solicitud: insert failed: ${safeErrorSummary(err)}`);
+    return json(500, { error: "storage" });
+  }
+
+  const ctx: EmailContext = {
+    id,
+    siteUrl: ready.siteUrl,
+    ownerEmail: ready.ownerEmail,
+    from: formatFrom(ready.fromName, ready.fromEmail),
+  };
+  const transport = { fetch: deps.fetch, apiKey: ready.resendApiKey, siteEnv: ready.siteEnv, recorder: deps.recorder };
+  const owner = await sendEmail(transport, ownerEmail(input, ctx));
+  const guest = await sendEmail(transport, guestEmail(input, ctx));
+
+  // The inquiry is already stored: an email failure is recorded on the row, never surfaced.
+  const outcome = correoError(owner, guest);
+  if (outcome !== null) {
+    if (outcome !== "mock_testing_authorized") console.error(`solicitud: ${id} email ${outcome}`);
+    try {
+      await setCorreoError(db, id, outcome);
+    } catch (err) {
+      console.error(`solicitud: ${id} correo_error update failed: ${safeErrorSummary(err)}`);
+    }
+  }
+  return json(200, { id });
+}
+
+function toRow(s: SolicitudInput, id: string, now: Date) {
+  return {
+    id,
+    creado_en: now.toISOString(),
+    origen: s.origen,
+    idioma: s.idioma,
+    nombre: s.nombre,
+    correo: s.correo,
+    telefono: s.telefono,
+    llegada: s.llegada,
+    salida: s.salida,
+    huespedes: s.huespedes,
+    paquete: s.paquete,
+    propuesta_slug: s.propuesta_slug,
+    mensaje: s.mensaje,
+  };
+}

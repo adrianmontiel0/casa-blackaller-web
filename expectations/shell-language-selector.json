@@ -1,0 +1,17 @@
+{
+  "test_id": "shell-language-selector",
+  "spec": "tests/e2e/shell.spec.ts",
+  "requirement": "LanguageSwitcher (task 2.4 behaviour, replaces the group-1 static toggle)",
+  "steps": [
+    {
+      "action": "goto /es/",
+      "expected_dom": "footer 'español' aria-pressed true + .on; 'english' false; header 'es' pressed"
+    },
+    {
+      "action": "click footer 'english'",
+      "expected_url": "/en/",
+      "expected_dom": "footer group 'Language': 'english' pressed + .on, 'español' not pressed"
+    }
+  ],
+  "rewritten_in": "task 2.4: the group-1 test pinned the static pressed-state toggle; coverage kept, behaviour updated"
+}

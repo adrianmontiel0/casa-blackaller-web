@@ -1,0 +1,132 @@
+{
+  "meta": {
+    "title": "Panel · Casa Blackaller"
+  },
+  "nav": {
+    "label": "Panel",
+    "logo": "Casa Blackaller, inicio del panel",
+    "solicitudes": "Solicitudes",
+    "propuestas": "Propuestas",
+    "kicker": "panel · casa blackaller"
+  },
+  "denied": {
+    "unauthorizedTitle": "Acceso restringido",
+    "unauthorizedText": "Este panel requiere iniciar sesión con Cloudflare Access.",
+    "forbiddenTitle": "Sin permiso",
+    "forbiddenText": "Tu sesión no tiene permiso para ver este panel."
+  },
+  "unavailable": {
+    "title": "Panel no disponible",
+    "text": "El panel no puede conectarse a la base de datos en este momento. Inténtalo más tarde."
+  },
+  "list": {
+    "title": "Solicitudes",
+    "estado": "estado",
+    "origen": "origen",
+    "todos": "todos",
+    "filtrar": "Filtrar",
+    "empty": "No hay solicitudes con estos filtros.",
+    "columns": {
+      "recibida": "recibida",
+      "nombre": "nombre",
+      "origen": "origen",
+      "idioma": "idioma",
+      "fechas": "fechas",
+      "estado": "estado"
+    },
+    "fechas": "{llegada} → {salida}",
+    "anterior": "Anterior",
+    "siguiente": "Siguiente",
+    "pagina": "página {page} de {pageCount} · {total} solicitudes",
+    "paginacion": "Páginas"
+  },
+  "detail": {
+    "volver": "Volver",
+    "kicker": "solicitud · {id}",
+    "fields": {
+      "recibida": "recibida",
+      "origen": "origen",
+      "idioma": "idioma",
+      "correo": "correo",
+      "telefono": "teléfono",
+      "llegada": "llegada",
+      "salida": "salida",
+      "huespedes": "huéspedes",
+      "paquete": "paquete",
+      "propuesta": "propuesta",
+      "mensaje": "mensaje",
+      "estado": "estado",
+      "correoError": "correo · error de envío"
+    },
+    "vacio": "—",
+    "cambiarEstado": "Cambiar estado",
+    "guardar": "Guardar"
+  },
+  "propuestas": {
+    "list": {
+      "title": "Propuestas",
+      "nueva": "Nueva propuesta",
+      "empty": "Aún no hay propuestas.",
+      "columns": {
+        "grupo": "grupo",
+        "idioma": "idioma",
+        "vigente": "válida hasta",
+        "estado": "estado",
+        "enlace": "enlace",
+        "acciones": "acciones"
+      },
+      "activa": "activa",
+      "inactiva": "inactiva",
+      "editar": "Editar",
+      "duplicar": "Duplicar",
+      "desactivar": "Desactivar",
+      "reactivar": "Reactivar",
+      "copiar": "Copiar",
+      "copiado": "Copiado",
+      "copiaManual": "Copia manual",
+      "confirmDesactivar": "¿Desactivar esta propuesta? Su enlace mostrará un aviso sin precios.",
+      "confirmReactivar": "¿Reactivar esta propuesta? Su enlace volverá a mostrar los precios.",
+      "error": "No se pudo completar la acción. Inténtalo de nuevo."
+    },
+    "form": {
+      "nueva": "Nueva propuesta",
+      "editar": "Editar propuesta",
+      "volver": "Volver a propuestas",
+      "grupo": "grupo",
+      "idioma": "idioma",
+      "llegada": "llegada",
+      "salida": "salida",
+      "noches": "noches",
+      "personas": "personas",
+      "vigente": "válida hasta",
+      "incluye": "incluye",
+      "noIncluye": "no incluye",
+      "itinerario": "itinerario",
+      "dia": "día {n}",
+      "titulo": "título del día {n}",
+      "texto": "texto del día {n}",
+      "agregarDia": "Agregar día",
+      "quitarDia": "Quitar día {n}",
+      "conceptos": "conceptos",
+      "concepto": "concepto {n}",
+      "monto": "monto del concepto {n}",
+      "moneda": "moneda del concepto {n}",
+      "agregarConcepto": "Agregar concepto",
+      "quitarConcepto": "Quitar concepto {n}",
+      "total": "total",
+      "totalMoneda": "moneda del total",
+      "totalNota": "se calcula con los conceptos cuando comparten moneda; puedes cambiarlo",
+      "guardar": "Guardar",
+      "guardada": "Guardada · enlace público",
+      "errors": {
+        "generic": "No se pudo guardar la propuesta. Revisa los datos e inténtalo de nuevo.",
+        "required": "Este dato es necesario.",
+        "invalid": "Revisa este dato.",
+        "too_long": "Es demasiado largo.",
+        "out_of_range": "Fuera del rango permitido.",
+        "after_llegada": "La salida debe ser posterior a la llegada.",
+        "unknown": "Elige una opción de la lista."
+      }
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  // RD-44: the configuration `next build` type-checks. It extends tsconfig.json and leaves out tests
+  // and scripts, so an agent's in-progress red test can never break the app build in this shared
+  // worktree. `npx tsc --noEmit` on tsconfig.json still type-checks everything (the gate).
+  "extends": "./tsconfig.json",
+  "exclude": ["node_modules", ".open-next", ".wrangler", "tests/**", "scripts/**"]
+}

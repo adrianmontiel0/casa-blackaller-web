@@ -1,0 +1,24 @@
+{
+  "test_id": "shell-language-preserving-nav",
+  "spec": "tests/e2e/shell.spec.ts",
+  "requirement": "R01 shell navigation",
+  "steps": [
+    {
+      "action": "goto /es/experiencias/tierra, click header 'Reservar'",
+      "expected_url": "/es/reservar"
+    },
+    {
+      "action": "click logo 'Casa Blackaller — inicio'",
+      "expected_url": "/es"
+    },
+    {
+      "action": "click nav 'Experiencias'",
+      "expected_url": "/es/experiencias/agua"
+    },
+    {
+      "action": "click nav 'La casa'",
+      "expected_url": "/es#casa"
+    }
+  ],
+  "correction_note": "Corrected (test-author-error): the logo click moved from reservar to tierra; on reservar at 1440 the approved static header collapses the logo link to 0x0 (verified against the static file), reproduced by the port for parity."
+}

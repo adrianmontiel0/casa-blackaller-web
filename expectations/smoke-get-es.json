@@ -1,0 +1,20 @@
+{
+  "test_id": "smoke-get-es",
+  "spec": "tests/e2e/smoke.spec.ts",
+  "requirement": "task 1.1 (scaffold smoke)",
+  "steps": [
+    {
+      "action": "page.goto('/es/') against npm run preview (opennextjs-cloudflare preview on :8787)",
+      "expected_response": { "status": 200, "content_type": "text/html" },
+      "expected_dom": [
+        "<html lang=\"es\">",
+        "document.title == 'Casa Blackaller · La Paz, Baja California Sur'",
+        "h1 'Vivir dentro de una pintura.' visible"
+      ],
+      "expected_url": "http://localhost:8787/es/ (no redirect away from /es/)",
+      "side_effects": "none (read-only GET)"
+    }
+  ],
+  "expected_before_scaffold": "fails: webServer cannot start (no Next app / no preview script)",
+  "expected_after_scaffold": "passes"
+}

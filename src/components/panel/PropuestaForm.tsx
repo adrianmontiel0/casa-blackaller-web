@@ -1,0 +1,404 @@
+"use client";
+
+import { useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { fmt, LOCALES } from "@/i18n/config";
+import panel from "@/i18n/panel.json";
+import { MONEDAS, nochesEntre, PROPUESTA_LIMITS, toCentavos, type Moneda } from "@/lib/validation/propuesta";
+import { CopyButton } from "./PropuestaActions";
+
+const t = panel.propuestas.form;
+type ErrorCode = keyof typeof t.errors;
+
+export type PropuestaFormValues = {
+  grupo: string;
+  idioma: string;
+  llegada: string;
+  salida: string;
+  personas: string;
+  vigente_hasta: string;
+  incluye: string;
+  no_incluye: string;
+  itinerario: Array<{ titulo: string; texto: string }>;
+  /** Amounts as the owner types them (pesos / dollars, up to 2 decimals). */
+  conceptos: Array<{ concepto: string; monto: string; moneda: Moneda }>;
+  total: { monto: string; moneda: Moneda };
+};
+
+const EMPTY_PROPUESTA: PropuestaFormValues = {
+  grupo: "",
+  idioma: "es",
+  llegada: "",
+  salida: "",
+  personas: "",
+  vigente_hasta: "",
+  incluye: "",
+  no_incluye: "",
+  itinerario: [{ titulo: "", texto: "" }],
+  conceptos: [{ concepto: "", monto: "", moneda: "MXN" }],
+  total: { monto: "", moneda: "MXN" },
+};
+
+const pesos = (centavos: number) => (centavos % 100 === 0 ? String(centavos / 100) : (centavos / 100).toFixed(2));
+
+/** What the edit page passes: the stored row's form fields (serializable server data). */
+export type StoredPropuesta = {
+  grupo: string | null;
+  idioma: string;
+  fechas: { llegada: string; salida: string } | null;
+  personas: number | null;
+  vigente_hasta: string | null;
+  incluye: string | null;
+  no_incluye: string | null;
+  itinerario: Array<{ titulo: string; texto: string }> | null;
+  conceptos: Array<{ concepto: string; monto: number; moneda: Moneda }> | null;
+  total: { monto: number; moneda: Moneda } | null;
+};
+
+/** Stored row → form values: centavos shown as the owner types them ("10000", "10000.50"). */
+function fromStored(p: StoredPropuesta): PropuestaFormValues {
+  return {
+    grupo: p.grupo ?? "",
+    idioma: p.idioma,
+    llegada: p.fechas?.llegada ?? "",
+    salida: p.fechas?.salida ?? "",
+    personas: p.personas === null ? "" : String(p.personas),
+    vigente_hasta: p.vigente_hasta ?? "",
+    incluye: p.incluye ?? "",
+    no_incluye: p.no_incluye ?? "",
+    itinerario: p.itinerario?.length ? p.itinerario : EMPTY_PROPUESTA.itinerario,
+    conceptos: p.conceptos?.length
+      ? p.conceptos.map((c) => ({ concepto: c.concepto, monto: pesos(c.monto), moneda: c.moneda }))
+      : EMPTY_PROPUESTA.conceptos,
+    total: p.total ? { monto: pesos(p.total.monto), moneda: p.total.moneda } : EMPTY_PROPUESTA.total,
+  };
+}
+
+/** Prefilled total: the sum when every concepto has a valid amount in one moneda; otherwise none. */
+function sumOf(conceptos: PropuestaFormValues["conceptos"]): { monto: string; moneda: Moneda } | null {
+  const first = conceptos[0];
+  if (!first || conceptos.some((c) => c.moneda !== first.moneda)) return null;
+  let sum = 0;
+  for (const c of conceptos) {
+    const cents = toCentavos(c.monto);
+    if (cents === null) return null;
+    sum += cents;
+  }
+  return { monto: pesos(sum), moneda: first.moneda };
+}
+
+/** Server field key → the form field that shows it: the total's amount lives on the "total" input. */
+const FIELD_OF: Record<string, string> = { "total.monto": "total" };
+const TOP_FIELDS = ["grupo", "idioma", "llegada", "salida", "personas", "vigente_hasta", "incluye", "no_incluye", "total", "total.moneda"];
+
+/** Whether the form renders a field for the key (rows exist for the current itinerario / conceptos). */
+function hasField(key: string, v: PropuestaFormValues): boolean {
+  if (TOP_FIELDS.includes(key)) return true;
+  const row = /^(itinerario|conceptos)\.(\d+)\.(titulo|texto|concepto|monto|moneda)$/.exec(key);
+  return !!row && Number(row[2]) < v[row[1] as "itinerario" | "conceptos"].length;
+}
+
+const RULE = "1px solid rgba(42,40,41,.18)";
+
+/**
+ * Proposal form (R07, task 8.3): grupo, idioma, two date pickers with read-only noches, personas,
+ * vigencia, incluye / no incluye, itinerary rows (Agregar / Quitar día), price rows (Agregar / Quitar
+ * concepto, MXN/USD per row) and a total prefilled with the sum while the monedas match (editable).
+ * Saves as JSON to the guarded route handlers (create: POST /panel/propuestas/crear, RD-48; update:
+ * POST /panel/propuestas/<id>) and then shows the absolute public URL with Copiar.
+ */
+export function PropuestaForm({
+  id: initialId,
+  stored,
+}: {
+  id?: number;
+  /** The proposal being edited (amounts in integer centavos, as stored); absent for a new one. */
+  stored?: StoredPropuesta;
+}) {
+  const initial = stored ? fromStored(stored) : EMPTY_PROPUESTA;
+  const [v, setV] = useState<PropuestaFormValues>(initial);
+  const [id, setId] = useState<number | undefined>(initialId);
+  // Owner-edited totals are kept; otherwise the total follows the sum of the conceptos.
+  const [totalTouched, setTotalTouched] = useState(() => {
+    const sum = sumOf(initial.conceptos);
+    return initial.total.monto !== "" && !(sum && sum.monto === initial.total.monto && sum.moneda === initial.total.moneda);
+  });
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [formError, setFormError] = useState(false);
+  const [saved, setSaved] = useState<string | null>(null);
+  const [sending, setSending] = useState(false);
+  const inFlight = useRef(false);
+
+  const sum = useMemo(() => sumOf(v.conceptos), [v.conceptos]);
+  const total = totalTouched ? v.total : (sum ?? { monto: "", moneda: v.total.moneda });
+  const noches = v.llegada && v.salida && v.salida > v.llegada ? String(nochesEntre(v.llegada, v.salida)) : "";
+  const set = <K extends keyof PropuestaFormValues>(key: K, value: PropuestaFormValues[K]) => setV((s) => ({ ...s, [key]: value }));
+  const message = (code: string) => t.errors[(code in t.errors ? code : "invalid") as ErrorCode];
+
+  function field(key: string, label: string, control: (props: { id: string; "aria-invalid"?: true; "aria-describedby"?: string }) => ReactNode, full?: boolean) {
+    const err = errors[key];
+    const fid = `p-${key.replace(/\./g, "-")}`;
+    return (
+      <div className={full ? "fld full" : "fld"} key={key}>
+        <label htmlFor={fid}>{label}</label>
+        {control({ id: fid, ...(err ? { "aria-invalid": true as const, "aria-describedby": `${fid}-error` } : {}) })}
+        {err && (
+          <p id={`${fid}-error`} className="mono" role="alert">
+            {err}
+          </p>
+        )}
+      </div>
+    );
+  }
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (inFlight.current) return;
+    inFlight.current = true;
+    setSending(true);
+    setFormError(false);
+    const body = {
+      grupo: v.grupo,
+      idioma: v.idioma,
+      llegada: v.llegada,
+      salida: v.salida,
+      personas: v.personas,
+      vigente_hasta: v.vigente_hasta,
+      incluye: v.incluye,
+      no_incluye: v.no_incluye,
+      itinerario: v.itinerario,
+      conceptos: v.conceptos,
+      ...(total.monto.trim() ? { total } : {}),
+    };
+    try {
+      const res = await fetch(id ? `/panel/propuestas/${id}` : "/panel/propuestas/crear", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      const data = (await res.json().catch(() => null)) as { id?: number; url?: string; fields?: Record<string, string> } | null;
+      if (res.ok && data?.id && data.url) {
+        setErrors({});
+        setId(data.id);
+        setSaved(data.url);
+      } else {
+        // Inline errors go under their fields; any key without a field (form, itinerario /
+        // conceptos too_long, ...) shows the generic error, so a rejected save is never silent.
+        const found: Record<string, string> = {};
+        let unplaced = false;
+        for (const [key, code] of Object.entries(data?.fields ?? {})) {
+          const target = FIELD_OF[key] ?? key;
+          if (hasField(target, v)) found[target] ??= message(code);
+          else unplaced = true;
+        }
+        setErrors(found);
+        setFormError(unplaced || Object.keys(found).length === 0);
+        setSaved(null);
+      }
+    } catch {
+      setFormError(true);
+    }
+    inFlight.current = false;
+    setSending(false);
+  }
+
+  const rowHead = { display: "flex", justifyContent: "space-between", alignItems: "center", gap: 18 } as const;
+  return (
+    <form onSubmit={submit} noValidate style={{ display: "flex", flexDirection: "column", gap: 48 }}>
+      <div className="fgrid">
+        {field("grupo", t.grupo, (p) => <input {...p} type="text" value={v.grupo} onChange={(e) => set("grupo", e.target.value)} />)}
+        {field("idioma", t.idioma, (p) => (
+          <select {...p} value={v.idioma} onChange={(e) => set("idioma", e.target.value)}>
+            {LOCALES.map((code) => (
+              <option key={code} value={code}>
+                {code}
+              </option>
+            ))}
+          </select>
+        ))}
+        {field("llegada", t.llegada, (p) => <input {...p} type="date" value={v.llegada} onChange={(e) => set("llegada", e.target.value)} />)}
+        {field("salida", t.salida, (p) => <input {...p} type="date" value={v.salida} onChange={(e) => set("salida", e.target.value)} />)}
+        {field("noches", t.noches, (p) => <input {...p} type="text" value={noches} readOnly />)}
+        {field("personas", t.personas, (p) => (
+          <input {...p} type="number" min="1" max={PROPUESTA_LIMITS.personas} value={v.personas} onChange={(e) => set("personas", e.target.value)} />
+        ))}
+        {field("vigente_hasta", t.vigente, (p) => (
+          <input {...p} type="date" value={v.vigente_hasta} onChange={(e) => set("vigente_hasta", e.target.value)} />
+        ))}
+        {field("incluye", t.incluye, (p) => <textarea {...p} value={v.incluye} onChange={(e) => set("incluye", e.target.value)} />, true)}
+        {field("no_incluye", t.noIncluye, (p) => (
+          <textarea {...p} value={v.no_incluye} onChange={(e) => set("no_incluye", e.target.value)} />
+        ), true)}
+      </div>
+
+      <fieldset style={{ border: 0, margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: 24 }}>
+        <legend className="disp h3" style={{ marginBottom: 18 }}>
+          {t.itinerario}
+        </legend>
+        {v.itinerario.map((dia, k) => (
+          <div key={k} style={{ display: "flex", flexDirection: "column", gap: 18, paddingTop: 18, borderTop: RULE }}>
+            <div style={rowHead}>
+              <p className="mono" style={{ color: "#5D4A50" }}>
+                {fmt(t.dia, { n: k + 1 })}
+              </p>
+              {v.itinerario.length > 1 && (
+                <button
+                  type="button"
+                  className="lnk"
+                  style={{ background: "none", borderTop: 0, borderLeft: 0, borderRight: 0, cursor: "pointer" }}
+                  onClick={() => set("itinerario", v.itinerario.filter((_, j) => j !== k))}
+                >
+                  {fmt(t.quitarDia, { n: k + 1 })}
+                </button>
+              )}
+            </div>
+            <div className="fgrid">
+              {field(`itinerario.${k}.titulo`, fmt(t.titulo, { n: k + 1 }), (p) => (
+                <input
+                  {...p}
+                  type="text"
+                  value={dia.titulo}
+                  onChange={(e) => set("itinerario", v.itinerario.map((d, j) => (j === k ? { ...d, titulo: e.target.value } : d)))}
+                />
+              ))}
+              {field(`itinerario.${k}.texto`, fmt(t.texto, { n: k + 1 }), (p) => (
+                <textarea
+                  {...p}
+                  value={dia.texto}
+                  onChange={(e) => set("itinerario", v.itinerario.map((d, j) => (j === k ? { ...d, texto: e.target.value } : d)))}
+                />
+              ), true)}
+            </div>
+          </div>
+        ))}
+        <button
+          type="button"
+          className="btn btn-line"
+          style={{ alignSelf: "flex-start" }}
+          onClick={() => set("itinerario", [...v.itinerario, { titulo: "", texto: "" }])}
+        >
+          {t.agregarDia}
+        </button>
+      </fieldset>
+
+      <fieldset style={{ border: 0, margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: 24 }}>
+        <legend className="disp h3" style={{ marginBottom: 18 }}>
+          {t.conceptos}
+        </legend>
+        {v.conceptos.map((c, k) => (
+          <div key={k} style={{ display: "flex", flexDirection: "column", gap: 18, paddingTop: 18, borderTop: RULE }}>
+            <div style={rowHead}>
+              <span />
+              {v.conceptos.length > 1 && (
+                <button
+                  type="button"
+                  className="lnk"
+                  style={{ background: "none", borderTop: 0, borderLeft: 0, borderRight: 0, cursor: "pointer" }}
+                  onClick={() => set("conceptos", v.conceptos.filter((_, j) => j !== k))}
+                >
+                  {fmt(t.quitarConcepto, { n: k + 1 })}
+                </button>
+              )}
+            </div>
+            <div style={{ display: "grid", gridTemplateColumns: "minmax(0,3fr) minmax(0,2fr) minmax(0,1fr)", gap: "30px 36px" }}>
+              {field(`conceptos.${k}.concepto`, fmt(t.concepto, { n: k + 1 }), (p) => (
+                <input
+                  {...p}
+                  type="text"
+                  value={c.concepto}
+                  onChange={(e) => set("conceptos", v.conceptos.map((x, j) => (j === k ? { ...x, concepto: e.target.value } : x)))}
+                />
+              ))}
+              {field(`conceptos.${k}.monto`, fmt(t.monto, { n: k + 1 }), (p) => (
+                <input
+                  {...p}
+                  type="text"
+                  inputMode="decimal"
+                  value={c.monto}
+                  onChange={(e) => set("conceptos", v.conceptos.map((x, j) => (j === k ? { ...x, monto: e.target.value } : x)))}
+                />
+              ))}
+              {field(`conceptos.${k}.moneda`, fmt(t.moneda, { n: k + 1 }), (p) => (
+                <select
+                  {...p}
+                  value={c.moneda}
+                  onChange={(e) =>
+                    set("conceptos", v.conceptos.map((x, j) => (j === k ? { ...x, moneda: e.target.value as Moneda } : x)))
+                  }
+                >
+                  {MONEDAS.map((m) => (
+                    <option key={m} value={m}>
+                      {m}
+                    </option>
+                  ))}
+                </select>
+              ))}
+            </div>
+          </div>
+        ))}
+        <button
+          type="button"
+          className="btn btn-line"
+          style={{ alignSelf: "flex-start" }}
+          onClick={() => set("conceptos", [...v.conceptos, { concepto: "", monto: "", moneda: v.conceptos.at(-1)?.moneda ?? "MXN" }])}
+        >
+          {t.agregarConcepto}
+        </button>
+        <div style={{ display: "grid", gridTemplateColumns: "minmax(0,3fr) minmax(0,1fr)", gap: "30px 36px", paddingTop: 18, borderTop: RULE }}>
+          {field("total", t.total, (p) => (
+            <input
+              {...p}
+              type="text"
+              inputMode="decimal"
+              value={total.monto}
+              onChange={(e) => {
+                setTotalTouched(true);
+                set("total", { ...total, monto: e.target.value });
+              }}
+            />
+          ))}
+          {field("total.moneda", t.totalMoneda, (p) => (
+            <select
+              {...p}
+              value={total.moneda}
+              onChange={(e) => {
+                setTotalTouched(true);
+                set("total", { ...total, moneda: e.target.value as Moneda });
+              }}
+            >
+              {MONEDAS.map((m) => (
+                <option key={m} value={m}>
+                  {m}
+                </option>
+              ))}
+            </select>
+          ))}
+        </div>
+        <p className="mono" style={{ color: "#5D4A50" }}>
+          {t.totalNota}
+        </p>
+      </fieldset>
+
+      {formError && (
+        <p className="mono" role="alert" data-form-error="">
+          {t.errors.generic}
+        </p>
+      )}
+      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 20 }}>
+        <button className="btn btn-ink" type="submit" disabled={sending}>
+          {t.guardar}
+        </button>
+        {saved && (
+          <div data-propuesta-url="" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 14 }}>
+            <span className="mono" style={{ color: "#5D4A50" }}>
+              {t.guardada}
+            </span>
+            <a className="mono" href={saved} target="_blank" rel="noopener">
+              {saved}
+            </a>
+            <CopyButton url={saved} />
+          </div>
+        )}
+      </div>
+    </form>
+  );
+}

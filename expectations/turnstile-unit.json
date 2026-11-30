@@ -1,0 +1,18 @@
+{
+  "test_id": "turnstile-unit",
+  "spec": "tests/unit/turnstile.test.ts",
+  "requirement": "inquiry-api/Turnstile verified server-side before any effect (fail closed, OQ-25); Honeypot answers 200 without effects (OQ-12); OQ-1 ids (nanoid 21); RD-6, RD-25, RD-27",
+  "request": "verifyTurnstile(fetch, secret, token, remoteip) against the REAL https://challenges.cloudflare.com/turnstile/v0/siteverify",
+  "steps": [
+    { "input": "secret 1x0000000000000000000000000000000AA, token XXXX.DUMMY.TOKEN.XXXX (what test site key 1x00000000000000000000AA issues), remoteip 203.0.113.7", "expected": "true; exactly 1 POST to siteverify carrying secret, response and remoteip form fields" },
+    { "input": "secret 2x0000000000000000000000000000000AA (official always-fail), same token", "expected": "false" },
+    { "input": "secret 1x..AA, token ''", "expected": "false and ZERO network calls (fail closed before fetch)" },
+    { "input": "secret 'not-a-secret' (siteverify answers HTTP 400 invalid-input-secret)", "expected": "false (non-2xx fails closed)" },
+    { "input": "fetch wrapper that sends the request to http://127.0.0.1:9 (closed port: real ECONNREFUSED)", "expected": "false, no throw (network error fails closed)" },
+    { "input": "isHoneypotFilled('') / ('   ') / ('http://spam.example')", "expected": "false / false / true" },
+    { "input": "newId() x 200", "expected": "each matches /^[A-Za-z0-9_-]{21}$/, all distinct; newSlug() is 24 URL-safe chars" }
+  ],
+  "side_effects": "network calls to Cloudflare siteverify only (test keys; no account)",
+  "audit_log": "n/a",
+  "expected_before": "fails: src/lib/server/turnstile.ts, honeypot.ts and ids.ts do not exist"
+}

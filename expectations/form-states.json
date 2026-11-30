@@ -1,0 +1,95 @@
+{
+ "test_id": "form-states",
+ "spec": "tests/e2e/form-states.spec.ts",
+ "requirement": "R05-7, task 6.2",
+ "steps": [
+  {
+   "action": "/es/reservar fill nombre, llegada, salida, mensaje; no correo; submit",
+   "expected_dom": "#r-cor-error == es.form.errors.required; correo aria-invalid true; other values kept",
+   "expected_requests": "0 POST",
+   "expected_url": "/es/reservar"
+  },
+  {
+   "action": "POST delayed 1.2s then continued to the real Worker; click submit, then force-click again",
+   "expected_dom": "button disabled, text 'Enviar solicitud'",
+   "expected_requests": "exactly 1 POST",
+   "expected_url": "/es/gracias?id=<id>"
+  },
+  {
+   "action": "first POST continued to the real Worker with its body rewritten to turnstileToken '' (coverage-map *__error-general-403-red__1)",
+   "expected_dom": "[data-form-error] .mono == es.form.errors.generic, immediately before the submit row; values kept; button enabled",
+   "then": "retry (body untouched) → real 200 → gracias; exactly 1 D1 row for that correo",
+   "expected_response": "real Worker 403 {error:'turnstile'} with the Worker's own headers (X-Robots-Tag noindex, Cache-Control no-store); 0 D1 rows for that correo"
+  },
+  {
+   "action": "/es/ home form huéspedes 30, submit",
+   "expected_dom": "#h-hue-error == es.form.errors.out_of_range",
+   "expected_requests": "0 POST"
+  },
+  {
+   "action": "huéspedes empty, submit",
+   "expected_response": "200 {id}",
+   "expected_db": "solicitudes row huespedes NULL, origen inicio, idioma es"
+  },
+  {
+   "action": "sitio_web filled by script, submit",
+   "expected_response": "200 {id}",
+   "expected_url": "/es/gracias?id=<id>",
+   "expected_dom": "[Nombre], [dd/mm], [n]",
+   "expected_db": "0 rows with that id"
+  },
+  {
+   "action": "javaScriptEnabled false: goto /es/reservar, /es/, /es/experiencias/agua (RD-50)",
+   "expected_dom": "inside form.fgrid a visible <noscript> paragraph with text es.form.noscript and class mono"
+  },
+  {
+   "action": "POST fulfilled 429 / 500 / 503, or aborted (network failure)",
+   "expected_dom": "[data-form-error] == es.form.errors.generic; nombre, correo, llegada, salida, mensaje kept; submit enabled; URL /es/reservar"
+  },
+  {
+   "action": "/es/experiencias/tierra pick 'Volcán de las Tres Vírgenes', fill and submit",
+   "expected_response": "200 {id}",
+   "expected_db": "paquete volcan-tres-virgenes, origen experiencias-tierra, huespedes 2"
+  }
+ ],
+ "expected_before": "fails: GET form without JSON fetch, no inline errors, no honeypot",
+ "correction_note": "Corrected (test-author-error): getByText('[Nombre]') matched case-insensitively both the headline [Nombre] and the address [nombre] (strict-mode violation); now exact: true. The postcard itself was correct.",
+ "flake_rca": "Root cause (trace flake-before-1): the double-submit test asserted toHaveURL with the default 5 s right after the click; the real path is lazy Turnstile script (~1.9 s from challenges.cloudflare.com) + challenge + the test's 1.2 s delay + server siteverify, which exceeded 5 s under 2 workers. Fix: await the POST response (registered before the click, 30 s) then assert the URL; spec timeout 60 s. Same pattern for the 403 retry and turnstile.spec (script request awaited, not asserted synchronously after the first fill).",
+ "sr_ix_03": {
+  "written": "written before the red run (batch SR-group8 / SR-ED-02 / SR-IX-01..03 / a11y)",
+  "tests": {
+   "reservar teléfono+mensaje": "type r-tel '+52 612 111 2233' and mensaje → POST 200 → gracias [data-q=telefono] shows it; D1 telefono, mensaje, origen reservar",
+   "home teléfono+mensaje": "#reservar form on /es/ → D1 telefono, mensaje, origen inicio",
+   "agua full submit": "select paquete mar-abierto, fill fechas/nombre/correo/mensaje, click form 'Solicitar información' → D1 origen experiencias-agua, paquete mar-abierto, fechas, nombre, mensaje",
+   "tierra mensaje": "D1 mensaje stored, origen experiencias-tierra",
+   "after_llegada": "salida = llegada → #r-sal-error after_llegada text, salida focused, zero POSTs",
+   "server 400 ×4 (/es/, /es/reservar, agua, tierra)": "mensaje 2001 chars → POST 400 fields {mensaje: too_long} → #<p>-msg-error 'Es demasiado largo.', aria-invalid, no [data-form-error], URL unchanged"
+  },
+  "expected_red": "none of these change code: they pass if the existing wiring holds (coverage additions)"
+ },
+ "ix_round1": {
+  "written": "written before the tests (interaction convergence gate, round 1)",
+  "tests": {
+   "sending state + generic error + retry on each other form": "for /es/ (#reservar form), /es/experiencias/agua and /es/experiencias/tierra (#solicitar form), /es/reservar?propuesta=paritypropuestafixture01 (form.fgrid): the first POST is delayed 1200 ms then fulfilled 403; after the submit click the button is disabled with its label unchanged, a forced second click sends no extra POST; then one generic .mono [data-form-error] with es.form.errors.generic, nombre/correo kept, button enabled; retry click → real Worker 200 → /es/gracias?id=<21 chars>; exactly 2 POSTs in total; the propuesta case sends origen propuesta + propuesta_slug"
+  },
+  "expected_red": "none: behaviour shipped (shared InquiryForm state machine); the gap was the reservar-only proxy test"
+ },
+ "ix_round2": {
+  "written": "written before the tests (interaction convergence gate, round 2)",
+  "tests": {
+   "honeypot on every other form": "for /es/ (#reservar form), /es/experiencias/agua and /es/experiencias/tierra (#solicitar form), /es/reservar?propuesta=paritypropuestafixture01 (form.fgrid): fill nombre/correo(unique)/llegada/salida, set that form's hidden input[name=sitio_web] (a bot's write; the field is not user-reachable), submit → POST body sitio_web non-empty (+ origen propuesta for Confirmar) → 200 {id} → /es/gracias?id=<id> with [Nombre] placeholder → D1 COUNT(id)=0 and COUNT(correo)=0",
+   "tierra paquete chosen in the select": "/es/experiencias/tierra #solicitar form: selectOption paquete 'sierra-de-la-laguna' directly on the select (no card click); fill fechas/nombre/correo; click 'Solicitar información' → POST body paquete sierra-de-la-laguna → 200 {id} → D1 paquete sierra-de-la-laguna, origen experiencias-tierra"
+  },
+  "expected_red": "none expected: the honeypot field and the server check are shared; the gap was the reservar-only test; tierra select: none expected (the select was only driven through the cards before)"
+ },
+ "master_gate_r1": {
+  "written": "2026-11-30, before the red run (master-review convergence round 1)",
+  "why": "coverage-map entries home/reservar/exp-agua/exp-tierra/propuesta-confirm __error-general-403-red__1 require page.route continue with turnstileToken '' so the REAL Worker answers 403; the previous tests fulfilled a canned 403. The spec scenario 'API answers 403, 429 or 5xx' names 429 and no test exercised it.",
+  "tests": {
+   "reservar 403 + retry": "route (times 1) continues with postData turnstileToken:'' → waitForResponse status 403, body {error:'turnstile'}, header x-robots-tag 'noindex' (set only by src/lib/server/http.ts json()), D1 SELECT by correo → 0 rows; [data-form-error].mono generic text above the submit row; values kept; retry → 200 → /es/gracias?id=<21>; D1 → 1 row",
+   "403 on /es/, agua, tierra, reservar?propuesta=<fixture>": "first POST held 1.2 s then continued with turnstileToken:'' → real 403 {error:'turnstile'} with x-robots-tag noindex; button disabled with label unchanged during the hold; exactly 1 POST; generic .mono error; values kept; retry → real 200 → gracias; 2 POSTs",
+   "429": "route fulfills 429 {error:'rate_limited'} (forced error path: the Worker has no rate limiter, so a 429 can only come from Cloudflare in front of it) → generic error, nombre/correo/llegada/salida/mensaje kept, submit enabled, URL /es/reservar"
+  },
+  "expected_red": "the new real-backend assertions (x-robots-tag noindex on the 403 response, D1 0 rows) fail against the canned route.fulfill version: a fulfilled response carries no X-Robots-Tag. The 429 test is a characterisation test of already-shipped behaviour (InquiryForm.tsx treats any non-ok, non-400 status generically) and is expected to pass on first run; that is recorded, not claimed as red."
+ }
+}

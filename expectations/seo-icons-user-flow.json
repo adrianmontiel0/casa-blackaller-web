@@ -1,0 +1,15 @@
+{
+  "test_id": "seo-icons-user-flow",
+  "spec": "tests/e2e/seo-icons-user-flow.spec.ts",
+  "requirement": "R02-3 (task 2.5), R04-1 (task 3.2)",
+  "steps": [
+    {"action": "goto /es/experiencias/agua; click header Idioma 'en'", "expected_url": "/en/experiencias/agua", "expected_dom": "h1 'Water' visible; canonical = <origin>/en/experiencias/agua; 5 hreflang alternates; fr -> <origin>/fr/experiencias/agua; x-default -> es"},
+    {"action": "click header link 'Book'", "expected_url": "/en/reservar", "expected_dom": "canonical = <origin>/en/reservar; 5 alternates; de -> <origin>/de/reservar"},
+    {"action": "goto /es/experiencias/tierra; click header Idioma 'fr'", "expected_url": "/fr/experiencias/tierra", "expected_dom": "html lang=fr; link icon /icon.png x1; apple-touch-icon x1; manifest href /manifest.webmanifest; theme-color #E7D2C3"},
+    {"action": "click the logo link 'Casa Blackaller — accueil' (href /fr)", "expected_url": "/fr/", "expected_dom": "same icon/manifest/theme-color links"}
+  ],
+  "expected_api": "none (document GETs to the real Worker only)",
+  "side_effects": "none",
+  "revision": "run 1 (07:3xZ) failed on test-author-error: header.getByRole(link).first() resolved to the nav link La maison (href /fr#casa), caught by the selector witness; the logo is now addressed by its accessible name",
+  "authored_by": "ct6 Phase 8 frontend-E2E per-slice pass, 2026-11-30"
+}

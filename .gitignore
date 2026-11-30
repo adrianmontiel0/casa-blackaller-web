@@ -1,2 +1,15 @@
 .DS_Store
 node_modules/
+.next/
+.open-next/
+.wrangler/
+next-env.d.ts
+*.tsbuildinfo
+.dev.vars
+test-results/
+playwright-report/
+tests/visual/.static-6ae98cd/
+tests/visual/.lighthouse/
+/.build.lock/
+.env.production
+/.mempalace/

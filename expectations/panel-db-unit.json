@@ -1,0 +1,9 @@
+{
+  "test_id": "panel-db-unit",
+  "file": "tests/unit/panel-db.test.ts",
+  "steps": [
+    {"expected": "panelDb({}) returns null; console.error called exactly once with MISSING_DB_LOG; the line has no '@' and no 3+ digit runs (no email/ids)"},
+    {"expected": "panelDb({DB}) returns a Drizzle client (select is a function); console.error not called"}
+  ],
+  "side_effects": "none (no network, no D1)"
+}

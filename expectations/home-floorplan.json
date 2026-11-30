@@ -1,0 +1,11 @@
+{
+  "test_id": "home-floorplan",
+  "spec": "tests/e2e/home.spec.ts",
+  "requirement": "R01-3",
+  "steps": [
+    {
+      "action": "click spot 06 (aria-label 'Fosa de buceo', text 06)",
+      "expected_dom": "heading 'Fosa de buceo' visible; other 5 panels hidden; spot 06 aria-pressed true, spot 01 aria-pressed false"
+    }
+  ]
+}

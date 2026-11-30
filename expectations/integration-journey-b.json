@@ -1,0 +1,80 @@
+{
+  "test_id": "integration-journey-b",
+  "spec": "tests/e2e/integration/journey-b-propuesta-to-solicitud.spec.ts",
+  "requirement": "R07-1, R07-2, R06-2 (Phase 5 journey b)",
+  "env": "real local Worker :8787, real local D1",
+  "steps": [
+    {
+      "action": "goto /panel/propuestas; click 'Nueva propuesta'",
+      "expected_url": "/panel/propuestas/nueva"
+    },
+    {
+      "action": "fill grupo, idioma es, llegada 2027-09-10, salida 2027-09-12, personas 4, válida hasta +30d, incluye, no incluye; Agregar día x2; 3 days; Agregar concepto x1; 2 conceptos 4500/1250 MXN",
+      "expected_dom": "noches 2 (readonly), total 5750, moneda del total MXN"
+    },
+    {
+      "action": "click Guardar",
+      "expected_api": {
+        "POST /panel/propuestas/crear": {
+          "status": 200
+        }
+      },
+      "expected_dom": "[data-propuesta-url] a href absolute .../es/p/<24-char slug>",
+      "expected_db": "slug row exists exactly once; propuestas count >= before+1 (other workers may insert concurrently); grupo, idioma es, personas 4, noches 2, activa 1, 3 itinerario, 2 conceptos, total {monto:575000,moneda:MXN}"
+    },
+    {
+      "action": "click Copiar",
+      "expected_dom": "button reads Copiado",
+      "expected_side_effect": "clipboard == href"
+    },
+    {
+      "action": "goto path of copied URL (origin is the NEXT_PUBLIC_SITE_URL placeholder; not deployed)",
+      "expected_response": {
+        "status": 200
+      },
+      "expected_dom": "h1 grupo; 3 .day; $ 4,500 MXN, $ 1,250 MXN, total $ 5,750 MXN"
+    },
+    {
+      "action": "click 'Confirmar propuesta'",
+      "expected_url": "/es/reservar?propuesta=<slug>",
+      "expected_dom": "llegada 2027-09-10, salida 2027-09-12, huéspedes output 4"
+    },
+    {
+      "action": "fill nombre, correo; click 'Enviar solicitud'",
+      "expected_api": {
+        "POST /api/solicitud": {
+          "request": {
+            "origen": "propuesta",
+            "propuesta_slug": "<slug>",
+            "idioma": "es"
+          },
+          "status": 200
+        }
+      }
+    },
+    {
+      "action": "gracias",
+      "expected_url": "/es/gracias?id=<id>",
+      "expected_dom": "nombre; 'llegada 2027-09-10 · salida 2027-09-12'",
+      "expected_db": "origen propuesta, propuesta_slug <slug>, huespedes 4, estado nueva, correo_error mock_testing_authorized"
+    },
+    {
+      "action": "Worker log",
+      "expected_side_effect": "template=guest idioma=es to=@example.com and template=owner idioma=es for <id>"
+    },
+    {
+      "action": "goto /panel; select #f-origen propuesta; Filtrar; open first row",
+      "expected_dom": "first row nombre/origen propuesta; [data-detalle] contains slug"
+    }
+  ],
+  "correction_log": [
+    {
+      "at": "2026-11-30T01:05:00Z",
+      "why": "'count == before+1' is racy under the full suite's 2 workers; RCA .architect-team/phase5/rca/integration-journey-b-20261130T010500Z.json"
+    },
+    {
+      "at": "2026-11-30T01:30:00Z",
+      "why": "Worker-log mail witness step is now conditional (test.step.skip when INTEGRATION_WORKER_LOG is unset) so the journey runs in a plain Phase 8 `npx playwright test`; every other step is unchanged"
+    }
+  ]
+}

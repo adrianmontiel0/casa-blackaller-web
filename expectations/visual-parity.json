@@ -1,0 +1,19 @@
+{
+  "test_id": "visual-parity",
+  "spec": "tests/visual/parity.spec.ts",
+  "requirement": "R01-1",
+  "steps": [
+    {
+      "action": "for each viewport in [1440x900, 834x1194, 390x844] and page in [inicio /es/, agua /es/experiencias/agua, tierra /es/experiencias/tierra, reservar /es/reservar, gracias /es/gracias?id=unknown-id-for-parity00, propuesta /es/p/paritypropuestafixture01]: clock pinned 2026-11-27T12:00-07:00, reducedMotion reduce, goto, fonts ready, lazy images loaded, back to top",
+      "expected_response": {
+        "status": 200
+      },
+      "expected_dom": "the page renders the same markup and styles as the static file at 6ae98cd",
+      "expected_assertion": "toHaveScreenshot('<page>-<w>x<h>.png', fullPage, animations disabled, [data-today] masked) differs from tests/visual/baseline/<page>-<w>x<h>.png by maxDiffPixelRatio <= 0.02",
+      "side_effects": "none (read-only GET)"
+    }
+  ],
+  "expected_before_pages_exist": "fails: 404 / missing pages (task 1.2 test-first state)",
+  "expected_after_port": "18/18 pass",
+  "rd46": "The R03 consent link (form.fgrid a[href$='/aviso-de-privacidad']) is hidden via addStyleTag before capture; it is positively asserted in privacy.spec.ts. Threshold 0.02 and baselines unchanged."
+}

@@ -1,0 +1,13 @@
+{
+  "test_id": "form-static-submit",
+  "spec": "tests/e2e/stepper.spec.ts",
+  "requirement": "group-1 static submission (until task 6.2)",
+  "steps": [
+    {
+      "action": "fill reservar form, + once, submit",
+      "expected_url": "/es/gracias?... with huespedes=3",
+      "expected_dom": "gracias heading 'solicitud recibida' visible"
+    }
+  ],
+  "retired": "task 6.2: the static GET submission is replaced by the JSON POST; covered by form-states.spec.ts and reservar-to-gracias.spec.ts (URL /es/gracias?id=<id> with no other keys)"
+}

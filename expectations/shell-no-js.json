@@ -1,0 +1,11 @@
+{
+  "test_id": "shell-no-js",
+  "spec": "tests/e2e/shell.spec.ts",
+  "requirement": "site-shell-parity: server components render without JS",
+  "steps": [
+    {
+      "action": "javaScriptEnabled false, goto /es/",
+      "expected_dom": "11 sections #inicio..#reservar + footer present and visible; no element has class reveal"
+    }
+  ]
+}

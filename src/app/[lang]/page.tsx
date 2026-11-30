@@ -1,0 +1,327 @@
+import type { Metadata } from "next";
+import { preload } from "react-dom";
+import { ExperienceWorlds } from "@/components/site/ExperienceWorlds";
+import { FloorPlan } from "@/components/site/FloorPlan";
+import { Footer } from "@/components/site/Footer";
+import { Header } from "@/components/site/Header";
+import { InquiryForm } from "@/components/site/InquiryForm";
+import { Postcard } from "@/components/site/Postcard";
+import { ReviewsCarousel } from "@/components/site/ReviewsCarousel";
+import { RoomsTabs } from "@/components/site/RoomsTabs";
+import { Section } from "@/components/site/Section";
+import { TimeOfDayGallery } from "@/components/site/TimeOfDayGallery";
+import type { Locale } from "@/i18n/config";
+import { getDictionary } from "@/i18n/dictionary";
+import { localizedUrl, openGraph, pageAlternates } from "@/lib/seo";
+
+type Props = { params: Promise<{ lang: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const lang = (await params).lang as Locale;
+  const { title, description } = getDictionary(lang).meta.home;
+  return {
+    title,
+    description,
+    alternates: pageAlternates(lang, "/"),
+    openGraph: openGraph(lang, { title, description, image: "/assets/img/terraza-atardecer.jpg", url: localizedUrl(lang, "/") }),
+  };
+}
+
+const col = (gap: number) => ({ display: "flex", flexDirection: "column", gap }) as const;
+const head = (gap: number) =>
+  ({ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "end", gap }) as const;
+
+// Photos of the static page; their alt texts and captions live in the dictionary.
+const BITACORA = [
+  "/assets/img/agua-buzo.jpg",
+  "/assets/img/tierra-pinturas-rupestres.jpg",
+  "/assets/img/agua-pecio.jpg",
+  "/assets/img/tierra-sierra-san-francisco.jpg",
+  "/assets/img/agua-tortuga.jpg",
+  "/assets/img/agave-atardecer.jpg",
+];
+
+const POSTCARDS = [
+  { photo: "/assets/img/terraza-atardecer.jpg", download: "postal-terraza.jpg", rotate: "-1.2deg" },
+  { photo: "/assets/img/tierra-sierra-san-francisco.jpg", download: "postal-sierra.jpg", rotate: "0.8deg" },
+  { photo: "/assets/img/agua-tortuga.jpg", download: "postal-mar.jpg", rotate: "-0.5deg" },
+  { photo: "/assets/img/silla-tejida.jpg", download: "postal-detalle.jpg", rotate: "1.1deg" },
+];
+
+// IATA codes are not language.
+const AIRPORT_CODES = ["lap", "sjd", "lto"];
+
+/** Inicio (index.html of the static site, docs/ROUTE_MAP.md §3). */
+export default async function HomePage({ params }: Props) {
+  const lang = (await params).lang as Locale;
+  const dict = getDictionary(lang);
+  const t = dict.home;
+  // R01-9: the hero poster is the LCP element; fetch it first. Below-the-fold photos load lazily
+  // (loading behaviour only; the rendered result is unchanged).
+  preload("/assets/img/terraza-atardecer.jpg", { as: "image", fetchPriority: "high" });
+  const mono = { color: "#5D4A50" } as const;
+  return (
+    <>
+      <section className="hero" id="inicio">
+        {/* Poster stays painted while /assets/video/hero.mp4 is missing (client video pending). */}
+        <video
+          className="bg"
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="metadata"
+          poster="/assets/img/terraza-atardecer.jpg"
+          aria-hidden="true"
+        >
+          <source src="/assets/video/hero.mp4" type="video/mp4" />
+        </video>
+        <div className="veil"></div>
+        <Header lang={lang} t={dict.chrome} variant="hero" />
+        <div className="mid pad fade">
+          {/* R01-9 (hero loading, with RD-52/RD-57): width/height are the PNG's intrinsic 1400x1099, so the box is reserved before
+              decode and the heading never shifts (CLS). The file and its rendered size are unchanged. */}
+          <img
+            src="/assets/img/logo-vertical-blanco.png"
+            alt={dict.chrome.logoAlt}
+            width={1400}
+            height={1099}
+            style={{ width: "clamp(170px, 16cqw, 240px)", height: "auto" }}
+          />
+          <h1 className="disp h2" style={{ maxWidth: "15em" }}>
+            {t.hero.title}
+          </h1>
+          <p className="mono" style={{ opacity: 0.9 }}>
+            {t.hero.tagline}
+          </p>
+          <a className="btn btn-sand" href={`/${lang}/reservar`} style={{ marginTop: 8 }}>
+            {t.hero.cta}
+          </a>
+        </div>
+        <div className="bot pad wrap" style={{ width: "100%" }}>
+          <p className="mono" style={{ opacity: 0.8 }}>
+            {t.hero.scroll}
+          </p>
+        </div>
+      </section>
+
+      <Section id="huespedes" c="#F6F1EB" tab={t.reviews.tab}>
+        <div className="pad wrap rev">
+          <div style={col(18)}>
+            <p className="mono" style={mono}>
+              {t.reviews.kicker}
+            </p>
+            <p className="disp" style={{ fontSize: "clamp(64px, 7cqw, 104px)", lineHeight: 1 }}>
+              {t.reviews.rating}
+            </p>
+            <p className="small" style={mono}>
+              {t.reviews.ratingLine1}
+              <br />
+              {t.reviews.ratingLine2}
+            </p>
+            <a className="lnk" href="#airbnb" style={{ alignSelf: "flex-start", marginTop: 10 }}>
+              {t.reviews.airbnbLink}
+            </a>
+          </div>
+          <div>
+            <ReviewsCarousel t={t.reviews} />
+          </div>
+        </div>
+      </Section>
+
+      <Section id="casa" c="#EFE4DA" tab={t.casa.tab}>
+        <div className="pad wrap">
+          <div className="casa">
+            <div style={{ ...col(28), paddingBottom: 8 }}>
+              <h2 className="disp h2">{t.casa.title}</h2>
+              <p className="lead">{t.casa.lead}</p>
+              <p className="mono" style={{ ...mono, lineHeight: 2 }}>
+                {t.casa.amenities1}
+                <br />
+                {t.casa.amenities2}
+              </p>
+            </div>
+            <figure style={{ margin: 0, aspectRatio: "4/3" }}>
+              <img className="photo" src="/assets/img/casa-fachada.jpg" alt={t.casa.photoAlt} loading="lazy" />
+            </figure>
+          </div>
+          <FloorPlan t={t.casa} />
+        </div>
+      </Section>
+
+      <Section id="habitaciones" c="#F6F1EB" tab={t.rooms.tab}>
+        <RoomsTabs t={t.rooms} />
+      </Section>
+
+      <TimeOfDayGallery t={t.gallery} />
+
+      <Section id="experiencias" c="#E7D2C3" tab={t.experiences.tab}>
+        <div className="pad wrap">
+          <div style={head(28)}>
+            <h2 className="disp h2" style={{ maxWidth: "13em" }}>
+              {t.experiences.title}
+            </h2>
+            <p className="lead" style={{ maxWidth: "26em" }}>
+              {t.experiences.lead}
+            </p>
+          </div>
+          <ExperienceWorlds lang={lang} t={t.experiences} />
+        </div>
+      </Section>
+
+      <Section id="mesa" c="#EFE4DA" tab={t.mesa.tab}>
+        <div className="pad wrap mesa">
+          <figure style={{ margin: 0, aspectRatio: "3/2" }}>
+            <img className="photo" src="/assets/img/comedor-amanecer.jpg" alt={t.mesa.photoAlt} loading="lazy" />
+          </figure>
+          <div style={col(28)}>
+            <h2 className="disp h2">{t.mesa.title}</h2>
+            <p className="lead">{t.mesa.lead}</p>
+            <p className="mono" style={{ ...mono, lineHeight: 2 }}>
+              {t.mesa.note1}
+              <br />
+              {t.mesa.note2}
+            </p>
+            <figure style={{ margin: "12px 0 0", aspectRatio: "16/10", maxWidth: 360 }}>
+              <img
+                className="photo"
+                src="/assets/img/comedor-anochecer.jpg"
+                alt={t.mesa.smallPhotoAlt}
+                loading="lazy"
+              />
+            </figure>
+          </div>
+        </div>
+      </Section>
+
+      <Section id="llegar" c="#F6F1EB" tab={t.llegar.tab}>
+        <div className="pad wrap llegar">
+          <div style={col(28)}>
+            <h2 className="disp h2">{t.llegar.title}</h2>
+            <p className="lead">{t.llegar.lead}</p>
+            <div>
+              {t.llegar.airports.map((name, k) => (
+                <div
+                  key={AIRPORT_CODES[k]}
+                  className="air"
+                  style={k === AIRPORT_CODES.length - 1 ? { borderBottom: "1px solid rgba(42,40,41,.18)" } : undefined}
+                >
+                  <div>
+                    <p className="disp h3" style={{ fontSize: 21 }}>
+                      {name}
+                    </p>
+                    <p className="mono" style={mono}>
+                      {AIRPORT_CODES[k]}
+                    </p>
+                  </div>
+                  <p className="mono">{t.llegar.transfer}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="map">
+            <svg
+              viewBox="0 0 500 400"
+              fill="none"
+              aria-hidden="true"
+              style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }}
+            >
+              <path d="M0 60 Q120 90 190 170 T300 300 Q340 350 420 400" stroke="#A98C79" strokeWidth="1.2" />
+              <path d="M500 0 Q420 80 400 150 T330 260" stroke="#A98C79" strokeWidth="1" strokeDasharray="2 6" />
+              <circle cx="300" cy="190" r="70" stroke="#5D4A50" strokeOpacity=".18" />
+              <circle cx="300" cy="190" r="130" stroke="#5D4A50" strokeOpacity=".1" />
+            </svg>
+            <img
+              src="/assets/img/isotipo.png"
+              alt=""
+              style={{ position: "absolute", left: "60%", top: "47.5%", width: 44, transform: "translate(-50%,-50%)" }}
+              loading="lazy"
+            />
+            <p className="mono" style={{ position: "absolute", left: "calc(60% + 34px)", top: "45%", color: "#2A2829" }}>
+              {t.llegar.mapHouse}
+            </p>
+            <p className="mono" style={{ position: "absolute", right: 28, top: 26, color: "#5D4A50" }}>
+              {t.llegar.mapSea}
+            </p>
+            <p className="mono" style={{ position: "absolute", left: 28, bottom: 24, color: "#5D4A50", fontSize: 12 }}>
+              {t.llegar.mapNote}
+            </p>
+          </div>
+        </div>
+      </Section>
+
+      <Section id="bitacora" c="#EFE4DA" tab={t.bitacora.tab}>
+        <div className="pad wrap">
+          <div style={head(24)}>
+            <h2 className="disp h2">{t.bitacora.title}</h2>
+            <a className="lnk" href="#instagram">
+              {t.bitacora.instagram}
+            </a>
+          </div>
+          <div className="ig">
+            {BITACORA.map((src, k) => (
+              <figure key={src}>
+                <img className="photo" src={src} alt={t.bitacora.alts[k]} loading="lazy" />
+              </figure>
+            ))}
+          </div>
+          <p className="mono" style={{ marginTop: 20, color: "#5D4A50" }}>
+            {t.bitacora.note}
+          </p>
+        </div>
+      </Section>
+
+      <Section id="postales" c="#F6F1EB" tab={t.postales.tab}>
+        <div className="pad wrap">
+          <div style={head(24)}>
+            <div style={{ ...col(20), maxWidth: "34em" }}>
+              <h2 className="disp h2">{t.postales.title}</h2>
+              <p className="lead">{t.postales.lead}</p>
+            </div>
+            <p className="script" style={{ fontSize: 54, color: "#5D4A50" }}>
+              {t.postales.script}
+            </p>
+          </div>
+          <div className="posts">
+            {POSTCARDS.map((p, k) => {
+              const card = t.postales.cards[k];
+              return (
+                <Postcard
+                  key={p.download}
+                  {...p}
+                  alt={card?.alt ?? ""}
+                  caption={card?.caption ?? ""}
+                  shareTitle={card?.shareTitle ?? ""}
+                  labels={{ download: t.postales.download, share: t.postales.share, copied: t.postales.copied, copyFailed: t.postales.copyFailed }}
+                />
+              );
+            })}
+          </div>
+        </div>
+      </Section>
+
+      <Section id="reservar" c="#E7D2C3" tab={t.book.tab}>
+        <div className="pad wrap book">
+          <div style={col(28)}>
+            <h2 className="disp h2">{t.book.title}</h2>
+            <p className="lead">{t.book.lead}</p>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 14, marginTop: 8 }}>
+              <a className="btn btn-ink" href="#whatsapp">
+                {t.book.whatsapp}
+              </a>
+              <a className="btn btn-line" href="#airbnb">
+                {t.book.airbnb}
+              </a>
+            </div>
+            <p className="mono" style={mono}>
+              {t.book.note}
+            </p>
+          </div>
+          <InquiryForm lang={lang} t={dict.form} origen="inicio" />
+        </div>
+      </Section>
+
+      <Footer lang={lang} dict={dict} c="#3A2F33" />
+    </>
+  );
+}

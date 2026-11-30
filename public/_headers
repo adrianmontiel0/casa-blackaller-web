@@ -1,0 +1,11 @@
+# Long caching of static files (RD-18, task 9.2; served by Workers Static Assets).
+# /_next/static/* file names carry a content hash: cache forever.
+/_next/static/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Images, video and icons keep their names (RD-2, email links), so a week, not forever.
+/assets/*
+  Cache-Control: public, max-age=604800
+
+/icons/*
+  Cache-Control: public, max-age=604800

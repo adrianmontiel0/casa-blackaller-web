@@ -1,0 +1,13 @@
+{
+  "test_id": "shell-hero-logo-loading",
+  "category": "test-author-error",
+  "symptom": "h1 boundingBox().y 311.89 before logo release vs 311.08 after (0.81px)",
+  "forward_trace": "h1 sits in #inicio .mid.fade; styles.css .fade{animation:fadeIn 1.6s ease both}, @keyframes fadeIn from{transform:translateY(8px)} to{transform:none}. boundingBox reports the transformed box, so it moves while the animation runs regardless of layout.",
+  "backward_trace": "The logo now carries width=1400 height=1099; the img box was already 170x133.45 while the response was held (the assertion on box size passed after release), so layout above the h1 did not change.",
+  "alternatives_falsified": [
+    "font swap shifting the h1: would change offsetTop too; offsetTop is equal before and after",
+    "logo box not reserved: pre-fix the reserved height is 0 and the shift is ~133px, not 0.8px"
+  ],
+  "fix": "measure HTMLElement.offsetTop (layout, transform-independent)",
+  "prevention": "layout-shift assertions in this repo use offsetTop on .fade descendants"
+}

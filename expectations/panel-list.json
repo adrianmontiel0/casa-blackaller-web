@@ -1,0 +1,43 @@
+{
+  "test_id": "panel-list",
+  "spec": "tests/e2e/panel-list.spec.ts",
+  "requirement": "R06-3, task 7.3",
+  "steps": [
+    {
+      "action": "seed until >=30 rows origen experiencias-agua (setup via real POST /api/solicitud)"
+    },
+    {
+      "action": "goto /panel",
+      "expected_response": {
+        "status": 200,
+        "x-robots-tag": "noindex"
+      },
+      "expected_dom": "meta robots noindex; nav 'Panel' links Solicitudes /panel, Propuestas /panel/propuestas; html lang es"
+    },
+    {
+      "action": "select origen experiencias-agua, click Filtrar",
+      "expected_url": "?origen=experiencias-agua",
+      "expected_dom": "every td[data-col=origen] == experiencias-agua; count == min(25, D1 count)"
+    },
+    {
+      "action": "goto /panel",
+      "expected_dom": "tr[data-creado-en] in descending order"
+    },
+    {
+      "action": "goto /panel?origen=experiencias-agua; Siguiente until last page; Anterior",
+      "expected_dom": "page1 25 rows, Anterior disabled; last page total-25*(pages-1) rows, Siguiente disabled; back 25"
+    }
+  ],
+  "expected_before": "fails: /panel has no page (404)",
+  "sr_ix_02": {
+    "written": "written before the red run (batch SR-group8 / SR-ED-02 / SR-IX-01..03 / a11y)",
+    "test": "/panel: click nav Propuestas → /panel/propuestas h1, aria-current; click Solicitudes → /panel h1; from /panel/propuestas click header logo (aria-label Solicitudes) → /panel [data-solicitudes]"
+  },
+  "ix_round2": {
+    "written": "written before the tests (interaction convergence gate, round 2)",
+    "tests": {
+      "panel logo pinned by its own name": "PanelHeader logo link aria-label 'Casa Blackaller, inicio del panel' (panel.json nav.logo), distinct from the nav 'Solicitudes'; from /panel/propuestas click header link with that exact name → /panel [data-solicitudes]; the header holds exactly one link named 'Solicitudes' (the nav)"
+    },
+    "expected_red": "fails before the PanelHeader change: no link named 'Casa Blackaller, inicio del panel' (the logo's name was 'Solicitudes'); header has 2 links named 'Solicitudes'"
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "test_id": "propuesta-public",
+  "spec": "tests/e2e/propuesta-public.spec.ts",
+  "requirement": "R07-3, R07-4, task 8.4",
+  "steps": [
+    {
+      "action": "create active proposal (setup via POST /panel/propuestas/crear), goto /es/p/<slug>",
+      "expected_response": {
+        "status": 200,
+        "x-robots-tag": "noindex"
+      },
+      "expected_dom": "meta noindex; chip; 'preparada para · Grupo Prueba'; 4 .day with the titles; $ 1,000 / 2,000 / 3,000 / 4,000 MXN; last .price $ 10,000 MXN; personas 6; noches 3"
+    },
+    {
+      "action": "goto /es/p/doesnotexist000000000000",
+      "expected_response": {
+        "status": 404
+      }
+    },
+    {
+      "action": "expired (vigente_hasta yesterday) and inactive (activa false) proposals",
+      "expected_response": {
+        "status": 200
+      },
+      "expected": "raw HTML has none of 1,000 2,000 1000 2000 MXN USD nor $<digit>; [data-propuesta-no-disponible] visible; link 'Ir a reservar' /es/reservar; [correo de reservaciones]"
+    },
+    {
+      "action": "/es/p/<slug> click footer 'english'",
+      "expected_url": "/en/p/<slug>",
+      "expected_dom": "footer 'privacy notice', chip 'private proposal · unlisted link'; itinerary text and 'preparada para · Grupo Prueba' unchanged (stored idioma es)"
+    },
+    {
+      "action": "GET /sitemap.xml",
+      "expected": "no slug, no /p/"
+    }
+  ],
+  "expected_before": "fails: the page renders the static template for any slug (no 404, no DB content)",
+  "correction_note": "Corrected (test-author-errors): (1) 'yesterday' was computed in UTC; near 01:00 UTC that is still today in La Paz, so the proposal was correctly public — dates now come from todayInMazatlan; (2) the raw-HTML scan excludes framework artefacts that are not amounts: inline <style> (next/font unicode-range U+2000-206F) and RSC row references \"$2\". (3) the contact placeholder also appears in the footer; the check is scoped to [data-propuesta-no-disponible]. (4) The next/font CSS is duplicated in the RSC payload, so unicode-range lists are stripped too.",
+  "rd54_tests": [
+    {
+      "test": "RD-54: a 3-day land proposal is titled by its grupo and day count, with no diving template text",
+      "steps": [
+        "POST /panel/propuestas/crear (setup, dev bypass) idioma es, grupo 'Familia Tierra <run-unique>', 3 itinerary days, conceptos Hospedaje + Caminata guiada → 200 {slug}",
+        "GET /es/p/<slug>: h1 text === grupo; h2 'Tres... ' replaced by '3 días.'; .day count 3",
+        "body innerText has no /buceo/i (template title, template concept 'Paquete de buceo' and template day text all replaced) and no 'Cuatro días, a buen ritmo.'",
+        "GET /en/p/<slug>: h2 still '3 días.' (pattern follows the stored idioma, not the route)"
+      ]
+    },
+    {
+      "test": "RD-54: an English proposal uses the English day-count pattern",
+      "steps": [
+        "create with idioma en (4 days, grupo 'Grupo Prueba')",
+        "GET /es/p/<slug>: h1 'Grupo Prueba', h2 '4 days.'"
+      ]
+    }
+  ],
+  "rd54_note": "Written after the red run (red-rd52-rd54.txt: h1 'Buceo en el Mar de Cortés.' / 'Diving in the Sea of Cortez.' on the old code) and before the green run. Parity fixture (NULL grupo/itinerario) keeps the template h1/h2: covered by the unchanged parity spec.",
+  "obs1_pre_line": {
+    "written": "before the red run",
+    "test": "OBS-1: line breaks typed in incluye, no incluye and a day's texto are kept (pre-line)",
+    "steps": [
+      "create (setup, real route) incluye 'Hospedaje\\nDesayunos\\nTraslados', no_incluye 'Vuelos\\nPropinas', day 1 texto 'Check-in\\nCena en la terraza'",
+      "GET /es/p/<slug>: each of the 3 p.small has computed white-space 'pre-line' and innerText split on \\n equals the typed lines"
+    ],
+    "expected_red": "white-space 'normal'; innerText one line",
+    "correction_note": "Corrected (test-author-error, green run 1): the anchor 'Hospedaje' also matched the concept cell (createPropuesta's default concepto 'Hospedaje'), and .first() picked it. Anchors are now unique phrases ('frente al mar', 'Vuelos internacionales', 'Check-in') and each locator must match exactly 1 element. Green run 2: string hasText is case-insensitive, so 'frente al mar' also matched the footer 'Frente al Mar de Cortés' (DOM probe, outerHTML of both matches). Anchors are now case-sensitive regexes on each block's full first line (^Hospedaje frente al mar, ^Vuelos internacionales, ^Check-in), still required to match exactly 1 element."
+  },
+  "sr_batch": {
+    "written": "written before the red run (batch SR-group8 / SR-ED-02 / SR-IX-01..03 / a11y)",
+    "tests": {
+      "per idioma es/en/fr/de": "[data-meta=fechas] '1 — 4 may 2027' / '1 — May 4, 2027' / '1 — 4 mai 2027' / '1 — 4. Mai 2027'; total '$ 10,000 MXN' (es, en), '$ 10 000 MXN' (fr), '$ 10.000 MXN' (de)",
+      "expired/inactive Ir a reservar": "click → /es/reservar, llegada '', huéspedes 2",
+      "language switch": "after footer english, concept 'Traslados' still visible",
+      "minimal header logo": "/en/p/<slug> click header link 'Casa Blackaller — home' → /en, html lang en"
+    },
+    "expected_red": "fr and de totals (money() hardcoded en-US: '$ 10,000 MXN')"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "test_id": "home",
+  "sr_batch": {
+    "written": "written before the red run (batch SR-group8 / SR-ED-02 / SR-IX-01..03 / a11y)",
+    "tests": {
+      "hero Reservar": ".mid link → /es/reservar",
+      "header Habitaciones / Cómo llegar": "from /es/experiencias/agua → /es#habitaciones|#llegar, section in viewport",
+      "Explorar el agua/la tierra": "→ /es/experiencias/agua|tierra",
+      "rooms 1-4 carousel": "Foto anterior → slide 2, dot 'Foto 3' .on; dots 1..3 → that slide only, aria-current true",
+      "keyboard tabs rooms/gallery/spots": "focus start; ArrowRight → next focused+selected+tabindex 0, others -1, panel visible; ArrowLeft×2 wraps; End → last; ArrowRight wraps to 0; Home → 0"
+    },
+    "expected_red": "keyboard tests (no arrow handling, no roving tabindex)"
+  },
+  "ix_round1": {
+    "written": "written before the tests (interaction convergence gate, round 1)",
+    "tests": {
+      "reviews: every dot": "for k in 1..10 click 'Reseña k' → visible caption 'reseña 0k de 10' (10 → 'reseña 10'), that dot .on + aria-current true",
+      "floor plan: every spot": "in .planbox click each spot 01..06 (Terraza y alberca, Sala, Comedor y cocina, Habitaciones, Casa de huéspedes, Fosa de buceo) → aria-pressed true, only [data-spot-panel=k] visible, its h3 shows the title",
+      "gallery: Atardecer after a user action": "click Noche (--c #3A2F33), Mediodía (aria-selected, --c #EFE4DA, panel 1 visible), then Atardecer → aria-selected true, --c #E7D2C3, [data-tod-panel=2] visible, panel 3 hidden",
+      "postcards: every Descargar": "each .post nth(0..3) Descargar → download event, suggested name postal-terraza/sierra/mar/detalle.jpg, url pathname = its photo",
+      "postcards: every Compartir": "navigator.share stubbed in-page; each .post nth(0..3) Compartir → share({title: '<alt> · Casa Blackaller', url: absolute photo URL}) in order",
+      "rooms 1-4: own Foto siguiente": "after the dots loop (photo 3 shown), that room's Foto siguiente → slide 0 visible, 'Foto 1' .on"
+    },
+    "expected_red": "none: behaviour already shipped; the gap was the missing per-instance test (map test_exists missing)"
+  }
+}

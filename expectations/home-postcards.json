@@ -1,0 +1,29 @@
+{
+  "test_id": "home-postcards",
+  "spec": "tests/e2e/home.spec.ts",
+  "requirement": "postcard Descargar / Compartir",
+  "steps": [
+    {
+      "action": "click 'Descargar' on postcard 1",
+      "expected": "download suggestedFilename 'postal-terraza.jpg', url /assets/img/terraza-atardecer.jpg"
+    },
+    {
+      "action": "click 'Compartir' on postcard 1 (share stubbed)",
+      "expected": "share({title:'Atardecer en la terraza · Casa Blackaller', url:'http://localhost:8787/assets/img/terraza-atardecer.jpg'})"
+    },
+    {
+      "action": "without navigator.share, clipboard granted, click 'Compartir'",
+      "expected": "clipboard has absolute URL; button text 'Enlace copiado'"
+    }
+  ],
+  "correction_note": "Corrected (test-author-error): the clipboard step must locate the button by data-share, since its accessible name changes to 'Enlace copiado' after the click.",
+  "share_rejected": {
+    "written": "before the red run",
+    "test": "postcard Compartir: a rejected clipboard write shows the manual-copy label",
+    "steps": [
+      "init: navigator.share undefined, clipboard.writeText rejects NotAllowedError",
+      "/es/ second postcard Compartir click → text 'Copia el enlace manualmente', never 'Enlace copiado'"
+    ],
+    "expected_red": "current code sets copied before the write resolves → 'Enlace copiado'"
+  }
+}

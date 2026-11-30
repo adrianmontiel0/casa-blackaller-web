@@ -1,0 +1,12 @@
+{
+  "test_id": "home-reduced-motion",
+  "spec": "tests/e2e/home.spec.ts",
+  "requirement": "R01-8",
+  "steps": [
+    {
+      "action": "reducedMotion reduce, goto /es/, click 'Noche' and 'Reseña 3'",
+      "expected_dom": "document.getAnimations().length 0; every element transitionDuration all 0s; no .reveal"
+    }
+  ],
+  "correction_note": "Corrected (test-author-error): <source> inside <video> has no computed style in Chromium (transitionDuration ''), same on the static site; empty values are not transitions."
+}

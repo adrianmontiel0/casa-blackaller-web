@@ -1,0 +1,10 @@
+{
+  "test_id": "validation-unit",
+  "failure": "expect(longMail).toHaveLength(255) -> 253",
+  "pass1_forward": "fixture string built in the test: 64 + 1 + 63 + 1 + 63 + 1 + 57 + 1 + 2 = 253 characters; never reached parseSolicitud",
+  "pass2_backward": "the guard assertion on the fixture itself failed, before the product code was called",
+  "pass3_alternatives": "product bug (rejected: the failing line asserts only the fixture length)",
+  "category": "test-author-error",
+  "fix": "57 -> 59 'd' characters (255); additionally assert code too_long and that the 254-char version is accepted, so the test proves the limit and not the email regex",
+  "prevention": "guard assertion on hand-built boundary fixtures stays in the test"
+}

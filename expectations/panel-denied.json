@@ -1,0 +1,23 @@
+{
+  "test_id": "panel-denied",
+  "spec": "tests/e2e/panel-denied.spec.ts",
+  "requirement": "R06-1 UI (7.3 reviewer follow-up)",
+  "steps": [
+    {
+      "action": "GET :8788 /panel, /panel/solicitudes/<id>, /panel/propuestas, /nueva, /1/editar without Cf-Access-Jwt-Assertion",
+      "expected_response": {
+        "status": 401
+      },
+      "expected_dom": "html lang es; h1 'Acceso restringido'; no Next built-in text; no table/detail/propuesta/form/panel nav"
+    },
+    {
+      "action": "same with Cf-Access-Jwt-Assertion: not.a.jwt",
+      "expected_response": {
+        "status": 403
+      },
+      "expected_dom": "h1 'Sin permiso'; same absences"
+    }
+  ],
+  "expected_before": "fails: the guard in panel/layout.tsx throws above the panel boundary, so Next's built-in English page renders",
+  "correction_note": "Corrected (test-author-error, green run 1): the raw-HTML check matched Next's default root-segment fallbacks that the RSC payload always serializes as inert props (notFound/forbidden/unauthorized of the root layout router); they are not rendered. The test now asserts the rendered body text and the document title (the built-in page sets '401: …'/'403: …'). Observed and reported: the SSR document is Next's __next_error__ shell (authInterrupt thrown in a dynamic page); the Spanish screen renders client-side from the RSC payload, so without JS the body is blank (status 401/403 still correct)."
+}

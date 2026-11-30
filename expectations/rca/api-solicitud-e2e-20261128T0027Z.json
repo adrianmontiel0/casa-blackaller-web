@@ -1,0 +1,11 @@
+{
+  "test_id": "api-solicitud-e2e (R05-3)",
+  "failure": "expect(count('1=1')).toBe(before) -> Expected 34, Received 35",
+  "pass1_forward": "R05-3 POSTed an empty token, got 403 {error:'turnstile'} and no row with its unique correo; between its two total counts the :8787 dev D1 gained one row",
+  "pass2_backward": "the new rows (00:26:45-00:26:55Z) carry correos e2e-home-*, e2e-double-*, e2e-forbidden-* and 'Ann Test': group-6 form suites run by another agent (output dir test-results/tcv) against the same reused :8787 server and D1 during this run",
+  "pass3_alternatives": "handler writing on 403 (rejected: 0 rows with the request's correo; the unit test with an isolated D1 proves 0 writes); own spec writing concurrently (rejected: the spec is serial and R05-1 finished before R05-3)",
+  "category": "race (shared dev D1 across suites) \u2014 caused by this teammate using the retired lock path",
+  "fix": "per-request proof in the e2e spec: unique correo AND unique nombre marker, count of rows matching either must be 0 (plus the id for the honeypot); total-count assertions remain in the isolated handler unit tests",
+  "prevention": "e2e specs against the shared :8787 D1 assert by request-unique markers, never by global counts",
+  "correction": "CORRECTION 2026-11-28: the other suite (test-results/tcv) held the team lock <W>/.build.lock; this run used the retired .architect-team/build.lock, so it was THIS run that was outside the lock. The test fix (request-scoped assertions) stands: a shared :8787 D1 must never be counted globally."
+}

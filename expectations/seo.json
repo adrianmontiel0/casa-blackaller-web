@@ -1,0 +1,33 @@
+{
+  "test_id": "seo",
+  "spec": "tests/e2e/seo.spec.ts",
+  "requirement": "R02-3, R02-5, OQ-21",
+  "steps": [
+    {
+      "action": "goto /{es,en,fr,de}{/, /experiencias/agua, /experiencias/tierra, /reservar}",
+      "expected_dom": "exactly 5 head link[rel=alternate][hreflang] = es,en,fr,de,x-default; each = <SITE_URL origin>/<lang><path>; x-default == es; https when not localhost; canonical = own URL"
+    },
+    {
+      "action": "GET /sitemap.xml",
+      "expected_response": {
+        "status": 200
+      },
+      "expected": "20 <loc> = 5 pages x 4 langs (aviso-de-privacidad included per spec; page lands in task 4.2); none with gracias,/p/,panel; 20 x-default alternates"
+    },
+    {
+      "action": "GET /robots.txt",
+      "expected": "Sitemap: <origin>/sitemap.xml"
+    },
+    {
+      "action": "goto /es/gracias?id=x and /es/p/<slug>",
+      "expected_response": {
+        "x-robots-tag": "contains noindex"
+      },
+      "expected_dom": "meta robots noindex; no hreflang alternates"
+    }
+  ],
+  "note": "/panel noindex is asserted when group 7 adds the panel; the header rule exists from 2.5",
+  "expected_before": "fails: no alternates, no sitemap/robots routes, no X-Robots-Tag",
+  "side_effects": "none",
+  "update": "(group 4, reviewer follow-up b) aviso-de-privacidad added to the canonical/hreflang checks: 5 public pages x 4 languages."
+}

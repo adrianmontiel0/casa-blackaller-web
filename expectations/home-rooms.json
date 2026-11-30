@@ -1,0 +1,15 @@
+{
+  "test_id": "home-rooms",
+  "spec": "tests/e2e/home.spec.ts",
+  "requirement": "R01-4",
+  "steps": [
+    {
+      "action": "click tab 'Casa de huéspedes'",
+      "expected_dom": "panel 4 visible, others hidden, tab aria-selected true"
+    },
+    {
+      "action": "click 'Foto siguiente' in panel 4",
+      "expected_dom": "slide 2 visible, slide 1 hidden, dot 'Foto 2' class on"
+    }
+  ]
+}

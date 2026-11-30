@@ -1,0 +1,17 @@
+{
+  "test_id": "solicitud-handler-unit (R05-1)",
+  "failure": "countRows(solicitudes) after the request: expected before+1 (3), received 4",
+  "pass1_forward": "R05-1 counts every row of the shared test D1 before and after one POST; between the two counts another row appeared that was not this request's (the request's own row is asserted separately by id and passed)",
+  "pass2_backward": "vitest runs test files in parallel workers by default; tests/unit/panel-data.test.ts (new in 6.4/7.2) inserts solicitudes into the same .wrangler/state-test D1 at the same time",
+  "pass3_alternatives": "handler inserting twice (rejected: the row-by-id assertion and the 2-email recorder count passed; the race disappears with files run serially); stale state (rejected: globalSetup wipes the directory)",
+  "category": "race",
+  "fix": "vitest.config.ts fileParallelism: false; the spec-mandated total-count assertions stay",
+  "prevention": "new D1-backed test files inherit serial file execution from the config",
+  "second_cause": {
+    "failure": "after fileParallelism:false, 1 of 3 runs had 3 failures and another had 5 skipped tests",
+    "trace": "globalSetup deleted and re-migrated the single shared .wrangler/state-test directory on every run; another agent's vitest run in the same worktree wiped it under this run, so beforeAll lost its D1 (skipped) or counts changed (failed)",
+    "category": "environment (shared worktree)",
+    "fix": "tests/unit/setup/d1.ts: one directory per run (.wrangler/state-test/run-<pid>-<ts>), handed to the test files with vitest provide/inject, removed in teardown",
+    "verification": "3 sequential runs 113/113 and 2 simultaneous runs 113/113 each (.architect-team/check-integrity/g7-concurrent-vitest-a.txt, -b.txt)"
+  }
+}

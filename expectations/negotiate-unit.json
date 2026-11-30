@@ -1,0 +1,48 @@
+{
+  "test_id": "negotiate-unit",
+  "spec": "tests/unit/negotiate.test.ts",
+  "requirement": "R02-1 (pure module)",
+  "steps": [
+    {
+      "input": "de-DE",
+      "expected": "de"
+    },
+    {
+      "input": "null/undefined/''",
+      "expected": "es"
+    },
+    {
+      "input": "fr-CA,en;q=0.8",
+      "expected": "fr"
+    },
+    {
+      "input": "pt-BR,ja;q=0.9",
+      "expected": "es"
+    },
+    {
+      "input": "en;q=0.3,de;q=0.9",
+      "expected": "de"
+    },
+    {
+      "input": "pt-BR,en-US;q=0.7",
+      "expected": "en"
+    },
+    {
+      "input": "en;q=0,fr;q=0.5",
+      "expected": "fr"
+    },
+    {
+      "input": "*",
+      "expected": "es"
+    },
+    {
+      "input": " EN-gb ; q=0.9 , es;q=0.1",
+      "expected": "en"
+    },
+    {
+      "input": "de;q=abc,fr;q=0.4",
+      "expected": "fr"
+    }
+  ],
+  "expected_before": "fails: module src/i18n/negotiate.ts does not exist"
+}

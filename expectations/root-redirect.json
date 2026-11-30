@@ -1,0 +1,28 @@
+{
+  "test_id": "root-redirect",
+  "spec": "tests/e2e/root-redirect.spec.ts",
+  "requirement": "R02-1",
+  "steps": [
+    {
+      "action": "GET / maxRedirects 0, Accept-Language de-DE",
+      "expected_response": {
+        "status": 307,
+        "location": "/de/"
+      }
+    },
+    {
+      "action": "GET / maxRedirects 0, empty Accept-Language",
+      "expected_response": {
+        "status": 307,
+        "location": "/es/"
+      }
+    },
+    {
+      "action": "browser with fr-FR goes to /",
+      "expected_url": "/fr/",
+      "expected_dom": "<html lang=fr>"
+    }
+  ],
+  "expected_before": "fails: / is 404 (no middleware), /fr/ 404 until 2.2",
+  "side_effects": "none"
+}

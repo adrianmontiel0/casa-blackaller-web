@@ -1,0 +1,31 @@
+{
+  "test_id": "panel-access-e2e",
+  "spec": "tests/e2e/panel-access.spec.ts",
+  "requirement": "R06-1 (panel-solicitudes scenario 'No valid JWT in production (simulated)'); task 7.5; extended by 8.2",
+  "harness": "second Playwright webServer: after the :8787 preview build, `wrangler dev` of the same .open-next/worker.js on :8788 with --var SITE_ENV:production --var ACCESS_DEV_BYPASS:1 and its own persisted D1 (.wrangler/state-prod-sim, migrated before start). A solicitud is seeded there with `wrangler d1 execute --persist-to .wrangler/state-prod-sim` while no request is in flight; D1 read back the same way after each response.",
+  "cases": [
+    {
+      "request": "GET http://localhost:8788/panel, no Cf-Access-Jwt-Assertion",
+      "expected": "401; body does not contain the seeded nombre"
+    },
+    {
+      "request": "GET /panel with Cf-Access-Jwt-Assertion: not-a-jwt",
+      "expected": "403; no seeded nombre"
+    },
+    {
+      "request": "GET /panel/solicitudes/<seeded id>, no header / malformed",
+      "expected": "401 / 403; no seeded nombre or correo"
+    },
+    {
+      "request": "POST /panel/solicitudes/<seeded id>/estado estado=descartada (Origin :8788), no header / malformed",
+      "expected": "401 {error:'unauthorized'} / 403 {error:'forbidden'}; D1 estado still 'nueva'"
+    },
+    {
+      "request": "8.2: POST /panel/propuestas/crear, /panel/propuestas/<seeded id>, /panel/propuestas/<id>/duplicar, /panel/propuestas/<id>/activa on :8788 without / with a malformed token",
+      "expected": "401 {error:'unauthorized'} / 403 {error:'forbidden'} each; the seeded propuesta's grupo/activa unchanged and the propuestas row count unchanged"
+    }
+  ],
+  "dependency": "GET /panel and GET /panel/solicitudes/<id> render through frontend-shell's src/app/panel/layout.tsx + detail page (tasks 7.3/7.4) calling requirePanelAccess(); until they exist those two routes 404",
+  "audit_log": "n/a",
+  "expected_before": "fails: nothing listens on :8788 (no second webServer) and the panel routes do not exist"
+}

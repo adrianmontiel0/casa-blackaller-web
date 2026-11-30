@@ -1,0 +1,20 @@
+{
+  "test_id": "no-hardcoded-text",
+  "spec": "tests/e2e/no-hardcoded-text.spec.ts",
+  "requirement": "R02-4",
+  "steps": [
+    {
+      "action": "goto each of /en/, /en/experiencias/agua, /en/experiencias/tierra, /en/reservar, /en/gracias?id=x, /en/p/paritypropuestafixture01",
+      "expected_response": {
+        "status": 200
+      },
+      "expected_dom": "<html lang=en>; no es-only dictionary value (fixed parts > 3 chars) in text nodes, hidden panels, alt/aria-label/placeholder/title, options or <title>"
+    }
+  ],
+  "also": "npm run lint: 0 react/jsx-no-literals violations",
+  "expected_before": "fails: /en/* 404 (locale not generated) and literals in components",
+  "note": "/en/aviso-de-privacidad joins the list when task 4.2 adds the page",
+  "side_effects": "none",
+  "correction_note": "Corrected (test-author-error, 8.4): a private proposal's body is in its stored idioma on every route (R07-4), so on /en/p/<slug> only the chrome (header, menu, footer) is scanned. /p/ was not in R02-4's route list.",
+  "update": "(group 4) /en/aviso-de-privacidad added to the leak scan."
+}

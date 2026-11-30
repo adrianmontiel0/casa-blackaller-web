@@ -1,0 +1,43 @@
+{
+  "test_id": "config-unit",
+  "spec": "tests/unit/config.test.ts + tests/unit/privacy-placeholders.test.ts",
+  "requirement": "deploy-security-docs/Wrangler environments and OpenNext scripts (task 9.1, RD-13/RD-15); carry-forward group9 (SITE_ENV explicit, no ACCESS_DEV_BYPASS deployed, check-readme-env in npm test, privacy placeholders)",
+  "harness": "wrangler.jsonc parsed by wrangler itself (unstable_readConfig, top level and env preview/production); package.json; .env.preview / .env.production.example; src/i18n/*.json",
+  "steps": [
+    {
+      "input": "readConfig for top level, preview and production",
+      "expected": "main .open-next/worker.js, ASSETS, nodejs_compat + global_fetch_strictly_public; D1 DB with migrations_dir 'migrations'; R2 MEDIA; vars SITE_ENV, OWNER_EMAIL, FROM_EMAIL, FROM_NAME, NEXT_PUBLIC_SITE_URL, ACCESS_TEAM_DOMAIN, ACCESS_AUD all present and non-empty"
+    },
+    {
+      "input": "SITE_ENV per env",
+      "expected": "top level 'development', preview 'preview', production 'production'"
+    },
+    {
+      "input": "vars of every env",
+      "expected": "no ACCESS_DEV_BYPASS anywhere in wrangler.jsonc; no TURNSTILE_SECRET / RESEND_API_KEY; no var carries a real-looking secret"
+    },
+    {
+      "input": "deployed envs",
+      "expected": "distinct worker names and D1 database names; database_id '[placeholder]'; NEXT_PUBLIC_SITE_URL host ends in .invalid (no invented domain); ACCESS_TEAM_DOMAIN / ACCESS_AUD / FROM_EMAIL '[placeholder]'; OWNER_EMAIL is '[placeholder]' or a resend.dev test address; no routes / account_id with real values"
+    },
+    {
+      "input": "package.json scripts",
+      "expected": "preview builds with .env.preview then runs opennextjs-cloudflare preview; deploy builds with .env.production and deploys --env production; deploy:preview with .env.preview and --env preview; test runs vitest AND scripts/check-readme-env.ts; test:e2e runs playwright; db:generate and db:migrate:local exist"
+    },
+    {
+      "input": ".env.preview / .env.production.example",
+      "expected": "both define NEXT_PUBLIC_TURNSTILE_SITE_KEY (preview: test key 1x00000000000000000000AA; production example: [placeholder]); neither holds TURNSTILE_SECRET or RESEND_API_KEY"
+    },
+    {
+      "input": "privacy.* in es/en/fr/de",
+      "expected": "the 7 legal data tokens are [placeholder]s in every language ([razón social], [domicilio], [RFC], [correo de privacidad], [plazo de respuesta], [fecha de última actualización], [detalle de cookies técnicas por confirmar]); no email address, RFC-shaped code, phone-shaped digit run, calendar date or numeric response time appears"
+    },
+    {
+      "input": "SECURITY_HEADERS (src/lib/server/security-headers.ts) vs next.config.ts headers() and middleware(NextRequest GET / Accept-Language de)",
+      "expected": "next.config's /:path* entry is exactly SECURITY_HEADERS; the middleware's 307 to /de/ carries every SECURITY_HEADERS key/value plus Vary: Accept-Language"
+    }
+  ],
+  "side_effects": "none",
+  "audit_log": "n/a",
+  "expected_before": "fails: no preview/production envs, no MEDIA, no deploy scripts, npm test without check-readme-env, no .env.production.example, no tests"
+}

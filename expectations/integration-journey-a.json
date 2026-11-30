@@ -1,0 +1,86 @@
+{
+  "test_id": "integration-journey-a",
+  "spec": "tests/e2e/integration/journey-a-en-tierra-to-panel.spec.ts",
+  "requirement": "R05-6, R05-5, R06-1, R06-2, inquiry-api, email idioma (Phase 5 journey a)",
+  "env": "real local Worker :8787 (SITE_ENV development, dev Access bypass), real local D1, Turnstile test keys, mail recorder (mock_testing_authorized)",
+  "steps": [
+    {
+      "action": "goto /en/experiencias/tierra",
+      "expected_response": {
+        "status": 200
+      },
+      "expected_dom": "html[lang=en]"
+    },
+    {
+      "action": "click 'Request information' on the 'Cave paintings' card",
+      "expected_dom": "select[name=paquete] = pinturas-rupestres; #solicitar in viewport"
+    },
+    {
+      "action": "click 'One more person'; fill arrival 2027-10-04, departure 2027-10-08, name, email, message; click submit",
+      "expected_api": {
+        "POST /api/solicitud": {
+          "request": {
+            "origen": "experiencias-tierra",
+            "idioma": "en",
+            "paquete": "pinturas-rupestres",
+            "huespedes": 3
+          },
+          "response": {
+            "status": 200,
+            "body": {
+              "id": "21-char nanoid"
+            }
+          }
+        }
+      }
+    },
+    {
+      "action": "router push",
+      "expected_url": "/en/gracias?id=<id>",
+      "expected_dom": "'request received'; postcard contains nombre, correo, 'arrival 2027-10-04 · departure 2027-10-08', '3 guests'"
+    },
+    {
+      "action": "D1 read",
+      "expected_db": "solicitudes row: origen experiencias-tierra, idioma en, huespedes 3, paquete pinturas-rupestres, propuesta_slug NULL, estado nueva, correo_error mock_testing_authorized"
+    },
+    {
+      "action": "Worker log",
+      "expected_side_effect": "2 mail recorder lines for solicitud=<id>: template=guest idioma=en to=@example.com; template=owner idioma=es; no name/local part in logs"
+    },
+    {
+      "action": "goto /panel",
+      "expected_dom": "our row present exactly once (estado nueva, idioma en); list data-creado-en strictly descending; every row above ours has a later creado_en; our data-creado-en == D1 creado_en",
+      "expected_db": "COUNT(creado_en > ours) >= index of our row (only later inserts precede it)"
+    },
+    {
+      "action": "click row name link",
+      "expected_url": "/panel/solicitudes/<id>",
+      "expected_dom": "h1 == nombre"
+    },
+    {
+      "action": "select Cambiar estado = respondida; click Guardar",
+      "expected_api": {
+        "POST /panel/solicitudes/<id>/estado": {
+          "status": 303
+        }
+      },
+      "expected_dom": "[data-estado-actual] respondida",
+      "expected_db": "estado respondida"
+    },
+    {
+      "action": "goto /panel; select #f-estado respondida; click Filtrar",
+      "expected_url": "/panel?estado=respondida...",
+      "expected_dom": "row with nombre present; every estado cell respondida"
+    }
+  ],
+  "correction_log": [
+    {
+      "at": "2026-11-30T01:00:30Z",
+      "why": "'first row' was racy under the full suite's 2 workers (another spec may insert in between); replaced by the race-free newest-first property. Proactive change, no failure observed."
+    },
+    {
+      "at": "2026-11-30T01:30:00Z",
+      "why": "Worker-log mail witness step is now conditional (test.step.skip when INTEGRATION_WORKER_LOG is unset) so the journey runs in a plain Phase 8 `npx playwright test`; every other step is unchanged"
+    }
+  ]
+}

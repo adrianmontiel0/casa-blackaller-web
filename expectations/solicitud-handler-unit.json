@@ -1,0 +1,138 @@
+{
+  "test_id": "solicitud-handler-unit",
+  "spec": "tests/unit/solicitud-handler.test.ts",
+  "requirement": "inquiry-api (all requirements): pipeline order, R05-1..R05-4, OQ-12, OQ-15, OQ-16, OQ-22 slug check, Email failure never loses the inquiry; RD-11, RD-12",
+  "harness": "handleSolicitud(request, env, deps) with env.DB = real local D1 (getPlatformProxy over .wrangler/state-test, migrated by globalSetup); Turnstile = REAL siteverify with test secrets; deps.fetch passes every non-Resend URL to the network and records Resend calls; deps.recorder records emails when RESEND_API_KEY is absent (the only authorized mock, P-07). 500 case uses a second REAL local D1 with no migrations (.wrangler/state-test-empty).",
+  "request_base": {
+    "url": "http://localhost:8787/api/solicitud",
+    "method": "POST",
+    "headers": {
+      "Content-Type": "application/json",
+      "Origin": "http://localhost:8787",
+      "cf-connecting-ip": "203.0.113.7"
+    },
+    "body": {
+      "nombre": "Ana Prueba",
+      "correo": "delivered@resend.dev",
+      "llegada": "2027-03-10",
+      "salida": "2027-03-14",
+      "huespedes": 2,
+      "origen": "reservar",
+      "idioma": "es",
+      "turnstileToken": "XXXX.DUMMY.TOKEN.XXXX",
+      "sitio_web": ""
+    }
+  },
+  "cases": [
+    {
+      "id": "R05-1",
+      "env": "TURNSTILE_SECRET 1x..AA, no RESEND_API_KEY, SITE_ENV development",
+      "expected_response": "200 {id: /^[A-Za-z0-9_-]{21}$/}, Cache-Control no-store, X-Robots-Tag noindex",
+      "side_effects": "exactly 1 new row with that id: estado 'nueva', correo_error 'mock_testing_authorized', huespedes 2, idioma es, origen reservar, creado_en ISO; recorder got 2 emails: owner to OWNER_EMAIL (reply_to guest correo, panel link /panel/solicitudes/<id>) and guest to delivered@resend.dev; 1 real siteverify call with remoteip 203.0.113.7; 0 Resend network calls"
+    },
+    {
+      "id": "R05-2",
+      "body": "llegada 2027-03-14, salida 2027-03-10",
+      "expected_response": "400 {error:'validation', fields:{salida:'after_llegada'}}",
+      "side_effects": "row count unchanged, 0 emails, 0 siteverify calls"
+    },
+    {
+      "id": "R05-2b",
+      "body": "huespedes 25 / origen propuesta + unknown propuesta_slug / existing propuesta_slug",
+      "expected_response": "400 fields.huespedes / 400 fields.propuesta_slug='unknown' / 200",
+      "side_effects": "no row for the 400s; a row with propuesta_slug for the existing slug"
+    },
+    {
+      "id": "R05-3",
+      "env": "TURNSTILE_SECRET 2x0000000000000000000000000000000AA",
+      "expected_response": "403 {error:'turnstile'}",
+      "side_effects": "row count unchanged, 0 emails; and with the pass secret but turnstileToken '' -> 403 with 0 siteverify calls"
+    },
+    {
+      "id": "R05-4",
+      "body": "sitio_web 'http://spam.example', unique correo",
+      "expected_response": "200 {id: 21 chars}",
+      "side_effects": "no row with that id and no row with that correo; 0 emails recorded; 0 Resend calls"
+    },
+    {
+      "id": "order-turnstile-before-honeypot",
+      "body": "honeypot filled + 2x secret",
+      "expected_response": "403 turnstile"
+    },
+    {
+      "id": "resend-422",
+      "env": "RESEND_API_KEY 're_test_key'; deps.fetch answers Resend 200 for the owner send and 422 for the guest send (email-only mock)",
+      "expected_response": "200 {id}",
+      "side_effects": "row stored with correo_error 'owner:ok;guest:resend_422'; 2 Resend POSTs"
+    },
+    {
+      "id": "405",
+      "request": "GET",
+      "expected_response": "405 {error:'method'}"
+    },
+    {
+      "id": "403-origin",
+      "request": "Origin https://otro.example",
+      "expected_response": "403 {error:'origin'}"
+    },
+    {
+      "id": "413",
+      "request": "body > 16384 bytes",
+      "expected_response": "413 {error:'too_large'}"
+    },
+    {
+      "id": "400-json",
+      "request": "body '{nombre:'",
+      "expected_response": "400 {error:'invalid_json'}"
+    },
+    {
+      "id": "503",
+      "env": "no DB / no TURNSTILE_SECRET / no OWNER_EMAIL / SITE_ENV production without RESEND_API_KEY",
+      "expected_response": "503 {error:'unavailable'}",
+      "side_effects": "0 siteverify calls, 0 emails"
+    },
+    {
+      "id": "500-storage",
+      "env": "DB = real local D1 without migrations",
+      "expected_response": "500 {error:'storage'}",
+      "side_effects": "0 emails"
+    },
+    {
+      "id": "403-turnstile-before-d1",
+      "env": "DB without migrations + 2x secret",
+      "expected_response": "403 turnstile (Turnstile runs before any D1 access)"
+    },
+    {
+      "id": "H1-site-env-unset",
+      "env": "SITE_ENV unset, no RESEND_API_KEY",
+      "expected_response": "503 {error:'unavailable'} (unset SITE_ENV fails closed as production)",
+      "side_effects": "no new row (count by unique correo = 0, total unchanged), 0 emails recorded, 0 siteverify calls"
+    },
+    {
+      "id": "H1-site-env-unset-with-key",
+      "env": "SITE_ENV unset, RESEND_API_KEY 're_test_key', Resend stand-in 200",
+      "expected_response": "200 {id}",
+      "side_effects": "row stored, correo_error null, 2 Resend POSTs, 0 recorded (no recorder outside explicit development)"
+    },
+    {
+      "id": "H2-no-origin",
+      "request": "POST without an Origin header",
+      "expected_response": "403 {error:'origin'}",
+      "side_effects": "0 siteverify calls, no row"
+    },
+    {
+      "id": "H2-origin-null",
+      "request": "Origin: null",
+      "expected_response": "403 {error:'origin'}"
+    },
+    {
+      "id": "R05-8-handler",
+      "body": "idioma 'en', origen 'reservar', nombre 'Ann Test'",
+      "expected_response": "200 {id}",
+      "side_effects": "recorder got 2 emails; the guest one (to = guest correo) has subject === en.json email.guest.subject, html and text contain en.json email.guest.confirm, and contain none of the es.json email.guest.* / gracias.text1/text2/thanks sentences; the owner one stays Spanish (es email.owner.subject)"
+    }
+  ],
+  "audit_log": "n/a (no audit table)",
+  "expected_before": "fails: src/lib/server/solicitud.ts, http.ts, env.ts do not exist",
+  "hardening_round": "2026-11-27 reviewer-g1 non-blocking findings; these cases were written before the change and run red first"
+}
