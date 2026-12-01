@@ -63,8 +63,8 @@
       "expected_side_effect": "template=guest idioma=es to=@example.com and template=owner idioma=es for <id>"
     },
     {
-      "action": "goto /panel; select #f-origen propuesta; Filtrar; open first row",
-      "expected_dom": "first row nombre/origen propuesta; [data-detalle] contains slug"
+      "action": "goto /panel; select #f-origen propuesta; Filtrar; open this journey's own row (scoped by nombre, design D-15 item 1)",
+      "expected_dom": "exactly one row with this journey's nombre, origen propuesta; [data-detalle] contains slug"
     }
   ],
   "correction_log": [

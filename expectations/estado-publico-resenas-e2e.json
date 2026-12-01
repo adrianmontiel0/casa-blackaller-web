@@ -1,0 +1,20 @@
+{
+  "test_id": "estado-publico-resenas-e2e",
+  "spec": "tests/e2e/estado-publico/resenas.spec.ts",
+  "task": "adm-6.6",
+  "requirement": "resenas: The public carousel reads visible reviews from D1; Translation states and manual edits; Visibility and order, with at most 10 visible; The carousel adapts to N reviews (R10-1, R10-2, R10-3)",
+  "harness": "real Worker :8787 + local D1; reviews created/edited/reordered/hidden through /panel/resenas with page.click/page.fill (dev Access bypass); public pages read through the real home render; serial project estado-publico (workers 1, after e2e and visual); every review + translation and the Airbnb columns reset via queryLocal in beforeAll AND afterAll. Translation branch chosen from .dev.vars ANTHROPIC_API_KEY (absent on this machine → pendiente).",
+  "steps": [
+    { "input": "panel: create Emily / octubre 2026 / 'A quiet, beautiful house by the sea.' / inglés / visible", "expected_db": "resenas row visible=1; es/fr/de translation rows (pendiente without key, automatica with key)" },
+    { "input": "GET /en/", "expected_dom": "#huespedes: 1 slide, 1 dot; blockquote “A quiet, beautiful house by the sea.” without lang; no [data-traducido]; caption 'Emily · October 2026 · review 01 of 1'" },
+    { "input": "GET /es/", "expected_dom": "without key: English original, blockquote lang=en, no note; with key: the stored es text, no lang, note 'traducido del inglés'; caption 'Emily · octubre de 2026 · reseña 01 de 1'" },
+    { "input": "panel: manual es translation 'Una casa tranquila y hermosa junto al mar.' and fr 'Une maison calme et belle au bord de la mer.' → Guardar traducción", "expected_db": "es, fr revisada with those texts", "expected_dom": "/es/: “Una casa tranquila y hermosa junto al mar.” + 'traducido del inglés', no lang; /fr/: « Une maison calme et belle au bord de la mer. » + 'traduit de l'anglais', no lang" },
+    { "input": "panel: Editar → new original text → Guardar reseña", "expected_db": "fr keeps its text, estado desactualizada; de automatica (key) or pendiente (no key) — unchanged, fr text unchanged", "expected_dom": "panel fr row 'estado: desactualizada'" },
+    { "input": "panel: create Lucía (es, visible) and Marc (es, visible)", "expected_dom": "/es/: 3 dots, first caption ends 'reseña 01 de 3', Reseña siguiente from the third returns to the first" },
+    { "input": "panel: Subir on Lucía (above Emily); Ocultar on Marc", "expected_dom": "/es/: 2 dots; slide 1 Lucía 'reseña 01 de 2', slide 2 Emily 'reseña 02 de 2'; Marc absent" },
+    { "input": "seed 8 more visible reviews via queryLocal (10 visible), panel: Mostrar on Marc", "expected_api": "PUT /panel/resenas/<id> → 400 {error:validation, fields:{visible:max_visibles}}", "expected_dom": "row alert 'Ya hay 10 reseñas visibles. Oculta una antes de mostrar otra.'; counter '10 de 10 visibles'; /es/ 10 dots 'reseña 01 de 10' with real data", "expected_db": "Marc still visible=0; exactly 10 visible" }
+  ],
+  "side_effects": "resenas / resena_traducciones rows in the :8787 D1 (removed in afterAll)",
+  "audit_log": "n/a",
+  "expected_before": "fails: the home carousel ignores D1 (always the 10 placeholders)"
+}

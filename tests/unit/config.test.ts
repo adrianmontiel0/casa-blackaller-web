@@ -12,8 +12,8 @@ import { middleware } from "@/middleware";
 
 const ROOT = path.resolve(import.meta.dirname, "../..");
 const CONFIG = path.join(ROOT, "wrangler.jsonc");
-const VAR_NAMES = ["SITE_ENV", "OWNER_EMAIL", "FROM_EMAIL", "FROM_NAME", "NEXT_PUBLIC_SITE_URL", "ACCESS_TEAM_DOMAIN", "ACCESS_AUD"];
-const SECRETS = ["TURNSTILE_SECRET", "RESEND_API_KEY"];
+const VAR_NAMES = ["SITE_ENV", "OWNER_EMAIL", "FROM_EMAIL", "FROM_NAME", "NEXT_PUBLIC_SITE_URL", "ACCESS_TEAM_DOMAIN", "ACCESS_AUD", "ANTHROPIC_MODEL"];
+const SECRETS = ["TURNSTILE_SECRET", "RESEND_API_KEY", "ANTHROPIC_API_KEY"];
 const read = (env?: "preview" | "production") => unstable_readConfig({ config: CONFIG, ...(env ? { env } : {}) }, { hideWarnings: true });
 const scripts = (JSON.parse(readFileSync(path.join(ROOT, "package.json"), "utf8")) as { scripts: Record<string, string> }).scripts;
 const envFile = (name: string) => Object.fromEntries(
@@ -31,10 +31,15 @@ describe.each([
   const c = read(env);
   const vars = c.vars as Record<string, unknown>;
 
-  it("runs the OpenNext worker with ASSETS and the compatibility flags", () => {
-    expect(c.main).toMatch(/\.open-next\/worker\.js$/);
+  it("runs the custom entry (wrapping the OpenNext worker) with ASSETS and the compatibility flags", () => {
+    // adm-2.3 (design D-4): src/worker.ts wraps .open-next/worker.js and adds `scheduled`.
+    expect(c.main).toMatch(/src\/worker\.ts$/);
     expect(c.assets?.binding).toBe("ASSETS");
     expect(c.compatibility_flags).toEqual(expect.arrayContaining(["nodejs_compat", "global_fetch_strictly_public"]));
+  });
+
+  it("declares the hourly Cron Trigger (inherited top-level triggers, adm-2.3)", () => {
+    expect(c.triggers?.crons).toEqual(["0 * * * *"]);
   });
 
   it("binds D1 DB with the migrations folder and R2 MEDIA", () => {
@@ -47,6 +52,10 @@ describe.each([
   it("declares every var, SITE_ENV explicitly, and no secret or dev bypass", () => {
     for (const name of VAR_NAMES) expect(typeof vars[name] === "string" && (vars[name] as string).length > 0, name).toBe(true);
     expect(vars["SITE_ENV"]).toBe(siteEnv);
+    // Admin panel (task adm-1.6, design D-14): the translation model is a var in every block (vars are
+    // not inherited); its key is a secret (`wrangler secret put ANTHROPIC_API_KEY`), never a var.
+    expect(vars["ANTHROPIC_MODEL"]).toBe("claude-sonnet-5-5");
+    expect(vars).not.toHaveProperty("ANTHROPIC_API_KEY");
     expect(vars).not.toHaveProperty("ACCESS_DEV_BYPASS");
     for (const s of SECRETS) expect(vars).not.toHaveProperty(s);
   });
@@ -76,7 +85,7 @@ describe("deployed environments", () => {
   });
   it("never mentions the dev bypass or a secret in wrangler.jsonc", () => {
     const raw = readFileSync(CONFIG, "utf8").replace(/\/\/.*$/gm, "");
-    expect(raw).not.toMatch(/ACCESS_DEV_BYPASS|TURNSTILE_SECRET|RESEND_API_KEY/);
+    expect(raw).not.toMatch(/ACCESS_DEV_BYPASS|TURNSTILE_SECRET|RESEND_API_KEY|ANTHROPIC_API_KEY/);
   });
 });
 
@@ -95,6 +104,9 @@ describe("package scripts", () => {
 });
 
 describe("build env files", () => {
+  it(".dev.vars.example declares an empty ANTHROPIC_API_KEY (task adm-1.6)", () => {
+    expect(envFile(".dev.vars.example")["ANTHROPIC_API_KEY"]).toBe("");
+  });
   it(".env.preview carries the Turnstile test site key and no secret", () => {
     const e = envFile(".env.preview");
     expect(e["NEXT_PUBLIC_TURNSTILE_SITE_KEY"]).toBe("1x00000000000000000000AA");
@@ -118,6 +130,12 @@ describe("security headers: one source for pages, API and the root redirect (9.2
       "X-Content-Type-Options",
       "Permissions-Policy",
     ]);
+  });
+
+  it("private surfaces carry X-Robots-Tag noindex, the .ics export included (adm-2.5, design D-6)", async () => {
+    const rules = (await nextConfig.headers?.()) ?? [];
+    const noindex = rules.filter((r) => r.headers.some((h) => h.key === "X-Robots-Tag" && h.value === "noindex")).map((r) => r.source);
+    expect(noindex).toEqual(["/:lang/gracias", "/:lang/p/:slug*", "/panel", "/panel/:path*", "/api/:path*", "/calendario/:path*"]);
   });
 
   it("the middleware's 307 from / carries the same headers", () => {

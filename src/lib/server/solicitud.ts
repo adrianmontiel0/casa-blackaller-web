@@ -1,5 +1,6 @@
+import { hayEmpalme } from "@/db/bloqueos";
 import { getDb } from "@/db/client";
-import { propuestaSlugExists } from "@/db/propuestas";
+import { propuestaIdPorSlug } from "@/db/propuestas";
 import { insertSolicitud, setCorreoError } from "@/db/solicitudes";
 import { parseSolicitud, type SolicitudInput } from "@/lib/validation/solicitud";
 import { guestEmail, ownerEmail, type EmailContext } from "./email-templates";
@@ -16,7 +17,11 @@ import { safeErrorSummary } from "./log";
 // goes through `deps.fetch`, so the handler test drives it against real local D1 and the real
 // Turnstile siteverify. The order is fixed by the inquiry-api spec and stops at the first failure:
 //  1 method · 2 same origin · 3 size · 4 JSON · 5 zod · 6 bindings/secrets (503) · 7 Turnstile
-//  · 8 honeypot · 9 propuesta_slug · 10 INSERT (500) · 11 two emails · 12 correo_error · 13 200 {id}
+//  · 8 honeypot · 9 propuesta_slug · 9b availability (adm-2.7) · 10 INSERT (500) · 11 two emails
+//  · 12 correo_error · 13 200 {id}
+// Step 9b (design D-8): any block of any origin over [llegada, salida) → 400 {llegada:"no_disponible"};
+// with a propuesta_slug, that proposal's own block and Airbnb's echo of it are excluded (D-7,
+// NULL-safe). A read error fails closed (500 storage), like step 9. It sits after Turnstile.
 
 export type SolicitudDeps = {
   fetch: typeof fetch;
@@ -58,16 +63,27 @@ export async function handleSolicitud(req: Request, env: SolicitudEnv, deps: Sol
   if (isHoneypotFilled(input.sitio_web)) return json(200, { id: newId() });
 
   const db = getDb(ready.db);
+  let excluirPropuestaId: number | undefined;
   if (input.propuesta_slug !== null) {
-    let exists: boolean;
+    let propuestaId: number | null;
     try {
-      exists = await propuestaSlugExists(db, input.propuesta_slug);
+      propuestaId = await propuestaIdPorSlug(db, input.propuesta_slug);
     } catch (err) {
       console.error(`solicitud: propuesta lookup failed: ${safeErrorSummary(err)}`);
       return json(500, { error: "storage" });
     }
-    if (!exists) return json(400, { error: "validation", fields: { propuesta_slug: "unknown" } });
+    if (propuestaId === null) return json(400, { error: "validation", fields: { propuesta_slug: "unknown" } });
+    excluirPropuestaId = propuestaId;
   }
+
+  let ocupado: boolean;
+  try {
+    ocupado = await hayEmpalme(db, input.llegada, input.salida, excluirPropuestaId === undefined ? {} : { excluirPropuestaId });
+  } catch (err) {
+    console.error(`solicitud: availability check failed: ${safeErrorSummary(err)}`);
+    return json(500, { error: "storage" });
+  }
+  if (ocupado) return json(400, { error: "validation", fields: { llegada: "no_disponible" } });
 
   const id = newId();
   const now = (deps.now ?? (() => new Date()))();

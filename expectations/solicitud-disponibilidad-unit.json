@@ -1,0 +1,45 @@
+{
+  "test_id": "solicitud-disponibilidad-unit",
+  "spec": "tests/unit/solicitud-handler.test.ts (describe 'availability step (adm-2.7)') + the updated log-safety pin",
+  "task": "adm-2.7 (tasks.md 2.7; src/lib/server/solicitud.ts)",
+  "requirement": "disponibilidad-publica: The inquiry endpoint rejects stays that overlap occupied nights (all scenarios incl. own proposal + echo, NULL-safe slug, Turnstile first); design D-7, D-8, D-17, D-18",
+  "harness": "the file's existing harness: shared getTestD1() (design D-15: month window 2031-02, own rows deleted in afterEach), REAL Turnstile siteverify with the always-pass test secret, mail recorder (the only mock)",
+  "steps": [
+    {
+      "input": "manual 2031-02-10..14; inquiry 2031-02-12..16",
+      "expected": "400 {error:validation, fields:{llegada:no_disponible}}; no solicitudes row; no email"
+    },
+    {
+      "input": "inquiry 2031-02-14..16 (departure day)",
+      "expected": "200 {id}; row stored"
+    },
+    {
+      "input": "confirmed proposal (slug S) with its block 2031-02-20..24; inquiry with propuesta_slug S over those nights; then with its echo airbnb/no_disponible (propuesta_id NULL) seeded",
+      "expected": "200 and row stored, both times"
+    },
+    {
+      "input": "inquiry with slug S over a manual block / an airbnb reserva / an airbnb no_disponible outside S's nights",
+      "expected": "400 no_disponible, no row, each"
+    },
+    {
+      "input": "an imported no_disponible night alone",
+      "expected": "400 no_disponible"
+    },
+    {
+      "input": "unmigrated D1, valid inquiry without slug (log-safety pin)",
+      "expected": "500 storage; log line 'solicitud: availability check failed: … no such table' with no submitted value"
+    },
+    {
+      "input": "pins :241 honeypot, :257 Turnstile before honeypot, :373-376 Turnstile before D1",
+      "expected": "unchanged and green"
+    },
+    {
+      "input": "fresh migrated D1 with the solicitudes table dropped; valid inquiry with the CANARY values, an available range, no slug",
+      "expected": "500 storage; log 'solicitud: insert failed: … no such table: solicitudes'; no submitted value in any log line"
+    }
+  ],
+  "side_effects": "solicitudes / propuestas / bloqueos rows in the shared test D1 inside 2031-02, deleted in afterEach",
+  "audit_log": "n/a",
+  "env_note": "every case that needs Turnstile to PASS reaches the real siteverify over HTTPS; on this machine outbound TLS is intercepted (expectations/rca/turnstile-network-adm-20261130T2300Z.json), so those cases answer 403 here and are recorded as env-failure, not mocked",
+  "expected_before": "the overlap cases fail (200 instead of 400) before the availability step exists"
+}

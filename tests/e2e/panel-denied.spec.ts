@@ -12,6 +12,10 @@ const PAGES = [
   "/panel/propuestas",
   "/panel/propuestas/nueva",
   "/panel/propuestas/1/editar",
+  // Admin panel (task adm-7.1; R09-6, R10-6, R11-6): the three new sections.
+  "/panel/calendario",
+  "/panel/resenas",
+  "/panel/airbnb",
 ];
 
 async function expectDenied(page: Page, path: string, status: number, title: string) {
@@ -26,7 +30,12 @@ async function expectDenied(page: Page, path: string, status: number, title: str
   const text = await page.locator("body").innerText();
   expect(text, path).not.toMatch(/This page could not|not authorized|\b40[13]\b/i);
   // No panel data or controls.
-  await expect(page.locator("[data-solicitudes], [data-detalle], [data-propuesta], form")).toHaveCount(0);
+  await expect(
+    page.locator(
+      "[data-solicitudes], [data-detalle], [data-propuesta], form, " +
+        "[data-mes], [data-bloqueos-manuales], [data-importar], [data-export-url], [data-resenas], [data-nueva-resena]",
+    ),
+  ).toHaveCount(0);
   await expect(page.getByRole("navigation", { name: "Panel" })).toHaveCount(0);
 }
 

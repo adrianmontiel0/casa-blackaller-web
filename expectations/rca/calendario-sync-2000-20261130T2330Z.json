@@ -1,0 +1,28 @@
+{
+  "test_id": "calendario-sync-unit > imports a 2000-event Airbnb-shaped calendar in one batch",
+  "task": "adm-2.2",
+  "symptom": "Error: Test timed out in 30000ms (44674 ms, then 41470 ms on a second run); CPU of parse + subtraction + statement build was only 170.8 ms / 201.5 ms; after raising the timeout the same test failed with TypeError: fetch failed, cause read ECONNRESET (code -54) at ejecutarLote -> cliente.batch (Miniflare ProxyClientBridge.dispatchFetch)",
+  "pass_1_forward_data_flow": [
+    "test -> sincronizarAirbnb -> real fetch to serveStatic (269 029 chars) -> procesarCalendario (measured 170-200 ms CPU) -> escribirSincronizacion -> ejecutarLote(db, 2003 statements) (src/db/bloqueos.ts:29-37) -> per statement getQuery() + cliente.prepare(sql).bind(...params) -> cliente.batch(...)",
+    "scratch instrumentation (scratchpad/rca/batch.test.ts, not in the repo) on a fresh getFreshMigratedD1(), 2000 INSERT statements: getQuery 37 ms, D1 proxy prepare() 6201 ms, bind() 6664 ms, batch() 294 ms",
+    "100/500/1000 statements: prepare+bind 626 / 3142 / 4430 ms; batch 36 / 86 / 137 ms -> ~3 ms per proxied prepare and per proxied bind",
+    "scratch idle experiment (scratchpad/rca/idle.test.ts): after an async proxy call, a 1-12 s busy block or a 1-15 s sleep then batch -> ok; a 15 s BUSY block (event loop blocked) then batch -> ECONNRESET",
+    "scratch yield experiment (scratchpad/rca/yield.test.ts): 20 s busy block then batch: no yield -> ok, FAIL, FAIL (2/3 ECONNRESET); one setImmediate or setTimeout(0) yield before batch -> ok 6/6"
+  ],
+  "pass_2_backward_call_flow": "The time sits in the D1 binding object returned by wrangler getPlatformProxy (tests/unit/setup/d1.ts:61-70): every method call on the proxied binding (prepare, bind) is an RPC round trip to the workerd process. In a deployed Worker (and in wrangler dev) D1Database.prepare / D1PreparedStatement.bind are in-isolate JS calls and the whole batch is ONE request (D-4: a db.batch counts as one query). The production path is not involved. The prepare()/bind() RPCs are SYNCHRONOUS (they block Node's event loop); the async batch() rides an undici keep-alive socket which workerd closes after its idle timeout; with the loop blocked, undici cannot process the close and writes batch() onto the dead socket in the same tick -> ECONNRESET. One macrotask yield lets undici drop the closed socket and reconnect.",
+  "pass_3_alternative_hypotheses": [
+    "slow SQL in the batch: rejected, batch() itself is 294 ms for 2000 inserts",
+    "slow drizzle rendering: rejected, getQuery for 2000 statements is 37 ms",
+    "parser cost: rejected, measured 170-200 ms CPU",
+    "machine load: CONTRIBUTING, the isolated re-run (-t 2000-event) took 13.2 s, the two failing runs 41-44 s while other teammates' builds / Playwright ran in the shared worktree (36.7 s user CPU in the failing run)"
+  ],
+  "category": "environment (test harness: getPlatformProxy synchronous RPC blocks the event loop past workerd's keep-alive idle timeout) + shared-machine load",
+  "fix": "harness-level fix routed (SR-calendario-sync-2000-d1-proxy-20261130T2345Z, tests/unit/setup/d1.ts is not in this slice). Interim in-scope: tests/unit/calendario-sync.test.ts passes the 2000-event sync a conCesion() adapter over the REAL binding (all calls delegated unchanged, one setImmediate before batch) and gives that test 120 s; no production code changed, no assertion weakened, no retry",
+  "prevention": "the evidence records that the per-statement cost is a getPlatformProxy artefact; the CPU figure that matters for the Workers plan (D-4) is measured separately with process.cpuUsage()",
+  "rerun": "npx vitest run tests/unit/calendario-sync.test.ts",
+  "load_observations": [
+    "run 3 (15:3x-17:10 MST, load average 30-70): 2000-event case reported 4 610 637 ms and the closed-port case 314 911 ms; the 120 s vitest timer cannot fire while synchronous proxy RPCs block the event loop",
+    "run 4 (17:11-17:16, load 22-40): every case passed except 'never answers -> timeout', which hit its 40 s cap (reported 268 689 ms, event loop starved); runs 1-2 and the isolated runs passed all 23",
+    "fix: that case's cap raised to 120 s like the 2000-event case; no assertion changed; the logic (15 s AbortSignal.timeout -> detalle timeout) passed in runs 1, 2 and 4-before-load"
+  ]
+}

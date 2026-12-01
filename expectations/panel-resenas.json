@@ -1,0 +1,63 @@
+{
+  "test_id": "panel-resenas",
+  "spec": "tests/e2e/panel-resenas.spec.ts",
+  "requirement": "R10 (resenas spec: 'Reviews are managed in the panel', 'Translation states and manual edits', 'Retranslate per language', 'Translation failure never blocks the save'); task adm-5.5; design D-7, D-9, D-13, D-15 (HIDDEN reviews only)",
+  "written": "before the first run",
+  "environment_note": "no ANTHROPIC_API_KEY in .dev.vars, so every automatic translation ends 'pendiente' (resenas spec 'Pending path without a key'); the spec asserts the panel text equals the DB state, so it stays correct if a key is configured",
+  "steps": [
+    {
+      "action": "beforeAll/afterAll: DELETE reviews whose nombre starts with 'Prueba panel' and their resena_traducciones",
+      "expected_db": "none of this file's rows"
+    },
+    {
+      "action": "goto /panel/resenas",
+      "expected_dom": "h1 'Reseñas'; counter '<n> de 10 visibles' where n = SELECT COUNT(*) visible=1; the limit text; nav 'Reseñas' aria-current"
+    },
+    {
+      "action": "form 'Nueva reseña': Guardar with an empty texto (nombre/mes/año/idioma filled, visible unchecked)",
+      "expected_api": "400 fields.texto 'required'",
+      "expected_dom": "'Este dato es necesario.' under texto; typed nombre kept",
+      "expected_db": "no row"
+    },
+    {
+      "action": "fill nombre 'Prueba panel Emily', Mes 'octubre', Año '2026', texto 'A quiet, beautiful house by the sea.', idioma 'inglés', visible unchecked; Guardar",
+      "expected_dom": "while saving the button reads 'Guardando y traduciendo…'; then 'Reseña guardada.'; a new li[data-resena-id] last in the list with 'Prueba panel Emily', 'octubre 2026', 'inglés', 'oculta'",
+      "expected_db": "resenas row (fecha 2026-10, idioma_original en, visible 0); resena_traducciones rows es, fr, de with estado = what the panel shows"
+    },
+    {
+      "action": "row Editar: change texto to '…We loved it.'; Guardar reseña",
+      "expected_dom": "row text updated",
+      "expected_db": "texto updated"
+    },
+    {
+      "action": "row 'traducciones' details: each of es/fr/de shows 'estado: <panel label of DB estado>'",
+      "expected": "panel state labels equal the DB"
+    },
+    {
+      "action": "fr: type 'Une maison calme et belle au bord de la mer.'; Guardar traducción",
+      "expected_dom": "fr 'estado: revisada', textarea keeps the text",
+      "expected_db": "fr texto = owner's text, estado revisada"
+    },
+    {
+      "action": "de: Volver a traducir",
+      "expected_dom": "de state = DB state after the call (pendiente without a key)",
+      "expected_db": "de row estado automatica|pendiente; fr still revisada"
+    },
+    {
+      "action": "create a second hidden review 'Prueba panel Ana' (es); on it click Subir",
+      "expected_db": "Ana's orden < Emily's orden",
+      "expected_dom": "Ana's li precedes Emily's li"
+    },
+    {
+      "action": "Emily: Borrar → 'Confirmar borrado'",
+      "expected_dom": "first click only reveals the confirmation; after confirm the li is gone",
+      "expected_db": "no resenas row and no resena_traducciones rows for Emily"
+    },
+    {
+      "action": "Ana: Bajar; Ana: Editar, change texto, Cancelar",
+      "expected": "Ana listed after Emily again, orden in D1 follows; edit form closed with no request, text and DB unchanged",
+      "written": "before its first run (interaction-completeness addition)"
+    }
+  ],
+  "not_covered_here": "Mostrar/Ocultar and the 11th-visible rejection make reviews public: they live in tests/e2e/estado-publico/resenas.spec.ts (task 6.6, design D-15)"
+}

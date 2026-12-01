@@ -7,11 +7,15 @@
   //   Bindings and vars are NOT inherited by Wrangler environments, so each one repeats them.
   // No Cloudflare account exists yet: every id, domain and address the client has not provided is a
   // [placeholder] (P-02). README "Puesta en marcha en Cloudflare" lists what to replace and where.
-  // Secrets (TURNSTILE_SECRET, RESEND_API_KEY) never live here: `wrangler secret put <NAME> --env <env>`,
+  // Secrets (TURNSTILE_SECRET, RESEND_API_KEY, ANTHROPIC_API_KEY) never live here: `wrangler secret put <NAME> --env <env>`,
   // or .dev.vars locally. The dev Access bypass exists only in .dev.vars and only works with
   // SITE_ENV=development (RD-49); it is never set for a deployed environment.
   "name": "casa-blackaller",
-  "main": ".open-next/worker.js",
+  // Custom entry wrapping the generated .open-next/worker.js (task adm-2.3, design D-4): `fetch` is
+  // OpenNext's, `scheduled` runs the hourly Airbnb iCal sync. `main` and `triggers` are inheritable,
+  // so env.preview and env.production get both.
+  "main": "src/worker.ts",
+  "triggers": { "crons": ["0 * * * *"] },
   "compatibility_date": "2026-11-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": {
@@ -39,7 +43,8 @@
     "FROM_NAME": "Casa Blackaller",
     "NEXT_PUBLIC_SITE_URL": "https://sitio-pendiente.invalid",
     "ACCESS_TEAM_DOMAIN": "[placeholder]",
-    "ACCESS_AUD": "[placeholder]"
+    "ACCESS_AUD": "[placeholder]",
+    "ANTHROPIC_MODEL": "claude-sonnet-5-5"
   },
   "env": {
     // Deployed preview (client review). Builds with .env.preview (Turnstile TEST site key).
@@ -61,7 +66,8 @@
         "FROM_NAME": "Casa Blackaller",
         "NEXT_PUBLIC_SITE_URL": "https://sitio-pendiente.invalid",
         "ACCESS_TEAM_DOMAIN": "[placeholder]",
-        "ACCESS_AUD": "[placeholder]"
+        "ACCESS_AUD": "[placeholder]",
+        "ANTHROPIC_MODEL": "claude-sonnet-5-5"
       }
     },
     // Production. Builds with .env.production (copy of .env.production.example with the real
@@ -85,7 +91,8 @@
         "FROM_NAME": "Casa Blackaller",
         "NEXT_PUBLIC_SITE_URL": "https://sitio-pendiente.invalid",
         "ACCESS_TEAM_DOMAIN": "[placeholder]",
-        "ACCESS_AUD": "[placeholder]"
+        "ACCESS_AUD": "[placeholder]",
+        "ANTHROPIC_MODEL": "claude-sonnet-5-5"
       }
     }
   }

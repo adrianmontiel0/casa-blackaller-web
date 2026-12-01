@@ -1,0 +1,12 @@
+{
+  "test_id": "panel-sesion-caducada",
+  "spec": "tests/e2e/panel-calendario.spec.ts › an expired session (a real 401 from the Access guard) shows comun.sesionCaducada, keeps the typed values and writes nothing",
+  "requirement": "panel-ampliado-operacion 'Expired session is recognised'; coverage-map R12-D6 acceptance_criteria[2]",
+  "steps": [
+    { "action": "goto /panel/calendario?mes=2031-03 on :8787 (dev bypass)", "expected": "form[data-nuevo-bloqueo] visible" },
+    { "action": "route.continue the POST /panel/calendario/bloqueos to http://localhost:8788 (prod-sim, SITE_ENV=production, no JWT)", "expected": "request reaches the real Access guard; no response fabricated" },
+    { "action": "fill llegada 2031-03-05, salida 2031-03-07, nota 'Sesión caducada'; click 'Bloquear fechas'", "expected": "response status 401" },
+    { "action": "observe the form", "expected": "role=alert reads comun.sesionCaducada; no comun.errorRed / comun.rechazo; no 'Bloqueo guardado.'; no avisoEmpalme; typed values kept; no manual-block list" }
+  ],
+  "side_effects": "none: local D1 has no 2031-03-05 block; prod-sim D1 has no block with nota 'Sesión caducada'"
+}

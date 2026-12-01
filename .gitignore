@@ -13,3 +13,4 @@ tests/visual/.lighthouse/
 /.build.lock/
 .env.production
 /.mempalace/
+.superpowers/

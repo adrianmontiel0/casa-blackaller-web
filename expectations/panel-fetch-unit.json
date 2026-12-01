@@ -1,0 +1,22 @@
+{
+  "test_id": "panel-fetch-unit",
+  "spec": "tests/unit/panel-fetch.test.ts",
+  "requirement": "panel-ampliado-operacion 'Panel actions report a failed or refused save without pretending success' / 'Expired session is recognised'; task adm-5.1; design D-13 'Failed or refused saves', D-15",
+  "written": "before the first (red) run",
+  "steps": [
+    { "action": "clasificarRespuesta({type:'basic', status:200|201|204})", "expected": "ok" },
+    { "action": "clasificarRespuesta({type:'opaqueredirect', status:0})", "expected": "sesion" },
+    { "action": "clasificarRespuesta({type:'basic', status:301|302|303|307|308})", "expected": "sesion (a redirect away from the Worker is the Access edge)" },
+    { "action": "clasificarRespuesta({type:'basic', status:401|403})", "expected": "sesion" },
+    { "action": "clasificarRespuesta({type:'error', status:0})", "expected": "red" },
+    { "action": "clasificarRespuesta({type:'basic', status:400|404|405|409|413|415|500|502|503})", "expected": "rechazo" },
+    { "action": "enviarPanel against a real local node:http server answering 200 JSON", "expected": "{ok:true, data:<body>}; request method POST, content-type application/json, body JSON" },
+    { "action": "enviarPanel DELETE without body", "expected": "request has method DELETE and empty body" },
+    { "action": "enviarPanel against the server answering 400 {error:'validation', fields:{salida:'after_llegada'}}", "expected": "{ok:false, motivo:'rechazo', status:400, data:<body>}" },
+    { "action": "enviarPanel against the server answering 302 Location: https://equipo.cloudflareaccess.com/…", "expected": "{ok:false, motivo:'sesion'} and the redirect is NOT followed (server sees one request)" },
+    { "action": "enviarPanel against the server answering 401 / 403", "expected": "motivo 'sesion'" },
+    { "action": "enviarPanel to a closed local port", "expected": "{ok:false, motivo:'red', status:0, data:null} (thrown fetch)" },
+    { "action": "enviarPanel against a 502 with a non-JSON body", "expected": "{ok:false, motivo:'rechazo', status:502, data:null}" }
+  ],
+  "side_effects": "none (a throw-away node:http server on an ephemeral 127.0.0.1 port; no D1)"
+}

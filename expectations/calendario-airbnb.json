@@ -1,0 +1,74 @@
+{
+  "test_id": "calendario-airbnb",
+  "spec": "tests/e2e/calendario-global/calendario-airbnb.spec.ts",
+  "requirement": "R09-2, R09-2.c, R09-3, R09-D5, R09-D7 (calendario-ical spec); task adm-5.3; design D-1, D-4, D-5, D-6, D-7, D-13, D-15 item 2 (serial calendario-global project), D-17 item 5, D-18",
+  "written": "before the first run",
+  "setup": "serveStatic(dir, 8941) on 127.0.0.1 serving <dir>/calendar/ical/41234.ics (rewritten between steps); beforeAll AND afterAll reset ical_import_url + sync_* to NULL, delete every origen='airbnb' block and this file's 2031-06 / 2031-07 rows",
+  "steps": [
+    {
+      "action": "goto /panel/calendario?mes=2031-06; import URL 'https://example.com/x.ics'; Guardar URL",
+      "expected_api": "400 fields.url invalid",
+      "expected_dom": "the importar.errors.invalid text under the field; 'No hay URL guardada.'",
+      "expected_db": "ical_import_url NULL"
+    },
+    {
+      "action": "import URL 'http://127.0.0.1:8941/calendar/ical/41234.ics?s=secretoabcdef'; Guardar URL",
+      "expected_api": "200 {mascara}",
+      "expected_dom": "'URL guardada.'; [data-import-mascara] 'http://127.0.0.1:8941/…cdef'; after reload the page HTML contains neither 'secretoabcdef' nor '41234' (R09-D5)",
+      "expected_db": "ical_import_url = the full URL"
+    },
+    {
+      "action": "import instructions",
+      "expected_dom": "[data-ajustes-airbnb] shows calendario.importar.ajustesAirbnb (D-18)"
+    },
+    {
+      "action": "valid iCal (Reserved 2031-06-10..13, Not available 2031-06-20..22); Sincronizar ahora",
+      "expected_api": "200 {resultado:'ok', eventos:2, en}",
+      "expected_dom": "'Sincronizado: 2 fechas importadas de Airbnb.'; [data-mes='2031-06'] nights 10–12 and 20–21 data-origen~=airbnb, 13 and 22 free; last-sync line 'Última sincronización: <sync_ultima_en in America/Mazatlan> (hora de La Paz)' + 'Resultado: correcta, 2 fechas importadas.' (R09-2.c)",
+      "expected_db": "2 airbnb rows; sync_ultimo_resultado ok, sync_ultimos_eventos 2"
+    },
+    {
+      "action": "iCal without the Not-available event; Sincronizar ahora",
+      "expected_dom": "nights 20–21 free, 10–12 still airbnb",
+      "expected_db": "1 airbnb row"
+    },
+    {
+      "action": "garbage body; Sincronizar ahora",
+      "expected_api": "502 {error:'sync_failed', detalle:'invalid_ical'}",
+      "expected_dom": "role=alert 'La sincronización falló; las fechas importadas no cambiaron. El enlace no devolvió un calendario válido. …'; nights 10–12 still airbnb; last-sync line 'Resultado: error. …'",
+      "expected_db": "airbnb rows unchanged; sync_ultimo_resultado error, sync_ultimo_detalle invalid_ical"
+    },
+    {
+      "action": "export: [data-export-url]; Copiar",
+      "expected": "text matches ^https?://<host>/calendario/<token>.ics$ with token = ajustes.ical_export_token (/^[A-Za-z0-9_-]{32,64}$/); clipboard equals the text; GET its pathname against baseURL → 200 text/calendar (R09-D7)"
+    },
+    {
+      "action": "R09-3: ?mes=2031-07, create manual block 2031-07-05..08; Regenerar enlace → Confirmar nuevo enlace",
+      "expected_api": "POST /panel/calendario/token → 200 {url}",
+      "expected_dom": "[data-export-url] changes; 'Enlace nuevo listo…'",
+      "expected": "old pathname → 404; new pathname → 200 containing DTSTART;VALUE=DATE:20310705"
+    },
+    {
+      "action": "?mes=2031-06: Quitar URL → (calendario.importar.quitarAviso visible) → Confirmar",
+      "expected_api": "POST importar {url:''} → 200 {mascara:null}",
+      "expected_dom": "'No hay URL guardada.'; no [data-import-mascara]; June nights carry no airbnb origin",
+      "expected_db": "no origen='airbnb' row; ical_import_url and every sync_* NULL"
+    },
+    {
+      "action": "Regenerar enlace → Cancelar (before the real regeneration)",
+      "expected": "no POST /panel/calendario/token; [data-export-url] unchanged",
+      "written": "before its first run"
+    },
+    {
+      "action": "Guardar URL with an empty field; Quitar URL → Cancelar (before the real clear)",
+      "expected": "'Pega la URL del calendario de Airbnb.' and no request; aviso hidden, mask unchanged, no POST importar",
+      "written": "before its first run"
+    },
+    {
+      "action": "after Quitar URL: Sincronizar ahora",
+      "expected_api": "409 {error:'no_url'}",
+      "expected_dom": "'Primero guarda la URL del calendario de Airbnb.'; last-sync line 'Aún no se ha sincronizado.'",
+      "written": "before its first run"
+    }
+  ]
+}

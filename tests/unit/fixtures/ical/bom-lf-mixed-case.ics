@@ -1,0 +1,15 @@
+﻿BEGIN:VCALENDAR
+version:2.0
+prodid:-//Fixture//Lower case//EN
+begin:vevent
+dtstart;value=date:20310701
+DtEnd;Value=Date:20310703
+uid:lower-1@fixture
+summary:airbnb (not available)
+end:vevent
+Begin:VEvent
+DTSTART;VALUE=DATE:20310710
+DTEND;VALUE=DATE:20310711
+Uid:lower-2@fixture
+End:VEvent
+END:VCALENDAR

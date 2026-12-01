@@ -1,0 +1,17 @@
+{
+  "test_id": "form-disponibilidad-e2e",
+  "test": "tests/e2e/form-disponibilidad.spec.ts › the guest of a confirmed proposal: the pre-check carries propuesta=<slug> and the inquiry reaches gracias despite the echo",
+  "run_log": ".architect-team/check-integrity/adm-publico-run1.log",
+  "symptom": "expect(getByLabel('llegada')).toHaveValue('2031-09-20') received '' on /es/reservar?propuesta=e2eFormDisp2031sep00001",
+  "pass_1_forward_data_flow": "seed INSERT propuestas slug 'e2eFormDisp2031sep00001' (23 chars) → reservar/page.tsx propuestaPrefill(slug) → getPropuestaBySlug (src/db/propuestas.ts:154-158) returns null at line 155 because PROPUESTA_SLUG_RE = /^[A-Za-z0-9_-]{24}$/ (src/lib/server/ids.ts:18) requires exactly 24 characters → prefill null → the date inputs render without defaultValue → ''",
+  "pass_2_backward_call_flow": "the empty input value comes only from InquiryForm `defaultValue={prefill?.llegada}` (InquiryForm.tsx Form R); prefill is null only when the slug is missing, the row is missing / not public, or the regex rejects it; the row exists (seeded in beforeAll, same file) and is active with vigente_hasta NULL, leaving the regex",
+  "pass_3_alternative_hypotheses": [
+    { "hypothesis": "another spec deleted the proposal mid-run", "falsified_by": "only this file creates or deletes slug e2eFormDisp2031sep00001 (grep of tests/), and its afterAll runs after this last test" },
+    { "hypothesis": "the fechas JSON shape is wrong", "falsified_by": "schema.ts:64 fechas is text json {llegada, salida}, the same shape api-solicitud-disponibilidad.spec.ts seeds; the failure happens before fechas is read (getPropuestaBySlug returns before the SELECT)" },
+    { "hypothesis": "the page render raced the seed", "falsified_by": "beforeAll's queryLocal is synchronous (execFileSync) and completes before any test of the file" }
+  ],
+  "category": "test-author-error",
+  "root_cause": "the spec's slug had 23 characters; proposal slugs are exactly 24 (PROPUESTA_SLUG_RE)",
+  "fix": "slug changed to e2eFormDisp2031sep000001 (24 chars) in the spec and the expectation file",
+  "product_change": "none"
+}

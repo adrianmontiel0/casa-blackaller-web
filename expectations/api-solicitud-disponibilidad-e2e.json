@@ -1,0 +1,16 @@
+{
+  "test_id": "api-solicitud-disponibilidad-e2e",
+  "spec": "tests/e2e/api-solicitud-disponibilidad.spec.ts",
+  "task": "adm-2.7",
+  "requirement": "disponibilidad-publica: The inquiry endpoint rejects stays that overlap occupied nights",
+  "harness": "real Worker :8787 (persistent local D1, real Turnstile test secret, mail recorder); 2031-10 rows only, own rows + own proposal deleted in beforeAll and afterAll via queryLocal",
+  "steps": [
+    { "input": "manual 2031-10-10..14 seeded; POST /api/solicitud 2031-10-12..16", "expected": "400 {error:validation, fields:{llegada:no_disponible}}; no row with the request's unique correo" },
+    { "input": "POST 2031-10-14..16", "expected": "200 {id}; row stored with those dates" },
+    { "input": "confirmed proposal 2031-10-20..24 (slug of this spec) + its block + its Airbnb echo; POST with propuesta_slug over its nights", "expected": "200 {id}; row stored" },
+    { "input": "same slug, dates over the manual block", "expected": "400 no_disponible; no row" }
+  ],
+  "side_effects": "rows in the :8787 D1 within 2031-10 (removed in afterAll)",
+  "audit_log": "n/a",
+  "expected_before": "the overlap request answers 200 against a build without the availability step"
+}

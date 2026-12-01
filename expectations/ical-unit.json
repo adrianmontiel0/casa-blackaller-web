@@ -1,0 +1,98 @@
+{
+  "test_id": "ical-unit",
+  "spec": "tests/unit/ical.test.ts",
+  "task": "adm-2.1 (tasks.md 2.1, src/lib/calendario/ical.ts)",
+  "requirement": "calendario-ical (token-protected RFC 5545 export; sync parse), calendario-bloqueos (night semantics: UTC / TZID reduced once to America/Mazatlan, VALUE=DATE and floating kept, DURATION), design D-3, D-17 item 1",
+  "harness": "pure functions, no D1, no network; fixtures in tests/unit/fixtures/ical/",
+  "steps": [
+    {
+      "input": "fixtures airbnb-export.ics (CRLF, folded DESCRIPTION, VALUE=DATE), bom-lf-mixed-case.ics (BOM, LF only, lower/mixed-case names), folded.ics (folded UID and SUMMARY with TAB)",
+      "expected": "ok:true with the written dates; tipo reserva for SUMMARY:Reserved / missing SUMMARY, no_disponible for 'Airbnb (Not available)' incl. folded and lower-case; uid unfolded"
+    },
+    {
+      "input": "DTSTART;TZID=\"America/Mexico_City\":20310310T230000 and X-FOO=\"a:b;c\" param",
+      "expected": "parsed: 2031-03-10"
+    },
+    {
+      "input": "unterminated quote in a parameter",
+      "expected": "ok:false"
+    },
+    {
+      "input": "floating 20310310T230000",
+      "expected": "2031-03-10"
+    },
+    {
+      "input": "DTSTART:20310310T030000Z / DTEND:20310314T030000Z",
+      "expected": "2031-03-09..2031-03-13"
+    },
+    {
+      "input": "TZID=Europe/Madrid 20310311T050000 .. 20310313T050000",
+      "expected": "2031-03-10..2031-03-12 (crosses midnight backwards)"
+    },
+    {
+      "input": "TZID=Mars/Olympus",
+      "expected": "ok:false"
+    },
+    {
+      "input": "DURATION:P3D on VALUE=DATE 20310310 / PT36H on floating 20310310T000000 / P1W",
+      "expected": "salida 2031-03-13 / 2031-03-11 / 2031-03-17"
+    },
+    {
+      "input": "DURATION:-P1D / DURATION:P3X",
+      "expected": "ok:false"
+    },
+    {
+      "input": "STATUS:CANCELLED (any case)",
+      "expected": "event skipped"
+    },
+    {
+      "input": "missing DTEND and DURATION; DTEND equal to DTSTART",
+      "expected": "salida = llegada + 1 day"
+    },
+    {
+      "input": "garbage text; no END:VCALENDAR; VEVENT without DTSTART; 2001 events",
+      "expected": "ok:false each"
+    },
+    {
+      "input": "unknown SUMMARY / no SUMMARY / SUMMARY:Reserved",
+      "expected": "tipo reserva; the SUMMARY text appears in no returned field"
+    },
+    {
+      "input": "escribirIcal([manual block with note, proposal block], {dtstamp})",
+      "expected": "CRLF only, VERSION:2.0, PRODID, CALSCALE, METHOD, one VTIMEZONE America/Mazatlan, UID bloqueo-<id>@casablackaller, DTSTART;VALUE=DATE / DTEND;VALUE=DATE, SUMMARY:No disponible, TRANSP:OPAQUE, no note text; parseIcal round trip gives the same ranges"
+    },
+    {
+      "input": "escribirIcal([])",
+      "expected": "calprops + VTIMEZONE, no VEVENT, parseIcal -> ok with zero events"
+    },
+    {
+      "input": "escaparTexto on backslash, semicolon, comma, LF and CRLF",
+      "expected": "each escaped per RFC 5545 §3.3.11 (backslash doubled, \\; \\, and \\n); plain text unchanged"
+    },
+    {
+      "input": "plegarLinea on 200-octet ASCII and on 2-, 3-, 4-byte characters straddling octet 75",
+      "expected": "every physical line <= 75 octets, continuation lines start with one space, unfolding gives back the input, no UTF-8 sequence split"
+    },
+    {
+      "input": "DTSTART;VALUE=DATE:20310310 + DURATION:P99999999D / P99999999999W / PT99999999999999999999H (also UTC and TZID starts); DTSTART 99991231 + P2D",
+      "expected": "{ok:false} (no RangeError thrown)"
+    },
+    {
+      "input": "VALUE=DATE 00500310..00500314; floating 00500310T120000..00500311T120000; 00991231 with no end; 00000101 + P1D",
+      "expected": "0050-03-10..0050-03-14; 0050-03-10..0050-03-11; 0099-12-31..0100-01-01; 0000-01-01..0000-01-02 (never 19xx)"
+    },
+    {
+      "input": "two VCALENDAR components concatenated",
+      "expected": "{ok:false} (exactly one VCALENDAR)"
+    },
+    {
+      "input": "DTSTART:00010101T000000Z; DTSTART:00000101T000000Z; DTSTART;TZID=America/Mazatlan:00000101T000000",
+      "expected": "{ok:false} each: the America/Mazatlan reduction lands before year 1 AD (BC), never a wrong AD date"
+    }
+  ],
+  "side_effects": "none",
+  "audit_log": "n/a",
+  "expected_before": "fails (adm-2.1 RED): src/lib/calendario/ical.ts does not exist",
+  "review_round_2": "independent review round 1 (adm-2.1 FAIL): out-of-range DURATION threw RangeError; years 0000-0099 shifted to 19xx; a second VCALENDAR was accepted. The escaparTexto step text was also repaired: the file was not valid JSON (bad escapes)",
+  "review_round_3": "the round-2 BC guard never fired (the formatter did not request era); these inputs produced 0001-12-31 / 0002-12-31 / 0010-01-01"
+}

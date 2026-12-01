@@ -1,0 +1,12 @@
+{
+  "test_id": "calendario-sync-invalid-url",
+  "spec": "tests/e2e/calendario-global/calendario-airbnb.spec.ts › R09-2.b: a redirect off the allowed hosts is recorded as invalid_url and the panel shows it in Spanish",
+  "requirement": "calendario-ical 'Stored URL that no longer passes the rule is recorded'; coverage-map R09-2.b acceptance_criteria[2]",
+  "steps": [
+    { "action": "start a real node:http server on 127.0.0.1:8942 answering 302 Location https://example.com/x.ics", "expected": "listening" },
+    { "action": "fill the import URL http://127.0.0.1:8942/calendar/ical/41234.ics?s=redirigeabcd, click 'Guardar URL'", "expected": "200; mask http://127.0.0.1:8942/…abcd" },
+    { "action": "click 'Sincronizar ahora'", "expected": "502 {error:'sync_failed', detalle:'invalid_url'}; the redirect server saw exactly one request; example.com never requested" },
+    { "action": "observe [data-sync-mensaje] and [data-sync-resultado], then reload", "expected": "alert 'La sincronización falló; …' + invalid_url text; 'Resultado: error. La URL guardada no es un enlace de Airbnb permitido (https y dominio de Airbnb). Guárdala de nuevo.' before and after reload; raw code never shown" }
+  ],
+  "side_effects": "local D1 ajustes: ical_import_url = redirect URL, sync_ultimo_resultado 'error', sync_ultimo_detalle 'invalid_url'; no Airbnb blocks; afterAll reiniciar() clears ajustes sync_* and Airbnb rows"
+}

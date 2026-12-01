@@ -1,3 +1,4 @@
+// @prod-safe — pure: locale href rewriting; no network, no storage.
 // R02-2 (task 2.4): the language selector keeps the page and the gracias `?id`.
 import { describe, expect, it } from "vitest";
 import { switchLocaleHref } from "@/i18n/config";

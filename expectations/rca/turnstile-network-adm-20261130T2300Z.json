@@ -1,0 +1,21 @@
+{
+  "test_id": "turnstile-unit + solicitud-handler-unit (13 tests)",
+  "task": "adm-1.x Phase 3 full-suite run",
+  "symptom": "npm test: 13 failed / 326 passed. turnstile.test.ts:29 verifyTurnstile -> false (expected true); :fails-closed expected [400] got []. solicitud-handler.test.ts: status 403 where 200/400/500 expected (Turnstile step 7 refuses before any D1 work).",
+  "pass_1_forward_data_flow": [
+    "tests/unit/turnstile.test.ts calls the REAL https://challenges.cloudflare.com/turnstile/v0/siteverify through src/lib/server/turnstile.ts (unchanged by this slice: git diff 0e85b67 -- src/lib/server/turnstile.ts is empty)",
+    "node -e fetch(siteverify) -> TypeError fetch failed, cause SELF_SIGNED_CERT_IN_CHAIN",
+    "curl https://challenges.cloudflare.com/... and curl https://example.com -> (60) self signed certificate in certificate chain (inside and outside the tool sandbox)",
+    "verifyTurnstile fails closed -> handleSolicitud answers 403 turnstile at step 7"
+  ],
+  "pass_2_backward_call_flow": "Every failing assertion sits at or after the siteverify call; no failing test reaches a statement this slice changed. The slice's only edit near the handler is two appended ERROR_CODES members, which no failing assertion reads.",
+  "pass_3_alternative_hypotheses": [
+    "ERROR_CODES change broke the handler: rejected, failures are 403 turnstile before validation codes matter, and turnstile.test.ts does not import solicitud.ts",
+    "tool sandbox network policy: rejected, identical failure with the sandbox disabled",
+    "Node CA store only: rejected, curl fails identically; NODE_OPTIONS=--use-system-ca also fails (the intercepting CA is not in the system store)"
+  ],
+  "category": "environment (TLS-intercepting network on this machine; every outbound HTTPS fails certificate verification)",
+  "fix": "none inside the slice (no symptom patch, P-07 forbids mocking Turnstile). The machine owner must trust the intercepting CA (NODE_EXTRA_CA_CERTS=<ca.pem>) or run on an unintercepted network; then re-run npx vitest run tests/unit/turnstile.test.ts tests/unit/solicitud-handler.test.ts.",
+  "prevention": "Reported to the Lead in the slice report so the Phase 5 / Phase 8 runs happen on a network where siteverify is reachable.",
+  "rerun": "npx vitest run tests/unit/turnstile.test.ts tests/unit/solicitud-handler.test.ts (sandbox disabled) -> same 13 failures, same cause"
+}

@@ -1,0 +1,13 @@
+{
+  "test_id": "config-unit (adm-2.3 / adm-2.5 additions)",
+  "spec": "tests/unit/config.test.ts",
+  "task": "adm-2.5 (noindex source) and adm-2.3 (main + triggers)",
+  "requirement": "calendario-ical: Export response headers; Hourly sync through a Cron Trigger — 'Cron declared for every environment'",
+  "steps": [
+    { "input": "next.config.ts headers()", "expected": "noindex sources exactly /:lang/gracias, /:lang/p/:slug*, /panel, /panel/:path*, /api/:path*, /calendario/:path*" },
+    { "input": "unstable_readConfig top level / preview / production (after adm-2.3)", "expected": "main ends with src/worker.ts; triggers.crons equals ['0 * * * *'] in all three" }
+  ],
+  "side_effects": "none (reads configuration files)",
+  "audit_log": "n/a",
+  "expected_before": "noindex assertion fails before the next.config.ts edit; main/triggers assertions fail before the wrangler.jsonc edit"
+}

@@ -7,6 +7,9 @@
     "logo": "Casa Blackaller, inicio del panel",
     "solicitudes": "Solicitudes",
     "propuestas": "Propuestas",
+    "calendario": "Calendario",
+    "resenas": "Reseñas",
+    "airbnb": "Airbnb",
     "kicker": "panel · casa blackaller"
   },
   "denied": {
@@ -127,6 +130,228 @@
         "after_llegada": "La salida debe ser posterior a la llegada.",
         "unknown": "Elige una opción de la lista."
       }
+    },
+    "confirmar": {
+      "titulo": "reserva",
+      "confirmada": "Reserva confirmada: sus fechas están bloqueadas en el calendario y en el enlace para Airbnb.",
+      "sinConfirmar": "Sin confirmar: sus fechas no bloquean el calendario.",
+      "confirmar": "Confirmar reserva",
+      "quitar": "Quitar confirmación",
+      "sinFechas": "Esta propuesta no tiene fechas de llegada y salida; agrégalas y guarda para poder confirmar la reserva.",
+      "errors": {
+        "fechas": "La propuesta necesita fechas de llegada y salida para confirmarse.",
+        "not_found": "Esta propuesta ya no existe; recarga la página."
+      }
+    }
+  },
+  "comun": {
+    "sesionCaducada": "Tu sesión del panel caducó y este cambio no se guardó. Recarga la página e inicia sesión de nuevo.",
+    "errorRed": "No se pudo confirmar que el cambio se guardara. Revisa tu conexión y recarga la página para ver el estado real.",
+    "rechazo": "No se pudo guardar el cambio. Revisa los datos e inténtalo de nuevo.",
+    "guardando": "Guardando…",
+    "cancelar": "Cancelar"
+  },
+  "calendario": {
+    "titulo": "Calendario",
+    "intro": "Noches ocupadas en los tres meses mostrados. El día de salida queda libre para la siguiente llegada.",
+    "mesAnterior": "Mes anterior",
+    "mesSiguiente": "Mes siguiente",
+    "mesTitulo": "{mes} {anio}",
+    "meses": "Meses",
+    "diasSemana": [
+      "L",
+      "M",
+      "M",
+      "J",
+      "V",
+      "S",
+      "D"
+    ],
+    "leyenda": {
+      "titulo": "leyenda",
+      "manual": "Manual",
+      "airbnb": "Airbnb",
+      "propuesta": "Propuesta confirmada",
+      "libre": "Libre"
+    },
+    "avisoEmpalme": "Atención: estas fechas se empalman con otro bloqueo del calendario. El bloqueo se guardó; revisa las fechas.",
+    "ecoNota": "Airbnb vuelve a leer este calendario solo cada pocas horas: las noches que liberes aquí quedan libres en el sitio de inmediato, pero pueden seguir bloqueadas en Airbnb hasta entonces.",
+    "bloqueos": {
+      "titulo": "Bloqueos manuales",
+      "nuevo": "Nuevo bloqueo",
+      "llegada": "llegada",
+      "salida": "salida",
+      "nota": "nota (solo la ves tú)",
+      "crear": "Bloquear fechas",
+      "guardado": "Bloqueo guardado.",
+      "vacio": "No hay bloqueos manuales en estos meses.",
+      "rango": "{llegada} → {salida}",
+      "editar": "Editar",
+      "guardar": "Guardar",
+      "borrar": "Borrar",
+      "confirmarBorrado": "Confirmar borrado",
+      "borrarAviso": "¿Borrar este bloqueo? Sus noches quedarán libres en el sitio."
+    },
+    "soloLectura": {
+      "titulo": "Airbnb y propuestas confirmadas",
+      "nota": "Solo lectura: las fechas de Airbnb cambian al sincronizar y las de una propuesta al confirmarla o quitar su confirmación.",
+      "vacio": "No hay fechas de Airbnb ni propuestas confirmadas en estos meses.",
+      "reserva": "Airbnb · reservada",
+      "no_disponible": "Airbnb · no disponible",
+      "propuesta": "Propuesta confirmada"
+    },
+    "errors": {
+      "required": "Este dato es necesario.",
+      "invalid": "Revisa este dato.",
+      "after_llegada": "La salida debe ser posterior a la llegada.",
+      "too_long": "Es demasiado largo.",
+      "read_only": "Este bloqueo es de solo lectura.",
+      "not_found": "Este bloqueo ya no existe; recarga la página."
+    },
+    "importar": {
+      "titulo": "Importar desde Airbnb",
+      "pasos": [
+        "En Airbnb abre Calendario › Disponibilidad › Sincronizar calendarios › Exportar calendario y copia el enlace.",
+        "Pégalo aquí y pulsa Guardar URL.",
+        "Pulsa Sincronizar ahora para traer las fechas; después se actualizan solas cada hora."
+      ],
+      "ajustesAirbnb": "Las noches que Airbnb cierra por sus ajustes de disponibilidad (ventana de disponibilidad, antelación o tiempo de preparación) también cierran el formulario del sitio. Revisa esos ajustes en Airbnb; la ventana de disponibilidad debería ser «Todas las fechas futuras».",
+      "url": "URL del calendario de Airbnb (.ics)",
+      "actual": "URL guardada",
+      "ninguna": "No hay URL guardada.",
+      "guardar": "Guardar URL",
+      "guardada": "URL guardada.",
+      "quitar": "Quitar URL",
+      "confirmar": "Confirmar",
+      "quitarAviso": "Al quitar la URL se borran también del calendario todas las fechas importadas de Airbnb.",
+      "quitada": "URL quitada; las fechas de Airbnb se borraron del calendario.",
+      "errors": {
+        "invalid": "La URL debe empezar con https:// y ser de un dominio de Airbnb. Si tu enlace es de otro país de Airbnb, pega la misma ruta bajo https://www.airbnb.com.",
+        "required": "Pega la URL del calendario de Airbnb."
+      }
+    },
+    "sync": {
+      "titulo": "Sincronización",
+      "boton": "Sincronizar ahora",
+      "sincronizando": "Sincronizando…",
+      "ok": "Sincronizado: {eventos} fechas importadas de Airbnb.",
+      "ultima": "Última sincronización: {fecha} (hora de La Paz)",
+      "resultadoOk": "Resultado: correcta, {eventos} fechas importadas.",
+      "resultadoError": "Resultado: error. {detalle}",
+      "nunca": "Aún no se ha sincronizado.",
+      "sinUrl": "Primero guarda la URL del calendario de Airbnb.",
+      "superado": "La URL cambió mientras se sincronizaba; no se guardó nada. Vuelve a sincronizar si hace falta.",
+      "fallo": "La sincronización falló; las fechas importadas no cambiaron. {detalle}",
+      "detalle": {
+        "network": "No se pudo conectar con Airbnb.",
+        "timeout": "Airbnb tardó demasiado en responder.",
+        "too_large": "El calendario de Airbnb es demasiado grande para importarlo.",
+        "invalid_ical": "El enlace no devolvió un calendario válido. Copia de nuevo el enlace de exportación de Airbnb.",
+        "invalid_url": "La URL guardada no es un enlace de Airbnb permitido (https y dominio de Airbnb). Guárdala de nuevo.",
+        "too_many_redirects": "Airbnb redirigió la petición demasiadas veces.",
+        "http": "Airbnb respondió con el código {status}.",
+        "http403": "Airbnb rechazó la petición. Suele ser temporal: espera unos minutos y vuelve a sincronizar; si sigue igual, copia de nuevo el enlace de exportación desde Airbnb.",
+        "http429": "Airbnb pidió esperar antes de volver a leer el calendario. Vuelve a sincronizar en unos minutos."
+      }
+    },
+    "exportar": {
+      "titulo": "Exportar a Airbnb",
+      "pasos": [
+        "Copia este enlace.",
+        "En Airbnb abre Calendario › Disponibilidad › Sincronizar calendarios › Importar calendario.",
+        "Pega el enlace y ponle un nombre, por ejemplo «Casa Blackaller sitio»."
+      ],
+      "enlace": "Enlace para Airbnb",
+      "regenerar": "Regenerar enlace",
+      "confirmar": "Confirmar nuevo enlace",
+      "regenerarAviso": "El enlace actual dejará de funcionar; tendrás que pegar el nuevo en Airbnb.",
+      "regenerado": "Enlace nuevo listo. Pégalo en Airbnb en lugar del anterior."
+    }
+  },
+  "resenas": {
+    "titulo": "Reseñas",
+    "contador": "{n} de {max} visibles",
+    "limite": "El sitio muestra como máximo 10 reseñas a la vez. Para mostrar otra, oculta antes una de las visibles.",
+    "nueva": "Nueva reseña",
+    "editarTitulo": "Editar reseña",
+    "nombre": "nombre",
+    "mes": "Mes",
+    "anio": "Año",
+    "elegir": "—",
+    "texto": "texto original",
+    "idioma": "idioma original",
+    "idiomas": {
+      "es": "español",
+      "en": "inglés",
+      "fr": "francés",
+      "de": "alemán",
+      "otro": "otro"
+    },
+    "visible": "visible en el sitio",
+    "visibleLleno": "Ya hay 10 reseñas visibles: se guardará oculta.",
+    "guardar": "Guardar reseña",
+    "guardando": "Guardando y traduciendo…",
+    "guardada": "Reseña guardada.",
+    "vacio": "Aún no hay reseñas.",
+    "fecha": "{mes} {anio}",
+    "estadoVisible": "visible",
+    "estadoOculta": "oculta",
+    "editar": "Editar",
+    "subir": "Subir",
+    "bajar": "Bajar",
+    "ocultar": "Ocultar",
+    "mostrar": "Mostrar",
+    "borrar": "Borrar",
+    "confirmarBorrado": "Confirmar borrado",
+    "borrarAviso": "¿Borrar esta reseña y sus traducciones?",
+    "traducciones": "traducciones",
+    "traduccion": "traducción al {idioma}",
+    "estado": "estado: {estado}",
+    "estados": {
+      "automatica": "automática",
+      "revisada": "revisada",
+      "pendiente": "pendiente",
+      "desactualizada": "desactualizada"
+    },
+    "guardarTraduccion": "Guardar traducción",
+    "retraducir": "Volver a traducir",
+    "traduciendo": "Traduciendo…",
+    "meses": [
+      "enero",
+      "febrero",
+      "marzo",
+      "abril",
+      "mayo",
+      "junio",
+      "julio",
+      "agosto",
+      "septiembre",
+      "octubre",
+      "noviembre",
+      "diciembre"
+    ],
+    "errors": {
+      "required": "Este dato es necesario.",
+      "invalid": "Revisa este dato.",
+      "too_long": "Es demasiado largo.",
+      "max_visibles": "Ya hay 10 reseñas visibles. Oculta una antes de mostrar otra.",
+      "not_found": "Esta reseña ya no existe; recarga la página."
+    }
+  },
+  "airbnb": {
+    "titulo": "Airbnb",
+    "intro": "Datos de tu anuncio que el sitio muestra. Captúralos tal como aparecen en Airbnb; un campo vacío no se muestra.",
+    "calificacion": "calificación (de 0 a 5, por ejemplo 4.98)",
+    "resenas": "número de reseñas",
+    "url": "URL del anuncio en Airbnb",
+    "superanfitrion": "Superanfitrión",
+    "luxe": "Airbnb Luxe",
+    "guardar": "Guardar",
+    "guardado": "Datos guardados.",
+    "errors": {
+      "invalid": "Revisa este dato.",
+      "out_of_range": "La calificación va de 0 a 5, con dos decimales como máximo.",
+      "url": "La URL debe empezar con https:// y ser de un dominio de Airbnb."
     }
   }
 }

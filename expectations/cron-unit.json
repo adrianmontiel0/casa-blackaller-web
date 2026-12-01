@@ -1,0 +1,16 @@
+{
+  "test_id": "cron-unit",
+  "spec": "tests/unit/cron.test.ts",
+  "task": "adm-2.2 (tasks.md 2.2; src/lib/server/cron.ts handleScheduled)",
+  "requirement": "calendario-ical: Hourly sync through a Cron Trigger — Scenario 'Scheduled core against local D1' (R09 acceptance 5)",
+  "harness": "real local D1 from getFreshMigratedD1() (whole-database reset in beforeEach); REAL local server serveStatic serving one VEVENT; env {DB, SITE_ENV: development}",
+  "steps": [
+    { "input": "handleScheduled with URL -> one VEVENT 2031-06-20..23", "expected": "one airbnb block 2031-06-20..23; sync_ultima_en set; sync_ultimo_resultado ok" },
+    { "input": "handleScheduled with no URL", "expected": "resolves; nothing recorded (sync_* NULL); no request received" },
+    { "input": "handleScheduled with no DB binding / an unmigrated D1", "expected": "resolves without throwing; one log line without the URL" },
+    { "input": "handleScheduled with a failing URL (garbage)", "expected": "error recorded (invalid_ical), blocks unchanged" }
+  ],
+  "side_effects": "rows in this file's own fresh test D1",
+  "audit_log": "n/a",
+  "expected_before": "fails (RED): src/lib/server/cron.ts does not exist"
+}

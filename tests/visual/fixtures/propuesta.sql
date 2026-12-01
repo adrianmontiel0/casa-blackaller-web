@@ -6,4 +6,4 @@ INSERT INTO propuestas (slug, idioma, grupo, fechas, personas, noches, itinerari
 VALUES ('paritypropuestafixture01', 'es', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2026-11-27T19:00:00.000Z', '2026-11-27T19:00:00.000Z', 1)
 ON CONFLICT(slug) DO UPDATE SET
   idioma = 'es', grupo = NULL, fechas = NULL, personas = NULL, noches = NULL, itinerario = NULL, conceptos = NULL,
-  total = NULL, incluye = NULL, no_incluye = NULL, vigente_hasta = NULL, activa = 1;
+  total = NULL, incluye = NULL, no_incluye = NULL, vigente_hasta = NULL, activa = 1, confirmada = 0;

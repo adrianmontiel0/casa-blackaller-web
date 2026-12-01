@@ -1,0 +1,37 @@
+{
+  "test_id": "integration-journey-e",
+  "spec": "tests/e2e/integration/journey-e-calendario.spec.ts",
+  "requirement": "R09-1 end to end (task adm-7.3; design D-6, D-8, D-15 item 1)",
+  "env": "real :8787 preview Worker (dev Access bypass for /panel), real local D1, real Turnstile test keys (outbound siteverify), email recorder only",
+  "window": "2031-08 only; beforeAll/afterEach/afterAll delete bloqueos+liberaciones llegada LIKE '2031-08-%' and solicitudes llegada LIKE '2031-08-%'",
+  "steps": [
+    {
+      "action": "goto /panel/calendario?mes=2031-08; fill form[data-nuevo-bloqueo] llegada 2031-08-10, salida 2031-08-14, nota 'Renta WhatsApp – familia López'; click 'Bloquear fechas'",
+      "expected_api": "POST /panel/calendario/bloqueos → 200 {empalme:false}",
+      "expected_dom": "status 'Bloqueo guardado.'; li[data-llegada='2031-08-10'] data-salida 2031-08-14 containing the note (scoped to the row); [data-mes='2031-08'] nights 10..13 data-origen ~ manual, 14 without data-origen",
+      "expected_d1": "one manual row 2031-08-10..14 with the note"
+    },
+    {
+      "action": "click 'Copiar' in [data-exportar]",
+      "expected_dom": "'Copiado'; clipboard == [data-export-url] text == <NEXT_PUBLIC_SITE_URL>/calendario/<token from queryLocal>.ics, token /^[A-Za-z0-9_-]{32,64}$/"
+    },
+    {
+      "action": "GET new URL(shown).pathname against baseURL (the Airbnb consumer, no UI)",
+      "expected_api": "200 text/calendar; the VEVENT with DTSTART;VALUE=DATE:20310810 has DTEND;VALUE=DATE:20310814 and SUMMARY:No disponible; body has no 'López' nor 'Renta'"
+    },
+    {
+      "action": "goto /es/reservar; fill #r-nom 'Ana Prueba', #r-cor unique, #r-lle 2031-08-12, #r-sal 2031-08-16; click 'Enviar solicitud'",
+      "expected_api": "GET /api/disponibilidad → {disponible:false}; no POST /api/solicitud",
+      "expected_dom": "#r-lle-error 'Esas fechas no están disponibles. Prueba con otras o escríbenos.'; values kept; URL stays /es/reservar",
+      "expected_d1": "no solicitudes row for the correo"
+    },
+    {
+      "action": "fill #r-lle 2031-08-14; click 'Enviar solicitud'",
+      "expected_api": "POST /api/solicitud → 200 {id}",
+      "expected_dom": "URL /es/gracias?id=<id>",
+      "expected_d1": "one row llegada 2031-08-14 salida 2031-08-16 with that id"
+    }
+  ],
+  "code_path_witness": "network log of the page: POST /panel/calendario/bloqueos, GET /api/disponibilidad (x2), POST /api/solicitud observed",
+  "side_effects": "own 2031-08 rows only, removed afterwards"
+}

@@ -1,11 +1,11 @@
-import { getDb, type Db } from "@/db/client";
-import { createPropuesta, duplicatePropuesta, getPropuestaById, setActiva, updatePropuesta, type PropuestaRef } from "@/db/propuestas";
+import type { Db } from "@/db/client";
+import { createPropuesta, duplicatePropuesta, getPropuestaById, setActiva, setConfirmada, updatePropuesta, type PropuestaRef } from "@/db/propuestas";
 import { PROPUESTA_LIMITS, parsePropuesta } from "@/lib/validation/propuesta";
-import { guardPanelRequest, type AccessDeps } from "./access";
+import type { AccessDeps } from "./access";
 import { siteUrlOf } from "./env";
-import { json, readBody, sameOrigin } from "./http";
+import { json } from "./http";
+import { PANEL_MAX_BODY_BYTES, ok, parseId, preamble as panelPreamble, withDb as panelWithDb } from "./panel-http";
 import type { PanelEnv } from "./panel-solicitudes";
-import { safeErrorSummary } from "./log";
 
 // Panel proposal mutations (task 8.2; RD-11 pipeline pattern). JSON in, JSON out, for the client
 // PropuestaForm and list buttons. Order for each handler: Access guard (401/403) · same origin (403)
@@ -14,6 +14,7 @@ import { safeErrorSummary } from "./log";
 //   POST /panel/propuestas/[id]            body PropuestaInput  → 200 {id, slug, url}
 //   POST /panel/propuestas/[id]/duplicar   body ignored         → 200 {id, slug, url} (the copy)
 //   POST /panel/propuestas/[id]/activa     body {activa: bool}  → 200 {id, activa}
+//   POST /panel/propuestas/[id]/confirmada body {confirmada: bool} → 200 {id, confirmada} (adm-2.6)
 // `url` is the absolute public page `<NEXT_PUBLIC_SITE_URL>/<idioma>/p/<slug>`.
 
 /**
@@ -34,39 +35,12 @@ export type ProposalEnv = PanelEnv & Pick<CloudflareEnv, "NEXT_PUBLIC_SITE_URL">
 export type ProposalDeps = AccessDeps;
 
 type Ok = Record<string, unknown>;
-const ok = (body: Ok) =>
-  new Response(JSON.stringify(body), {
-    status: 200,
-    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex" },
-  });
 
-/** Steps shared by every mutation up to the parsed JSON body (or the error response). */
-async function preamble(req: Request, env: ProposalEnv, deps: ProposalDeps): Promise<{ body: unknown } | Response> {
-  const denied = await guardPanelRequest(req, env, deps);
-  if (denied) return denied;
-  if (req.method !== "POST") return json(405, { error: "method" });
-  if (!sameOrigin(req)) return json(403, { error: "origin" });
-  const raw = await readBody(req, PROPUESTA_MAX_BODY_BYTES);
-  if (raw === null) return json(413, { error: "too_large" });
-  if (raw.trim() === "") return { body: {} };
-  try {
-    return { body: JSON.parse(raw) as unknown };
-  } catch {
-    return json(400, { error: "invalid_json" });
-  }
-}
-
-const parseId = (raw: string) => (/^[1-9]\d{0,15}$/.test(raw) ? Number(raw) : null);
-
-async function withDb(env: ProposalEnv, op: (db: Db) => Promise<Response>): Promise<Response> {
-  if (!env.DB) return json(503, { error: "unavailable" });
-  try {
-    return await op(getDb(env.DB));
-  } catch (err) {
-    console.error(`panel propuestas: D1 failure: ${safeErrorSummary(err)}`);
-    return json(500, { error: "storage" });
-  }
-}
+// The shared helpers live in ./panel-http (design D-7, AD-10). Proposal routes stay POST-only with
+// their 512 KiB cap, and keep their log prefix, so their behaviour is unchanged.
+const preamble = (req: Request, env: ProposalEnv, deps: ProposalDeps) =>
+  panelPreamble(req, env, deps, { metodos: ["POST"], maxBytes: PROPUESTA_MAX_BODY_BYTES });
+const withDb = (env: ProposalEnv, op: (db: Db) => Promise<Response>) => panelWithDb(env, op, "panel propuestas");
 
 async function refBody(db: Db, env: ProposalEnv, ref: PropuestaRef): Promise<Ok> {
   const p = await getPropuestaById(db, ref.id);
@@ -116,4 +90,26 @@ export async function handlePropuestaActiva(req: Request, rawId: string, env: Pr
   return withDb(env, async (db) =>
     (await setActiva(db, id, activa, new Date())) ? ok({ id, activa }) : json(404, { error: "not_found" }),
   );
+}
+
+/**
+ * "Confirmar reserva" / "Quitar confirmación" (task adm-2.6; design D-1, D-7). Idempotent: repeating
+ * either value answers 200 with no further change (setConfirmada upserts the one proposal block, and
+ * the unconfirm releases the freed nights, D-17). A dateless proposal cannot be confirmed: 400
+ * `{fields:{fechas:"required"}}`. Unknown id → 404.
+ */
+export async function handlePropuestaConfirmada(req: Request, rawId: string, env: ProposalEnv, deps: ProposalDeps): Promise<Response> {
+  // A new panel core: the 16 KiB panel cap (design D-7), not the 512 KiB proposal-content cap.
+  const pre = await panelPreamble(req, env, deps, { metodos: ["POST"], maxBytes: PANEL_MAX_BODY_BYTES });
+  if (pre instanceof Response) return pre;
+  const confirmada = (pre.body as { confirmada?: unknown } | null)?.confirmada;
+  if (typeof confirmada !== "boolean") return json(400, { error: "validation", fields: { confirmada: "invalid" } });
+  const id = parseId(rawId);
+  if (id === null) return json(404, { error: "not_found" });
+  return withDb(env, async (db) => {
+    const r = await setConfirmada(db, id, confirmada, (deps.now ?? (() => new Date()))());
+    if (r === "not_found") return json(404, { error: "not_found" });
+    if (r === "sin_fechas") return json(400, { error: "validation", fields: { fechas: "required" } });
+    return ok({ id, confirmada });
+  });
 }

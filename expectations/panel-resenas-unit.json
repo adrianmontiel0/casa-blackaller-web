@@ -1,0 +1,25 @@
+{
+  "test_id": "panel-resenas-unit",
+  "spec": "tests/unit/panel-resenas.test.ts",
+  "task": "adm-3.3 (tasks.md 3.3, src/lib/server/panel-resenas.ts + src/app/panel/resenas/**/route.ts)",
+  "requirement": "design D-7 review routes: crear, [id] POST/DELETE, orden (full set), traducciones/[idioma], traducciones/[idioma]/retraducir; visible cap atomic (never count-then-write); resenas spec 'Reviews are managed in the panel', 'Visibility and order, with at most 10 visible' incl. concurrency",
+  "harness": "real local D1 from getFreshMigratedD1() (resenas tables wiped in beforeEach) and getUnmigratedD1() for the 500 path; Request objects with Origin http://localhost:8787; dev env {ACCESS_DEV_BYPASS:'1', SITE_ENV:'development'} without ANTHROPIC_API_KEY (no network); prod env without a JWT for 401",
+  "steps": [
+    { "input": "every core (crear, [id] POST and DELETE, orden, traduccion, retraducir) with the prod env and no Cf-Access-Jwt-Assertion", "expected": "401 {error:'unauthorized'}; D1 unchanged" },
+    { "input": "GET / PUT on each core; DELETE on crear, orden, traduccion, retraducir", "expected": "405 {error:'method'}" },
+    { "input": "POST crear Emily/2026-10/en/visible", "expected": "200 {id:<number>, traducciones:{de,es,fr:'pendiente'}}; 1 resenas row, 3 translation rows; listed last" },
+    { "input": "POST crear {nombre:'Prueba', fecha:'2026-09', texto:'', idioma_original:'xx', visible:false}", "expected": "400 {error:'validation', fields:{texto:'required', idioma_original:'invalid'}}; no row" },
+    { "input": "POST crear visible with 10 visible", "expected": "400 {error:'validation', fields:{visible:'max_visibles'}}; no resenas and no resena_traducciones row added" },
+    { "input": "9 visible, Promise.all of two POST crear visible", "expected": "statuses [200, 400] in some order; the 400 is visible:max_visibles; 10 visible rows; 11 reviews total" },
+    { "input": "9 visible + 2 hidden, Promise.all of two POST [id] showing each hidden one", "expected": "one 200 and one 400 max_visibles; 10 visible" },
+    { "input": "POST [id] edit with a new original; unknown id; id 'abc'/'0'; invalid body", "expected": "200 {id, traducciones} with fr revisada -> desactualizada; 404 not_found; 404; 400 fields (validation before id)" },
+    { "input": "DELETE [id] / unknown id", "expected": "200 {id}; review and all translation rows gone; 404" },
+    { "input": "POST orden full set reversed / partial / duplicated / non-array / non-integers / empty", "expected": "200 {ok:true} and orden follows; 400 {error:'validation', fields:{ids:'invalid'}} and orden unchanged" },
+    { "input": "POST traducciones/fr {texto}; empty texto; idioma 'xx'; original idioma 'en'; unknown id", "expected": "200 {idioma:'fr', estado:'revisada'} with the text stored; 400 {fields:{texto:'required'}}; 404; 404; 404" },
+    { "input": "POST traducciones/de/retraducir without key; unknown id; idioma 'xx'; original idioma", "expected": "200 {idioma:'de', estado:'pendiente'}; 404; 404; 404" },
+    { "input": "crear with env without DB / on the never-migrated D1", "expected": "503 {error:'unavailable'} / 500 {error:'storage'} and one 'panel resenas: D1 failure:' log line without the review text" }
+  ],
+  "side_effects": "this file's own fresh test D1 only",
+  "audit_log": "console.error 'panel resenas: D1 failure: <safeErrorSummary>' on 500",
+  "expected_before": "fails (adm-3.3 RED): src/lib/server/panel-resenas.ts does not exist"
+}

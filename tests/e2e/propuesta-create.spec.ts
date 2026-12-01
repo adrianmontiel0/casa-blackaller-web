@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 import { todayInMazatlan } from "../../src/lib/validation/propuesta.ts";
+import { queryLocal as execLocal } from "./integration/support";
 
 const ROOT = path.resolve(import.meta.dirname, "../..");
 const WRANGLER = path.join(ROOT, "node_modules/.bin/wrangler");
@@ -363,10 +364,8 @@ test("Duplicar on a proposal deleted after the list loaded shows the row-action 
   const row = page.locator(`[data-propuesta="${created.slug}"]`);
   await expect(row).toBeVisible();
   // Test setup only: remove the row in the local D1 so the real route answers 404.
-  execFileSync(WRANGLER, ["d1", "execute", "DB", "--local", "--command", `DELETE FROM propuestas WHERE id = ${created.id}`], {
-    cwd: ROOT,
-    env: { ...process.env, CI: "1" },
-  });
+  // Through the running Worker (integration/support.ts), never a second sqlite writer (SQLITE_BUSY).
+  execLocal(`DELETE FROM propuestas WHERE id = ${created.id}`);
   const response = page.waitForResponse((r) => r.url().endsWith(`/panel/propuestas/${created.id}/duplicar`));
   await row.getByRole("button", { name: "Duplicar" }).click();
   expect((await response).status()).toBe(404);

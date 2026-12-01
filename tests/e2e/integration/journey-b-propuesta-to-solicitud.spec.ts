@@ -166,10 +166,14 @@ test("journey (b): panel proposal → copied URL → Confirmar → reservar → 
   await witness(filtrar, "button", ["type", "submit"]);
   await filtrar.click();
   await expect(page).toHaveURL(/origen=propuesta/);
-  const first = page.locator("[data-solicitudes] tbody tr").first();
-  await expect(first.locator("td[data-col=nombre]")).toHaveText(nombre);
-  await expect(first.locator("td[data-col=origen]")).toHaveText("propuesta");
-  const open = first.getByRole("link", { name: nombre });
+  // Design D-15 item 1: scoped to this journey's own row (other e2e files store origen=propuesta
+  // inquiries in the same D1 concurrently, so "the first row" is not necessarily ours).
+  const own = page
+    .locator("[data-solicitudes] tbody tr")
+    .filter({ has: page.locator("td[data-col=nombre]", { hasText: new RegExp(`^${nombre}$`) }) });
+  await expect(own).toHaveCount(1);
+  await expect(own.locator("td[data-col=origen]")).toHaveText("propuesta");
+  const open = own.getByRole("link", { name: nombre });
   await witness(open, "a", ["href", new RegExp(`/panel/solicitudes/${id}`)]);
   await open.click();
   await expect(page.locator("[data-detalle]")).toContainText(slug);

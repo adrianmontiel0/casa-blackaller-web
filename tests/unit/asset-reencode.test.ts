@@ -1,3 +1,4 @@
+// @prod-safe — reads assets from disk and git history and decodes them in a local Chromium; writes nothing.
 // RD-52: lossless re-encode of the R01-9 critical-path assets. The served file may differ in bytes
 // from the 6ae98cd original, but its decoded RGBA pixels must be identical (same name, same image).
 // Decoding happens in Playwright's Chromium (the browser that renders the site), via canvas.

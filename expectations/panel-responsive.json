@@ -1,0 +1,10 @@
+{
+  "test_id": "panel-responsive",
+  "spec": "tests/e2e/panel-responsive.spec.ts",
+  "requirement": "panel-ampliado-operacion 'No horizontal overflow on tablet and phone'; task adm-5.7; design D-13, D-15",
+  "written": "before the first run",
+  "steps": [
+    { "action": "for each of /panel/calendario, /panel/resenas, /panel/airbnb at 834×1194 and 390×844", "expected": "status 200; document.documentElement.scrollWidth <= window.innerWidth; the five nav[aria-label='Panel'] a links visible (each inside the viewport horizontally)" }
+  ],
+  "side_effects": "none (read-only GETs)"
+}

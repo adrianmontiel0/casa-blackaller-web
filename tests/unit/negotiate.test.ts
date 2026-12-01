@@ -1,3 +1,4 @@
+// @prod-safe — pure: Accept-Language negotiation; no network, no storage.
 // R02-1 (task 2.1): pure Accept-Language negotiation over es/en/fr/de, Spanish by default.
 import { describe, expect, it } from "vitest";
 import { negotiateLocale } from "@/i18n/negotiate";

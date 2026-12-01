@@ -1,3 +1,4 @@
+// @prod-safe — reads the four dictionaries only.
 // R02-4 (task 2.2): the four dictionaries share one key set, en/fr/de are flagged as drafts
 // pending native review, and every [placeholder] token of es survives verbatim (P-02).
 import { describe, expect, it } from "vitest";

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { preload } from "react-dom";
+import { AirbnbSellos, airbnbHref } from "@/components/site/AirbnbSellos";
 import { ExperienceWorlds } from "@/components/site/ExperienceWorlds";
 import { FloorPlan } from "@/components/site/FloorPlan";
 import { Footer } from "@/components/site/Footer";
@@ -10,9 +11,14 @@ import { ReviewsCarousel } from "@/components/site/ReviewsCarousel";
 import { RoomsTabs } from "@/components/site/RoomsTabs";
 import { Section } from "@/components/site/Section";
 import { TimeOfDayGallery } from "@/components/site/TimeOfDayGallery";
-import type { Locale } from "@/i18n/config";
-import { getDictionary } from "@/i18n/dictionary";
+import { fmt, formatMesAnio, NUMERO_LOCALE, pad2, type Locale } from "@/i18n/config";
+import { getDictionary, type Dictionary } from "@/i18n/dictionary";
+import { cargarDatosPublicos, type DatosPublicos } from "@/lib/server/datos-publicos";
 import { localizedUrl, openGraph, pageAlternates } from "@/lib/seo";
+
+// The reviews, rating, listing URL and badges are read from D1 on every request (design D-10); the
+// read must never run during `next build` (INTEGRATION_MAP 0.15).
+export const dynamic = "force-dynamic";
 
 type Props = { params: Promise<{ lang: string }> };
 
@@ -51,11 +57,22 @@ const POSTCARDS = [
 // IATA codes are not language.
 const AIRPORT_CODES = ["lap", "sjd", "lto"];
 
+/** Carousel items from the visible reviews (design D-10/D-11); empty → the placeholder slides. */
+function carrusel(lang: Locale, t: Dictionary["home"]["reviews"], resenas: DatosPublicos["resenas"]) {
+  return resenas.map((r, k) => ({
+    texto: r.texto,
+    idioma: r.idioma,
+    nota: r.traducidoDe ? t.traducidoDe[r.traducidoDe] : null,
+    pie: fmt(t.pie, { nombre: r.nombre, fecha: formatMesAnio(lang, r.fecha), nn: pad2(k + 1), total: resenas.length }),
+  }));
+}
+
 /** Inicio (index.html of the static site, docs/ROUTE_MAP.md §3). */
 export default async function HomePage({ params }: Props) {
   const lang = (await params).lang as Locale;
   const dict = getDictionary(lang);
   const t = dict.home;
+  const { resenas, airbnb } = await cargarDatosPublicos(lang);
   // R01-9: the hero poster is the LCP element; fetch it first. Below-the-fold photos load lazily
   // (loading behaviour only; the rendered result is unchanged).
   preload("/assets/img/terraza-atardecer.jpg", { as: "image", fetchPriority: "high" });
@@ -112,19 +129,22 @@ export default async function HomePage({ params }: Props) {
               {t.reviews.kicker}
             </p>
             <p className="disp" style={{ fontSize: "clamp(64px, 7cqw, 104px)", lineHeight: 1 }}>
-              {t.reviews.rating}
+              {airbnb.calificacionTexto ?? t.reviews.rating}
             </p>
             <p className="small" style={mono}>
-              {t.reviews.ratingLine1}
+              {airbnb.calificacionTexto === null ? t.reviews.ratingLine1 : t.reviews.ratingLine1Real}
               <br />
-              {t.reviews.ratingLine2}
+              {airbnb.resenas === null
+                ? t.reviews.ratingLine2
+                : fmt(t.reviews.ratingCount, { n: new Intl.NumberFormat(NUMERO_LOCALE[lang]).format(airbnb.resenas) })}
             </p>
-            <a className="lnk" href="#airbnb" style={{ alignSelf: "flex-start", marginTop: 10 }}>
+            <AirbnbSellos t={dict.sellos} url={airbnb.url} superanfitrion={airbnb.superanfitrion} luxe={airbnb.luxe} />
+            <a className="lnk" {...airbnbHref(airbnb.url)} style={{ alignSelf: "flex-start", marginTop: 10 }}>
               {t.reviews.airbnbLink}
             </a>
           </div>
           <div>
-            <ReviewsCarousel t={t.reviews} />
+            <ReviewsCarousel t={t.reviews} resenas={carrusel(lang, t.reviews, resenas)} lang={lang} />
           </div>
         </div>
       </Section>
@@ -309,7 +329,7 @@ export default async function HomePage({ params }: Props) {
               <a className="btn btn-ink" href="#whatsapp">
                 {t.book.whatsapp}
               </a>
-              <a className="btn btn-line" href="#airbnb">
+              <a className="btn btn-line" {...airbnbHref(airbnb.url)}>
                 {t.book.airbnb}
               </a>
             </div>

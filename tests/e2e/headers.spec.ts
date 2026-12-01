@@ -74,6 +74,29 @@ test("the panel renders under the CSP with zero violations", async ({ page }) =>
   expect(await violations()).toEqual([]);
 });
 
+// Task adm-7.2 (R12-D3): the three admin sections carry the same headers, with the CSP string
+// unchanged, and render under it with zero violations (their outbound calls are server-side).
+const ADMIN_PAGES = ["/panel/calendario", "/panel/resenas", "/panel/airbnb"];
+
+test("security headers on the calendar, reviews and Airbnb panel pages", async ({ request }) => {
+  for (const path of ADMIN_PAGES) {
+    const res = await request.get(path, { maxRedirects: 0 });
+    expect(res.status(), path).toBe(200);
+    for (const [name, value] of Object.entries(SECURITY)) expect(res.headers()[name], `${path} ${name}`).toBe(value);
+  }
+});
+
+test("the calendar, reviews and Airbnb panel pages render under the CSP with zero violations", async ({ page }) => {
+  const violations = await watchCsp(page);
+  for (const path of ADMIN_PAGES) {
+    const res = await page.goto(path);
+    expect(res?.status(), path).toBe(200);
+    await expect(page.getByRole("navigation", { name: "Panel" })).toBeVisible();
+    // The DOM collector is re-initialised by each navigation: read it per page.
+    expect(await violations(), path).toEqual([]);
+  }
+});
+
 test("static assets are cached long", async ({ request }) => {
   const img = await request.get("/assets/img/isotipo.png");
   expect(img.status()).toBe(200);

@@ -17,8 +17,12 @@ export type Estado = (typeof ESTADOS)[number];
 
 export const LIMITS = { nombre: 120, correo: 254, telefono: 40, mensaje: 2000, huespedesMin: 1, huespedesMax: 24 } as const;
 
-/** Closed set of field error codes; the forms map each code to a localized message. */
-export const ERROR_CODES = ["required", "invalid", "too_long", "out_of_range", "after_llegada", "unknown"] as const;
+/**
+ * Closed set of field error codes; the forms map each code to a localized message. `no_disponible`
+ * (occupied dates, design D-8) has a public dictionary key; `max_visibles` (11th visible review,
+ * design D-7) is panel-only copy in panel.json.
+ */
+export const ERROR_CODES = ["required", "invalid", "too_long", "out_of_range", "after_llegada", "unknown", "no_disponible", "max_visibles"] as const;
 export type ErrorCode = (typeof ERROR_CODES)[number];
 export type FieldErrors = Record<string, ErrorCode>;
 

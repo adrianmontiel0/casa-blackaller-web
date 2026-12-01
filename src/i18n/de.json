@@ -91,7 +91,18 @@
       "dotsLabel": "Bewertung",
       "dot": "Bewertung {n}",
       "prev": "Vorherige Bewertung",
-      "next": "Nächste Bewertung"
+      "next": "Nächste Bewertung",
+      "cita": "„{texto}“",
+      "pie": "{nombre} · {fecha} · Bewertung {nn} von {total}",
+      "ratingCount": "{n} verifizierte Bewertungen",
+      "ratingLine1Real": "Echte Airbnb-Bewertung",
+      "traducidoDe": {
+        "es": "aus dem Spanischen übersetzt",
+        "en": "aus dem Englischen übersetzt",
+        "fr": "aus dem Französischen übersetzt",
+        "de": "aus dem Deutschen übersetzt",
+        "otro": "aus einer anderen Sprache übersetzt"
+      }
     },
     "casa": {
       "tab": "02 — das Haus",
@@ -301,6 +312,13 @@
       "note": "keine öffentlichen Preise · jeder Aufenthalt wird nach Datum angeboten"
     }
   },
+  "sellos": {
+    "kicker": "Airbnb",
+    "superanfitrion": "Superhost",
+    "luxe": "Luxe",
+    "superanfitrionLabel": "Airbnb Superhost",
+    "luxeLabel": "Airbnb Luxe"
+  },
   "form": {
     "labelReserva": "Buchungsanfrage",
     "labelInfo": "Informationsanfrage",
@@ -338,7 +356,8 @@
       "too_long": "Das ist zu lang.",
       "out_of_range": "Geben Sie eine Zahl zwischen 1 und 24 ein.",
       "after_llegada": "Die Abreise muss nach der Anreise liegen.",
-      "unknown": "Wählen Sie eine Option aus der Liste."
+      "unknown": "Wählen Sie eine Option aus der Liste.",
+      "no_disponible": "Diese Termine sind nicht verfügbar. Versuchen Sie andere oder schreiben Sie uns."
     },
     "noscript": "Dieses Formular benötigt aktiviertes JavaScript, um gesendet zu werden."
   },

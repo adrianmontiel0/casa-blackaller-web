@@ -1,0 +1,104 @@
+{
+  "test_id": "calendario-sync-unit",
+  "spec": "tests/unit/calendario-sync.test.ts",
+  "task": "adm-2.2 (tasks.md 2.2; src/lib/server/calendario-sync.ts, scripts/serve-static.mjs third argument)",
+  "requirement": "calendario-ical: On-demand sync replaces Airbnb blocks; A failed sync keeps the previous blocks and shows the error; calendario-bloqueos: Freed nights are not held by Airbnb's echo; design D-4 (URL guard, headers, redirects, 1 MiB, 15 s, Workers Paid CPU evidence), D-17",
+  "harness": "real local D1 from getFreshMigratedD1() (reset in beforeEach); REAL local HTTP server scripts/serve-static.mjs serveStatic(dir, 0, {onRequest, redirects}) on 127.0.0.1 serving .ics files rewritten per test; a node:net listener that accepts and never answers for the 15 s timeout case; a closed port for the network case. No HTTP mock (P-07). SITE_ENV development unless stated.",
+  "steps": [
+    {
+      "input": "URL -> two-event calendar (2031-06-01..05 Reserved, 2031-06-10..12 Not available); manual + propuesta blocks seeded",
+      "expected": "{resultado:ok, eventos:2}; exactly 2 airbnb rows with those ranges and tipo_airbnb reserva/no_disponible; sync_ultimo_resultado ok, sync_ultima_en = now ISO, sync_ultimos_eventos 2, sync_ultimo_detalle NULL; manual/propuesta rows byte-identical"
+    },
+    {
+      "input": "same calendar minus the second event",
+      "expected": "eventos 1; only 2031-06-01..05 airbnb row remains"
+    },
+    {
+      "input": "garbage body 'esto no es un calendario'",
+      "expected": "{resultado:error, detalle:invalid_ical}; airbnb rows unchanged; sync_ultimo_resultado error, detalle invalid_ical, sync_ultimos_eventos unchanged"
+    },
+    {
+      "input": "URL on a closed port",
+      "expected": "detalle network; blocks unchanged; recorded"
+    },
+    {
+      "input": "server that accepts and never answers",
+      "expected": "detalle timeout after ~15 s; blocks unchanged; recorded"
+    },
+    {
+      "input": "404 path; 302 without Location; body of 1 MiB + 1 byte",
+      "expected": "http_404; http_302; too_large; each recorded, blocks unchanged"
+    },
+    {
+      "input": "no URL stored",
+      "expected": "{resultado:sin_url}; sync_* all NULL; no request received"
+    },
+    {
+      "input": "request headers received by the real server",
+      "expected": "user-agent === ICAL_USER_AGENT; accept contains text/calendar"
+    },
+    {
+      "input": "302 /mover.ics -> /cal.ics (valid local path); 3 chained redirects",
+      "expected": "ok, blocks imported; ok"
+    },
+    {
+      "input": "302 -> https://example.com/x.ics",
+      "expected": "detalle invalid_url recorded; only the first request reached the local server; blocks unchanged"
+    },
+    {
+      "input": "4 chained redirects",
+      "expected": "detalle too_many_redirects; recorded"
+    },
+    {
+      "input": "stored http://127.0.0.1 URL synced with SITE_ENV production",
+      "expected": "detalle invalid_url recorded; no request received; blocks unchanged"
+    },
+    {
+      "input": "2000-event Airbnb-shaped calendar",
+      "expected": "ok with 2000 airbnb rows; CPU time of procesarCalendario + statement build measured with process.cpuUsage() and printed for the review evidence"
+    },
+    {
+      "input": "liberation 2031-06-10..12 in force; calendar Not available 2031-06-10..12 and Reserved over the same nights",
+      "expected": "no_disponible not re-imported; reserva imported; liberation kept"
+    },
+    {
+      "input": "liberation 2031-06-11..12 strictly inside a Not available event 2031-06-10..14",
+      "expected": "event split into 10..11 and 12..14"
+    },
+    {
+      "input": "liberation with salida in the past",
+      "expected": "purged by the success batch"
+    },
+    {
+      "input": "sync with no not-available event over the liberation; then a sync with a new Not available event over those nights",
+      "expected": "first deletes the liberation; second imports the event"
+    },
+    {
+      "input": "liberation created 49 h before now, echo still exported",
+      "expected": "liberation deleted, echo imported"
+    },
+    {
+      "input": "failed sync (garbage) with liberations stored",
+      "expected": "no liberation deleted"
+    },
+    {
+      "input": "escribirSincronizacion lost race: URL A stored with Airbnb rows; borrarUrlImportacionStatements batch; then write A's success result / A's error result",
+      "expected": "descartado; no airbnb row; ical_import_url and every sync_* NULL"
+    },
+    {
+      "input": "replace A by B; write A's success result",
+      "expected": "descartado; airbnb rows and sync_* as before"
+    },
+    {
+      "input": "URL still A",
+      "expected": "escrito"
+    },
+    {
+      "input": "served calendar with DURATION:P99999999D after a successful sync",
+      "expected": "{resultado:error, detalle:invalid_ical}; recorded; blocks unchanged (no throw, no 500)"
+    }
+  ],
+  "side_effects": "rows in bloqueos / liberaciones / ajustes of this file's own fresh test D1; files in a mkdtemp directory served locally",
+  "audit_log": "n/a",
+  "expected_before": "the sync core module was drafted before this test was first run (not a clean RED; recorded honestly in the review evidence)"
+}

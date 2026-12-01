@@ -1,8 +1,8 @@
 {
   "test_id": "schema-unit",
   "spec": "tests/unit/schema.test.ts",
-  "requirement": "inquiry-api/D1 persistence with Drizzle (scenario: Migrations create the schema in local D1); R07 propuestas table",
-  "harness": "tests/unit/setup/d1.ts globalSetup: rm -rf .wrangler/state-test, then `wrangler d1 migrations apply DB --local --persist-to .wrangler/state-test`; tests read env.DB from wrangler getPlatformProxy({ persist: { path: '.wrangler/state-test/v3' } }) (real local D1, Miniflare)",
+  "requirement": "inquiry-api/D1 persistence with Drizzle (scenario: Migrations create the schema in local D1); R07 propuestas table; admin panel (task adm-1.1, design D-1, D-17): bloqueos (incl. tipo_airbnb), liberaciones, ajustes + singleton seed, resenas, resena_traducciones, propuestas.confirmada; migration 0001 SQL shape",
+  "harness": "tests/unit/setup/d1.ts globalSetup applies every migration (0000 + 0001) with `wrangler d1 migrations apply DB --local --persist-to .wrangler/state-test/run-<pid>-<ts>`; tests read env.DB through wrangler getPlatformProxy (real local D1, Miniflare); the SQL-shape tests read migrations/0001_*.sql from disk",
   "request": "none (direct D1 statements)",
   "steps": [
     {
@@ -23,14 +23,38 @@
     },
     {
       "action": "PRAGMA table_info(propuestas)",
-      "expected": "16 columns: id, slug, idioma, grupo, fechas, personas, noches, itinerario, conceptos, total, incluye, no_incluye, vigente_hasta, creado_en, actualizado_en, activa; slug UNIQUE (PRAGMA index_list has a unique index on slug); activa default 1"
+      "expected": "17 columns: id, slug, idioma, grupo, fechas, personas, noches, itinerario, conceptos, total, incluye, no_incluye, vigente_hasta, creado_en, actualizado_en, activa, confirmada; slug UNIQUE; activa default 1; confirmada NOT NULL default 0 (stored 0 when omitted)"
     },
     {
       "action": "PRAGMA index_list(solicitudes)",
       "expected": "contains the 3 design indexes on (creado_en), (estado, creado_en), (origen, creado_en)"
+    },
+    {
+      "action": "PRAGMA table_info(bloqueos) / index list",
+      "expected": "exactly id, origen, llegada, salida, nota, uid, propuesta_id, tipo_airbnb, creado_en, actualizado_en; id pk; nota/uid/propuesta_id/tipo_airbnb nullable; indexes (llegada,salida), (origen) and a UNIQUE index on propuesta_id"
+    },
+    {
+      "action": "INSERT bloqueos violating each CHECK: origen 'otro'; salida == llegada; origen propuesta without propuesta_id; manual with propuesta_id; airbnb without tipo_airbnb; manual with tipo_airbnb; tipo_airbnb 'x'; duplicate propuesta_id",
+      "expected": "each throws (CHECK / UNIQUE constraint failed); valid manual, airbnb/no_disponible and propuesta rows insert"
+    },
+    {
+      "action": "PRAGMA table_info(liberaciones) / index list; INSERT salida <= llegada",
+      "expected": "exactly id, llegada, salida, creado_en; index (salida) named liberaciones_salida_idx; CHECK rejects"
+    },
+    {
+      "action": "SELECT * FROM ajustes; PRAGMA table_info(ajustes); invalid writes",
+      "expected": "exactly one row id=1 with a 48-hex token, every other nullable column NULL, sello_superanfitrion=0, sello_luxe=0; columns exactly id, ical_import_url, ical_export_token, sync_ultima_en, sync_ultimo_resultado, sync_ultimo_detalle, sync_ultimos_eventos, airbnb_calificacion, airbnb_resenas, airbnb_url, sello_superanfitrion, sello_luxe, actualizado_en; INSERT id=2 throws; sync_ultimo_resultado 'x', airbnb_calificacion 501 / -1, airbnb_resenas -1 throw"
+    },
+    {
+      "action": "PRAGMA table_info(resenas) / (resena_traducciones); index lists; invalid writes",
+      "expected": "resenas: id, nombre, fecha, texto, idioma_original, visible, orden, creado_en, actualizado_en, visible default 1, index (visible, orden); resena_traducciones: resena_id, idioma, texto, estado, actualizado_en with composite PK (resena_id, idioma); idioma_original 'pt', idioma 'otro', estado 'x' and a duplicate (resena_id, idioma) throw"
+    },
+    {
+      "action": "read migrations/0001_*.sql, split on '--> statement-breakpoint'",
+      "expected": "exactly one 0001 file; every chunk is ONE statement starting with CREATE TABLE, CREATE INDEX, CREATE UNIQUE INDEX, ALTER TABLE `propuestas` ADD or INSERT INTO ajustes; no __new_, DROP or PRAGMA; the last chunk is the singleton seed INSERT with lower(hex(randomblob(24)))"
     }
   ],
   "side_effects": "rows inserted into the test-only local D1 at .wrangler/state-test (wiped by globalSetup each run); the dev D1 at .wrangler/state is untouched",
   "audit_log": "n/a (no audit table in this project)",
-  "expected_before": "fails: migrations/ does not exist and wrangler.jsonc has no DB binding, so globalSetup's migrations apply errors (or table_info returns 0 columns)"
+  "expected_before": "fails (adm-1.1 RED): the new tables, the confirmada column and migrations/0001_*.sql do not exist"
 }

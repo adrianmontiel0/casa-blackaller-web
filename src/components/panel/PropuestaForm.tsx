@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { fmt, LOCALES } from "@/i18n/config";
 import panel from "@/i18n/panel.json";
@@ -114,6 +115,7 @@ export function PropuestaForm({
   /** The proposal being edited (amounts in integer centavos, as stored); absent for a new one. */
   stored?: StoredPropuesta;
 }) {
+  const router = useRouter();
   const initial = stored ? fromStored(stored) : EMPTY_PROPUESTA;
   const [v, setV] = useState<PropuestaFormValues>(initial);
   const [id, setId] = useState<number | undefined>(initialId);
@@ -180,6 +182,9 @@ export function PropuestaForm({
         setErrors({});
         setId(data.id);
         setSaved(data.url);
+        // Re-read the server props of the page (the ConfirmarReserva section's tieneFechas / confirmada),
+        // as every enviarPanel control does: adding dates to a dateless proposal enables the confirm.
+        router.refresh();
       } else {
         // Inline errors go under their fields; any key without a field (form, itinerario /
         // conceptos too_long, ...) shows the generic error, so a rejected save is never silent.

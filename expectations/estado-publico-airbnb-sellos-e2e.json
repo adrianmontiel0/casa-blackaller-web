@@ -1,0 +1,47 @@
+{
+  "test_id": "estado-publico-airbnb-sellos-e2e",
+  "spec": "tests/e2e/estado-publico/airbnb-sellos.spec.ts",
+  "task": "adm-6.7",
+  "requirement": "airbnb-sellos: Rating and review count on the home come from D1; Airbnb links use the captured listing URL; Approved badge design (direction B); Badge placement, link, accessible text and localized names; Accessibility with the badges on (R11-1, R11-2, R11-5)",
+  "harness": "real Worker :8787 + local D1; values captured through /panel/airbnb with page.fill / switch clicks (dev Access bypass); serial project estado-publico (workers 1, after e2e and visual); reviews and the Airbnb columns reset via queryLocal in beforeAll AND afterAll; axe (WCAG 2.1 A/AA tags of a11y.spec) with reducedMotion reduce",
+  "steps": [
+    {
+      "input": "panel: calificación 4.98, reseñas 132, URL https://www.airbnb.mx/rooms/123456, Superanfitrión on, Airbnb Luxe on → Guardar",
+      "expected_db": "airbnb_calificacion 498, airbnb_resenas 132, that URL, sello_superanfitrion 1, sello_luxe 1",
+      "expected_dom": "'Datos guardados.'"
+    },
+    {
+      "input": "GET /es/",
+      "expected_dom": "rating '4,98'; 'Calificación real de Airbnb' / '132 reseñas verificadas'; links 'Airbnb Superanfitrión' and 'Airbnb Luxe' with href=URL target=_blank rel~=noopener, between the rating lines and the 'Ver anuncio en Airbnb' link; every Airbnb link href=URL; no a[href='#airbnb']"
+    },
+    {
+      "input": "computed styles on /es/",
+      "expected_dom": "Superanfitrión: border 1px solid, background rgba(0, 0, 0, 0), text-align left, padding 10px 14px 8px, lines 'Airbnb'/'Superanfitrión'; Luxe background rgb(42, 40, 41) color rgb(246, 241, 235); kicker font-family starts Courier Prime, uppercase, line-height normal; name font-family starts Josefin Sans, weight 300, uppercase, margin 6px 0px 8px; text-decoration-line none on the <a> and both spans; no img/svg"
+    },
+    {
+      "input": "GET /es/reservar",
+      "expected_dom": "Airbnb card href=URL target _blank, value 'Ver anuncio en Airbnb'; both badges beside it (same column wrapper); no a[href='#airbnb']"
+    },
+    {
+      "input": "GET /en/",
+      "expected_dom": "'4.98', '132 verified reviews', link 'Airbnb Superhost' with text 'Superhost'"
+    },
+    {
+      "input": "panel: Superanfitrión off → Guardar",
+      "expected_dom": "/es/ and /es/reservar: no Superanfitrión badge, Luxe present, the badge row holds exactly one badge starting at the row's left edge (no empty slot)"
+    },
+    {
+      "input": "panel: Superanfitrión on again; axe on /es/ and /es/reservar",
+      "expected_dom": "violations []"
+    },
+    {
+      "input": "panel: URL cleared → Guardar; axe on /es/ and /es/reservar",
+      "expected_db": "airbnb_url NULL",
+      "expected_dom": "violations [] (no aria-prohibited-attr); badges role=img named 'Airbnb Superanfitrión' / 'Airbnb Luxe'; the three Airbnb links back to href=#airbnb without target"
+    }
+  ],
+  "side_effects": "ajustes Airbnb columns in the :8787 D1 (cleared in afterAll)",
+  "audit_log": "n/a",
+  "expected_before": "fails: the home shows '[ — ]' and no badges whatever D1 holds",
+  "expectation_note": "Accessible names follow the visible order (WCAG 2.5.3 label-in-name): es 'Airbnb Superanfitrión', en 'Airbnb Superhost', fr 'Airbnb Superhôte', de 'Airbnb Superhost', 'Airbnb Luxe' in all — Lead decision option A on SR-spec-ambiguity-sello-label-in-name-20261201T011500Z (.architect-team/decisions.jsonl line 36). Names asserted with exact matching."
+}

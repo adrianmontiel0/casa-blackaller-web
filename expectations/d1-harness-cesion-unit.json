@@ -1,0 +1,14 @@
+{
+  "test_id": "d1-harness-cesion-unit",
+  "sr": "SR-calendario-sync-2000-d1-proxy-20261130T2345Z",
+  "task": "adm-SR-d1proxy",
+  "spec": "tests/unit/calendario-sync.test.ts (convergence check) + every D1-backed file in tests/unit via npm test",
+  "harness_change": "tests/unit/setup/d1.ts proxyAt() returns the real getPlatformProxy D1 binding wrapped so batch/exec/dump and statement first/run/all/raw await one setImmediate before delegating unchanged; wrapped statements are unwrapped before batch(). No mock: every call reaches the real local Miniflare D1 (P-07).",
+  "steps": [
+    { "input": "npx vitest run tests/unit/calendario-sync.test.ts, three consecutive runs, WITHOUT the per-test conCesion() adapter", "expected": "all cases green each run, including 'imports a 2000-event Airbnb-shaped calendar in one batch' -> {resultado:ok, eventos:2000} and COUNT(*) airbnb = 2000; no ECONNRESET / fetch failed" },
+    { "input": "npm test (whole vitest suite through the same harness)", "expected": "all files green: the wrapper is transparent for every other consumer (drizzle getDb over the binding, raw prepare/bind/first/all/run, batch of prepared statements, unmigrated-D1 500 storage paths still reject with the genuine D1 error)" },
+    { "input": "npm run lint; npx tsc --noEmit", "expected": "exit 0" }
+  ],
+  "side_effects": "rows written only to this run's .wrangler/state-test/run-* directories, removed by globalSetup teardown",
+  "audit": "n/a (test infrastructure)"
+}

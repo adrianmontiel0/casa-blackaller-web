@@ -1,0 +1,17 @@
+{
+  "test_id": "migracion-0001-unit",
+  "spec": "tests/unit/migracion-0001.test.ts",
+  "task": "adm-1.1 (tasks.md 1.1)",
+  "requirement": "panel-ampliado-operacion/Drizzle migrations for the new data: migration 0001 is safe on a database that already holds 0000 rows (design D-1, AD-32)",
+  "harness": "real local D1 that was never migrated: the EXISTING getUnmigratedD1() (tests/unit/setup/d1.ts:55-59), reused unchanged; vitest fileParallelism:false",
+  "steps": [
+    { "action": "apply each '--> statement-breakpoint' chunk of migrations/0000_*.sql with prepare().run()", "expected": "solicitudes and propuestas exist" },
+    { "action": "insert 2 solicitudes and 3 propuestas (dated active, undated, inactive dated)", "expected": "rows stored" },
+    { "action": "apply each chunk of migrations/0001_*.sql the same way", "expected": "every chunk prepares as one statement and runs" },
+    { "action": "SELECT every solicitudes / propuestas row", "expected": "every original column value unchanged; confirmada = 0 on each proposal" },
+    { "action": "SELECT * FROM ajustes", "expected": "exactly one row, id 1, ical_export_token matching /^[0-9a-f]{48}$/; bloqueos, liberaciones, resenas, resena_traducciones empty" }
+  ],
+  "side_effects": "writes only the throw-away <run>-empty test directory under .wrangler/state-test (wiped per getUnmigratedD1 call, removed by the run's teardown)",
+  "audit_log": "n/a",
+  "expected_before": "fails (adm-1.1 RED): migrations/0001_*.sql does not exist"
+}

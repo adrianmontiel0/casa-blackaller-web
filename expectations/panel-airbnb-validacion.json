@@ -1,0 +1,38 @@
+{
+  "test_id": "panel-airbnb-validacion",
+  "spec": "tests/e2e/panel-airbnb-validacion.spec.ts",
+  "requirement": "R11-3 (airbnb-sellos 'Airbnb data form in the panel'); task adm-5.6; design D-12, D-13",
+  "written": "before the first run",
+  "steps": [
+    {
+      "action": "queryLocal SELECT the five Airbnb columns + actualizado_en of ajustes",
+      "expected_db": "snapshot S"
+    },
+    {
+      "action": "goto /panel/airbnb",
+      "expected_dom": "h1 'Airbnb'; nav link 'Airbnb' aria-current=page; the five fields show the stored values (calificacion as decimal text, resenas, url, two switches)"
+    },
+    {
+      "action": "fill calificacion '5.3', click Guardar",
+      "expected_api": "POST /panel/airbnb/guardar → 400 {error:'validation', fields:{calificacion:'out_of_range'}}",
+      "expected_dom": "under calificacion, role=alert 'La calificación va de 0 a 5, con dos decimales como máximo.'; input aria-invalid=true; no 'Datos guardados.'; the typed '5.3' still in the input",
+      "expected_db": "ajustes == S"
+    },
+    {
+      "action": "restore calificacion to the stored value, fill url 'https://example.com/rooms/1', click Guardar",
+      "expected_api": "400 fields.url 'invalid'",
+      "expected_dom": "under url 'La URL debe empezar con https:// y ser de un dominio de Airbnb.'; no calificacion error; typed URL kept",
+      "expected_db": "ajustes == S"
+    },
+    {
+      "action": "while the request is in flight",
+      "expected_dom": "submit button disabled with 'Guardando…' (loading state)"
+    },
+    {
+      "action": "toggle Superanfitrión and Airbnb Luxe (role=switch), número de reseñas '-1', Guardar",
+      "expected": "request body carries the toggled booleans; 400 fields {resenas:'invalid'}; 'Revisa este dato.' under the field; switches keep the typed state; ajustes unchanged",
+      "written": "before its first run (interaction-completeness addition)"
+    }
+  ],
+  "side_effects": "none: only invalid values are submitted, so ajustes is never written (design D-15: does not disturb the parity reset)"
+}

@@ -49,5 +49,12 @@
       "action": "d2: goto :8788/panel/propuestas/nueva",
       "expected_dom": "no form, no Guardar"
     }
-  ]
+  ],
+  "adm_extension": {
+    "task": "adm-7.1 + Lead race fix",
+    "d1_extension": "d1 adds /panel/calendario, /panel/calendario?mes=2031-03, /panel/resenas, /panel/airbnb: 401 'Acceso restringido', none of [data-mes],[data-bloqueos-manuales],[data-export-url],[data-resenas],form; 403 with x.y.z",
+    "d2_extension": "every exported method of every panel route file (legacy five + the 14 probes of panel-access adm_extension) → 401/403 JSON no-store; own seeded rows are the targets; full-content snapshot (excluding only panel-access-prefixed rows) unchanged",
+    "d3": "GET :8788 /calendario/<wrong>.ics (32 A, malformed, real token mutated) → 404 without VCALENDAR",
+    "header": "@not-prod-safe (now seeds its own rows on the prod-sim D1)"
+  }
 }

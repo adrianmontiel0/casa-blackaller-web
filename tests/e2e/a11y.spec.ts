@@ -68,3 +68,28 @@ test("axe: no violation on the panel list, a detail, the proposal list and the p
   await expect(page).toHaveURL(/\/panel\/propuestas\/nueva$/);
   expect(await violations(page), "/panel/propuestas/nueva").toEqual([]);
 });
+
+// Task adm-7.2: the three admin sections (R09, R10, R11), reached through the panel nav the way the
+// owner moves between them. Read-only: no form is submitted. Their interactive states need rows and
+// writes, so they are scanned (same tags) inside the serial specs that own that data:
+// panel-calendario.spec (manual-block row, edit, field-error and delete-confirm states, create-form
+// errors), panel-resenas.spec (review rows, open translations, edit form, field errors, delete
+// confirm) and calendario-global/calendario-airbnb.spec (Regenerar enlace and Quitar URL confirm
+// states, import-URL field error).
+test("axe: no violation on the calendar, reviews and Airbnb panel pages", async ({ page }) => {
+  expect((await page.goto("/panel/calendario"))?.status()).toBe(200);
+  expect(await violations(page), "/panel/calendario").toEqual([]);
+  const nav = page.getByRole("navigation", { name: "Panel" });
+  for (const [name, url] of [
+    ["Reseñas", "/panel/resenas"],
+    ["Airbnb", "/panel/airbnb"],
+  ] as const) {
+    const link = nav.getByRole("link", { name, exact: true });
+    await expect(link).toBeVisible();
+    await expect(link).toHaveAttribute("href", url);
+    await link.click();
+    await expect(page).toHaveURL(new RegExp(`${url}$`));
+    await expect(nav.getByRole("link", { name, exact: true })).toHaveAttribute("aria-current", "page");
+    expect(await violations(page), url).toEqual([]);
+  }
+});

@@ -1,0 +1,85 @@
+{
+  "test_id": "traduccion-unit",
+  "spec": "tests/unit/traduccion.test.ts",
+  "task": "adm-3.2 (tasks.md 3.2, src/lib/server/traduccion.ts)",
+  "requirement": "resenas 'Translation states and manual edits', 'Retranslate per language', 'Translation failure never blocks the save' (design D-9 save-then-translate, conditional step (3) escribirTraducciones)",
+  "harness": "real local D1 from getFreshMigratedD1(); resenas + resena_traducciones deleted in beforeEach. No API simulation (P-07): 'sin clave' env {} (no network, proved by a call-recording fetch), 'clave invalida' env {ANTHROPIC_API_KEY:'invalid'} with the real fetch (real 401), and a live block it.runIf(process.env.ANTHROPIC_API_KEY)",
+  "steps": [
+    {
+      "input": "guardarResena create Emily/en/visible, env without key",
+      "expected": "{resultado:'ok', id, traducciones:{es,fr,de:'pendiente'}}; review row stored; 3 rows pendiente with NULL text; no fetch call"
+    },
+    {
+      "input": "guardarResena create idioma 'otro', no key",
+      "expected": "4 rows es,en,fr,de pendiente"
+    },
+    {
+      "input": "guardarResena create with ANTHROPIC_API_KEY='invalid' (real API -> 401)",
+      "expected": "200-equivalent ok; review saved; es,fr,de pendiente"
+    },
+    {
+      "input": "guardarResena create visible with 10 visible",
+      "expected": "{resultado:'max_visibles'}; no row in resenas or resena_traducciones added"
+    },
+    {
+      "input": "guardarResena update unknown id",
+      "expected": "{resultado:'not_found'}"
+    },
+    {
+      "input": "update changing the original with fr revisada (owner text), de automatica, es pendiente; no key",
+      "expected": "fr desactualizada with the owner text unchanged; de pendiente; es pendiente"
+    },
+    {
+      "input": "update without changing the original (name only) with fr revisada, de automatica",
+      "expected": "fr revisada, de automatica, texts unchanged"
+    },
+    {
+      "input": "update changing idioma_original en -> es",
+      "expected": "es row deleted, en row added pendiente, fr/de kept"
+    },
+    {
+      "input": "guardarTraduccionManual fr / on desactualizada de / unknown review / original language",
+      "expected": "revisada with the owner text / revisada / not_found / not_found"
+    },
+    {
+      "input": "retraducir de (desactualizada), no key",
+      "expected": "{resultado:'ok', estado:'pendiente'}; only the de row changed (fr row identical incl. actualizado_en)"
+    },
+    {
+      "input": "retraducir unknown review / language that is the original",
+      "expected": "not_found"
+    },
+    {
+      "input": "escribirTraducciones (a) row edited manually after the read",
+      "expected": "0 rows written; row stays revisada with the owner text"
+    },
+    {
+      "input": "escribirTraducciones (b) newer original saved after the read",
+      "expected": "0 rows written; stale text not stored; row pendiente from the newer save"
+    },
+    {
+      "input": "escribirTraducciones (c) no interference",
+      "expected": "1 row written; automatica with the text"
+    },
+    {
+      "input": "escribirTraducciones with texto null (retranslate failure) on an unchanged revisada row",
+      "expected": "row becomes pendiente, text kept"
+    },
+    {
+      "input": "escribirTraducciones with a text over RESENA_LIMITS.traduccion",
+      "expected": "not stored as automatica"
+    },
+    {
+      "input": "it.runIf(ANTHROPIC_API_KEY) live create English review",
+      "expected": "es/fr/de automatica, non-empty, differ from the original"
+    },
+    {
+      "input": "traducirPendientes(review 1) on the real never-migrated local D1 from getUnmigratedD1() (the post-save snapshot read fails with 'no such table'), respaldo {de,es,fr:'pendiente'}, env without key",
+      "expected": "no throw; returns respaldo exactly; exactly one console.error line starting 'traduccion: D1 failure after the save: ' with the sanitised summary (no error object); no fetch call"
+    }
+  ],
+  "side_effects": "this file's own fresh test D1 only",
+  "audit_log": "n/a",
+  "expected_before": "fails (adm-3.2 RED): src/lib/server/traduccion.ts does not exist",
+  "amended": "2026-11-30: reviewer advisory adm-3.2 — post-save read moved inside the error handling; step added before the test ran"
+}

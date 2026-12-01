@@ -2,6 +2,7 @@ import { getCloudflareContext } from "@opennextjs/cloudflare";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PanelHeader } from "@/components/panel/PanelHeader";
+import { ConfirmarReserva } from "@/components/panel/PropuestaActions";
 import { PropuestaForm } from "@/components/panel/PropuestaForm";
 import { PanelUnavailable } from "@/components/panel/PanelUnavailable";
 import { panelDb } from "@/components/panel/panelDb";
@@ -14,7 +15,10 @@ export const dynamic = "force-dynamic";
 
 type Props = { params: Promise<{ id: string }> };
 
-/** /panel/propuestas/[id]/editar (R07): the stored proposal in the form (the client form shows centavos as typed amounts). */
+/**
+ * /panel/propuestas/[id]/editar (R07): the stored proposal in the form (the client form shows centavos as
+ * typed amounts), and "Confirmar reserva" (R09-4), which blocks the proposal's nights in the calendar.
+ */
 export default async function EditarPropuestaPage({ params }: Props) {
   await requirePanelAccess();
   const { id: raw } = await params;
@@ -34,6 +38,7 @@ export default async function EditarPropuestaPage({ params }: Props) {
           {t.volver}
         </Link>
         <h1 className="disp h2">{t.editar}</h1>
+        <ConfirmarReserva id={p.id} confirmada={p.confirmada} tieneFechas={p.fechas !== null} />
         <PropuestaForm
           id={p.id}
           stored={{

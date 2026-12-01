@@ -1,3 +1,4 @@
+// @prod-safe — pure template rendering; Resend calls go through an injected fetch stub, nothing is sent.
 // inquiry-api "Owner and guest emails through Resend over fetch" (task 5.4; R05-8 at the template
 // level). The Resend fetch below is the only authorized mock (P-07: email sending only).
 import { describe, expect, it } from "vitest";

@@ -1,3 +1,4 @@
+// @prod-safe — reads the generated icon files and checks their bytes and SHA-256; writes nothing.
 // R04-1 (task 3.1): icons generated from the unchanged isotipo.png (P-06). Checks the real bytes:
 // PNG signature + IHDR dimensions, the ICO container header and entries, and the source's SHA-256.
 import { createHash } from "node:crypto";

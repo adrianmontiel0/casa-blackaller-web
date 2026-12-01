@@ -35,6 +35,10 @@
     {
       "input": "SECURITY_HEADERS (src/lib/server/security-headers.ts) vs next.config.ts headers() and middleware(NextRequest GET / Accept-Language de)",
       "expected": "next.config's /:path* entry is exactly SECURITY_HEADERS; the middleware's 307 to /de/ carries every SECURITY_HEADERS key/value plus Vary: Accept-Language"
+    },
+    {
+      "input": "task adm-1.6 (design D-14): readConfig top level / preview / production; raw wrangler.jsonc without comments; .env.preview and .env.production.example",
+      "expected": "VAR_NAMES includes ANTHROPIC_MODEL = 'claude-sonnet-5-5' in each of the three vars blocks; ANTHROPIC_API_KEY is in no vars block, not in wrangler.jsonc outside comments and not in either build env file; .dev.vars.example declares an empty ANTHROPIC_API_KEY="
     }
   ],
   "side_effects": "none",

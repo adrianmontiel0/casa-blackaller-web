@@ -2,7 +2,8 @@
 last_intuited: 2026-11-27T17:34:24Z
 confirmed: true
 confirmed_at: 2026-11-27T19:46:36Z
-last_currency_update: 2026-11-30T08:08:38Z  # Phase 8 doc-updater: build-status note + docs/ROUTE_MAP.md:N citations re-anchored +40 for its Part A insertion, plus two pre-existing misanchors fixed (2230: 422->390, 4390: 217->425); the intuition itself (last_intuited) was not re-run
+scope_note: R01-R08 only; the R09-R12 admin-panel interactions (casa-blackaller-admin-panel) are NOT intuited here, see the "Scope (R09-R12)" paragraph below
+last_currency_update: 2026-12-01T14:31:22Z  # cb2adm master-review r2: scope note for R09-R12 added (no entries re-intuited). Earlier, 2026-11-30T08:08:38Z, Phase 8 doc-updater: build-status note + docs/ROUTE_MAP.md:N citations re-anchored +40 for its Part A insertion, plus two pre-existing misanchors fixed (2230: 422->390, 4390: 217->425); the intuition itself (last_intuited) was not re-run
 build_status: built-not-deployed
 producer: interaction-intuiter
 inputs:
@@ -33,6 +34,8 @@ confidence_summary:
 Run `cb2-20261126220047`, Phase -1D input, `appearance_mode: strict`. Intuited against `ROUTE_MAP.md` (commit 6ae98cd, equal to HEAD, so not stale), `DESIGN_MAP.md`, `INTEGRATION_MAP.md` and requirements R01 to R08. Nothing here is built; routes are the target routes of R02.
 
 **Build status (2026-11-30T07:31:32Z, Phase 8 currency update):** the change `casa-blackaller-v2-nextjs` has now built the target routes and elements this map intuits. They are on branch `architect-team/casa-blackaller-v2-nextjs`, uncommitted when this note was written, and not deployed. The run paragraph above was written before the build and says "nothing here is built"; that no longer holds. The current routes are in `docs/ROUTE_MAP.md` Part A. Candidates marked `UNSPECIFIED` for panel mutations were settled as POST route handlers under `/panel/**`: `/panel/solicitudes/<id>/estado`, `/panel/propuestas/crear`, `/panel/propuestas/<id>`, `/panel/propuestas/<id>/duplicar` and `/panel/propuestas/<id>/activa` (RD-48). The element entries below are the confirmed Phase -1D intuition and were not re-intuited.
+
+**Scope (R09-R12), cb2adm master-review r2 currency note:** this map covers requirements R01 to R08 only and was not re-intuited for the admin-panel change `casa-blackaller-admin-panel` (R09 calendario, R10 reseñas, R11 sellos de Airbnb, R12 despliegue y docs). It has no entries for `/panel/calendario`, `/panel/resenas`, `/panel/airbnb`, the public Airbnb badges (sellos) on the home page, the public reviews section, or the availability pre-check of the reservation form. Those interactions are recorded elsewhere: per requirement in `openspec/changes/casa-blackaller-admin-panel/coverage-map.json` (`intuition_triples`), and as the converged interaction inventory of that change in the reviewer passes under `.architect-team/interaction/casa-blackaller-admin-panel/` (convergence record `.architect-team/converge/interaction-20261201T042651Z.json`, `INTERACTION COMPLETE` after 10 rounds). The routes themselves are in `docs/ROUTE_MAP.md` and their integrations in `docs/INTEGRATION_MAP.md`. `covers_screens: 11` and `covers_elements: 215` above count R01-R08 only.
 
 ## How to read this map
 

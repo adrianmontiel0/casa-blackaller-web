@@ -1,3 +1,4 @@
+// @prod-safe — pure: Zod parsing of in-memory payloads; no network, no storage.
 // inquiry-api "Zod validation of the inquiry payload" (task 5.2): limits per OQ-22, salida after
 // llegada reported on `salida`, huéspedes 1–24 or null (OQ-11), stable package keys (OQ-10).
 import { describe, expect, it } from "vitest";

@@ -19,5 +19,14 @@
     }
   ],
   "expected_before": "fails: the guard in panel/layout.tsx throws above the panel boundary, so Next's built-in English page renders",
-  "correction_note": "Corrected (test-author-error, green run 1): the raw-HTML check matched Next's default root-segment fallbacks that the RSC payload always serializes as inert props (notFound/forbidden/unauthorized of the root layout router); they are not rendered. The test now asserts the rendered body text and the document title (the built-in page sets '401: …'/'403: …'). Observed and reported: the SSR document is Next's __next_error__ shell (authInterrupt thrown in a dynamic page); the Spanish screen renders client-side from the RSC payload, so without JS the body is blank (status 401/403 still correct)."
+  "correction_note": "Corrected (test-author-error, green run 1): the raw-HTML check matched Next's default root-segment fallbacks that the RSC payload always serializes as inert props (notFound/forbidden/unauthorized of the root layout router); they are not rendered. The test now asserts the rendered body text and the document title (the built-in page sets '401: …'/'403: …'). Observed and reported: the SSR document is Next's __next_error__ shell (authInterrupt thrown in a dynamic page); the Spanish screen renders client-side from the RSC payload, so without JS the body is blank (status 401/403 still correct).",
+  "adm_extension": {
+    "task": "adm-7.1",
+    "pages_added": [
+      "/panel/calendario",
+      "/panel/resenas",
+      "/panel/airbnb"
+    ],
+    "expected": "each: 401 'Acceso restringido' without JWT, 403 'Sin permiso' with a malformed one; html lang es; title 'Panel · Casa Blackaller'; no panel data incl. [data-mes],[data-bloqueos-manuales],[data-export-url],[data-resenas],[data-importar]; no panel nav"
+  }
 }

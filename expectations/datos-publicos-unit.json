@@ -1,0 +1,22 @@
+{
+  "test_id": "datos-publicos-unit",
+  "spec": "tests/unit/datos-publicos.test.ts",
+  "task": "adm-4.3 (tasks.md 4.3)",
+  "requirement": "resenas/The public carousel reads visible reviews from D1 (R10-1, R10-1.b); airbnb-sellos/Rating and review count on the home come from D1 (R11-1), Airbnb links use the captured listing URL (R11-1.b); design D-10, D-12, AD-19; P-02 (nothing invented: missing values stay null so the pages keep their [placeholder] text)",
+  "harness": "leerDatosPublicos(d1, lang) called directly (no faked OpenNext context, P-07) on a real local D1 from getFreshMigratedD1() (reset in beforeEach, design D-15 rule (2)) seeded by plain SQL, and on getUnmigratedD1() for the fail-soft path with vi.spyOn(console, 'error')",
+  "steps": [
+    { "input": "empty migrated D1, each of es/en/fr/de", "expected": "deep-equals VACIO: resenas [], airbnb {calificacion:null, calificacionTexto:null, resenas:null, url:null, superanfitrion:false, luxe:false}" },
+    { "input": "ajustes 498 / 132 / https://www.airbnb.mx/rooms/123456 / superanfitrion 1 / luxe 0", "expected": "airbnb {calificacion:498, calificacionTexto:'4,98' (es, fr, de) | '4.98' (en), resenas:132, url, superanfitrion:true, luxe:false}" },
+    { "input": "ajustes airbnb_url written by direct SQL as 'javascript:alert(1)' / 'https://example.com/x'", "expected": "url null (only an https Airbnb URL ever reaches an href)" },
+    { "input": "seeded reviews: A (en, orden 2, es automatica, fr pendiente, de revisada), B (es, orden 1, en desactualizada with text, fr automatica with NULL text), C (otro, orden 3, en automatica, es pendiente), D hidden", "expected": "order B, A, C on every page; D never shown" },
+    { "input": "lang es", "expected": "B original idioma es traducidoDe null; A es translation idioma es traducidoDe en; C original idioma otro traducidoDe null (pending)" },
+    { "input": "lang en", "expected": "B en translation (desactualizada still shown) idioma en traducidoDe es; A original idioma en traducidoDe null; C en translation idioma en traducidoDe otro" },
+    { "input": "lang fr", "expected": "B original (fr row has NULL text) idioma es; A original (fr pendiente) idioma en; C original (no fr row) idioma otro; all traducidoDe null" },
+    { "input": "lang de", "expected": "A de revisada translation idioma de traducidoDe en" },
+    { "input": "each item", "expected": "carries id, nombre, fecha ('YYYY-MM'), texto, idioma, traducidoDe exactly as stored; nothing generated" },
+    { "input": "unmigrated D1 (no such table), lang es", "expected": "returns VACIO; console.error called exactly once with a single string starting 'datos-publicos: read failed: ' containing 'no such table', no error object argument" }
+  ],
+  "side_effects": "writes only the throw-away fresh test D1 of this file and the -empty unmigrated directory",
+  "audit_log": "the fail-soft log line is asserted (sanitised summary only)",
+  "expected_before": "fails (adm-4.3 RED): src/lib/server/datos-publicos.ts does not exist"
+}

@@ -1,0 +1,28 @@
+{
+  "test_id": "bloqueo-data-unit",
+  "spec": "tests/unit/bloqueo-data.test.ts",
+  "task": "adm-1.2 (tasks.md 1.2, src/db/bloqueos.ts)",
+  "requirement": "calendario-bloqueos (one occupancy model; manual blocks CRUD; read-only airbnb/propuesta), calendario-ical (sync replacement guarded by the URL read, D-4), design D-7 overlap + echo exclusion, D-17 release of freed nights",
+  "harness": "real local D1 opened once with getFreshMigratedD1() (design D-15 vitest isolation); bloqueos and liberaciones deleted and the ajustes import URL reset in beforeEach",
+  "steps": [
+    { "input": "crearBloqueo 2031-01-10..14 note; then 2031-01-12..16", "expected": "{id, empalme:false} then {id, empalme:true}; rows origen manual with the note" },
+    { "input": "actualizarBloqueoManual on a manual / airbnb / propuesta / unknown id; borrarBloqueoManual likewise", "expected": "ok (+ empalme) / read_only / read_only / not_found; non-manual rows unchanged" },
+    { "input": "hayEmpalme: lone block with its own id excluded / with another overlapping block", "expected": "false / true" },
+    { "input": "hayEmpalme with excluirPropuestaId (unrelated id and the confirmed proposal's id): manual, airbnb reserva, airbnb no_disponible each over nights outside the proposal's block", "expected": "true in every case (NULL-safe exclusion)" },
+    { "input": "hayEmpalme excluirPropuestaId: proposal block alone; + its echo; + merged echo spanning an adjacent manual block (query on proposal nights / reaching the manual nights); + airbnb reserva over its nights", "expected": "false; false; false / true; true" },
+    { "input": "hayEmpalme excluirBloqueoId: block + its echo", "expected": "false" },
+    { "input": "listarManuales(2031-03-01, 2031-06-01) with manual blocks inside, straddling, outside, and an airbnb block inside", "expected": "only the manual blocks overlapping the range, ordered by llegada" },
+    { "input": "bloqueosEntre / exportables / listarLiberaciones", "expected": "overlapping rows of every origin / manual + propuesta only / every liberation" },
+    { "input": "borrar manual 2031-01-10..14", "expected": "one liberation 2031-01-10..14; echo inside deleted" },
+    { "input": "shift 2031-01-10..14 -> 12..16 with echo 10..14", "expected": "liberation 10..12 only; echo trimmed to 12..14 keeping uid, tipo_airbnb, creado_en, actualizado_en" },
+    { "input": "shrink 10..14 -> 11..13 with echo 10..14", "expected": "liberations 10..11 and 13..14; echo 11..13" },
+    { "input": "extend 10..14 -> 10..18; note-only edit", "expected": "no liberation, echo kept unchanged" },
+    { "input": "delete with no_disponible rows overlapping left (2031-01-08..11), right (13..16) and both sides (05..20), plus a reserva 10..14", "expected": "remainders 08..10, 14..16, 05..10 + 14..20 with uid/tipo/timestamps kept; nothing inside 10..14 except the untouched reserva" },
+    { "input": "merged echo 2031-01-10..18 over manual blocks 10..14 and 14..18; delete the first", "expected": "hayEmpalme(10..14) false; remainder 14..18 stored" },
+    { "input": "reemplazarAirbnbStatements(events, hoy, urlLeida, terminadas) with the stored URL == urlLeida", "expected": "old airbnb rows replaced by the events (tipo_airbnb set), manual rows kept, liberations with salida <= hoy purged and the terminated ids deleted, others kept" },
+    { "input": "same statements with the stored URL changed (or cleared)", "expected": "nothing inserted or deleted in bloqueos or liberaciones" }
+  ],
+  "side_effects": "rows in bloqueos / liberaciones / ajustes of this file's own fresh test D1 only",
+  "audit_log": "n/a",
+  "expected_before": "fails (adm-1.2 RED): src/db/bloqueos.ts does not exist"
+}

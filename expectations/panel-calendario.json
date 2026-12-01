@@ -1,0 +1,67 @@
+{
+  "test_id": "panel-calendario",
+  "spec": "tests/e2e/panel-calendario.spec.ts",
+  "requirement": "R09-D1..D4 (calendario-bloqueos spec), panel-ampliado-operacion 'Network failure on a save'; task adm-5.2; design D-2, D-7, D-13, D-15 item 1 (2031-03 window only, page-level scoping), D-17",
+  "written": "before the first run",
+  "cleanup": "beforeAll AND afterEach AND afterAll: DELETE FROM bloqueos / liberaciones WHERE llegada LIKE '2031-03-%' (this file's window only)",
+  "steps": [
+    {
+      "action": "R09-D1: goto /panel/calendario?mes=2031-03; form 'Nuevo bloqueo' llegada 2031-03-10 salida 2031-03-14 nota 'Renta WhatsApp – familia López'; 'Bloquear fechas'",
+      "expected_api": "POST /panel/calendario/bloqueos → 200 {id, empalme:false}",
+      "expected_dom": "'Bloqueo guardado.'; li[data-llegada='2031-03-10'] in the manual list with '2031-03-10 → 2031-03-14' and the note; [data-mes='2031-03'] nights 10–13 data-origen~=manual, 14 has no data-origen; no avisoEmpalme",
+      "expected_db": "one manual row 2031-03-10..2031-03-14 with the note"
+    },
+    {
+      "action": "R09-D2: the same create from contexts with timezoneId Pacific/Kiritimati (UTC+14) and Etc/GMT+12 (UTC−12), one at a time, row deleted between them",
+      "expected_db": "SELECT llegada, salida → '2031-03-10', '2031-03-14' each time",
+      "expected_dom": "grid nights 10–13 manual, 14 free"
+    },
+    {
+      "action": "R09-D3 invalid range: llegada 2031-03-14 salida 2031-03-10",
+      "expected_api": "400 fields.salida after_llegada",
+      "expected_dom": "'La salida debe ser posterior a la llegada.' under salida; typed values kept",
+      "expected_db": "no row"
+    },
+    {
+      "action": "R09-D3 overlap: block 10..14 exists; create 2031-03-12..2031-03-16",
+      "expected_api": "200 {empalme:true}",
+      "expected_dom": "calendario.avisoEmpalme visible",
+      "expected_db": "both rows stored"
+    },
+    {
+      "action": "R09-D4 edit: lone block 2031-03-01..03; row Editar; salida 2031-03-04; Guardar",
+      "expected_api": "POST /panel/calendario/bloqueos/<id> → 200 {id, empalme:false}",
+      "expected_dom": "no avisoEmpalme; row data-salida 2031-03-04; night 03 manual, 04 free",
+      "expected_db": "salida 2031-03-04"
+    },
+    {
+      "action": "R09-D4 delete: row Borrar → Confirmar borrado",
+      "expected_api": "DELETE → 200 {id}",
+      "expected_dom": "first click shows only the confirmation; then the row is gone and its nights free",
+      "expected_db": "row deleted"
+    },
+    {
+      "action": "?mes=abc, ?mes=2031-13, ?mes=2031-03&mes=2031-04",
+      "expected": "status 200; first [data-mes] equals the current America/Mazatlan month; its first data-fecha is <month>-01"
+    },
+    {
+      "action": "SQL-seeded airbnb reserva 2031-03-25..28 and propuesta 2031-03-28..31",
+      "expected_dom": "grid 25–27 data-origen airbnb, 28–30 propuesta; read-only rows 'Airbnb · reservada' and 'Propuesta confirmada' without Editar/Borrar; legend in [data-leyenda] lists Manual, Airbnb, Propuesta confirmada, Libre"
+    },
+    {
+      "action": "echo release (D-17): seeded manual 2031-03-20..24 + airbnb/no_disponible echo 2031-03-20..24; two-step delete of the manual row (scoped by data-bloqueo-id)",
+      "expected_dom": "grid nights 20–23 carry no data-origen; calendario.ecoNota visible under the manual list",
+      "expected_db": "no bloqueos row over 2031-03-20..24; one liberaciones row 2031-03-20..2031-03-24"
+    },
+    {
+      "action": "network failure: page.route POST /panel/calendario/bloqueos abort('failed'); create 2031-03-05..07 with a note",
+      "expected_dom": "role=alert comun.errorRed; typed dates and note kept; no avisoEmpalme; no 'Bloqueo guardado.'",
+      "expected_db": "no row with llegada 2031-03-05"
+    },
+    {
+      "action": "Mes siguiente → ?mes=2031-04 (grids 04..06); Mes anterior → ?mes=2031-03; create 10..14, Editar, change salida, Cancelar; Borrar, Cancelar",
+      "expected": "URL and first/last data-mes follow; the row keeps 2031-03-10 → 2031-03-14; no request to /panel/calendario/bloqueos/<id>; DB unchanged",
+      "written": "before its first run (interaction-completeness addition)"
+    }
+  ]
+}

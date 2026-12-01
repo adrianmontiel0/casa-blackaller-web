@@ -1,0 +1,19 @@
+{
+  "test_id": "formato-unit",
+  "spec": "tests/unit/formato.test.ts",
+  "task": "adm-4.2 (tasks.md 4.2)",
+  "requirement": "airbnb-sellos/Rating and review count on the home come from D1, formatted per language (design D-12 formatting, D-11 caption month; AD-23)",
+  "harness": "pure functions of src/i18n/config.ts, node Intl (full ICU), no I/O",
+  "steps": [
+    { "input": "NUMERO_LOCALE", "expected": "{ es: 'es-ES', en: 'en-US', fr: 'fr-FR', de: 'de-DE' }" },
+    { "input": "formatCalificacion(es|fr|de, 498)", "expected": "'4,98'" },
+    { "input": "formatCalificacion('en', 498)", "expected": "'4.98'" },
+    { "input": "formatCalificacion(es, 500) / ('en', 500) / (es, 0) / (es, 470) / (en, 401)", "expected": "'5,00' / '5.00' / '0,00' / '4,70' / '4.01' (always exactly two fraction digits)" },
+    { "input": "formatMesAnio(es|en|fr|de, '2026-10')", "expected": "'octubre de 2026' / 'October 2026' / 'octobre 2026' / 'Oktober 2026'" },
+    { "input": "formatMesAnio(lang, '2026-01') and '2026-12' with process TZ irrelevant (UTC formatting of a UTC date)", "expected": "January 2026 / December 2026 in en; never the previous or next month (no time-zone shift)" },
+    { "input": "formatMesAnio('es', '2026-13') / ('es', 'abc')", "expected": "the raw input returned unchanged (no invented date, P-02)" }
+  ],
+  "side_effects": "none",
+  "audit_log": "n/a",
+  "expected_before": "fails (adm-4.2 RED): NUMERO_LOCALE, formatCalificacion and formatMesAnio do not exist in src/i18n/config.ts"
+}

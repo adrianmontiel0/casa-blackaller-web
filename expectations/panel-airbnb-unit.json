@@ -1,0 +1,26 @@
+{
+  "test_id": "panel-airbnb-unit",
+  "spec": "tests/unit/panel-airbnb.test.ts",
+  "task": "adm-4.1 (tasks.md 4.1)",
+  "requirement": "airbnb-sellos/Airbnb data form in the panel (R11-1 dev_api_criteria, R11-2, R11-3; design D-5 AIRBNB_DOMINIOS, D-7 panel/airbnb/guardar row, D-12)",
+  "harness": "handleAirbnbGuardar(req, env, deps) called with real Request objects against a real local D1 from getFreshMigratedD1() (reset in beforeEach per design D-15 rule (2)); dev-bypass env (SITE_ENV=development, ACCESS_DEV_BYPASS=1); production env with [placeholder] Access values for the guard; getUnmigratedD1() for the genuine 500 path; no mocks",
+  "steps": [
+    { "input": "POST {calificacion:'4.98', resenas:132, url:'https://www.airbnb.mx/rooms/123456', superanfitrion:true, luxe:true}", "expected": "200 {calificacion:'4.98', resenas:132, url:'https://www.airbnb.mx/rooms/123456', superanfitrion:true, luxe:true}; ajustes airbnb_calificacion=498, airbnb_resenas=132, airbnb_url=that URL, sello_superanfitrion=1, sello_luxe=1; import URL and export token unchanged" },
+    { "input": "calificacion '4,98' / number 4.98 / '5' / '0'", "expected": "stored 498 / 498 / 500 / 0; response calificacion '4.98' / '4.98' / '5.00' / '0.00'" },
+    { "input": "url 'https://www.airbnb.com.br/rooms/123456'", "expected": "200, stored in ajustes.airbnb_url" },
+    { "input": "calificacion '', resenas '', url '' (after a full save)", "expected": "200 with calificacion/resenas/url null; the three columns NULL" },
+    { "input": "calificacion '5.3'", "expected": "400 {error:'validation', fields:{calificacion:'out_of_range'}}; ajustes row byte-identical (incl. actualizado_en)" },
+    { "input": "url 'https://example.com/rooms/1' / 'https://airbnb.ab.io/rooms/1' / 'http://www.airbnb.mx/rooms/1'", "expected": "400 {error:'validation', fields:{url:'invalid'}}; ajustes unchanged" },
+    { "input": "coverage payload {calificacion:'5.3', resenas:10, url:'https://example.com/rooms/1', superanfitrion:false, luxe:false}", "expected": "400 {error:'validation', fields:{calificacion:'out_of_range', url:'invalid'}}; ajustes unchanged" },
+    { "input": "calificacion 'abc'; resenas -1 / '1.5'; superanfitrion 'yes'; body [] ", "expected": "400 fields calificacion:'invalid' / resenas:'invalid' / superanfitrion:'invalid' / form:'invalid'; ajustes unchanged" },
+    { "input": "GET / DELETE; POST without Origin; POST > 16 KiB; POST '{x'", "expected": "405 {error:'method'} / 403 {error:'origin'} / 413 {error:'too_large'} / 400 {error:'invalid_json'}; ajustes unchanged" },
+    { "input": "production env, no Access JWT", "expected": "401 before anything else; ajustes unchanged" },
+    { "input": "valid body, env without DB", "expected": "503 {error:'unavailable'}" },
+    { "input": "valid body, unmigrated D1", "expected": "500 {error:'storage'}; exactly one console.error line starting 'panel airbnb: D1 failure:' that carries no submitted value (no URL, no rating)" },
+    { "input": "src/app/panel/airbnb/guardar/route.ts source", "expected": "exports only POST (+ dynamic='force-dynamic') and delegates to handleAirbnbGuardar; fails closed with 503 without a Cloudflare context" },
+    { "input": "valoresAirbnb(getAjustes row) after the valid save", "expected": "the same body as the 200 response (the panel page's initial values)" }
+  ],
+  "side_effects": "writes only the throw-away fresh test D1 of this file (ajustes Airbnb columns) and the -empty unmigrated directory",
+  "audit_log": "n/a (the panel has no audit table); the 500 path's log line is asserted",
+  "expected_before": "fails (adm-4.1 RED): src/lib/server/panel-airbnb.ts and the route do not exist"
+}

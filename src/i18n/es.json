@@ -90,7 +90,18 @@
       "dotsLabel": "Reseña",
       "dot": "Reseña {n}",
       "prev": "Reseña anterior",
-      "next": "Reseña siguiente"
+      "next": "Reseña siguiente",
+      "cita": "“{texto}”",
+      "pie": "{nombre} · {fecha} · reseña {nn} de {total}",
+      "ratingCount": "{n} reseñas verificadas",
+      "ratingLine1Real": "Calificación real de Airbnb",
+      "traducidoDe": {
+        "es": "traducido del español",
+        "en": "traducido del inglés",
+        "fr": "traducido del francés",
+        "de": "traducido del alemán",
+        "otro": "traducido de otro idioma"
+      }
     },
     "casa": {
       "tab": "02 — la casa",
@@ -300,6 +311,13 @@
       "note": "sin precios públicos · cada estancia se cotiza por fechas"
     }
   },
+  "sellos": {
+    "kicker": "Airbnb",
+    "superanfitrion": "Superanfitrión",
+    "luxe": "Luxe",
+    "superanfitrionLabel": "Airbnb Superanfitrión",
+    "luxeLabel": "Airbnb Luxe"
+  },
   "form": {
     "labelReserva": "Solicitud de reserva",
     "labelInfo": "Solicitud de información",
@@ -337,7 +355,8 @@
       "too_long": "Es demasiado largo.",
       "out_of_range": "Indica un número entre 1 y 24.",
       "after_llegada": "La salida debe ser posterior a la llegada.",
-      "unknown": "Elige una opción de la lista."
+      "unknown": "Elige una opción de la lista.",
+      "no_disponible": "Esas fechas no están disponibles. Prueba con otras o escríbenos."
     },
     "noscript": "Este formulario necesita JavaScript activado para enviarse."
   },

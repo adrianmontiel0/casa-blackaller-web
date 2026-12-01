@@ -1,0 +1,2851 @@
+[
+  {
+    "source_requirement_id": "R09-1",
+    "spec_requirement_id": "calendario-bloqueos/Manual blocks can be created, edited and deleted",
+    "scenarios": [
+      "Create a manual block",
+      "Export contains the manual block without its note",
+      "Overlapping arrival rejected",
+      "Translated rejection in the form",
+      "Arrival on the departure day accepted",
+      "Retry after rejection",
+      "Departure day stays free"
+    ],
+    "acceptance_criteria": [
+      "manual block 2031-08-10..2031-08-14 with note 'Renta WhatsApp – familia López' appears in /panel/calendario?mes=2031-08 (nights 10-13 data-origen~=manual, 14 free)",
+      ".ics export contains DTSTART;VALUE=DATE:20310810, DTEND;VALUE=DATE:20310814, SUMMARY:No disponible and NOT 'López'/'Renta'",
+      "public form llegada 2031-08-12 -> 'Esas fechas no están disponibles. Prueba con otras o escríbenos.' and no new solicitudes row",
+      "llegada 2031-08-14 (departure day) -> accepted, navigates to /es/gracias?id=<id>",
+      "cleanup: its own 2031-08 rows deleted in beforeAll, block deleted and test solicitudes removed in afterEach",
+      "journey-e-calendario.spec.ts uses only 2031-08 dates and deletes only its own rows in beforeAll and afterEach/afterAll (the :8787 D1 persists across runs and reuseExistingServer is set outside CI, so an aborted run cannot poison the next one; design D-15 item 1; design D-15: tests/e2e run with workers: 2, so each spec file owns one month window); the export token is read via queryLocal right before fetching and is never regenerated while the e2e project runs (token changes live only in the serial calendario-global project)",
+      "the note and any row action are located inside the block's own list row li[data-llegada='2031-08-10'], never page-wide: /panel/calendario?mes=2031-08 also renders September and October, other files' windows, and two files may use the same example note (design D-15 item 1 'Page-level scoping'); the list shows only blocks overlapping the three displayed months (listarManuales(desde, hasta), design D-13)"
+    ],
+    "layer": "both",
+    "playwright_flow": {
+      "route": "/panel/calendario?mes=2031-08 -> /calendario/<token>.ics -> /es/reservar",
+      "login_state": "dev bypass: :8787 preview with ACCESS_DEV_BYPASS=1 and SITE_ENV=development (no Access JWT) for the panel; anonymous for /calendario and /es/reservar",
+      "selectors": [
+        "locator('form[data-nuevo-bloqueo]').getByLabel('llegada') (panel.json calendario.bloqueos.llegada)",
+        "locator('form[data-nuevo-bloqueo]').getByLabel('salida') (panel.json calendario.bloqueos.salida)",
+        "locator('form[data-nuevo-bloqueo]').getByLabel('nota (solo la ves tú)') (panel.json calendario.bloqueos.nota)",
+        "locator('form[data-nuevo-bloqueo]').getByRole('button',{name:'Bloquear fechas'}) (panel.json calendario.bloqueos.crear)",
+        "[data-fecha='2031-08-10'][data-origen~='manual']",
+        "[data-fecha='2031-08-14']",
+        "locator('li[data-llegada=\"2031-08-10\"]').getByText('Renta WhatsApp – familia López')",
+        "getByRole('button',{name:'Copiar'}) next to the export URL",
+        "#r-nom",
+        "#r-cor",
+        "#r-lle",
+        "#r-sal",
+        "getByRole('button',{name:'Enviar solicitud'})"
+      ],
+      "input_data": {
+        "bloqueo": {
+          "llegada": "2031-08-10",
+          "salida": "2031-08-14",
+          "nota": "Renta WhatsApp – familia López"
+        },
+        "solicitud_rechazada": {
+          "nombre": "Ana Prueba",
+          "correo": "delivered@resend.dev",
+          "llegada": "2031-08-12",
+          "salida": "2031-08-16"
+        },
+        "solicitud_aceptada": {
+          "llegada": "2031-08-14",
+          "salida": "2031-08-16"
+        }
+      },
+      "expected_assertions": [
+        "nights 2031-08-10..13 carry data-origen containing 'manual'; [data-fecha='2031-08-14'] has no data-origen",
+        "request.get(new URL(<shown export URL>).pathname) against the Playwright baseURL — the shown URL starts with NEXT_PUBLIC_SITE_URL, the non-resolving placeholder https://sitio-pendiente.invalid locally (design D-6; precedent tests/e2e/propuesta-create.spec.ts:111,130-131) -> 200, body contains 'DTSTART;VALUE=DATE:20310810' and 'SUMMARY:No disponible', not 'López'",
+        "getByText('Esas fechas no están disponibles. Prueba con otras o escríbenos.') visible; page.url() still /es/reservar; no request to /api/solicitud was sent",
+        "queryLocal (tests/e2e/integration/support.ts:56; the SQL runs inside the :8787 Worker's own workerd through wrangler's Local Explorer API POST /cdn-cgi/local/explorer/api/d1/database/<id>/raw, support.ts:19-58 — not a second `wrangler d1 execute --local` process, removed by the master-review r1 SQLITE_BUSY RCA) SELECT count(*) FROM solicitudes WHERE llegada='2031-08-12' -> 0",
+        "after changing #r-lle to 2031-08-14 and submitting: toHaveURL(/\\/es\\/gracias\\?id=[A-Za-z0-9_-]{21}$/)"
+      ]
+    },
+    "dev_api_criteria": {
+      "endpoint": "/api/solicitud",
+      "method": "POST",
+      "payload": {
+        "nombre": "Ana Prueba",
+        "correo": "delivered@resend.dev",
+        "llegada": "2031-08-12",
+        "salida": "2031-08-16",
+        "origen": "reservar",
+        "idioma": "es",
+        "turnstileToken": "<token from test site key 1x00000000000000000000AA>",
+        "sitio_web": ""
+      },
+      "expected_response": {
+        "status": 400,
+        "body": {
+          "error": "validation",
+          "fields": {
+            "llegada": "no_disponible"
+          }
+        }
+      },
+      "expected_side_effect": "with manual block 2031-08-10..14 present: no solicitudes row and no email; the same payload with llegada 2031-08-14 -> 200 {id} and 1 row"
+    },
+    "front_to_back": true,
+    "intuition_triples": [
+      "reservar__form-reservar__llegada__1",
+      "reservar__form-reservar__salida__1",
+      "reservar__form-reservar__enviar-solicitud__1",
+      "reservar__form-reservar__error-en-linea-campo__1",
+      "reservar__form-reservar__turnstile-invisible__1"
+    ],
+    "task_group": 7,
+    "task_ids": [
+      "2.4",
+      "2.5",
+      "2.7",
+      "5.2",
+      "6.2",
+      "7.3"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/adm-2.4.json",
+      ".architect-team/reviews/adm-2.5.json",
+      ".architect-team/reviews/adm-2.7.json",
+      ".architect-team/reviews/adm-5.2.json",
+      ".architect-team/reviews/adm-6.2.json",
+      ".architect-team/reviews/adm-7.3.json",
+      ".architect-team/reviews/adm-MR1-post-sweep.json"
+    ],
+    "mock_authorization": "Si no hay API key en el entorno de pruebas, la integración de correo puede saltarse y registrarse como `mock_testing_authorized` **solo para el envío de correo**; todo lo demás corre contra el backend real."
+  },
+  {
+    "source_requirement_id": "R09-2",
+    "spec_requirement_id": "calendario-ical/On-demand sync replaces Airbnb blocks",
+    "scenarios": [
+      "Import creates Airbnb blocks",
+      "Removed event is removed",
+      "Invalid iCal leaves blocks intact",
+      "Network failure leaves blocks intact",
+      "Last sync visible",
+      "Sync request headers and redirects",
+      "A sync overtaken by clearing the URL writes nothing"
+    ],
+    "acceptance_criteria": [
+      "a real local HTTP server (scripts/serve-static.mjs serveStatic on 127.0.0.1:8941) serves an iCal with 2 VEVENTs; 'Sincronizar ahora' creates exactly 2 origen='airbnb' blocks",
+      "a second iCal without one VEVENT removes that block on the next sync",
+      "an invalid iCal leaves the previous Airbnb blocks intact and shows the error in the panel",
+      "manual blocks are never touched by the sync",
+      "last sync date/time and result visible",
+      "runs only in tests/e2e/calendario-global/calendario-airbnb.spec.ts (serial calendario-global project: workers 1, after e2e), because storing the import URL and syncing (DELETE of every origen='airbnb' row) are global state (design D-15)",
+      "the sync request carries User-Agent 'Mozilla/5.0 (compatible; CasaBlackallerCalendario/1.0)' (ICAL_USER_AGENT) and an Accept containing text/calendar, asserted on the headers the real local serveStatic server records (design D-4/D-15)",
+      "redirects are handled manually with per-hop icalUrlSchema re-validation (<= 3 hops): a 302 to https://example.com/x.ics -> invalid_url recorded and blocks intact; 4 chained redirects -> too_many_redirects (vitest calendario-sync.test.ts)",
+      "a 2000-event fixture syncs ok in one ejecutarLote batch (a D1 batch counts as one D1 query; design D-4)",
+      "a sync whose stored URL is cleared or replaced between its read and its write writes and records nothing: every statement of the replacement batch and the failure UPDATE are guarded by EXISTS (SELECT 1 FROM ajustes WHERE id = 1 AND ical_import_url = :url_leida); 0 rows changed -> descartado, on-demand 409 {error:'sync_superseded'} (design D-4 URL guard; vitest calendario-sync.test.ts calling escribirSincronizacion directly)"
+    ],
+    "layer": "both",
+    "playwright_flow": {
+      "route": "/panel/calendario?mes=2031-06",
+      "login_state": "dev bypass: :8787 preview with ACCESS_DEV_BYPASS=1 and SITE_ENV=development (no Access JWT)",
+      "selectors": [
+        "getByLabel('URL del calendario de Airbnb (.ics)')",
+        "getByRole('button',{name:'Guardar URL'})",
+        "getByRole('button',{name:'Sincronizar ahora'})",
+        "locator('section[data-importar]')",
+        "[data-mes='2031-06'] [data-fecha='2031-06-10'][data-origen~='airbnb']",
+        "[data-mes='2031-06'] [data-fecha='2031-06-20']",
+        "[data-import-mascara]",
+        "[data-sync-mensaje]",
+        "[data-sync-resultado]",
+        "getByText(/Última sincronización/)",
+        "getByRole('alert') (sync error)"
+      ],
+      "input_data": {
+        "server": "serveStatic(test-results/ical-calendario-airbnb, 8941) serving calendar/ical/41234.ics (real local HTTP server, scripts/serve-static.mjs)",
+        "url": "http://127.0.0.1:8941/calendar/ical/41234.ics?s=secretoabcdef",
+        "ical_1": [
+          "RESERVA DTSTART 20310610 / DTEND 20310613 (Reserved)",
+          "NO_DISPONIBLE DTSTART 20310620 / DTEND 20310622 (Airbnb (Not available))"
+        ],
+        "ical_2": [
+          "RESERVA DTSTART 20310610 / DTEND 20310613 (Reserved)"
+        ],
+        "ical_3": "esto no es un calendario"
+      },
+      "expected_assertions": [
+        "after sync 1 (POST /panel/calendario/sincronizar 200 {resultado:'ok', eventos:2}): nights 2031-06-10, 11, 12, 20, 21 have data-origen~='airbnb' and 13, 22 have no data-origen; queryLocal bloqueos origen='airbnb' = [2031-06-10..2031-06-13 reserva, 2031-06-20..2031-06-22 no_disponible]; [data-sync-mensaje] reads 'Sincronizado: 2 fechas importadas de Airbnb.' and [data-sync-resultado] reads 'Resultado: correcta, 2 fechas importadas.' (calendario-global/calendario-airbnb.spec.ts:118, :129)",
+        "after sync 2 (only RESERVA served): nights 2031-06-20 and 21 have no data-origen; 2031-06-10, 11, 12 still data-origen~='airbnb'; queryLocal bloqueos origen='airbnb' = [2031-06-10..2031-06-13 reserva] (calendario-global/calendario-airbnb.spec.ts:133-138)",
+        "after sync 3 (garbage body): 502 {error:'sync_failed', detalle:'invalid_ical'}; [data-sync-mensaje] role='alert' reads 'La sincronización falló; las fechas importadas no cambiaron. El enlace no devolvió un calendario válido. Copia de nuevo el enlace de exportación de Airbnb.'; 2031-06-10..12 still airbnb; queryLocal (tests/e2e/integration/support.ts:56; the SQL runs inside the :8787 Worker's own workerd through wrangler's Local Explorer API POST /cdn-cgi/local/explorer/api/d1/database/<id>/raw, support.ts:19-58 — not a second `wrangler d1 execute --local` process, removed by the master-review r1 SQLITE_BUSY RCA) bloqueos origen='airbnb' -> the single 2031-06-10..2031-06-13 row (unchanged); sync_ultimo_resultado='error', sync_ultimo_detalle='invalid_ical' (calendario-airbnb.spec.ts:140-153)",
+        "after saving, [data-import-mascara] shows 'http://127.0.0.1:8941/…cdef' (scheme + host + '/…' + last 4 characters) and the page contains neither 'secretoabcdef' nor '41234' (calendario-airbnb.spec.ts:22-23, :96-108)"
+      ]
+    },
+    "dev_api_criteria": {
+      "endpoint": "/panel/calendario/sincronizar",
+      "method": "POST",
+      "payload": null,
+      "expected_response": {
+        "status": 200,
+        "body": {
+          "resultado": "ok",
+          "eventos": 2,
+          "en": "<ISO-8601 UTC>"
+        }
+      },
+      "expected_side_effect": "bloqueos origen='airbnb' replaced in one ejecutarLote batch; ajustes.sync_ultimo_resultado='ok', sync_ultimos_eventos=2; with garbage iCal -> 502 {error:'sync_failed', detalle:'invalid_ical'}, airbnb rows unchanged, sync_ultimo_resultado='error'"
+    },
+    "front_to_back": true,
+    "intuition_triples": [],
+    "task_group": 5,
+    "task_ids": [
+      "2.2",
+      "2.4",
+      "5.3"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/adm-2.2.json",
+      ".architect-team/reviews/adm-2.4.json",
+      ".architect-team/reviews/adm-5.3.json",
+      ".architect-team/reviews/adm-MR1-post-sweep.json",
+      ".architect-team/reviews/adm-SR-d1proxy.json"
+    ]
+  },
+  {
+    "source_requirement_id": "R09-3",
+    "spec_requirement_id": "calendario-ical/Token-protected iCalendar export",
+    "scenarios": [
+      "Export contains the manual block without its note",
+      "Regenerated token invalidates the old one",
+      "Wrong token",
+      "Empty export is valid"
+    ],
+    "acceptance_criteria": [
+      ".ics excludes every origen='airbnb' block",
+      "a regenerated token makes the previous URL answer 404 and the new one 200",
+      "valid RFC 5545: CRLF, VERSION:2.0, PRODID, one VTIMEZONE (America/Mazatlan), VEVENT with UID/DTSTAMP/DTSTART;VALUE=DATE/DTEND;VALUE=DATE; lines folded at 75 octets without splitting UTF-8; TEXT escaped (RFC 5545 §3.3.11)",
+      "zero exportable blocks -> still valid: calprops + VTIMEZONE, zero VEVENT, parses as zero events (ical.test.ts, task 2.1)",
+      "runs only in the serial calendario-global project (workers: 1, after e2e): API level in tests/e2e/calendario-global/export-token.spec.ts (task 2.5), UI regenerate flow in tests/e2e/calendario-global/calendario-airbnb.spec.ts (task 5.3) (design D-15)",
+      "Empty export is valid: with no manual or propuesta block the export answers 200 with BEGIN:VCALENDAR, VERSION:2.0, PRODID, one VTIMEZONE and no VEVENT (writer zero-block test in ical.test.ts, task 2.1; handler-level on a fresh migrated D1 in calendario-export.test.ts, task 2.5, design D-15)"
+    ],
+    "layer": "both",
+    "playwright_flow": {
+      "route": "/panel/calendario",
+      "login_state": "dev bypass: :8787 preview with ACCESS_DEV_BYPASS=1 and SITE_ENV=development (no Access JWT)",
+      "selectors": [
+        "[data-export-url] (export URL text)",
+        "getByRole('button',{name:'Regenerar enlace'})",
+        "getByRole('button',{name:'Confirmar nuevo enlace'})"
+      ],
+      "input_data": {
+        "api_seed_sql": "export-token.spec.ts beforeAll via queryLocal: manual 2031-07-10..2031-07-14 with nota 'Renta WhatsApp – familia López'; airbnb (uid 'export-token-spec@airbnb.com', tipo_airbnb 'reserva', required by the D-1 CHECK (origen = 'airbnb') = (tipo_airbnb IS NOT NULL)) 2031-07-20..2031-07-22 (export-token.spec.ts:14-23)",
+        "ui_manual_block": {
+          "llegada": "2031-07-05",
+          "salida": "2031-07-08",
+          "via": "form[data-nuevo-bloqueo] 'Bloquear fechas' on /panel/calendario?mes=2031-07 (calendario-airbnb.spec.ts:182-187)"
+        }
+      },
+      "expected_assertions": [
+        "[data-export-url] text equals <site URL>/calendario/<token>.ics with the token read via queryLocal; request.get(new URL(<shown export URL>).pathname) against the Playwright baseURL — the shown URL starts with NEXT_PUBLIC_SITE_URL, the non-resolving placeholder https://sitio-pendiente.invalid locally (design D-6; precedent tests/e2e/propuesta-create.spec.ts:111,130-131) -> 200, body has DTSTART;VALUE=DATE:20310705 (UI-created manual block; calendario-airbnb.spec.ts:191)",
+        "API level (export-token.spec.ts:28-37): /calendario/<token>.ics -> 200 text/calendar; charset=utf-8 with 'DTSTART;VALUE=DATE:20310710\\r\\nDTEND;VALUE=DATE:20310714\\r\\nSUMMARY:No disponible\\r\\n' and none of '20310720', 'López', 'Renta', 'export-token-spec'",
+        "after 'Regenerar enlace' -> 'Confirmar nuevo enlace': [data-export-url] text changes and equals the 200 {url} body; [data-export-mensaje] 'Enlace nuevo listo. Pégalo en Airbnb en lugar del anterior.'; the old path against baseURL -> 404; the new path against baseURL -> 200 containing DTSTART;VALUE=DATE:20310705 (calendario-airbnb.spec.ts:198-221)"
+      ]
+    },
+    "dev_api_criteria": {
+      "endpoint": "/calendario/<token>.ics",
+      "method": "GET",
+      "payload": null,
+      "expected_response": {
+        "status": 200,
+        "headers": {
+          "content-type": "text/calendar; charset=utf-8",
+          "cache-control": "private, max-age=0, no-store",
+          "x-robots-tag": "noindex"
+        },
+        "body": "BEGIN:VCALENDAR ... SUMMARY:No disponible ... END:VCALENDAR (CRLF)"
+      },
+      "expected_side_effect": "none (read-only); POST /panel/calendario/token -> 200 {url} and ajustes.ical_export_token changes; old token -> 404"
+    },
+    "front_to_back": true,
+    "intuition_triples": [],
+    "task_group": 2,
+    "task_ids": [
+      "2.1",
+      "2.4",
+      "2.5",
+      "5.3"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/adm-2.1.json",
+      ".architect-team/reviews/adm-2.4.json",
+      ".architect-team/reviews/adm-2.5.json",
+      ".architect-team/reviews/adm-5.3.json",
+      ".architect-team/reviews/adm-MR1-post-sweep.json"
+    ]
+  },
+  {
+    "source_requirement_id": "R09-4",
+    "spec_requirement_id": "calendario-bloqueos/Confirmed proposals occupy their dates",
+    "scenarios": [
+      "Confirm and unconfirm",
+      "Confirmed proposal exported",
+      "Dateless proposal cannot be confirmed",
+      "Duplicate is unconfirmed",
+      "Editing dates of a confirmed proposal",
+      "Repeated confirmation is idempotent",
+      "Saving a confirmed proposal without dates is rejected",
+      "Unconfirming removes the echo"
+    ],
+    "acceptance_criteria": [
+      "'Confirmar reserva' on a proposal 2031-05-01..2031-05-04 -> nights 1-3 data-origen~='propuesta' in /panel/calendario?mes=2031-05 and a VEVENT in the .ics",
+      "'Quitar confirmación' frees the nights and removes the VEVENT",
+      "dateless proposal -> 400 fechas:required",
+      "duplicate of a confirmed proposal is unconfirmed (vitest propuestas-data.test.ts on the data layer; Playwright propuesta-confirmada.spec.ts: Duplicar on the confirmed proposal opens a copy with data-confirmar-reserva=sin-confirmar, confirmada=0 and no block)",
+      "saving new dates 2031-05-02..06 on the confirmed 2031-05-01..04 proposal from its edit form moves its single propuesta block in the same write: /panel/calendario?mes=2031-05 nights 02-05 propuesta and 01 free, .ics DTSTART 20310502 / DTEND 20310506, one liberaciones row 2031-05-01..2031-05-02 (Playwright propuesta-confirmada.spec.ts; design D-1, D-17)",
+      "on a dateless proposal, filling llegada/salida and Guardar enables Confirmar reserva without a reload (PropuestaForm router.refresh re-reads tieneFechas); confirming then blocks the new nights (Playwright propuesta-confirmada.spec.ts)",
+      "confirming twice (or unconfirming twice) -> 200 each time, exactly one propuesta block, never 500 (design D-1 idempotent setConfirmada)",
+      "saving a confirmed proposal with empty llegada/salida -> the existing 400 {llegada:'required', salida:'required'} of every proposal (parsePropuesta); confirmada stays 1 and its block unchanged (design D-1)",
+      "propuesta-confirmada.spec.ts uses only 2031-05 (design D-15: tests/e2e run with workers: 2, so each spec file owns one month window)",
+      "unconfirm releases the previous range and a date change releases only the nights of the previous range outside the new one: the airbnb/no_disponible echo over the freed nights is gone and a liberaciones row holds exactly those nights; an airbnb/reserva block stays (vitest propuestas-data.test.ts; design D-17)"
+    ],
+    "layer": "both",
+    "playwright_flow": {
+      "route": "/panel/propuestas/nueva -> /panel/propuestas/<id>/editar -> /panel/calendario?mes=2031-05",
+      "login_state": "dev bypass: :8787 preview with ACCESS_DEV_BYPASS=1 and SITE_ENV=development (no Access JWT)",
+      "selectors": [
+        "PropuestaForm fields (grupo, llegada, salida)",
+        "getByRole('button',{name:'Confirmar reserva'})",
+        "getByRole('button',{name:'Quitar confirmación'})",
+        "[data-fecha='2031-05-01'][data-origen~='propuesta']",
+        "[data-fecha='2031-05-04']"
+      ],
+      "input_data": {
+        "propuesta": {
+          "grupo": "Prueba calendario",
+          "llegada": "2031-05-01",
+          "salida": "2031-05-04",
+          "idioma": "es"
+        }
+      },
+      "expected_assertions": [
+        "after confirm: button reads 'Quitar confirmación'; nights 01-03 propuesta; 04 free; .ics (token via queryLocal, path requested against baseURL, design D-6) contains DTSTART;VALUE=DATE:20310501",
+        "second POST {confirmada:true} -> 200, queryLocal SELECT COUNT(*) FROM bloqueos WHERE propuesta_id=<id> -> 1",
+        "clearing llegada and salida and saving while confirmed -> 'Este dato es necesario.' under llegada and salida; queryLocal confirmada=1 and block still 2031-05-01..2031-05-04",
+        "after unconfirm: no propuesta origin in May 2031; .ics lacks 20310501; queryLocal (tests/e2e/integration/support.ts:56; the SQL runs inside the :8787 Worker's own workerd through wrangler's Local Explorer API POST /cdn-cgi/local/explorer/api/d1/database/<id>/raw, support.ts:19-58 — not a second `wrangler d1 execute --local` process, removed by the master-review r1 SQLITE_BUSY RCA) SELECT confirmada FROM propuestas WHERE id=<id> -> 0",
+        "edit dates of the confirmed proposal to 2031-05-02..06 and Guardar -> block 2031-05-02..06, grid 02-05 propuesta, .ics 20310502/20310506 without 20310501, liberaciones +1 row 2031-05-01..2031-05-02",
+        "Duplicar it -> the copy's edit page shows Sin confirmar with Confirmar reserva enabled; copy confirmada 0 and no block; original keeps its one block",
+        "dateless copy (fechas set NULL as fixture): Confirmar reserva disabled; fill 2031-05-20..23 and Guardar -> enabled without reload; click -> 200 {id, confirmada:true}, block 2031-05-20..23",
+        "cleanup: in beforeAll, DELETE its May 2031 bloqueos/liberaciones rows and DELETE FROM propuestas WHERE grupo='Prueba calendario' (an aborted earlier run must not leave a confirmed copy, design D-15 item 1); in afterAll, DELETE FROM propuestas WHERE id=<id> and its May rows"
+      ]
+    },
+    "dev_api_criteria": {
+      "endpoint": "/panel/propuestas/<id>/confirmada",
+      "method": "POST",
+      "payload": {
+        "confirmada": true
+      },
+      "expected_response": {
+        "status": 200,
+        "body": {
+          "id": "<id>",
+          "confirmada": true
+        }
+      },
+      "expected_side_effect": "propuestas.confirmada=1 and one bloqueos row origen='propuesta', propuesta_id=<id>, 2031-05-01..2031-05-04 written in one ejecutarLote batch; {confirmada:false} removes it; a NULL-fechas proposal -> 400 {error:'validation',fields:{fechas:'required'}} and nothing changes; repeating {confirmada:true} -> 200 with still one block (idempotent); POST /panel/propuestas/<id> with empty llegada/salida while confirmed -> the existing 400 {error:'validation',fields:{llegada:'required',salida:'required',...}} (parsePropuesta, every proposal), row and block unchanged"
+    },
+    "front_to_back": true,
+    "intuition_triples": [],
+    "task_group": 5,
+    "task_ids": [
+      "1.3",
+      "2.6",
+      "5.4"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/adm-1.3.json",
+      ".architect-team/reviews/adm-2.6.json",
+      ".architect-team/reviews/adm-5.4.json",
+      ".architect-team/reviews/adm-MR1-post-sweep.json"
+    ]
+  },
+  {
+    "source_requirement_id": "R09-5",
+    "spec_requirement_id": "calendario-ical/Hourly sync through a Cron Trigger",
+    "scenarios": [
+      "Scheduled core against local D1",
+      "The Worker's scheduled export is wired",
+      "Cron declared for every environment"
+    ],
+    "acceptance_criteria": [
+      "vitest (tests/unit/cron.test.ts) calls handleScheduled(controller, {DB: <getFreshMigratedD1() opened in beforeAll, ajustes/bloqueos reset in beforeEach>, SITE_ENV: 'development'}, {fetch}) with a stored http://127.0.0.1 URL served by a real serveStatic server -> Airbnb block created, sync_ultima_en set, result ok (SITE_ENV development so the D-5 re-validation accepts the local URL; never getTestD1, design D-15)",
+      "with no URL stored the scheduled run writes nothing (sincronizarAirbnb returns {resultado:'sin_url'}, ignored by handleScheduled; asserted on the fresh per-file D1 after the beforeEach reset)",
+      "normalised wrangler config: main 'src/worker.ts' and triggers.crons ['0 * * * *'] in top level, preview, production",
+      "the Worker's real scheduled export is wired: :8788 wrangler dev runs with --test-scheduled; GET http://localhost:8788/__scheduled?cron=0+*+*+*+* with no URL -> prod-sim ajustes.sync_* stay NULL; with ical_import_url 'https://www.airbnb.com:1/calendar/ical/0.ics' (passes the AIRBNB_DOMINIOS allow-list of design D-5; nothing accepts connections on port 1) (queryProdSim) -> expect.poll sync_ultimo_resultado='error' and sync_ultimo_detalle in network|timeout; expect.poll timeout 30 s (the timeout outcome arrives after the 15 s fetch abort); reset in beforeAll and afterAll (tests/e2e/calendario-global/scheduled-prod-sim.spec.ts in the serial calendario-global project, after every e2e :8788 denial snapshot, task 2.3)",
+      "src/worker.ts passes npm run lint and npx tsc --noEmit with .open-next/ absent and present (@ts-expect-error with description, named default export)"
+    ],
+    "layer": "backend",
+    "playwright_flow": null,
+    "dev_api_criteria": {
+      "endpoint": "scheduled(controller, env, ctx) -> src/lib/server/cron.ts handleScheduled",
+      "method": "SCHEDULED (cron '0 * * * *')",
+      "payload": {
+        "controller.cron": "0 * * * *",
+        "env.DB": "per-file fresh local D1 (tests/unit/setup/d1.ts getFreshMigratedD1, reset in beforeEach; never getTestD1)",
+        "env.SITE_ENV": "development"
+      },
+      "expected_response": {
+        "resultado": "ok",
+        "eventos": 1
+      },
+      "expected_side_effect": "bloqueos origen='airbnb' = the served VEVENT; ajustes.sync_ultimo_resultado='ok'; tests/unit/config.test.ts asserts triggers.crons and main for the 3 blocks"
+    },
+    "front_to_back": false,
+    "intuition_triples": [],
+    "task_group": 2,
+    "task_ids": [
+      "2.2",
+      "2.3"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/adm-2.2.json",
+      ".architect-team/reviews/adm-2.3.json",
+      ".architect-team/reviews/adm-SR-d1proxy.json"
+    ]
+  },
+  {
+    "source_requirement_id": "R09-6",
+    "spec_requirement_id": "panel-ampliado-operacion/New panel sections are protected by Cloudflare Access",
+    "scenarios": [
+      "Production simulation denies without a JWT",
+      "Wrong token",
+      "Network failure on a save",
+      "Expired session is recognised"
+    ],
+    "acceptance_criteria": [
+      "/panel/calendario and every /panel/calendario/* handler -> 401 (no JWT) / 403 (invalid JWT) on :8788",
+      "/calendario/<wrong>.ics -> 404",
+      "every exported method is probed, DELETE included for /panel/calendario/bloqueos/<id>",
+      "every new panel action sends through enviarPanel (redirect:'manual'); clasificarRespuesta maps opaqueredirect/401/403 -> sesion, thrown fetch -> red, other non-2xx -> rechazo (tests/unit/panel-fetch.test.ts; design D-13)",
+      "panel-calendario.spec.ts: POST /panel/calendario/bloqueos aborted with page.route(...).abort('failed') -> comun.errorRed in role=alert, typed dates kept, no avisoEmpalme, no new row (queryLocal)",
+      "every new panel handler goes through preamble of src/lib/server/panel-http.ts (task 1.5): the Access guard runs before the method and body-size checks, so a request without a valid JWT gets 401/403 even for a disallowed method, DELETE included (tests/unit/panel-http.test.ts 'guard before method'); 405 per allow-list and 413 above 16 KiB only after the guard"
+    ],
+    "layer": "both",
+    "playwright_flow": {
+      "route": "http://localhost:8788/panel/calendario",
+      "login_state": "anonymous on the :8788 production simulation (SITE_ENV=production, ACCESS_DEV_BYPASS inert, no Cf-Access-Jwt-Assertion)",
+      "selectors": [
+        "panel unauthorized screen heading from panel.json denied.*"
+      ],
+      "input_data": {
+        "paths": [
+          "/panel/calendario",
+          "/panel/calendario?mes=2031-03"
+        ]
+      },
+      "expected_assertions": [
+        "response status 401; Spanish denied screen visible; with header Cf-Access-Jwt-Assertion: garbage -> 403"
+      ]
+    },
+    "dev_api_criteria": {
+      "endpoint": "http://localhost:8788/panel/calendario/{bloqueos,bloqueos/<id>,importar,sincronizar,token}, /panel/propuestas/<id>/confirmada, /calendario/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.ics (<id> = the probing spec's own seeded block / proposal: prefix e2epa in panel-access.spec.ts, e2ejd in journey-d-prod-sim-denies.spec.ts; design D-15 item 1)",
+      "method": "POST (DELETE for bloqueos/<id>); GET for .ics",
+      "payload": {
+        "llegada": "2031-03-10",
+        "salida": "2031-03-14"
+      },
+      "expected_response": {
+        "status": "401 {error:'unauthorized'} (403 {error:'forbidden'} with an invalid JWT); .ics -> 404"
+      },
+      "expected_side_effect": "full-content snapshot of solicitudes, propuestas, bloqueos, liberaciones, resenas, resena_traducciones and ajustes on the :8788 D1, excluding only the other seeding spec's prefixed rows, identical before and after the probes (panel-access.spec.ts:94-105, compared at :219/:231; journey-d-prod-sim-denies.spec.ts:73-84, compared at :151/:172; design D-15 item 1) — never a global COUNT/MAX(id)"
+    },
+    "front_to_back": true,
+    "intuition_triples": [],
+    "task_group": 7,
+    "task_ids": [
+      "7.1",
+      "5.1",
+      "5.2",
+      "1.5"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/adm-7.1.json",
+      ".architect-team/reviews/adm-5.1.json",
+      ".architect-team/reviews/adm-5.2.json",
+      ".architect-team/reviews/adm-1.5.json",
+      ".architect-team/reviews/adm-MR1-post-sweep.json"
+    ]
+  },
+  {
+    "source_requirement_id": "R09-D1",
+    "spec_requirement_id": "calendario-bloqueos/Calendar section shows occupied nights by origin",
+    "scenarios": [
+      "Blocks of every origin appear in the month view",
+      "Month navigation",
+      "Invalid month falls back to the current month"
+    ],
+    "acceptance_criteria": [
+      "manual, airbnb and propuesta nights distinguished by data-origen and a text legend (no icons)",
+      "'Mes siguiente' moves ?mes=2031-03 to 2031-04",
+      "panel-calendario.spec.ts is the only spec file using 2031-03 and deletes only its own March rows (design D-15: tests/e2e run with workers: 2, so each spec file owns one month window)",
+      "?mes=abc, ?mes=2031-13 and ?mes=2031-03&mes=2031-04 -> 200 and the current America/Mazatlan month's grid (mesValido, design D-2); never 500 or an Invalid Date grid",
+      "the three month grids sit in repeat(auto-fit, minmax(260px, 1fr)): three per row at 1440, two per row at 834 (the third wraps) and one per row at 390, with no horizontal overflow (design D-13; measured by task 5.7)"
+    ],
+    "layer": "frontend",
+    "playwright_flow": {
+      "route": "/panel/calendario?mes=2031-03",
+      "login_state": "dev bypass: :8787 preview with ACCESS_DEV_BYPASS=1 and SITE_ENV=development (no Access JWT)",
+      "selectors": [
+        "locator('[data-mes=\"2031-03\"] [data-fecha][data-origen]')",
+        "locator('[data-leyenda]').getByText('Manual',{exact:true})",
+        "locator('[data-leyenda]').getByText('Airbnb',{exact:true})",
+        "locator('[data-leyenda]').getByText('Propuesta confirmada',{exact:true})",
+        "getByRole('link',{name:'Mes siguiente'})"
+      ],
+      "input_data": {
+        "manual_block": "2031-03-10..2031-03-14 with a note, created through form[data-nuevo-bloqueo] 'Bloquear fechas' (panel-calendario.spec.ts:53-69)",
+        "seed_sql": "airbnb (uid 'prueba-marzo@airbnb', tipo_airbnb 'reserva') 2031-03-25..2031-03-28 and propuesta (propuesta_id 2031033) 2031-03-28..2031-03-31 via queryLocal (panel-calendario.spec.ts:338-344)"
+      },
+      "expected_assertions": [
+        "manual test: nights 10-13 data-origen~='manual', 14 unmarked (panel-calendario.spec.ts:67-68)",
+        "seeded test: nights 25-27 data-origen~='airbnb', 28-30 data-origen~='propuesta', 31 unmarked; ul[data-bloqueos-solo-lectura] lists 'Airbnb · reservada' and 'Propuesta confirmada' with no buttons; legend shows Manual, Airbnb, Propuesta confirmada, Libre; no img/svg in [data-mes='2031-03'] (panel-calendario.spec.ts:345-364; legend :361-363, no img/svg :364)",
+        "after 'Mes siguiente': toHaveURL(/mes=2031-04/)",
+        "no img/svg inside the grid",
+        "page.goto('/panel/calendario?mes=abc') (and ?mes=2031-13, ?mes=2031-03&mes=2031-04) -> response.status() 200 and the first [data-fecha] starts with the current America/Mazatlan YYYY-MM",
+        "every whole-grid assertion (origins, no img/svg) is scoped to [data-mes='2031-03']; ?mes=2031-03 also renders May, propuesta-confirmada's window (design D-15 item 1 'Page-level scoping')"
+      ]
+    },
+    "dev_api_criteria": null,
+    "front_to_back": false,
+    "intuition_triples": [],
+    "task_group": 5,
+    "task_ids": [
+      "5.2",
+      "5.7"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/adm-5.2.json",
+      ".architect-team/reviews/adm-5.7.json",
+      ".architect-team/reviews/adm-MR1-post-sweep.json"
+    ]
+  },
+  {
+    "source_requirement_id": "R09-D2",
+    "spec_requirement_id": "calendario-bloqueos/Night semantics with local calendar dates",
+    "scenarios": [
+      "Invalid range rejected",
+      "No time-zone shift",
+      "Departure day stays free",
+      "Imported UTC date-time lands on the local date"
+    ],
+    "acceptance_criteria": [
+      "salida <= llegada -> 400 fields.salida='after_llegada', panel error, D1 unchanged",
+      "dates stored verbatim regardless of browser time zone",
+      "panel-calendario.spec.ts is the only spec file using 2031-03 and deletes only its own March rows (design D-15: tests/e2e run with workers: 2, so each spec file owns one month window)",
+      "imported DTSTART:20310310T030000Z / DTEND:20310314T030000Z -> Airbnb block 2031-03-09..2031-03-13 (America/Mazatlan dates); VALUE=DATE 20310310..20310314 stays 2031-03-10..2031-03-14 (ical.test.ts fixtures, task 2.1; design D-3)"
+    ],
+    "layer": "both",
+    "playwright_flow": {
+      "route": "/panel/calendario?mes=2031-03",
+      "login_state": "dev bypass: :8787 preview with ACCESS_DEV_BYPASS=1 and SITE_ENV=development (no Access JWT); browser contexts with timezoneId 'Pacific/Kiritimati' and 'Etc/GMT+12'",
+      "selectors": [
+        "locator('form[data-nuevo-bloqueo]').getByLabel('llegada') (panel.json calendario.bloqueos.llegada)",
+        "locator('form[data-nuevo-bloqueo]').getByLabel('salida') (panel.json calendario.bloqueos.salida)",
+        "locator('form[data-nuevo-bloqueo]').getByRole('button',{name:'Bloquear fechas'}) (panel.json calendario.bloqueos.crear)",
+        "getByText('La salida debe ser posterior a la llegada.')"
+      ],
+      "input_data": {
+        "invalid": {
+          "llegada": "2031-03-14",
+          "salida": "2031-03-14"
+        },
+        "valid": {
+          "llegada": "2031-03-10",
+          "salida": "2031-03-14"
+        }
+      },
+      "expected_assertions": [
+        "invalid: error text visible, queryLocal (tests/e2e/integration/support.ts:56; the SQL runs inside the :8787 Worker's own workerd through wrangler's Local Explorer API POST /cdn-cgi/local/explorer/api/d1/database/<id>/raw, support.ts:19-58 — not a second `wrangler d1 execute --local` process, removed by the master-review r1 SQLITE_BUSY RCA) count of bloqueos with llegada '2031-03-14' -> 0",
+        "valid in both time zones: SELECT llegada,salida -> '2031-03-10','2031-03-14'",
+        "in each time-zone context the grid inside [data-mes='2031-03'] marks nights 10-13 manual and 14 free; the row is deleted between the two contexts (task 5.2)"
+      ]
+    },
+    "dev_api_criteria": {
+      "endpoint": "/panel/calendario/bloqueos",
+      "method": "POST",
+      "payload": {
+        "llegada": "2031-03-14",
+        "salida": "2031-03-14"
+      },
+      "expected_response": {
+        "status": 400,
+        "body": {
+          "error": "validation",
+          "fields": {
+            "salida": "after_llegada"
+          }
+        }
+      },
+      "expected_side_effect": "no bloqueos row"
+    },
+    "front_to_back": true,
+    "intuition_triples": [],
+    "task_group": 5,
+    "task_ids": [
+      "1.4",
+      "2.4",
+      "5.2",
+      "2.1"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/adm-1.4.json",
+      ".architect-team/reviews/adm-2.4.json",
+      ".architect-team/reviews/adm-5.2.json",
+      ".architect-team/reviews/adm-2.1.json",
+      ".architect-team/reviews/adm-MR1-post-sweep.json"
+    ]
+  },
+  {
+    "source_requirement_id": "R09-D3",
+    "spec_requirement_id": "calendario-bloqueos/Manual blocks can be created, edited and deleted",
+    "scenarios": [
+      "Edit and delete a manual block",
+      "Airbnb blocks are read-only",
+      "Deleting a block removes its echo",
+      "Editing a block whose echo exists shows no warning",
+      "Airbnb reservations are never suppressed",
+      "Deleting one of two adjacent blocks frees its nights from a merged echo"
+    ],
+    "acceptance_criteria": [
+      "edit salida to 2031-03-15 -> night 14 occupied",
+      "two-step delete removes the row",
+      "airbnb/propuesta blocks: no edit/delete control; handler 409 read_only",
+      "panel-calendario.spec.ts is the only spec file using 2031-03 and deletes only its own March rows (design D-15: tests/e2e run with workers: 2, so each spec file owns one month window)",
+      "deleting a manual block inserts its whole range into liberaciones, re-ranging it inserts only the nights of its previous range outside the new one (an extension or a note-only edit inserts nothing), and either removes the freed nights from every airbnb/no_disponible row that overlaps it in the same ejecutarLote batch (a row inside the range is deleted; a longer or merged echo keeps its left/right remainders outside the range with uid, tipo_airbnb and timestamps); an airbnb/reserva block is never touched (vitest bloqueo-data.test.ts, panel-calendario.test.ts; design D-17 item 2)",
+      "with the echo present, extending a lone block -> empalme:false, the echo row stays and no liberaciones row is recorded; shifting it -> empalme:false, the echo trimmed off only the nights outside the new range and only those nights recorded (vitest panel-calendario.test.ts; design D-17 item 2)",
+      "a sync never re-imports a no_disponible event inside a liberaciones range (split when the liberation lies inside it), always imports a reserva event, and purges past liberations; a liberation ends at the first sync with no not-available event over it (a later not-available event over those nights is then imported) or 48 h after creado_en even with the echo still exported, and a failed sync ends none (vitest calendario-sync.test.ts; liberacionesVigentes unit cases in validation-admin.test.ts (task 1.4); design D-17 item 3)",
+      "panel shows calendario.ecoNota under the manual-block list (Airbnb keeps freed nights blocked until it re-reads the calendar)",
+      "merged echo: manual blocks 2031-03-10..14 and 2031-03-14..18 with one airbnb/no_disponible row 2031-03-10..18; deleting the first block -> in the same request its nights are free (hayEmpalme false over them; /api/disponibilidad disponible:true, disponibilidad.test.ts) and a remainder 2031-03-14..18 stays over the second block (vitest bloqueo-data.test.ts, panel-calendario.test.ts; design D-17 item 2)",
+      "row actions are scoped to the block's own list row (li[data-llegada] or [data-bloqueo-id]), never unscoped, so with workers: 2 they can neither trip strict mode nor edit or delete another file's block; the list shows only blocks overlapping the three displayed months (design D-13, D-15 item 1 'Page-level scoping')"
+    ],
+    "layer": "both",
+    "playwright_flow": {
+      "route": "/panel/calendario?mes=2031-03",
+      "login_state": "dev bypass: :8787 preview with ACCESS_DEV_BYPASS=1 and SITE_ENV=development (no Access JWT)",
+      "selectors": [
+        "locator('li[data-llegada=\"2031-03-10\"]').getByRole('button',{name:'Editar'})",
+        "locator('li[data-llegada=\"2031-03-10\"]').getByRole('button',{name:'Borrar'})",
+        "locator('li[data-llegada=\"2031-03-10\"]').getByRole('button',{name:'Confirmar borrado'})",
+        "[data-fecha='2031-03-14']"
+      ],
+      "input_data": {
+        "bloqueo": {
+          "llegada": "2031-03-10",
+          "salida": "2031-03-14"
+        },
+        "edit_salida": "2031-03-15"
+      },
+      "expected_assertions": [
+        "after edit: [data-fecha='2031-03-14'] data-origen~='manual'",
+        "after delete: no manual nights inside [data-mes='2031-03']",
+        "the list row of an airbnb block seeded by SQL (located by its data-bloqueo-id read via queryLocal) shows no 'Editar'/'Borrar' button"
+      ]
+    },
+    "dev_api_criteria": {
+      "endpoint": "/panel/calendario/bloqueos/<airbnb id>",
+      "method": "DELETE",
+      "payload": null,
+      "expected_response": {
+        "status": 409,
+        "body": {
+          "error": "read_only"
+        }
+      },
+      "expected_side_effect": "row unchanged"
+    },
+    "front_to_back": true,
+    "intuition_triples": [],
+    "task_group": 5,
+    "task_ids": [
+      "1.2",
+      "2.4",
+      "5.2",
+      "1.4",
+      "2.1",
+      "2.2",
+      "2.8"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/adm-1.2.json",
+      ".architect-team/reviews/adm-2.4.json",
+      ".architect-team/reviews/adm-5.2.json",
+      ".architect-team/reviews/adm-1.4.json",
+      ".architect-team/reviews/adm-2.1.json",
+      ".architect-team/reviews/adm-2.2.json",
+      ".architect-team/reviews/adm-2.8.json",
+      ".architect-team/reviews/adm-MR1-post-sweep.json",
+      ".architect-team/reviews/adm-SR-d1proxy.json"
+    ]
+  },
+  {
+    "source_requirement_id": "R09-D4",
+    "spec_requirement_id": "calendario-bloqueos/Overlapping manual blocks are accepted with a visible warning",
+    "scenarios": [
+      "Overlap warning",
+      "Editing a lone block shows no warning",
+      "Note-only edit of an echoed block shows no warning",
+      "Moving a block onto a genuine Airbnb not-available night warns",
+      "Shrinking a block whose echo is merged shows no warning"
+    ],
+    "acceptance_criteria": [
+      "second manual block 2031-03-12..16 over 2031-03-10..14 is saved (2 rows) and a warning is visible",
+      "panel-calendario.spec.ts is the only spec file using 2031-03 and deletes only its own March rows (design D-15: tests/e2e run with workers: 2, so each spec file owns one month window)",
+      "editing a manual block that overlaps no other block answers empalme:false and shows no calendario.avisoEmpalme (hayEmpalme with excluirBloqueoId, design D-7)",
+      "echo exclusion (design D-7): with excluirBloqueoId, an airbnb/no_disponible row whose queried part lies inside the block's stored (previous) range does not count; the overlap query is the first statement of the update's ejecutarLote batch",
+      "note-only edit of a block whose echo is stored over the same range -> empalme:false, no calendario.avisoEmpalme, echo row still stored (vitest panel-calendario.test.ts)",
+      "shrinking a block whose echo Airbnb merged with an adjacent block's (blocks 01..03 and 03..05, echo 01..05; salida 03 -> 02) -> empalme:false and a remainder 03..05 stays (vitest panel-calendario.test.ts)",
+      "moving a block onto an airbnb/no_disponible row outside its previous range -> empalme:true; an airbnb/reserva over the new range -> empalme:true (vitest panel-calendario.test.ts)"
+    ],
+    "layer": "both",
+    "playwright_flow": {
+      "route": "/panel/calendario?mes=2031-03",
+      "login_state": "dev bypass: :8787 preview with ACCESS_DEV_BYPASS=1 and SITE_ENV=development (no Access JWT)",
+      "selectors": [
+        "locator('form[data-nuevo-bloqueo]').getByRole('button',{name:'Bloquear fechas'}) (panel.json calendario.bloqueos.crear)",
+        "getByRole('status') with panel.json calendario.avisoEmpalme"
+      ],
+      "input_data": {
+        "first": {
+          "llegada": "2031-03-10",
+          "salida": "2031-03-14"
+        },
+        "second": {
+          "llegada": "2031-03-12",
+          "salida": "2031-03-16"
+        }
+      },
+      "expected_assertions": [
+        "warning text visible",
+        "queryLocal (tests/e2e/integration/support.ts:56; the SQL runs inside the :8787 Worker's own workerd through wrangler's Local Explorer API POST /cdn-cgi/local/explorer/api/d1/database/<id>/raw, support.ts:19-58 — not a second `wrangler d1 execute --local` process, removed by the master-review r1 SQLITE_BUSY RCA) SELECT count(*) FROM bloqueos WHERE origen='manual' AND llegada LIKE '2031-03%' -> 2",
+        "create lone block 2031-03-01..03, edit salida to 2031-03-04 -> POST /panel/calendario/bloqueos/<id> response JSON empalme === false and the avisoEmpalme text is not visible"
+      ]
+    },
+    "dev_api_criteria": {
+      "endpoint": "/panel/calendario/bloqueos",
+      "method": "POST",
+      "payload": {
+        "llegada": "2031-03-12",
+        "salida": "2031-03-16"
+      },
+      "expected_response": {
+        "status": 200,
+        "body": {
+          "id": "<id>",
+          "empalme": true
+        }
+      },
+      "expected_side_effect": "row inserted"
+    },
+    "front_to_back": true,
+    "intuition_triples": [],
+    "task_group": 5,
+    "task_ids": [
+      "2.4",
+      "5.2",
+      "1.2"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/adm-2.4.json",
+      ".architect-team/reviews/adm-5.2.json",
+      ".architect-team/reviews/adm-1.2.json",
+      ".architect-team/reviews/adm-MR1-post-sweep.json"
+    ]
+  },
+  {
+    "source_requirement_id": "R09-D5",
+    "spec_requirement_id": "calendario-ical/Airbnb iCal import URL is stored in D1 and shown masked",
+    "scenarios": [
+      "Save and mask",
+      "Non-Airbnb URL rejected in production",
+      "Last sync visible",
+      "Clearing the URL removes imported dates",
+      "URL from another Airbnb country site accepted"
+    ],
+    "acceptance_criteria": [
+      "URL stored in ajustes.ical_import_url, never in repo",
+      "panel shows scheme+host+'/…'+last 4 chars",
+      "production rule: https + a host in the explicit AIRBNB_DOMINIOS allow-list or a subdomain of one (design D-5; airbnb.ab.io, airbnb.xyz.de, airbnb.com.evil.io -> invalid in tests/unit/validation-admin.test.ts); development also http 127.0.0.1/localhost",
+      "runs only in tests/e2e/calendario-global/calendario-airbnb.spec.ts (serial calendario-global project: workers 1, after e2e), because storing the import URL and syncing (DELETE of every origen='airbnb' row) are global state (design D-15)",
+      "clearing the import URL ('Quitar URL', two-step) nulls ical_import_url and every sync_* column and deletes every origen='airbnb' block in one ejecutarLote batch; manual and propuesta blocks kept (vitest panel-calendario.test.ts and ajustes-data.test.ts; e2e calendario-global/calendario-airbnb.spec.ts, June 2031; design D-7/D-17)",
+      "AIRBNB_DOMINIOS is Airbnb's full set of 72 country domains (design D-5): www.airbnb.pl, www.airbnb.co.in, hi.airbnb.co.in, www.airbnb.com.au, www.airbnb.com.br, www.airbnb.cl, fr.airbnb.ca, www.airbnb.cat -> valid; a test pins the list to exactly the 72 entries (validation-admin.test.ts); the importar handler stores https://www.airbnb.pl/calendar/ical/1.ics?s=x1y2 -> 200 masked (panel-calendario.test.ts)"
+    ],
+    "layer": "both",
+    "playwright_flow": {
+      "route": "/panel/calendario",
+      "login_state": "dev bypass: :8787 preview with ACCESS_DEV_BYPASS=1 and SITE_ENV=development (no Access JWT)",
+      "selectors": [
+        "getByLabel('URL del calendario de Airbnb (.ics)')",
+        "getByRole('button',{name:'Guardar URL'})",
+        "[data-import-mascara]"
+      ],
+      "input_data": {
+        "invalid_url": "https://example.com/x.ics",
+        "url": "http://127.0.0.1:8941/calendar/ical/41234.ics?s=secretoabcdef (SITE_ENV=development allows http to 127.0.0.1, design D-5; the production airbnb.mx / 72-domain allowlist is covered by validation-admin.test.ts and panel-calendario.test.ts)"
+      },
+      "expected_assertions": [
+        "invalid URL -> 400; #ical-url-error contains 'La URL debe empezar con https:// y ser de un dominio de Airbnb.'; the field keeps its value; ajustes.ical_import_url stays NULL",
+        "valid URL -> 200 {mascara:'http://127.0.0.1:8941/…cdef'}; [data-importar-mensaje] 'URL guardada.'; [data-import-mascara] has text 'http://127.0.0.1:8941/…cdef' (also after reload); the field is emptied",
+        "page content contains neither 'secretoabcdef' nor '41234'",
+        "queryLocal (tests/e2e/integration/support.ts:56; the SQL runs inside the :8787 Worker's own workerd through wrangler's Local Explorer API POST /cdn-cgi/local/explorer/api/d1/database/<id>/raw, support.ts:19-58 — not a second `wrangler d1 execute --local` process, removed by the master-review r1 SQLITE_BUSY RCA) SELECT ical_import_url FROM ajustes WHERE id = 1 -> the full URL",
+        "cleanup: reiniciar() in beforeAll/afterAll sets ical_import_url and every sync_* column to NULL and deletes origen='airbnb' rows (calendario-airbnb.spec.ts:33-54, :81-109)"
+      ]
+    },
+    "dev_api_criteria": {
+      "endpoint": "/panel/calendario/importar",
+      "method": "POST",
+      "payload": {
+        "url": "https://example.com/cal.ics"
+      },
+      "expected_response": {
+        "status": 400,
+        "body": {
+          "error": "validation",
+          "fields": {
+            "url": "invalid"
+          }
+        }
+      },
+      "expected_side_effect": "vitest with SITE_ENV=production env: ajustes unchanged; with a valid airbnb URL -> 200 {mascara}"
+    },
+    "front_to_back": true,
+    "intuition_triples": [],
+    "task_group": 5,
+    "task_ids": [
+      "1.4",
+      "2.4",
+      "5.3",
+      "1.2"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/adm-1.4.json",
+      ".architect-team/reviews/adm-2.4.json",
+      ".architect-team/reviews/adm-5.3.json",
+      ".architect-team/reviews/adm-1.2.json",
+      ".architect-team/reviews/adm-MR1-post-sweep.json"
+    ]
+  },
+  {
+    "source_requirement_id": "R09-D6",
+    "spec_requirement_id": "calendario-ical/Export response headers",
+    "scenarios": [
+      "Headers of the export"
+    ],
+    "acceptance_criteria": [
+      "Content-Type text/calendar",
+      "Cache-Control private, max-age=0, no-store (no long public cache)",
+      "X-Robots-Tag noindex",
+      "no Access JWT required; not in sitemap (production-simulation step of tests/e2e/calendario-global/export-token.spec.ts: token via queryProdSim, GET :8788, task 2.5)"
+    ],
+    "layer": "backend",
+    "playwright_flow": null,
+    "dev_api_criteria": {
+      "endpoint": "http://localhost:8788/calendario/<token of prod-sim D1>.ics",
+      "method": "GET",
+      "payload": null,
+      "expected_response": {
+        "status": 200,
+        "headers": {
+          "content-type": "text/calendar; charset=utf-8",
+          "cache-control": "private, max-age=0, no-store",
+          "x-robots-tag": "noindex"
+        }
+      },
+      "expected_side_effect": "none; /sitemap.xml contains no '/calendario/'"
+    },
+    "front_to_back": false,
+    "intuition_triples": [],
+    "task_group": 2,
+    "task_ids": [
+      "2.5"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/adm-2.5.json"
+    ]
+  },
+  {
+    "source_requirement_id": "R09-D7",
+    "spec_requirement_id": "calendario-ical/The panel shows the export URL with copy and instructions",
+    "scenarios": [
+      "Copy the export URL"
+    ],
+    "acceptance_criteria": [
+      "full export URL shown",
+      "'Copiar' writes it to the clipboard",
+      "brief Airbnb import steps visible",
+      "runs in tests/e2e/calendario-global/calendario-airbnb.spec.ts (serial calendario-global project, design D-15)",
+      "the import instructions show calendario.importar.ajustesAirbnb (nights Airbnb closes through its availability settings also close the site's form; design D-18) (e2e calendario-global/calendario-airbnb.spec.ts)"
+    ],
+    "layer": "frontend",
+    "playwright_flow": {
+      "route": "/panel/calendario",
+      "login_state": "dev bypass: :8787 preview with ACCESS_DEV_BYPASS=1 and SITE_ENV=development (no Access JWT); context.grantPermissions(['clipboard-read','clipboard-write'])",
+      "selectors": [
+        "[data-export-url]",
+        "getByRole('button',{name:'Copiar'})",
+        "getByText(/Importar calendario/)"
+      ],
+      "input_data": {},
+      "expected_assertions": [
+        "clipboard text === [data-export-url] text, starts with the site URL and matches /\\/calendario\\/[A-Za-z0-9_-]{32,64}\\.ics$/",
+        "request.get(new URL(<clipboard text>).pathname) against the Playwright baseURL — the shown URL starts with NEXT_PUBLIC_SITE_URL, the non-resolving placeholder https://sitio-pendiente.invalid locally (design D-6; precedent tests/e2e/propuesta-create.spec.ts:111,130-131) -> 200 with content-type text/calendar"
+      ]
+    },
+    "dev_api_criteria": null,
+    "front_to_back": false,
+    "intuition_triples": [],
+    "task_group": 5,
+    "task_ids": [
+      "5.3"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/adm-5.3.json"
+    ]
+  },
+  {
+    "source_requirement_id": "R09-D8",
+    "spec_requirement_id": "disponibilidad-publica/The client checks availability before sending",
+    "scenarios": [
+      "Client blocks before the POST",
+      "Availability endpoint contract",
+      "Other languages",
+      "Own confirmed proposal does not block its guest",
+      "Airbnb's echo of a confirmed proposal does not block its guest",
+      "A double submit during the availability check sends one inquiry"
+    ],
+    "acceptance_criteria": [
+      "GET /api/disponibilidad answers only {disponible}",
+      "no POST /api/solicitud on conflict",
+      "message in the page language",
+      "no visual date picker added",
+      "form-disponibilidad.spec.ts uses only 2031-09 dates and deletes only its own rows in beforeAll and afterEach/afterAll (the :8787 D1 persists across runs and reuseExistingServer is set outside CI, so an aborted run cannot poison the next one; design D-15 item 1; design D-15: tests/e2e run with workers: 2, so each spec file owns one month window)",
+      "with a proposal prefill (/es/reservar?propuesta=<slug>) the pre-check sends propuesta=<slug> and the proposal's own confirmed block does not block its guest",
+      "with the proposal's echo seeded as an airbnb/no_disponible row over the same nights, GET /api/disponibilidad with propuesta=<slug> -> disponible:true (disponibilidad.test.ts) and the form with the proposal prefill reaches gracias (form-disponibilidad.spec.ts, 2031-09); an airbnb/reserva over those nights -> disponible:false (design D-7 echo exclusion, D-8)",
+      "double submit during the pre-check (form-disponibilidad.spec.ts, 2031-09, task 6.2; design D-8 inFlight guard taken before the awaited pre-check): with the GET /api/disponibilidad response delayed via page.route, a double click on submit -> at most 1 GET /api/disponibilidad request, exactly 1 POST /api/solicitud request (page.on('request') counts), the submit button disabled while the pre-check is pending, and exactly one new solicitudes row (queryLocal)",
+      "ERROR_CODES (src/lib/validation/solicitud.ts) contains no_disponible and ApiSuccess admits {disponible: boolean}; the type-level test in task 1.5 type-checks {error:'no_disponible'} and {disponible:true} through json()"
+    ],
+    "layer": "both",
+    "playwright_flow": {
+      "route": "/en/reservar",
+      "login_state": "anonymous (public page, :8787 preview)",
+      "selectors": [
+        "#r-nom",
+        "#r-cor",
+        "#r-lle",
+        "#r-sal",
+        "getByRole('button',{name:'Send request'})"
+      ],
+      "input_data": {
+        "seed": "manual block 2031-09-10..14 via queryLocal",
+        "nombre": "Ana Prueba",
+        "correo": "delivered@resend.dev",
+        "llegada": "2031-09-12",
+        "salida": "2031-09-16"
+      },
+      "expected_assertions": [
+        "page.on('request') saw GET /api/disponibilidad and no POST /api/solicitud",
+        "English value of form.errors.no_disponible visible",
+        "#r-lle still type='date' (no new picker)",
+        "/es/reservar?propuesta=<slug of a confirmed 2031-09-20..24 proposal> submitting 2031-09-20..24: the GET /api/disponibilidad request URL has propuesta=<slug>, it answers {disponible:true}, and the inquiry reaches /es/gracias; cleanup proposal and row",
+        "double click on submit with GET /api/disponibilidad delayed via page.route -> count(GET /api/disponibilidad) <= 1, count(POST /api/solicitud) === 1, submit button toBeDisabled() during the wait"
+      ]
+    },
+    "dev_api_criteria": {
+      "endpoint": "/api/disponibilidad?llegada=2031-09-12&salida=2031-09-16",
+      "method": "GET",
+      "payload": null,
+      "expected_response": {
+        "status": 200,
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "disponible": false
+        }
+      },
+      "expected_side_effect": "none; llegada=2031-09-14 -> {disponible:true}; llegada=2031-02-30 -> 400; with a confirmed proposal whose block covers the range, ?propuesta=<its slug> -> {disponible:true} and without it -> {disponible:false}; an unknown slug excludes nothing; a malformed slug -> 400"
+    },
+    "front_to_back": true,
+    "intuition_triples": [
+      "reservar__form-reservar__llegada__1",
+      "reservar__form-reservar__error-en-linea-campo__1"
+    ],
+    "task_group": 6,
+    "task_ids": [
+      "2.8",
+      "6.1",
+      "6.2",
+      "1.2",
+      "1.5"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/adm-2.8.json",
+      ".architect-team/reviews/adm-6.1.json",
+      ".architect-team/reviews/adm-6.2.json",
+      ".architect-team/reviews/adm-1.2.json",
+      ".architect-team/reviews/adm-1.5.json",
+      ".architect-team/reviews/adm-MR1-post-sweep.json"
+    ]
+  },
+  {
+    "source_requirement_id": "R10-1",
+    "spec_requirement_id": "resenas/The public carousel reads visible reviews from D1",
+    "scenarios": [
+      "Create a review",
+      "English review on English and Spanish pages",
+      "Live translation when a key is present",
+      "Pending path without a key",
+      "Pending translation falls back to the original",
+      "Text in another language is marked with its language"
+    ],
+    "acceptance_criteria": [
+      "review created in English in the panel appears on /en/ with the original text and no note",
+      "/es/ shows the Spanish text with 'traducido del inglés' when the key exists; without key the English original and 'pendiente' visible in the panel",
+      "expected path decided from ANTHROPIC_API_KEY in .dev.vars (the file the :8787 Worker reads)",
+      "a quote shown in a language other than the page language carries lang=<idioma> (not for 'otro'); a translated quote and a same-language original carry no lang (WCAG 2.1 AA 3.1.2, design D-11)",
+      "public data is read by the core leerDatosPublicos(d1, lang) (design D-10), tested directly in tests/unit/datos-publicos.test.ts on getFreshMigratedD1() (display rule, idioma, rating/URL/badges) and on getUnmigratedD1() (-> VACIO and one sanitised 'datos-publicos:' log line); cargarDatosPublicos(lang) only resolves getCloudflareContext + env.DB (no context or binding -> VACIO) and is exercised by the :8787 public e2e"
+    ],
+    "layer": "both",
+    "playwright_flow": {
+      "route": "/panel/resenas -> /en/ -> /es/",
+      "login_state": "dev bypass: :8787 preview with ACCESS_DEV_BYPASS=1 and SITE_ENV=development (no Access JWT) for the panel; anonymous for /en/ and /es/ (Playwright project estado-publico)",
+      "selectors": [
+        "getByLabel('nombre')",
+        "getByLabel('Mes') (<select>, selectOption '10' = octubre)",
+        "getByLabel('Año') (<select>, selectOption '2026')",
+        "getByLabel('texto original')",
+        "getByLabel('idioma original')",
+        "getByLabel('visible en el sitio')",
+        "getByRole('button',{name:'Guardar reseña'})",
+        "#huespedes blockquote",
+        "#huespedes figcaption",
+        "#huespedes p.mono (translation note)"
+      ],
+      "input_data": {
+        "nombre": "Emily",
+        "mes": "10",
+        "anio": "2026",
+        "fecha": "2026-10 (composed by the form from 'Mes' and 'Año'; not typed)",
+        "texto": "A quiet, beautiful house by the sea.",
+        "idioma_original": "en",
+        "visible": true
+      },
+      "expected_assertions": [
+        "/en/: blockquote contains 'A quiet, beautiful house by the sea.'; no 'translated from' note; figcaption matches /Emily · October 2026 · review 01 of 1/i per en dictionary",
+        "/es/ with key: blockquote text !== original and note 'traducido del inglés' visible",
+        "/es/ without key: blockquote contains the English original, no note; panel shows 'pendiente' for es, fr, de",
+        "afterAll reset: DELETE FROM resena_traducciones; DELETE FROM resenas",
+        "pending path: on /es/ the English original's blockquote has attribute lang='en'; on /en/ the blockquote has no lang attribute; with a translation, the /es/ blockquote has no lang attribute"
+      ]
+    },
+    "dev_api_criteria": {
+      "endpoint": "/panel/resenas/crear",
+      "method": "POST",
+      "payload": {
+        "nombre": "Emily",
+        "fecha": "2026-10",
+        "texto": "A quiet, beautiful house by the sea.",
+        "idioma_original": "en",
+        "visible": true
+      },
+      "expected_response": {
+        "status": 200,
+        "body": {
+          "id": "<id>",
+          "traducciones": {
+            "es": "automatica|pendiente",
+            "fr": "automatica|pendiente",
+            "de": "automatica|pendiente"
+          }
+        }
+      },
+      "expected_side_effect": "1 resenas row; 3 resena_traducciones rows (es, fr, de); states automatica with ANTHROPIC_API_KEY, pendiente without; review row written before any API call"
+    },
+    "front_to_back": true,
+    "intuition_triples": [
+      "home__reviews-carousel__resena-siguiente__1"
+    ],
+    "task_group": 6,
+    "task_ids": [
+      "1.2",
+      "3.1",
+      "3.2",
+      "3.3",
+      "4.3",
+      "5.5",
+      "6.3",
+      "6.6"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/adm-1.2.json",
+      ".architect-team/reviews/adm-3.1.json",
+      ".architect-team/reviews/adm-3.2.json",
+      ".architect-team/reviews/adm-3.3.json",
+      ".architect-team/reviews/adm-4.3.json",
+      ".architect-team/reviews/adm-5.5.json",
+      ".architect-team/reviews/adm-6.3.json",
+      ".architect-team/reviews/adm-6.6.json"
+    ]
+  },
+  {
+    "source_requirement_id": "R10-2",
+    "spec_requirement_id": "resenas/Translation states and manual edits",
+    "scenarios": [
+      "Manual edit becomes reviewed",
+      "Original change",
+      "A late automatic translation never overwrites a manual edit"
+    ],
+    "acceptance_criteria": [
+      "editing the FR translation -> 'revisada'",
+      "changing the original -> FR 'desactualizada' with unchanged text; DE (automatica) regenerated (or pendiente without key)",
+      "a late automatic translation never overwrites a manual edit or stores a translation of an outdated original: traduccion.test.ts calls the conditional escribirTraducciones after (a) a manual edit -> row stays revisada with the owner's text, (b) a newer original -> stale text not stored, (c) no interference -> automatica (design D-9)"
+    ],
+    "layer": "both",
+    "playwright_flow": {
+      "route": "/panel/resenas",
+      "login_state": "dev bypass: :8787 preview with ACCESS_DEV_BYPASS=1 and SITE_ENV=development (no Access JWT) (project estado-publico, review hidden or visible per spec)",
+      "selectors": [
+        "[data-traduccion='fr'] getByLabel('traducción al francés')",
+        "[data-traduccion='fr'] getByRole('button',{name:'Guardar traducción'})",
+        "[data-traduccion='fr'] [data-estado-texto]",
+        "[data-traduccion='de'][data-estado]",
+        "getByRole('form',{name:'Editar reseña'}) getByLabel('texto original')"
+      ],
+      "input_data": {
+        "fr_manual": "Une maison calme et belle au bord de la mer.",
+        "nuevo_original": "A quiet, beautiful house by the sea. We loved it. (panel-resenas.spec.ts:110) / A quiet, beautiful house by the sea. We loved the light. (estado-publico/resenas.spec.ts:22)"
+      },
+      "expected_assertions": [
+        "[data-traduccion='fr'] [data-estado-texto] text 'estado: revisada' after save and resena_traducciones fr = {texto: fr_manual, estado:'revisada'} (panel-resenas.spec.ts:117-121; estado-publico/resenas.spec.ts:66, :104-106)",
+        "after original change: [data-traduccion='fr'] [data-estado-texto] 'estado: desactualizada' and fr text unchanged (estado-publico/resenas.spec.ts:127, :136)",
+        "de row estado 'automatica' with new text (key) or {texto: null, estado:'pendiente'} (no key) (estado-publico/resenas.spec.ts:128-134)",
+        "queryLocal (tests/e2e/integration/support.ts:56; the SQL runs inside the :8787 Worker's own workerd through wrangler's Local Explorer API POST /cdn-cgi/local/explorer/api/d1/database/<id>/raw, support.ts:19-58 — not a second `wrangler d1 execute --local` process, removed by the master-review r1 SQLITE_BUSY RCA) SELECT estado,texto FROM resena_traducciones WHERE idioma='fr'"
+      ]
+    },
+    "dev_api_criteria": {
+      "endpoint": "/panel/resenas/<id>/traducciones/fr",
+      "method": "POST",
+      "payload": {
+        "texto": "Une maison calme et belle au bord de la mer (révisée)."
+      },
+      "expected_response": {
+        "status": 200,
+        "body": {
+          "idioma": "fr",
+          "estado": "revisada"
+        }
+      },
+      "expected_side_effect": "fr row texto replaced, estado 'revisada'; then POST /panel/resenas/<id> with a new texto -> fr 'desactualizada' (texto unchanged), de regenerated"
+    },
+    "front_to_back": true,
+    "intuition_triples": [],
+    "task_group": 6,
+    "task_ids": [
+      "3.2",
+      "3.3",
+      "5.5",
+      "6.6"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/adm-3.2.json",
+      ".architect-team/reviews/adm-3.3.json",
+      ".architect-team/reviews/adm-5.5.json",
+      ".architect-team/reviews/adm-6.6.json",
+      ".architect-team/reviews/adm-MR1-post-sweep.json"
+    ]
+  },
+  {
+    "source_requirement_id": "R10-3",
+    "spec_requirement_id": "resenas/Visibility and order, with at most 10 visible",
+    "scenarios": [
+      "Hide and reorder reflected publicly",
+      "Eleventh visible review rejected",
+      "Three reviews",
+      "Concurrent requests cannot exceed the limit"
+    ],
+    "acceptance_criteria": [
+      "hide and reorder are reflected in the public carousel",
+      "the 11th visible review is rejected with the limit message",
+      "carousel shows N dots and 'reseña 01 de N'",
+      "the 10-visible cap is enforced inside the write statements (conditional INSERT ... SELECT ... WHERE and guarded UPDATE, design D-7), never count-then-write: at 9 visible, two concurrent creates-as-visible (and two concurrent shows) -> exactly one 200 and one 400 visible:max_visibles, 10 visible rows; a refused create writes no resenas and no resena_traducciones row (handler test, task 3.3)"
+    ],
+    "layer": "both",
+    "playwright_flow": {
+      "route": "/panel/resenas -> /es/",
+      "login_state": "dev bypass: :8787 preview with ACCESS_DEV_BYPASS=1 and SITE_ENV=development (no Access JWT) for the panel; anonymous for /es/ (project estado-publico)",
+      "selectors": [
+        "getByRole('button',{name:'Subir'})",
+        "getByRole('button',{name:'Ocultar'})",
+        "getByRole('button',{name:'Mostrar'})",
+        "[data-contador-visibles]",
+        "getByRole('form',{name:'Nueva reseña'}).getByLabel('visible en el sitio')",
+        "#huespedes .dots button",
+        "getByRole('button',{name:'Reseña siguiente'})",
+        "getByRole('button',{name:'Reseña anterior'})",
+        "#huespedes figcaption",
+        "getByText('Ya hay 10 reseñas visibles. Oculta una antes de mostrar otra.')",
+        "getByRole('form',{name:'Nueva reseña'}).locator('#nueva-visible-error')"
+      ],
+      "input_data": {
+        "resenas": "Emily (idioma en, visible, from R10-1), then Lucía and Marc (idioma es, visible) created through the form; 'Subir' on Lucía and 'Ocultar' on Marc; 'Mostrar' on Marc (2 visible -> 3) and 'Ocultar' again; then 8 SQL-seeded visible (Huésped 1..8) for 10 visible; refused 11th via 'Mostrar' on Marc and via a stale-tab create ('Pestaña vieja', visible checked)"
+      },
+      "expected_assertions": [
+        "/es/ with 3 reviews (Emily, Lucía, Marc): 'Reseña siguiente' 01 -> 02 -> 03 -> 01 and 'Reseña anterior' 01 -> 03 -> 02 (wrap both ways with N = 3)",
+        "/es/ after 'Subir' on Lucía and 'Ocultar' on Marc: 2 dots; first slide shows Lucía; caption ends 'reseña 01 de 2'; Marc's text absent",
+        "'Mostrar' on hidden Marc with 2 visible: 200, row data-visible=1 and label 'visible', counter '3 de 10 visibles', D1 visible=1, /es/ 3 dots and 'Reseña anterior' from 01 shows Marc as 'reseña 03 de 3'",
+        "with 10 visible: the create form's 'visible en el sitio' is unchecked and disabled with 'Ya hay 10 reseñas visibles: se guardará oculta.'",
+        "with 10 visible: 'Mostrar' on hidden Marc -> 400 {error:'validation',fields:{visible:'max_visibles'}} and the row alert shows the limit message; a create submitted as visible from a stale tab (form loaded at 9 visible after 'Ocultar' on Huésped 8, cap restored by 'Mostrar' in a second tab) -> 400 max_visibles, the limit message under the switch (#nueva-visible-error, aria-invalid), typed values kept, no row written; queryLocal (tests/e2e/integration/support.ts:56; the SQL runs inside the :8787 Worker's own workerd through wrangler's Local Explorer API POST /cdn-cgi/local/explorer/api/d1/database/<id>/raw, support.ts:19-58 — not a second `wrangler d1 execute --local` process, removed by the master-review r1 SQLITE_BUSY RCA) SELECT count(*) FROM resenas WHERE visible=1 -> 10",
+        "afterAll reset"
+      ]
+    },
+    "dev_api_criteria": {
+      "endpoint": "/panel/resenas/crear",
+      "method": "POST",
+      "payload": {
+        "nombre": "K",
+        "fecha": "2026-01",
+        "texto": "Texto",
+        "idioma_original": "es",
+        "visible": true
+      },
+      "expected_response": {
+        "status": 400,
+        "body": {
+          "error": "validation",
+          "fields": {
+            "visible": "max_visibles"
+          }
+        }
+      },
+      "expected_side_effect": "with 10 visible already: no row; POST /panel/resenas/orden {ids:[...]} rewrites orden in one batch"
+    },
+    "front_to_back": true,
+    "intuition_triples": [
+      "home__reviews-carousel__resena-siguiente__1",
+      "home__reviews-carousel__resena-1__1"
+    ],
+    "task_group": 6,
+    "task_ids": [
+      "1.2",
+      "3.3",
+      "5.5",
+      "6.3",
+      "6.6"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/adm-1.2.json",
+      ".architect-team/reviews/adm-3.3.json",
+      ".architect-team/reviews/adm-5.5.json",
+      ".architect-team/reviews/adm-6.3.json",
+      ".architect-team/reviews/adm-6.6.json",
+      ".architect-team/reviews/adm-MR1-post-sweep.json"
+    ]
+  },
+  {
+    "source_requirement_id": "R10-4",
+    "spec_requirement_id": "resenas/The carousel adapts to N reviews and keeps the placeholder state at zero",
+    "scenarios": [
+      "Zero visible reviews keeps parity"
+    ],
+    "acceptance_criteria": [
+      "with no visible review the home equals the baseline within 2 % (inicio 1440x900, 834x1194, 390x844)",
+      "'reseña 01 de 10' placeholder state kept (home.spec.ts unchanged)"
+    ],
+    "layer": "frontend",
+    "playwright_flow": {
+      "route": "/es/",
+      "login_state": "anonymous (public page, :8787 preview) (project visual, after its visual-reset setup project tests/visual/reset-estado-publico.setup.ts resets resenas/ajustes public state; parity.spec.ts stays read-only)",
+      "selectors": [
+        "page (fullPage)",
+        "#huespedes figcaption"
+      ],
+      "input_data": {
+        "viewports": [
+          "1440x900",
+          "834x1194",
+          "390x844"
+        ],
+        "clock": "2026-11-27T12:00:00-07:00"
+      },
+      "expected_assertions": [
+        "toHaveScreenshot('inicio-<w>x<h>.png', {fullPage:true, maxDiffPixelRatio:0.02, animations:'disabled'}) passes for 3 shots",
+        "home.spec.ts: caption 'reseña 01 de 10' and 10 dots"
+      ]
+    },
+    "dev_api_criteria": null,
+    "front_to_back": false,
+    "intuition_triples": [],
+    "task_group": 6,
+    "task_ids": [
+      "6.3",
+      "6.5"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/adm-6.3.json",
+      ".architect-team/reviews/adm-6.5.json"
+    ]
+  },
+  {
+    "source_requirement_id": "R10-5",
+    "spec_requirement_id": "resenas/Translation failure never blocks the save",
+    "scenarios": [
+      "Pending path without a key",
+      "Live translation when a key is present"
+    ],
+    "acceptance_criteria": [
+      "live Claude call tested only when ANTHROPIC_API_KEY is in the environment (it.runIf)",
+      "without key the pendiente path is verified; the API is never simulated",
+      "an invalid key yields the real API's 401 -> pendiente"
+    ],
+    "layer": "backend",
+    "playwright_flow": null,
+    "dev_api_criteria": {
+      "endpoint": "handleResenaCrear (src/lib/server/panel-resenas.ts) via vitest with local D1",
+      "method": "POST",
+      "payload": {
+        "nombre": "Emily",
+        "fecha": "2026-10",
+        "texto": "A quiet, beautiful house by the sea.",
+        "idioma_original": "en",
+        "visible": false
+      },
+      "expected_response": {
+        "status": 200,
+        "body": {
+          "traducciones": {
+            "es": "pendiente",
+            "fr": "pendiente",
+            "de": "pendiente"
+          }
+        }
+      },
+      "expected_side_effect": "env without ANTHROPIC_API_KEY: review row saved, 3 pendiente rows, no outbound request; env with real key: states automatica and texts non-empty"
+    },
+    "front_to_back": false,
+    "intuition_triples": [],
+    "task_group": 3,
+    "task_ids": [
+      "3.1",
+      "3.2"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/adm-3.1.json",
+      ".architect-team/reviews/adm-3.2.json"
+    ]
+  },
+  {
+    "source_requirement_id": "R10-6",
+    "spec_requirement_id": "panel-ampliado-operacion/New panel sections are protected by Cloudflare Access",
+    "scenarios": [
+      "Production simulation denies without a JWT"
+    ],
+    "acceptance_criteria": [
+      "/panel/resenas and every /panel/resenas/* handler -> 401/403 on :8788",
+      "every exported method is probed, DELETE included for /panel/resenas/<id>",
+      "every new panel handler goes through preamble of src/lib/server/panel-http.ts (task 1.5): the Access guard runs before the method and body-size checks, so a request without a valid JWT gets 401/403 even for a disallowed method, DELETE included (tests/unit/panel-http.test.ts 'guard before method'); 405 per allow-list and 413 above 16 KiB only after the guard"
+    ],
+    "layer": "both",
+    "playwright_flow": {
+      "route": "http://localhost:8788/panel/resenas",
+      "login_state": "anonymous on the :8788 production simulation (SITE_ENV=production, ACCESS_DEV_BYPASS inert, no Cf-Access-Jwt-Assertion)",
+      "selectors": [
+        "panel unauthorized screen"
+      ],
+      "input_data": {},
+      "expected_assertions": [
+        "status 401, Spanish denied screen; invalid JWT -> 403"
+      ]
+    },
+    "dev_api_criteria": {
+      "endpoint": "http://localhost:8788/panel/resenas/{crear,orden,<id>,<id>/traducciones/fr,<id>/traducciones/fr/retraducir} (<id> = the probing spec's own seeded hidden review; design D-15 item 1)",
+      "method": "POST (DELETE for /<id>)",
+      "payload": {
+        "nombre": "X"
+      },
+      "expected_response": {
+        "status": "401 {error:'unauthorized'} / 403 {error:'forbidden'}"
+      },
+      "expected_side_effect": "full-content snapshot of solicitudes, propuestas, bloqueos, liberaciones, resenas, resena_traducciones and ajustes on the :8788 D1, excluding only the other seeding spec's prefixed rows, identical before and after the probes (panel-access.spec.ts:94-105, compared at :219/:231; journey-d-prod-sim-denies.spec.ts:73-84, compared at :151/:172; design D-15 item 1) — never a global COUNT/MAX(id)"
+    },
+    "front_to_back": true,
+    "intuition_triples": [],
+    "task_group": 7,
+    "task_ids": [
+      "7.1",
+      "1.5"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/adm-7.1.json",
+      ".architect-team/reviews/adm-1.5.json"
+    ]
+  },
+  {
+    "source_requirement_id": "R10-D1",
+    "spec_requirement_id": "resenas/Reviews are managed in the panel",
+    "scenarios": [
+      "Delete a review",
+      "Invalid review rejected"
+    ],
+    "acceptance_criteria": [
+      "delete removes the review and its translations in one write",
+      "empty texto / unknown idioma -> 400 field code",
+      "the create/edit form enters month and year through two labelled selects ('Mes', 'Año', years 2010..current) composed into YYYY-MM, never input type=month (design D-13)"
+    ],
+    "layer": "both",
+    "playwright_flow": {
+      "route": "/panel/resenas",
+      "login_state": "dev bypass: :8787 preview with ACCESS_DEV_BYPASS=1 and SITE_ENV=development (no Access JWT) (hidden reviews only, e2e project)",
+      "selectors": [
+        "getByRole('button',{name:'Borrar'})",
+        "getByRole('button',{name:'Confirmar borrado'})",
+        "getByText('Este dato es necesario.')"
+      ],
+      "input_data": {
+        "resena": {
+          "nombre": "Prueba",
+          "fecha": "2026-09",
+          "texto": "Texto de prueba",
+          "idioma_original": "es",
+          "visible": false
+        }
+      },
+      "expected_assertions": [
+        "after delete: queryLocal (tests/e2e/integration/support.ts:56; the SQL runs inside the :8787 Worker's own workerd through wrangler's Local Explorer API POST /cdn-cgi/local/explorer/api/d1/database/<id>/raw, support.ts:19-58 — not a second `wrangler d1 execute --local` process, removed by the master-review r1 SQLITE_BUSY RCA) count of resenas and resena_traducciones for that id -> 0",
+        "empty texto shows the required error",
+        "getByLabel('Mes') and getByLabel('Año') are <select> elements; no input[type=month] in the form"
+      ]
+    },
+    "dev_api_criteria": {
+      "endpoint": "/panel/resenas/crear",
+      "method": "POST",
+      "payload": {
+        "nombre": "Prueba",
+        "fecha": "2026-09",
+        "texto": "",
+        "idioma_original": "xx",
+        "visible": false
+      },
+      "expected_response": {
+        "status": 400,
+        "body": {
+          "error": "validation",
+          "fields": {
+            "texto": "required",
+            "idioma_original": "invalid"
+          }
+        }
+      },
+      "expected_side_effect": "no row"
+    },
+    "front_to_back": true,
+    "intuition_triples": [],
+    "task_group": 5,
+    "task_ids": [
+      "1.2",
+      "3.3",
+      "5.5"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/adm-1.2.json",
+      ".architect-team/reviews/adm-3.3.json",
+      ".architect-team/reviews/adm-5.5.json",
+      ".architect-team/reviews/adm-MR1-post-sweep.json"
+    ]
+  },
+  {
+    "source_requirement_id": "R10-D2",
+    "spec_requirement_id": "resenas/Retranslate per language",
+    "scenarios": [
+      "Retranslate one language"
+    ],
+    "acceptance_criteria": [
+      "'Volver a traducir' on DE changes only DE to automatica (key) or pendiente (no key)",
+      "the retranslation write is guarded by the row state and actualizado_en read when the action starts (design D-9)"
+    ],
+    "layer": "both",
+    "playwright_flow": {
+      "route": "/panel/resenas",
+      "login_state": "dev bypass: :8787 preview with ACCESS_DEV_BYPASS=1 and SITE_ENV=development (no Access JWT)",
+      "selectors": [
+        "[data-traduccion='de'] getByRole('button',{name:'Volver a traducir'})",
+        "[data-traduccion='de'] [data-estado-texto]",
+        "[data-traduccion='de'][data-estado]",
+        "[data-traduccion='fr'] [data-estado-texto]"
+      ],
+      "input_data": {
+        "precondition": "de 'revisada' (the owner saves her own German text through the panel, so the click visibly changes the state), fr 'revisada' (set through the panel); the handler does not depend on the starting state, so this also covers the spec's 'desactualizada' case (panel-resenas.spec.ts:125-143)"
+      },
+      "expected_assertions": [
+        "POST .../traducciones/de/retraducir -> 200 {idioma:'de', estado}; [data-traduccion='de'] [data-estado-texto] reads 'estado: automática' (key, new text) or 'estado: pendiente' (no key, owner's German text kept) and [data-traduccion='de'] has data-estado='automatica'|'pendiente' (panel-resenas.spec.ts:131-143)",
+        "fr row stays estado 'revisada' (panel-resenas.spec.ts:144)"
+      ]
+    },
+    "dev_api_criteria": {
+      "endpoint": "/panel/resenas/<id>/traducciones/de/retraducir",
+      "method": "POST",
+      "payload": null,
+      "expected_response": {
+        "status": 200,
+        "body": {
+          "idioma": "de",
+          "estado": "automatica|pendiente"
+        }
+      },
+      "expected_side_effect": "only the de row changes"
+    },
+    "front_to_back": true,
+    "intuition_triples": [],
+    "task_group": 5,
+    "task_ids": [
+      "3.2",
+      "3.3",
+      "5.5"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/adm-3.2.json",
+      ".architect-team/reviews/adm-3.3.json",
+      ".architect-team/reviews/adm-5.5.json"
+    ]
+  },
+  {
+    "source_requirement_id": "R11-1",
+    "spec_requirement_id": "airbnb-sellos/Rating and review count on the home come from D1, formatted per language",
+    "scenarios": [
+      "Save valid data",
+      "Spanish and English formatting",
+      "Links with a URL",
+      "Both badges in Spanish and English",
+      "Badge styles"
+    ],
+    "acceptance_criteria": [
+      "capture 4.98, 132, URL, both badges -> /es/ shows '4,98', '132 reseñas verificadas', both badges linking to the listing",
+      "/en/ shows '4.98' and 'Superhost'",
+      "public data is read by the core leerDatosPublicos(d1, lang) (design D-10), tested directly in tests/unit/datos-publicos.test.ts on getFreshMigratedD1() (display rule, idioma, rating/URL/badges) and on getUnmigratedD1() (-> VACIO and one sanitised 'datos-publicos:' log line); cargarDatosPublicos(lang) only resolves getCloudflareContext + env.DB (no context or binding -> VACIO) and is exercised by the :8787 public e2e"
+    ],
+    "layer": "both",
+    "playwright_flow": {
+      "route": "/panel/airbnb -> /es/ -> /es/reservar -> /en/",
+      "login_state": "dev bypass: :8787 preview with ACCESS_DEV_BYPASS=1 and SITE_ENV=development (no Access JWT) for the panel; anonymous for public pages (project estado-publico)",
+      "selectors": [
+        "getByLabel('calificación (de 0 a 5, por ejemplo 4.98)')",
+        "getByLabel('número de reseñas')",
+        "getByLabel('URL del anuncio en Airbnb')",
+        "getByRole('switch',{name:'Superanfitrión'})",
+        "getByRole('switch',{name:'Airbnb Luxe'})",
+        "getByRole('button',{name:'Guardar'})",
+        "#huespedes",
+        "getByRole('link',{name:'Airbnb Superanfitrión'})",
+        "getByRole('link',{name:'Airbnb Luxe'})",
+        "a[href='https://www.airbnb.mx/rooms/123456']"
+      ],
+      "input_data": {
+        "calificacion": "4.98",
+        "resenas": 132,
+        "url": "https://www.airbnb.mx/rooms/123456",
+        "superanfitrion": true,
+        "luxe": true
+      },
+      "expected_assertions": [
+        "rating typed as '4,98': POST /panel/airbnb/guardar -> 200 {calificacion:'4.98', resenas:132, url, superanfitrion:true, luxe:true}; the form then shows calificacion '4.98', resenas '132', the URL and both switches checked, and again after page.reload() (spec 'Save valid data')",
+        "/es/ #huespedes contains '4,98' and '132 reseñas verificadas'",
+        "both badge links have href=url, target='_blank', rel contains 'noopener'; no a[href='#airbnb'] on /es/ and /es/reservar",
+        "Luxe badge computed background rgb(42, 40, 41), color rgb(246, 241, 235); Superanfitrión border 1px solid; no img/svg in badges",
+        "/en/ contains '4.98' and a link named 'Airbnb Superhost' with visible text 'Superhost'",
+        "afterAll reset of ajustes Airbnb columns"
+      ]
+    },
+    "dev_api_criteria": {
+      "endpoint": "/panel/airbnb/guardar",
+      "method": "POST",
+      "payload": {
+        "calificacion": "4.98",
+        "resenas": 132,
+        "url": "https://www.airbnb.mx/rooms/123456",
+        "superanfitrion": true,
+        "luxe": true
+      },
+      "expected_response": {
+        "status": 200,
+        "body": {
+          "calificacion": "4.98",
+          "resenas": 132,
+          "url": "https://www.airbnb.mx/rooms/123456",
+          "superanfitrion": true,
+          "luxe": true
+        }
+      },
+      "expected_side_effect": "ajustes: airbnb_calificacion=498, airbnb_resenas=132, airbnb_url set, sello_superanfitrion=1, sello_luxe=1"
+    },
+    "front_to_back": true,
+    "intuition_triples": [
+      "home__reviews__ver-anuncio-en-airbnb__1",
+      "home__reservar-section__ver-en-airbnb__1",
+      "reservar__contact-cards__airbnb__1"
+    ],
+    "task_group": 6,
+    "task_ids": [
+      "1.4",
+      "4.1",
+      "4.2",
+      "5.6",
+      "6.3",
+      "6.4",
+      "6.7",
+      "4.3"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/adm-1.4.json",
+      ".architect-team/reviews/adm-4.1.json",
+      ".architect-team/reviews/adm-4.2.json",
+      ".architect-team/reviews/adm-5.6.json",
+      ".architect-team/reviews/adm-6.3.json",
+      ".architect-team/reviews/adm-6.4.json",
+      ".architect-team/reviews/adm-6.7.json",
+      ".architect-team/reviews/adm-4.3.json"
+    ]
+  },
+  {
+    "source_requirement_id": "R11-2",
+    "spec_requirement_id": "airbnb-sellos/Badge placement, link, accessible text and localized names",
+    "scenarios": [
+      "Superanfitrión switched off"
+    ],
+    "acceptance_criteria": [
+      "Superanfitrión off -> absent on home and reservar; Luxe stays; no gap"
+    ],
+    "layer": "both",
+    "playwright_flow": {
+      "route": "/panel/airbnb -> /es/ -> /es/reservar",
+      "login_state": "dev bypass: :8787 preview with ACCESS_DEV_BYPASS=1 and SITE_ENV=development (no Access JWT) for the panel; anonymous public (project estado-publico)",
+      "selectors": [
+        "getByRole('switch',{name:'Superanfitrión'})",
+        "getByRole('link',{name:'Airbnb Superanfitrión'})",
+        "getByRole('link',{name:'Airbnb Luxe'})"
+      ],
+      "input_data": {
+        "superanfitrion": false,
+        "luxe": true
+      },
+      "expected_assertions": [
+        "Superanfitrión link count 0 on /es/ and /es/reservar",
+        "Luxe link visible on both",
+        "badge row has exactly 1 child (no empty slot)"
+      ]
+    },
+    "dev_api_criteria": {
+      "endpoint": "/panel/airbnb/guardar",
+      "method": "POST",
+      "payload": {
+        "calificacion": "4.98",
+        "resenas": 132,
+        "url": "https://www.airbnb.mx/rooms/123456",
+        "superanfitrion": false,
+        "luxe": true
+      },
+      "expected_response": {
+        "status": 200
+      },
+      "expected_side_effect": "ajustes.sello_superanfitrion=0, sello_luxe=1"
+    },
+    "front_to_back": true,
+    "intuition_triples": [],
+    "task_group": 6,
+    "task_ids": [
+      "4.1",
+      "6.4",
+      "6.7"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/adm-4.1.json",
+      ".architect-team/reviews/adm-6.4.json",
+      ".architect-team/reviews/adm-6.7.json"
+    ]
+  },
+  {
+    "source_requirement_id": "R11-3",
+    "spec_requirement_id": "airbnb-sellos/Airbnb data form in the panel",
+    "scenarios": [
+      "Out-of-range rating rejected",
+      "Non-Airbnb URL rejected",
+      "Listing URL from another Airbnb country site accepted"
+    ],
+    "acceptance_criteria": [
+      "rating 5.3 -> panel error, D1 unchanged",
+      "non-Airbnb URL -> panel error, D1 unchanged",
+      "https://airbnb.ab.io/rooms/1 -> 400 url:'invalid' (design D-5 AIRBNB_DOMINIOS allow-list shared with the iCal rule; panel-airbnb.test.ts)",
+      "https://www.airbnb.com.br/rooms/123456 -> 200 and stored in ajustes.airbnb_url (same AIRBNB_DOMINIOS allow-list, design D-5; panel-airbnb.test.ts)"
+    ],
+    "layer": "both",
+    "playwright_flow": {
+      "route": "/panel/airbnb",
+      "login_state": "dev bypass: :8787 preview with ACCESS_DEV_BYPASS=1 and SITE_ENV=development (no Access JWT)",
+      "selectors": [
+        "getByLabel('calificación (de 0 a 5, por ejemplo 4.98)')",
+        "getByLabel('URL del anuncio en Airbnb')",
+        "getByRole('button',{name:'Guardar'})",
+        "field error next to each input"
+      ],
+      "input_data": {
+        "calificacion": "5.3",
+        "url": "https://example.com/rooms/1"
+      },
+      "expected_assertions": [
+        "rating error visible; then URL error visible",
+        "queryLocal (tests/e2e/integration/support.ts:56; the SQL runs inside the :8787 Worker's own workerd through wrangler's Local Explorer API POST /cdn-cgi/local/explorer/api/d1/database/<id>/raw, support.ts:19-58 — not a second `wrangler d1 execute --local` process, removed by the master-review r1 SQLITE_BUSY RCA) SELECT airbnb_calificacion, airbnb_url FROM ajustes -> unchanged (NULL)"
+      ]
+    },
+    "dev_api_criteria": {
+      "endpoint": "/panel/airbnb/guardar",
+      "method": "POST",
+      "payload": {
+        "calificacion": "5.3",
+        "resenas": 10,
+        "url": "https://example.com/rooms/1",
+        "superanfitrion": false,
+        "luxe": false
+      },
+      "expected_response": {
+        "status": 400,
+        "body": {
+          "error": "validation",
+          "fields": {
+            "calificacion": "out_of_range",
+            "url": "invalid"
+          }
+        }
+      },
+      "expected_side_effect": "ajustes unchanged"
+    },
+    "front_to_back": true,
+    "intuition_triples": [],
+    "task_group": 5,
+    "task_ids": [
+      "1.4",
+      "4.1",
+      "5.6"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/adm-1.4.json",
+      ".architect-team/reviews/adm-4.1.json",
+      ".architect-team/reviews/adm-5.6.json",
+      ".architect-team/reviews/adm-MR1-post-sweep.json"
+    ]
+  },
+  {
+    "source_requirement_id": "R11-4",
+    "spec_requirement_id": "airbnb-sellos/Parity with everything empty or off",
+    "scenarios": [
+      "Empty data keeps parity",
+      "Links without a URL",
+      "Placeholders when empty"
+    ],
+    "acceptance_criteria": [
+      "all empty/off -> inicio-* and reservar-* parity shots within 0.02",
+      "#airbnb links unchanged",
+      "rating placeholders unchanged"
+    ],
+    "layer": "frontend",
+    "playwright_flow": {
+      "route": "/es/, /es/reservar",
+      "login_state": "anonymous (public page, :8787 preview) (project visual, after its visual-reset setup project tests/visual/reset-estado-publico.setup.ts resets ajustes Airbnb columns to NULL/0; parity.spec.ts stays read-only)",
+      "selectors": [
+        "page (fullPage)",
+        "a[href='#airbnb']"
+      ],
+      "input_data": {
+        "viewports": [
+          "1440x900",
+          "834x1194",
+          "390x844"
+        ]
+      },
+      "expected_assertions": [
+        "6 parity shots pass with maxDiffPixelRatio 0.02",
+        "3 a[href='#airbnb'] remain (2 on /es/, 1 on /es/reservar)",
+        "'[ — ]' and '[n] reseñas verificadas' visible",
+        "estado-publico/airbnb-sellos.spec.ts 'R11-4/R11-1.b': calificación, número de reseñas and URL emptied in /panel/airbnb (fill + Guardar, 200, D1 NULLs) -> #huespedes on /es/ shows '[ — ]', 'Calificación real de Airbnb · pendiente' and '[n] reseñas verificadas'; the /es/reservar Airbnb card (href #airbnb) shows '[enlace al anuncio]'"
+      ]
+    },
+    "dev_api_criteria": null,
+    "front_to_back": false,
+    "intuition_triples": [],
+    "task_group": 6,
+    "task_ids": [
+      "6.3",
+      "6.4",
+      "6.5"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/adm-6.3.json",
+      ".architect-team/reviews/adm-6.4.json",
+      ".architect-team/reviews/adm-6.5.json"
+    ]
+  },
+  {
+    "source_requirement_id": "R11-5",
+    "spec_requirement_id": "airbnb-sellos/Accessibility with the badges on",
+    "scenarios": [
+      "Axe with badges",
+      "Axe with badges and no URL"
+    ],
+    "acceptance_criteria": [
+      "axe on /es/ and /es/reservar with both badges on: no new violations",
+      "axe on /es/ and /es/reservar with both badges on and NO URL stored: no violations (no aria-prohibited-attr); badges render as span role=img with aria-label"
+    ],
+    "layer": "frontend",
+    "playwright_flow": {
+      "route": "/es/, /es/reservar",
+      "login_state": "anonymous (public page, :8787 preview) (project estado-publico, badges on via the panel)",
+      "selectors": [
+        "AxeBuilder({page}).analyze()"
+      ],
+      "input_data": {
+        "superanfitrion": true,
+        "luxe": true,
+        "url": "https://www.airbnb.mx/rooms/123456"
+      },
+      "expected_assertions": [
+        "violations equal to the existing allow-list of tests/e2e/a11y.spec.ts (empty for these pages)",
+        "after clearing the URL in the panel (badges still on): AxeBuilder violations empty on /es/ and /es/reservar; getByRole('img',{name:'Airbnb Superanfitrión'}) and getByRole('img',{name:'Airbnb Luxe'}) visible"
+      ]
+    },
+    "dev_api_criteria": null,
+    "front_to_back": false,
+    "intuition_triples": [],
+    "task_group": 6,
+    "task_ids": [
+      "6.7",
+      "7.2"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/adm-6.7.json",
+      ".architect-team/reviews/adm-7.2.json"
+    ]
+  },
+  {
+    "source_requirement_id": "R11-6",
+    "spec_requirement_id": "panel-ampliado-operacion/New panel sections are protected by Cloudflare Access",
+    "scenarios": [
+      "Production simulation denies without a JWT"
+    ],
+    "acceptance_criteria": [
+      "/panel/airbnb and /panel/airbnb/guardar -> 401/403 on :8788",
+      "every new panel handler goes through preamble of src/lib/server/panel-http.ts (task 1.5): the Access guard runs before the method and body-size checks, so a request without a valid JWT gets 401/403 even for a disallowed method, DELETE included (tests/unit/panel-http.test.ts 'guard before method'); 405 per allow-list and 413 above 16 KiB only after the guard"
+    ],
+    "layer": "both",
+    "playwright_flow": {
+      "route": "http://localhost:8788/panel/airbnb",
+      "login_state": "anonymous on the :8788 production simulation (SITE_ENV=production, ACCESS_DEV_BYPASS inert, no Cf-Access-Jwt-Assertion)",
+      "selectors": [
+        "panel unauthorized screen"
+      ],
+      "input_data": {},
+      "expected_assertions": [
+        "status 401; invalid JWT -> 403"
+      ]
+    },
+    "dev_api_criteria": {
+      "endpoint": "http://localhost:8788/panel/airbnb/guardar",
+      "method": "POST",
+      "payload": {
+        "calificacion": "4.98"
+      },
+      "expected_response": {
+        "status": "401 {error:'unauthorized'} / 403 {error:'forbidden'}"
+      },
+      "expected_side_effect": "full-content snapshot of solicitudes, propuestas, bloqueos, liberaciones, resenas, resena_traducciones and ajustes on the :8788 D1, excluding only the other seeding spec's prefixed rows, identical before and after the probes (panel-access.spec.ts:94-105, compared at :219/:231; journey-d-prod-sim-denies.spec.ts:73-84, compared at :151/:172; design D-15 item 1) — never a global COUNT/MAX(id)"
+    },
+    "front_to_back": true,
+    "intuition_triples": [],
+    "task_group": 7,
+    "task_ids": [
+      "7.1",
+      "1.5"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/adm-7.1.json",
+      ".architect-team/reviews/adm-1.5.json"
+    ]
+  },
+  {
+    "source_requirement_id": "R11-D1",
+    "spec_requirement_id": "airbnb-sellos/Approved badge design (direction B, \"Etiqueta editorial\")",
+    "scenarios": [
+      "Badge styles"
+    ],
+    "acceptance_criteria": [
+      "1px currentColor border; 'Airbnb' Courier Prime uppercase spaced; name Josefin Sans 300 uppercase spaced; Luxe fill #2A2829 text #F6F1EB; no logo/icon/gradient; text from dictionaries",
+      "spacing per sellos.html 'En contexto' + base .tag: padding 10px 14px 8px, text-align left, name margin 6px 0 8px",
+      "with a URL stored, the badge <a> and both spans have computed text-decoration-line 'none' (container textDecoration none, design D-12)",
+      "the kicker's computed line-height is 'normal' (overrides .mono line-height 1.5, design D-12)"
+    ],
+    "layer": "frontend",
+    "playwright_flow": {
+      "route": "/es/",
+      "login_state": "anonymous (public page, :8787 preview) (project estado-publico, badges on)",
+      "selectors": [
+        "getByRole('link',{name:'Airbnb Superanfitrión'})",
+        "getByRole('link',{name:'Airbnb Luxe'})"
+      ],
+      "input_data": {
+        "superanfitrion": true,
+        "luxe": true
+      },
+      "expected_assertions": [
+        "kicker computed fontFamily starts with \"'Courier Prime'\", textTransform uppercase, fontSize 10px",
+        "name computed fontFamily starts with \"'Josefin Sans'\", fontWeight 300, fontSize 16px",
+        "Superanfitrión backgroundColor rgba(0, 0, 0, 0) and borderTopWidth 1px",
+        "backgroundImage 'none' on both",
+        "name computed margin '6px 0px 8px'; badge computed padding '10px 14px 8px' and textAlign 'left'",
+        "getComputedStyle(badge a).textDecorationLine === 'none' and the same for both inner spans",
+        "getComputedStyle(kicker).lineHeight === 'normal'"
+      ]
+    },
+    "dev_api_criteria": null,
+    "front_to_back": false,
+    "intuition_triples": [],
+    "task_group": 6,
+    "task_ids": [
+      "6.4",
+      "6.7"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/adm-6.4.json",
+      ".architect-team/reviews/adm-6.7.json"
+    ]
+  },
+  {
+    "source_requirement_id": "R12-1",
+    "spec_requirement_id": "panel-ampliado-operacion/The full suite is green and no secret is in the repository",
+    "scenarios": [
+      "Suite green"
+    ],
+    "acceptance_criteria": [
+      "Playwright (e2e, visual, calendario-global, estado-publico), vitest, lint and tsc green, including the existing visual parity",
+      "lint green includes src/worker.ts (no @ts-ignore; @typescript-eslint/ban-ts-comment is an error via eslint-config-next/typescript)",
+      "npm run lighthouse (median of 5) on the per-request (force-dynamic) home, recorded in expectations/lighthouse-r01-9.json: Performance >= 85, Accessibility >= 95, CLS < 0.1; any value outside these thresholds fails the run (task 7.4; R01-9 gate; proposal Impact -> Performance; design Risks)"
+    ],
+    "layer": "both",
+    "playwright_flow": {
+      "route": "all specs (npm run test:e2e)",
+      "login_state": "per spec (anonymous, dev bypass on :8787, production simulation on :8788)",
+      "selectors": [
+        "n/a (suite run)"
+      ],
+      "input_data": {
+        "commands": [
+          "npm run test:e2e"
+        ]
+      },
+      "expected_assertions": [
+        "exit code 0; 18 visual parity shots pass; calendario-global and estado-publico projects pass"
+      ]
+    },
+    "dev_api_criteria": {
+      "endpoint": "npm test && npm run lint && npx tsc --noEmit",
+      "method": "CLI",
+      "payload": null,
+      "expected_response": {
+        "exit_code": 0
+      },
+      "expected_side_effect": "vitest against fresh local D1 (tests/unit/setup/d1.ts) with migration 0001 applied; README check passes"
+    },
+    "front_to_back": true,
+    "intuition_triples": [],
+    "task_group": 8,
+    "task_ids": [
+      "8.3",
+      "7.4"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/adm-8.3.json",
+      ".architect-team/reviews/adm-7.4.json"
+    ],
+    "mock_authorization": "Si no hay API key en el entorno de pruebas, la integración de correo puede saltarse y registrarse como `mock_testing_authorized` **solo para el envío de correo**; todo lo demás corre contra el backend real."
+  },
+  {
+    "source_requirement_id": "R12-2",
+    "spec_requirement_id": "panel-ampliado-operacion/Drizzle migrations for the new data",
+    "scenarios": [
+      "Local migration and preview"
+    ],
+    "acceptance_criteria": [
+      "npm run preview boots with the new migrations applied locally",
+      "migration applicable with wrangler d1 migrations apply --remote (documented)",
+      "tests/unit/migracion-0001.test.ts runs on the existing getUnmigratedD1() (tests/unit/setup/d1.ts:55-59), no new D1 helper (design AD-32)",
+      "the migration creates exactly the D-1 inventory (bloqueos incl. tipo_airbnb, liberaciones + liberaciones_salida_idx, ajustes + singleton seed, resenas, resena_traducciones, propuestas.confirmada), pinned by the exact-shape assertions of tests/unit/schema.test.ts; the seed INSERT follows its own --> statement-breakpoint so each chunk is one statement"
+    ],
+    "layer": "both",
+    "playwright_flow": {
+      "route": "/es/ and /panel/calendario on :8787",
+      "login_state": "dev bypass: :8787 preview with ACCESS_DEV_BYPASS=1 and SITE_ENV=development (no Access JWT)",
+      "selectors": [
+        "page title",
+        "CalendarioMeses grid"
+      ],
+      "input_data": {
+        "setup": "rm -rf .wrangler/state (trash), npm run db:migrate:local, npm run preview"
+      },
+      "expected_assertions": [
+        "/es/ 200; /panel/calendario 200 with the month grid"
+      ]
+    },
+    "dev_api_criteria": {
+      "endpoint": "npm run db:migrate:local",
+      "method": "CLI",
+      "payload": null,
+      "expected_response": {
+        "exit_code": 0,
+        "applied": [
+          "0000_sudden_black_panther",
+          "0001_*"
+        ]
+      },
+      "expected_side_effect": "tables bloqueos (with tipo_airbnb, CHECK reserva/no_disponible, set iff origen='airbnb'), liberaciones (with liberaciones_salida_idx), ajustes (1 row, 48-hex token), resenas, resena_traducciones exist; propuestas has confirmada"
+    },
+    "front_to_back": true,
+    "intuition_triples": [],
+    "task_group": 8,
+    "task_ids": [
+      "1.1",
+      "8.3"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/adm-1.1.json",
+      ".architect-team/reviews/adm-8.3.json"
+    ]
+  },
+  {
+    "source_requirement_id": "R12-3",
+    "spec_requirement_id": "panel-ampliado-operacion/The full suite is green and no secret is in the repository",
+    "scenarios": [
+      "No secrets tracked",
+      "Development bypass"
+    ],
+    "acceptance_criteria": [
+      "no secret in tracked files",
+      "ACCESS_DEV_BYPASS effective only with SITE_ENV=development"
+    ],
+    "layer": "backend",
+    "playwright_flow": null,
+    "dev_api_criteria": {
+      "endpoint": "git ls-files | xargs grep -nE '(ANTHROPIC_API_KEY|RESEND_API_KEY|TURNSTILE_SECRET)=.+' ; tests/unit/access.test.ts",
+      "method": "CLI + vitest",
+      "payload": null,
+      "expected_response": {
+        "matches": "only the official Turnstile test secret 1x0000000000000000000000000000000AA / 2x... in test files and .dev.vars.example; no ANTHROPIC_API_KEY value"
+      },
+      "expected_side_effect": "verifyAccess with ACCESS_DEV_BYPASS=1 and SITE_ENV in {preview, production, unset} -> not bypassed"
+    },
+    "front_to_back": false,
+    "intuition_triples": [],
+    "task_group": 8,
+    "task_ids": [
+      "1.6",
+      "8.3"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/adm-1.6.json",
+      ".architect-team/reviews/adm-8.3.json"
+    ]
+  },
+  {
+    "source_requirement_id": "R12-D1",
+    "spec_requirement_id": "panel-ampliado-operacion/Panel navigation lists the five sections",
+    "scenarios": [
+      "Navigate between sections",
+      "No horizontal overflow on tablet and phone"
+    ],
+    "acceptance_criteria": [
+      "header order Solicitudes, Propuestas, Calendario, Reseñas, Airbnb; aria-current on the active one (tests/e2e/panel-nav.spec.ts, task 5.7: link texts and hrefs, each click -> toHaveURL + aria-current='page'; it lands with 5.7, after 5.2/5.5/5.6 create the pages it clicks into)",
+      "header and nav wrap (flexWrap) instead of overflowing; at 1440 the header stays on one line (design D-13)",
+      "tests/e2e/panel-responsive.spec.ts: /panel/calendario, /panel/resenas and /panel/airbnb at 834x1194 and 390x844 -> document.documentElement.scrollWidth <= window.innerWidth and the five nav links visible (task 5.7)"
+    ],
+    "layer": "frontend",
+    "playwright_flow": {
+      "route": "/panel, /panel/calendario, /panel/resenas, /panel/airbnb",
+      "login_state": "dev bypass: :8787 preview with ACCESS_DEV_BYPASS=1 and SITE_ENV=development (no Access JWT)",
+      "selectors": [
+        "nav[aria-label='Panel'] a",
+        "getByRole('link',{name:'Calendario'})",
+        "getByRole('link',{name:'Reseñas'})",
+        "getByRole('link',{name:'Airbnb'})"
+      ],
+      "input_data": {
+        "viewports": [
+          "1440x900",
+          "834x1194",
+          "390x844"
+        ]
+      },
+      "expected_assertions": [
+        "nav link texts === ['Solicitudes','Propuestas','Calendario','Reseñas','Airbnb']",
+        "each click -> toHaveURL and that link has aria-current='page'",
+        "for each page x viewport (834x1194, 390x844): await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth) === true; the five nav links toBeVisible()"
+      ]
+    },
+    "dev_api_criteria": null,
+    "front_to_back": false,
+    "intuition_triples": [],
+    "task_group": 5,
+    "task_ids": [
+      "5.1",
+      "5.7"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/adm-5.1.json",
+      ".architect-team/reviews/adm-5.7.json"
+    ]
+  },
+  {
+    "source_requirement_id": "R12-D2",
+    "spec_requirement_id": "panel-ampliado-operacion/Wrangler configuration for cron and translation",
+    "scenarios": [
+      "Config pins"
+    ],
+    "acceptance_criteria": [
+      "ANTHROPIC_MODEL var in 3 blocks",
+      "hourly cron per environment",
+      "ANTHROPIC_API_KEY only via wrangler secret put"
+    ],
+    "layer": "backend",
+    "playwright_flow": null,
+    "dev_api_criteria": {
+      "endpoint": "tests/unit/config.test.ts (unstable_readConfig for top level, preview, production)",
+      "method": "vitest",
+      "payload": null,
+      "expected_response": {
+        "ANTHROPIC_MODEL": "claude-sonnet-5-5",
+        "triggers.crons": [
+          "0 * * * *"
+        ],
+        "main": "src/worker.ts"
+      },
+      "expected_side_effect": "none"
+    },
+    "front_to_back": false,
+    "intuition_triples": [],
+    "task_group": 2,
+    "task_ids": [
+      "1.6",
+      "2.3"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/adm-1.6.json",
+      ".architect-team/reviews/adm-2.3.json"
+    ]
+  },
+  {
+    "source_requirement_id": "R12-D3",
+    "spec_requirement_id": "panel-ampliado-operacion/Outbound calls are server-side and the browser CSP is unchanged",
+    "scenarios": [
+      "CSP unchanged"
+    ],
+    "acceptance_criteria": [
+      "CSP string identical to tests/e2e/headers.spec.ts:7-10",
+      "no browser CSP violation on the new panel pages and the home"
+    ],
+    "layer": "both",
+    "playwright_flow": {
+      "route": "/panel/calendario, /panel/resenas, /panel/airbnb, /es/",
+      "login_state": "dev bypass: :8787 preview with ACCESS_DEV_BYPASS=1 and SITE_ENV=development (no Access JWT)",
+      "selectors": [
+        "page.on('console') securitypolicyviolation listener"
+      ],
+      "input_data": {},
+      "expected_assertions": [
+        "response header content-security-policy === CSP constant",
+        "0 CSP violations"
+      ]
+    },
+    "dev_api_criteria": {
+      "endpoint": "src/lib/server/{calendario-sync,anthropic}.ts",
+      "method": "server-side fetch",
+      "payload": null,
+      "expected_response": {
+        "timeouts": "AbortSignal.timeout 15 s (iCal), 25 s (Anthropic)"
+      },
+      "expected_side_effect": "security-headers.ts unchanged (git diff $BASELINE_SHA -- src/lib/server/security-headers.ts empty)"
+    },
+    "front_to_back": true,
+    "intuition_triples": [],
+    "task_group": 7,
+    "task_ids": [
+      "7.2"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/adm-7.2.json"
+    ]
+  },
+  {
+    "source_requirement_id": "R12-D4",
+    "spec_requirement_id": "panel-ampliado-operacion/Spanish README for the extended panel",
+    "scenarios": [
+      "README check passes"
+    ],
+    "acceptance_criteria": [
+      "README: Anthropic key (where, wrangler secret put), Cron Trigger, 'Conectar el calendario con Airbnb' step by step with refresh warning and last-minute rentals, Access email code and 50-user free plan",
+      "README 'Conectar el calendario con Airbnb' tells the owner to set Airbnb's availability window to 'Todas las fechas futuras' and to review advance notice and preparation time, because the nights they close in Airbnb also close the site's form (design D-18), and to paste the same path under https://www.airbnb.com if the panel refuses an Airbnb URL as invalid (design D-5)"
+    ],
+    "layer": "backend",
+    "playwright_flow": null,
+    "dev_api_criteria": {
+      "endpoint": "node scripts/check-readme-env.ts (inside npm test)",
+      "method": "CLI",
+      "payload": null,
+      "expected_response": {
+        "exit_code": 0
+      },
+      "expected_side_effect": "README contains '## Conectar el calendario con Airbnb', 'wrangler secret put ANTHROPIC_API_KEY', '50 usuarios'; steps 1-6 of 'Puesta en marcha en Cloudflare' unchanged in number"
+    },
+    "front_to_back": false,
+    "intuition_triples": [],
+    "task_group": 8,
+    "task_ids": [
+      "8.1"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/adm-8.1.json"
+    ]
+  },
+  {
+    "source_requirement_id": "R12-D5",
+    "spec_requirement_id": "panel-ampliado-operacion/Repository hygiene and documentation currency",
+    "scenarios": [
+      "Hygiene"
+    ],
+    "acceptance_criteria": [
+      ".gitignore has .superpowers/",
+      "CHANGELOG entry R09-R12",
+      "docs maps updated with fresh frontmatter"
+    ],
+    "layer": "backend",
+    "playwright_flow": null,
+    "dev_api_criteria": {
+      "endpoint": "grep -n '^.superpowers/$' .gitignore; documentation-currency audit (Phase 8)",
+      "method": "CLI + audit",
+      "payload": null,
+      "expected_response": {
+        "gitignore": "match",
+        "audit": "overall pass"
+      },
+      "expected_side_effect": "none"
+    },
+    "front_to_back": false,
+    "intuition_triples": [],
+    "task_group": 8,
+    "task_ids": [
+      "8.2"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/adm-8.2.json"
+    ]
+  },
+  {
+    "source_requirement_id": "R09-1.b",
+    "spec_requirement_id": "disponibilidad-publica/The inquiry endpoint rejects stays that overlap occupied nights",
+    "scenarios": [
+      "Overlapping arrival rejected",
+      "Arrival on the departure day accepted",
+      "Turnstile still comes before any D1 read",
+      "A proposal slug never hides other blocks",
+      "Airbnb availability-settings nights count as occupied"
+    ],
+    "acceptance_criteria": [
+      "overlap with any origin -> 400 fields.llegada='no_disponible', no row, no email",
+      "llegada on a block's departure day -> 200",
+      "check placed after Turnstile, honeypot and slug steps: unmigrated D1 + always-fail secret still -> 403 turnstile",
+      "the inquiry's own confirmed proposal block is excluded",
+      "exclusion predicate is NULL-safe (propuesta_id IS NULL OR propuesta_id <> :id, never a bare ne()): with a valid propuesta_slug, a manual block and an Airbnb block overlapping the dates still -> 400 no_disponible and no row (solicitud-handler.test.ts) and GET /api/disponibilidad with that slug -> disponible:false (disponibilidad.test.ts); hayEmpalme data-layer test with excluirPropuestaId (design D-7)",
+      "the inquiry's own confirmed proposal block AND Airbnb's echo of it (airbnb/no_disponible row over the proposal's nights, propuesta_id NULL) are excluded -> 200 and row stored (solicitud-handler.test.ts; design D-7 echo exclusion, D-8)",
+      "an imported airbnb/no_disponible night with no site block behind it (Airbnb availability settings: preparation time, advance notice, availability window, minimum-stay gaps) counts as occupied: /api/disponibilidad disponible:false and the inquiry 400 no_disponible (disponibilidad.test.ts, solicitud-handler.test.ts; design D-18)",
+      "ERROR_CODES (src/lib/validation/solicitud.ts) contains no_disponible and ApiSuccess admits {disponible: boolean}; the type-level test in task 1.5 type-checks {error:'no_disponible'} and {disponible:true} through json()"
+    ],
+    "layer": "backend",
+    "playwright_flow": null,
+    "dev_api_criteria": {
+      "endpoint": "/api/solicitud",
+      "method": "POST",
+      "payload": {
+        "nombre": "Ana Prueba",
+        "correo": "delivered@resend.dev",
+        "llegada": "2031-10-12",
+        "salida": "2031-10-16",
+        "origen": "reservar",
+        "idioma": "es",
+        "turnstileToken": "<token from test site key 1x00000000000000000000AA>",
+        "sitio_web": ""
+      },
+      "expected_response": {
+        "status": 400,
+        "body": {
+          "error": "validation",
+          "fields": {
+            "llegada": "no_disponible"
+          }
+        }
+      },
+      "expected_side_effect": "airbnb, manual or propuesta block 2031-10-10..14 present: no solicitudes row, mail recorder records 0 sends; llegada 2031-10-14 -> 200 (the window of the owning e2e tests/e2e/api-solicitud-disponibilidad.spec.ts, 2031-10 per design D-15; the vitest solicitud-handler.test.ts runs the same cases on its own 2031-02 window on the vitest D1, never 2031-03, which belongs to panel-calendario.spec.ts); tests/unit/solicitud-handler.test.ts:373-376 still 403 on empty.db"
+    },
+    "front_to_back": false,
+    "intuition_triples": [],
+    "task_group": 2,
+    "task_ids": [
+      "2.7",
+      "1.2",
+      "2.8",
+      "1.5"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/adm-2.7.json",
+      ".architect-team/reviews/adm-1.2.json",
+      ".architect-team/reviews/adm-2.8.json",
+      ".architect-team/reviews/adm-1.5.json"
+    ],
+    "mock_authorization": "Si no hay API key en el entorno de pruebas, la integración de correo puede saltarse y registrarse como `mock_testing_authorized` **solo para el envío de correo**; todo lo demás corre contra el backend real."
+  },
+  {
+    "source_requirement_id": "R09-1.c",
+    "spec_requirement_id": "disponibilidad-publica/The form shows a clear translated message",
+    "scenarios": [
+      "Translated rejection in the form",
+      "Other languages"
+    ],
+    "acceptance_criteria": [
+      "es text 'Esas fechas no están disponibles. Prueba con otras o escríbenos.' next to llegada",
+      "form.errors.no_disponible in es/en/fr/de (i18n-keys.test.ts)",
+      "typed values kept",
+      "form-disponibilidad.spec.ts uses only 2031-09 dates and deletes only its own rows in beforeAll and afterEach/afterAll (the :8787 D1 persists across runs and reuseExistingServer is set outside CI, so an aborted run cannot poison the next one; design D-15 item 1; design D-15: tests/e2e run with workers: 2, so each spec file owns one month window)"
+    ],
+    "layer": "frontend",
+    "playwright_flow": {
+      "route": "/es/reservar, /en/reservar",
+      "login_state": "anonymous (public page, :8787 preview)",
+      "selectors": [
+        "#r-nom",
+        "#r-cor",
+        "#r-lle",
+        "#r-sal",
+        "getByRole('button',{name:'Enviar solicitud'})"
+      ],
+      "input_data": {
+        "seed": "manual block 2031-09-10..14 via queryLocal",
+        "nombre": "Ana Prueba",
+        "correo": "delivered@resend.dev",
+        "llegada": "2031-09-12",
+        "salida": "2031-09-16"
+      },
+      "expected_assertions": [
+        "Spanish message visible near #r-lle; #r-nom value still 'Ana Prueba'",
+        "/en/reservar shows the English dictionary value",
+        "cleanup block (its own 2031-09 rows also deleted in beforeAll, design D-15 item 1)"
+      ]
+    },
+    "dev_api_criteria": null,
+    "front_to_back": false,
+    "intuition_triples": [
+      "reservar__form-reservar__error-en-linea-campo__1"
+    ],
+    "task_group": 6,
+    "task_ids": [
+      "6.1",
+      "6.2"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/adm-6.1.json",
+      ".architect-team/reviews/adm-6.2.json",
+      ".architect-team/reviews/adm-MR1-post-sweep.json"
+    ]
+  },
+  {
+    "source_requirement_id": "R09-1.d",
+    "spec_requirement_id": "disponibilidad-publica/A rejected guest can retry with other dates",
+    "scenarios": [
+      "Retry after rejection"
+    ],
+    "acceptance_criteria": [
+      "after any non-200 the real Turnstile widget's reset() is called exactly once (observed by wrapping, never replacing, window.turnstile.reset before the first submit); the corrected resubmission is accepted. Differing tokens are NOT asserted: the always-pass test site key yields the same dummy token every time (tests/e2e/form-disponibilidad.spec.ts:203-215, :226, :239)",
+      "form-disponibilidad.spec.ts uses only 2031-09 dates and deletes only its own rows in beforeAll and afterEach/afterAll (the :8787 D1 persists across runs and reuseExistingServer is set outside CI, so an aborted run cannot poison the next one; design D-15 item 1; design D-15: tests/e2e run with workers: 2, so each spec file owns one month window)"
+    ],
+    "layer": "both",
+    "playwright_flow": {
+      "route": "/es/reservar",
+      "login_state": "anonymous (public page, :8787 preview)",
+      "selectors": [
+        "#r-lle",
+        "getByRole('button',{name:'Enviar solicitud'})",
+        "page.evaluate wrapping window.turnstile.reset with a call counter (window.__resets) that delegates to the real reset"
+      ],
+      "input_data": {
+        "seed": "airbnb block (tipo_airbnb 'reserva', required by the D-1 CHECK) 2031-09-10..14 via queryLocal",
+        "fault_injection": "page.route('**/api/disponibilidad**', r => r.abort('failed')) makes ONLY the pre-check unreachable (the specified 'post anyway' branch); /api/solicitud, D1 and Turnstile stay real, nothing is answered by the test (P-07)",
+        "first_llegada": "2031-09-12",
+        "second_llegada": "2031-09-14",
+        "salida": "2031-09-16"
+      },
+      "expected_assertions": [
+        "first POST /api/solicitud answered 400 {fields:{llegada:'no_disponible'}} by the real server; field error shown",
+        "second submit with llegada 2031-09-14: POST answered 200 and toHaveURL(/\\/es\\/gracias\\?id=/)",
+        "the real widget's reset() was called exactly once after the 400 (resets() === 1 after the rejection and still 1 after the accepted retry); both POST bodies carry a non-empty turnstileToken — the test site key answers the same dummy token, so the two values are not compared",
+        "cleanup block and row (its own 2031-09 rows also deleted in beforeAll, design D-15 item 1)"
+      ]
+    },
+    "dev_api_criteria": {
+      "endpoint": "/api/solicitud",
+      "method": "POST",
+      "payload": {
+        "llegada": "2031-09-14",
+        "salida": "2031-09-16"
+      },
+      "expected_response": {
+        "status": 200,
+        "body": {
+          "id": "<id>"
+        }
+      },
+      "expected_side_effect": "row stored for the corrected dates"
+    },
+    "front_to_back": true,
+    "intuition_triples": [
+      "reservar__form-reservar__turnstile-invisible__1"
+    ],
+    "task_group": 6,
+    "task_ids": [
+      "6.2",
+      "7.3"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/adm-6.2.json",
+      ".architect-team/reviews/adm-7.3.json",
+      ".architect-team/reviews/adm-MR1-post-sweep.json"
+    ],
+    "mock_authorization": "Si no hay API key en el entorno de pruebas, la integración de correo puede saltarse y registrarse como `mock_testing_authorized` **solo para el envío de correo**; todo lo demás corre contra el backend real."
+  },
+  {
+    "source_requirement_id": "R09-2.b",
+    "spec_requirement_id": "calendario-ical/A failed sync keeps the previous blocks and shows the error",
+    "scenarios": [
+      "Invalid iCal leaves blocks intact",
+      "Network failure leaves blocks intact",
+      "Stored URL that no longer passes the rule is recorded"
+    ],
+    "acceptance_criteria": [
+      "fetch/parse finish before any write; failures (network, timeout, http_<status>, too_large, invalid_ical) write only sync_* columns",
+      "dates never deleted by a failure",
+      "a stored URL failing the current environment's host rule (http://127.0.0.1 synced with SITE_ENV production) -> nothing fetched, sync_ultimo_resultado='error', sync_ultimo_detalle='invalid_url', blocks unchanged, panel shows the Spanish copy calendario.sync.detalle.invalid_url (design D-1/D-4)"
+    ],
+    "layer": "backend",
+    "playwright_flow": {
+      "spec": "tests/e2e/calendario-global/calendario-airbnb.spec.ts › R09-2.b: a redirect off the allowed hosts is recorded as invalid_url and the panel shows it in Spanish",
+      "route": "/panel/calendario?mes=2031-06",
+      "login_state": "dev bypass: :8787 preview with ACCESS_DEV_BYPASS=1 and SITE_ENV=development (no Access JWT)",
+      "selectors": [
+        "section[data-importar] getByLabel('URL del calendario de Airbnb (.ics)') (panel.json calendario.importar.url)",
+        "getByRole('button',{name:'Guardar URL'}) (panel.json calendario.importar.guardar)",
+        "getByRole('button',{name:'Sincronizar ahora'}) (panel.json calendario.sync.boton)",
+        "[data-sync-mensaje]",
+        "[data-sync-resultado]"
+      ],
+      "input_data": {
+        "url": "http://127.0.0.1:8942/calendar/ical/41234.ics?s=redirigeabcd",
+        "server": "real node:http server on 127.0.0.1:8942 answering 302 Location https://example.com/x.ics (no mock)"
+      },
+      "expected_assertions": [
+        "POST /panel/calendario/sincronizar answers 502 {error:'sync_failed', detalle:'invalid_url'}; the redirect target is never requested",
+        "[data-sync-mensaje] (role=alert) reads calendario.sync.fallo with the calendario.sync.detalle.invalid_url text",
+        "[data-sync-resultado] reads 'Resultado: error. La URL guardada no es un enlace de Airbnb permitido (https y dominio de Airbnb). Guárdala de nuevo.' before and after a reload; the raw code never shows",
+        "queryLocal: ajustes.sync_ultimo_resultado='error', sync_ultimo_detalle='invalid_url'; no Airbnb blocks"
+      ],
+      "unit": "tests/unit/calendario-texto-detalle.test.ts (textoDetalle: invalid_url, every fixed code, http_403, http_429, other http_<status>, unknown codes and template keys -> empty)"
+    },
+    "dev_api_criteria": {
+      "endpoint": "sincronizarAirbnb (vitest, local D1, serveStatic on an ephemeral port)",
+      "method": "call",
+      "payload": {
+        "ical": "esto no es un calendario | dead port | 404 file | 2 MiB body"
+      },
+      "expected_response": {
+        "resultado": "error",
+        "detalle": "invalid_ical | network | http_404 | too_large"
+      },
+      "expected_side_effect": "SELECT * FROM bloqueos WHERE origen='airbnb' identical before/after; ajustes.sync_ultimo_resultado='error'"
+    },
+    "front_to_back": false,
+    "intuition_triples": [],
+    "task_group": 2,
+    "task_ids": [
+      "2.2",
+      "2.4"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/adm-2.2.json",
+      ".architect-team/reviews/adm-2.4.json",
+      ".architect-team/reviews/adm-MR1-post-sweep.json",
+      ".architect-team/reviews/adm-SR-d1proxy.json"
+    ]
+  },
+  {
+    "source_requirement_id": "R09-2.c",
+    "spec_requirement_id": "calendario-ical/The last sync is recorded and visible",
+    "scenarios": [
+      "Last sync visible"
+    ],
+    "acceptance_criteria": [
+      "sync_ultima_en (UTC), result, detail and event count stored; panel shows them in America/Mazatlan",
+      "runs only in tests/e2e/calendario-global/calendario-airbnb.spec.ts (serial calendario-global project: workers 1, after e2e), because storing the import URL and syncing (DELETE of every origen='airbnb' row) are global state (design D-15)"
+    ],
+    "layer": "both",
+    "playwright_flow": {
+      "route": "/panel/calendario",
+      "login_state": "dev bypass: :8787 preview with ACCESS_DEV_BYPASS=1 and SITE_ENV=development (no Access JWT)",
+      "selectors": [
+        "getByText(/Última sincronización/)"
+      ],
+      "input_data": {
+        "precondition": "no sync recorded ([data-sync-ultima] reads 'Aún no se ha sincronizado.'); the local iCal server serves 2 June 2031 events; the owner clicks 'Sincronizar ahora' (no SQL seed)"
+      },
+      "expected_assertions": [
+        "[data-sync-ultima] p reads 'Última sincronización: <ajustes.sync_ultima_en formatted with Intl.DateTimeFormat('es-MX', {timeZone:'America/Mazatlan', dateStyle:'medium', timeStyle:'short'})> (hora de La Paz)' (calendario-global/calendario-airbnb.spec.ts:128)",
+        "[data-sync-resultado] reads 'Resultado: correcta, 2 fechas importadas.' and ajustes has sync_ultimo_resultado 'ok', sync_ultimos_eventos 2 (calendario-airbnb.spec.ts:126, :129)"
+      ]
+    },
+    "dev_api_criteria": {
+      "endpoint": "/panel/calendario/sincronizar",
+      "method": "POST",
+      "payload": null,
+      "expected_response": {
+        "status": 200,
+        "body": {
+          "resultado": "ok",
+          "eventos": 2,
+          "en": "<ISO>"
+        }
+      },
+      "expected_side_effect": "ajustes.sync_* updated"
+    },
+    "front_to_back": true,
+    "intuition_triples": [],
+    "task_group": 5,
+    "task_ids": [
+      "2.2",
+      "5.3"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/adm-2.2.json",
+      ".architect-team/reviews/adm-5.3.json",
+      ".architect-team/reviews/adm-SR-d1proxy.json"
+    ]
+  },
+  {
+    "source_requirement_id": "R09-3.b",
+    "spec_requirement_id": "calendario-ical/Export token is random, regenerable, and wrong tokens get 404",
+    "scenarios": [
+      "Regenerated token invalidates the old one",
+      "Wrong token"
+    ],
+    "acceptance_criteria": [
+      "token >= 32 URL-safe chars from the migration seed (48 hex)",
+      "regenerate -> nanoid(32), old URL 404",
+      "malformed/unknown/no-.ics path -> 404"
+    ],
+    "layer": "backend",
+    "playwright_flow": null,
+    "dev_api_criteria": {
+      "endpoint": "/calendario/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.ics",
+      "method": "GET",
+      "payload": null,
+      "expected_response": {
+        "status": 404
+      },
+      "expected_side_effect": "none; /calendario/<valid token> (no .ics) -> 404; after POST /panel/calendario/token the previous token -> 404"
+    },
+    "front_to_back": false,
+    "intuition_triples": [],
+    "task_group": 2,
+    "task_ids": [
+      "1.1",
+      "2.4",
+      "2.5"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/adm-1.1.json",
+      ".architect-team/reviews/adm-2.4.json",
+      ".architect-team/reviews/adm-2.5.json"
+    ]
+  },
+  {
+    "source_requirement_id": "R10-1.b",
+    "spec_requirement_id": "resenas/Automatic translation with the Claude API on save",
+    "scenarios": [
+      "Live translation when a key is present"
+    ],
+    "acceptance_criteria": [
+      "POST to https://api.anthropic.com/v1/messages from the Worker with x-api-key, anthropic-version 2023-06-01, model ANTHROPIC_MODEL (default claude-sonnet-5-5)",
+      "faithful/natural prompt",
+      "successful translations stored automatica",
+      "a stored automatica translation is what leerDatosPublicos(d1, lang) shows for that page language, with the traducidoDe note of the original's language; a pendiente row shows the original (datos-publicos.test.ts on getFreshMigratedD1(), task 4.3, design D-10)"
+    ],
+    "layer": "backend",
+    "playwright_flow": null,
+    "dev_api_criteria": {
+      "endpoint": "traducir() in src/lib/server/anthropic.ts (vitest it.runIf(ANTHROPIC_API_KEY))",
+      "method": "POST https://api.anthropic.com/v1/messages",
+      "payload": {
+        "model": "claude-sonnet-5-5",
+        "max_tokens": 4096,
+        "system": "<fixed faithful-translation prompt>",
+        "messages": [
+          {
+            "role": "user",
+            "content": "A quiet, beautiful house by the sea."
+          }
+        ]
+      },
+      "expected_response": {
+        "status": 200,
+        "ok": true,
+        "texto": "<non-empty Spanish text != original>"
+      },
+      "expected_side_effect": "via the save handler: resena_traducciones es/fr/de estado='automatica'"
+    },
+    "front_to_back": false,
+    "intuition_triples": [],
+    "task_group": 3,
+    "task_ids": [
+      "3.1",
+      "3.2",
+      "4.3"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/adm-3.1.json",
+      ".architect-team/reviews/adm-3.2.json",
+      ".architect-team/reviews/adm-4.3.json"
+    ]
+  },
+  {
+    "source_requirement_id": "R11-1.b",
+    "spec_requirement_id": "airbnb-sellos/Airbnb links use the captured listing URL",
+    "scenarios": [
+      "Links with a URL",
+      "Links without a URL"
+    ],
+    "acceptance_criteria": [
+      "with URL: home link, home 'Ver en Airbnb' button and reservar card -> href=url, target=_blank, rel~=noopener; card value shows home.reviews.airbnbLink",
+      "without URL: href='#airbnb', no target",
+      "the listing URL reaches the page through leerDatosPublicos(d1, lang) (design D-10): datos-publicos.test.ts on getFreshMigratedD1() returns the stored airbnb_url, and on getUnmigratedD1() returns VACIO (url null -> '#airbnb' links)"
+    ],
+    "layer": "frontend",
+    "playwright_flow": {
+      "route": "/es/, /es/reservar",
+      "login_state": "anonymous (public page, :8787 preview) (project estado-publico)",
+      "selectors": [
+        "#huespedes a.lnk",
+        "#reservar a.btn-line",
+        "reservar Airbnb card link"
+      ],
+      "input_data": {
+        "url": "https://www.airbnb.mx/rooms/123456"
+      },
+      "expected_assertions": [
+        "3 links with href=url, target='_blank', rel contains 'noopener'",
+        "reservar card shows 'Ver anuncio en Airbnb' instead of '[enlace al anuncio]'",
+        "after reset: 3 links back to '#airbnb'"
+      ]
+    },
+    "dev_api_criteria": null,
+    "front_to_back": false,
+    "intuition_triples": [
+      "home__reviews__ver-anuncio-en-airbnb__1",
+      "home__reservar-section__ver-en-airbnb__1",
+      "reservar__contact-cards__airbnb__1"
+    ],
+    "task_group": 6,
+    "task_ids": [
+      "6.3",
+      "6.7",
+      "4.3"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/adm-6.3.json",
+      ".architect-team/reviews/adm-6.7.json",
+      ".architect-team/reviews/adm-4.3.json"
+    ]
+  },
+  {
+    "source_requirement_id": "R09-D9",
+    "spec_requirement_id": "calendario-bloqueos/Freed nights are not held by Airbnb's echo of the export",
+    "scenarios": [
+      "Deleting a block removes its echo",
+      "Unconfirming removes the echo",
+      "Airbnb reservations are never suppressed",
+      "Deleting one of two adjacent blocks frees its nights from a merged echo",
+      "Shrinking a block whose echo is merged shows no warning",
+      "Editing a block whose echo exists shows no warning",
+      "Moving a block frees only the nights it leaves",
+      "A freed range ends when Airbnb drops the echo",
+      "A freed range expires after 48 hours"
+    ],
+    "acceptance_criteria": [
+      "deleting a manual block, changing its range, unconfirming a proposal or changing a confirmed proposal's dates runs liberarStatements in the same ejecutarLote batch, before the delete/move: the freed nights (the whole range on a delete or unconfirm, only the part of the previous range outside the new one on a range change) are inserted into liberaciones, an airbnb/no_disponible block inside them is deleted and one overlapping it is trimmed to its left/right remainders with uid, tipo_airbnb and timestamps kept (bloqueo-data.test.ts, task 1.2; propuestas-data.test.ts, task 1.3; design D-17)",
+      "after deleting a manual block with its echo, GET /api/disponibilidad over its nights -> {disponible:true} in the same request (disponibilidad.test.ts, task 2.8; panel-calendario.test.ts, task 2.4)",
+      "a later sync does not re-import a no_disponible event over a liberaciones range (and splits one the liberation lies inside), imports a reserva event over the same nights, and purges liberations whose salida is past; a liberation ends at the first sync with no not-available event over it or 48 h after creado_en, after which not-available events over those nights are imported again (calendario-sync.test.ts, task 2.2; design D-17 item 3)",
+      "merged echo over two adjacent manual blocks: deleting the first frees its nights (hayEmpalme false) and keeps the remainder over the second (tasks 1.2, 2.4, 2.8)",
+      "editing a block whose echo exists, shrinking a block whose echo is merged, or a note-only edit -> 200 empalme:false; the note-only edit releases nothing (task 2.4)",
+      "Airbnb reserva blocks and events with a missing or unknown SUMMARY are never removed or suppressed (tasks 1.2, 2.1, 2.2)",
+      "the panel shows calendario.ecoNota under the manual-block list (Airbnb may keep freed nights blocked until it re-reads the export) (tasks 5.1 key, 5.2 UI and e2e)",
+      "panel-calendario.spec.ts uses only 2031-03 and deletes only its own March bloqueos and liberaciones rows in beforeAll and afterEach/afterAll (the :8787 D1 persists across runs and reuseExistingServer is set outside CI, so an aborted run cannot poison the next one; design D-15 item 1)",
+      "liberation lifecycle (calendario-sync.test.ts, task 2.2; validation-admin.test.ts, task 1.4; design D-17 item 3): moving 2031-03-20..24 to 2031-03-22..26 inserts one liberaciones row for 2031-03-20..22 only; a sync whose feed no longer has a no_disponible event over a liberation deletes that liberaciones row; a liberation with creado_en 48 h + 1 s before now is deleted and a no_disponible event over its nights is imported again"
+    ],
+    "layer": "both",
+    "playwright_flow": {
+      "route": "/panel/calendario?mes=2031-03",
+      "login_state": "dev bypass: :8787 preview with ACCESS_DEV_BYPASS=1 and SITE_ENV=development (no Access JWT)",
+      "selectors": [
+        "[data-fecha='2031-03-20']",
+        "[data-fecha='2031-03-23']",
+        "the manual block 2031-03-20..2031-03-24 row's delete button (two-step)",
+        "calendario.ecoNota text under the manual-block list"
+      ],
+      "input_data": {
+        "seed_via_queryLocal": [
+          {
+            "origen": "manual",
+            "llegada": "2031-03-20",
+            "salida": "2031-03-24"
+          },
+          {
+            "origen": "airbnb",
+            "tipo_airbnb": "no_disponible",
+            "llegada": "2031-03-20",
+            "salida": "2031-03-24"
+          }
+        ]
+      },
+      "expected_assertions": [
+        "before delete: nights 2031-03-20..23 carry data-origen",
+        "after the two-step delete: nights 2031-03-20..23 carry no data-origen",
+        "queryLocal: no bloqueos row with llegada < '2031-03-24' AND salida > '2031-03-20'; one liberaciones row 2031-03-20..2031-03-24",
+        "calendario.ecoNota text visible",
+        "cleanup: its own March bloqueos and liberaciones rows only, in beforeAll and afterEach/afterAll (design D-15 item 1)"
+      ]
+    },
+    "dev_api_criteria": {
+      "endpoint": "/panel/calendario/bloqueos/<id>",
+      "method": "DELETE",
+      "payload": {},
+      "expected_response": {
+        "status": 200
+      },
+      "expected_side_effect": "with manual block 2031-03-20..2031-03-24 and its airbnb/no_disponible echo 2031-03-20..2031-03-24 stored: after the one request neither row exists, a liberaciones row 2031-03-20..2031-03-24 exists, GET /api/disponibilidad?llegada=2031-03-20&salida=2031-03-24 -> {\"disponible\":true}; an airbnb/reserva block over the same nights would stay (vitest panel-calendario.test.ts on getFreshMigratedD1(), task 2.4)"
+    },
+    "front_to_back": true,
+    "intuition_triples": [],
+    "task_group": 2,
+    "task_ids": [
+      "1.2",
+      "1.3",
+      "2.1",
+      "2.2",
+      "2.4",
+      "2.8",
+      "5.1",
+      "5.2"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/adm-1.2.json",
+      ".architect-team/reviews/adm-1.3.json",
+      ".architect-team/reviews/adm-2.1.json",
+      ".architect-team/reviews/adm-2.2.json",
+      ".architect-team/reviews/adm-2.4.json",
+      ".architect-team/reviews/adm-2.8.json",
+      ".architect-team/reviews/adm-5.1.json",
+      ".architect-team/reviews/adm-5.2.json",
+      ".architect-team/reviews/adm-MR1-post-sweep.json",
+      ".architect-team/reviews/adm-SR-d1proxy.json"
+    ]
+  },
+  {
+    "source_requirement_id": "R12-D6",
+    "spec_requirement_id": "panel-ampliado-operacion/Panel actions report a failed or refused save without pretending success",
+    "scenarios": [
+      "Network failure on a save",
+      "Expired session is recognised"
+    ],
+    "acceptance_criteria": [
+      "every new panel action (blocks, import URL save/clear, Sincronizar ahora, Regenerar enlace, review actions, Airbnb form, Confirmar reserva / Quitar confirmación) goes through enviarPanel with redirect:'manual' and no optimistic state; the display changes only after a 2xx (design D-13; tasks 5.2-5.6)",
+      "clasificarRespuesta: opaqueredirect, 401 and 403 -> 'sesion'; thrown fetch -> 'red'; any other non-2xx -> 'rechazo' with the JSON body (tests/unit/panel-fetch.test.ts, task 5.1)",
+      "'sesion' shows comun.sesionCaducada and 'red' shows comun.errorRed from src/i18n/panel.json, never the generic error or a success state; typed values stay in the form",
+      "network failure on a save: POST /panel/calendario/bloqueos aborted -> comun.errorRed in role=alert, dates and note kept, no calendario.avisoEmpalme, no new bloqueos row (panel-calendario.spec.ts, task 5.2, 2031-03 only)"
+    ],
+    "layer": "frontend",
+    "playwright_flow": {
+      "route": "/panel/calendario?mes=2031-03",
+      "login_state": "dev bypass: :8787 preview with ACCESS_DEV_BYPASS=1 and SITE_ENV=development (no Access JWT)",
+      "selectors": [
+        "locator('form[data-nuevo-bloqueo]').getByLabel('llegada') (panel.json calendario.bloqueos.llegada)",
+        "locator('form[data-nuevo-bloqueo]').getByLabel('salida') (panel.json calendario.bloqueos.salida)",
+        "locator('form[data-nuevo-bloqueo]').getByLabel('nota (solo la ves tú)') (panel.json calendario.bloqueos.nota)",
+        "locator('form[data-nuevo-bloqueo]').getByRole('button',{name:'Bloquear fechas'}) (panel.json calendario.bloqueos.crear)",
+        "getByRole('alert')"
+      ],
+      "input_data": {
+        "bloqueo": {
+          "llegada": "2031-03-05",
+          "salida": "2031-03-07"
+        },
+        "route_abort": "page.route('**/panel/calendario/bloqueos', r => r.abort('failed'))"
+      },
+      "expected_assertions": [
+        "role=alert shows the comun.errorRed text",
+        "the form's llegada still 2031-03-05, salida still 2031-03-07 and nota (solo la ves tú) still 'Sin red' (panel-calendario.spec.ts:401-406)",
+        "no calendario.avisoEmpalme text and no success state",
+        "queryLocal: no bloqueos row 2031-03-05..2031-03-07"
+      ],
+      "additional_flows": [
+        {
+          "spec": "tests/e2e/panel-calendario.spec.ts › an expired session (a real 401 from the Access guard) shows comun.sesionCaducada, keeps the typed values and writes nothing",
+          "route": "/panel/calendario?mes=2031-03",
+          "input_data": {
+            "bloqueo": {
+              "llegada": "2031-03-05",
+              "salida": "2031-03-07",
+              "nota": "Sesión caducada"
+            },
+            "route_continue": "page.route('**/panel/calendario/bloqueos', r => r.continue({ url: 'http://localhost:8788/panel/calendario/bloqueos' })) — the real :8788 prod-sim Access guard answers a genuine 401; no response fabricated"
+          },
+          "expected_assertions": [
+            "response status 401",
+            "role=alert shows the comun.sesionCaducada text; no comun.errorRed or comun.rechazo text",
+            "llegada 2031-03-05, salida 2031-03-07, nota 'Sesión caducada' kept",
+            "no 'Bloqueo guardado.', no calendario.avisoEmpalme, no manual-block list",
+            "queryLocal: no bloqueos row 2031-03-05; queryProdSim: no bloqueos row with nota 'Sesión caducada'"
+          ]
+        }
+      ]
+    },
+    "dev_api_criteria": null,
+    "front_to_back": false,
+    "intuition_triples": [],
+    "task_group": 5,
+    "task_ids": [
+      "5.1",
+      "5.2",
+      "5.3",
+      "5.4",
+      "5.5",
+      "5.6"
+    ],
+    "review_evidence": [
+      ".architect-team/reviews/adm-5.1.json",
+      ".architect-team/reviews/adm-5.2.json",
+      ".architect-team/reviews/adm-5.3.json",
+      ".architect-team/reviews/adm-5.4.json",
+      ".architect-team/reviews/adm-5.5.json",
+      ".architect-team/reviews/adm-5.6.json",
+      ".architect-team/reviews/adm-MR1-post-sweep.json"
+    ]
+  }
+]

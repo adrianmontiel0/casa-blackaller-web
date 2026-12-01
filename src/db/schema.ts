@@ -1,5 +1,7 @@
 import { sql } from "drizzle-orm";
-import { check, index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { check, index, integer, primaryKey, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { ORIGENES_BLOQUEO, TIPOS_AIRBNB } from "@/lib/validation/bloqueo";
+import { ESTADOS_TRADUCCION, IDIOMAS_RESENA } from "@/lib/validation/resena";
 import { ESTADOS, IDIOMAS, ORIGENES } from "@/lib/validation/solicitud";
 
 // D1 schema (RD-24, design "Data model"). Migrations are generated from this file by
@@ -75,10 +77,142 @@ export const propuestas = sqliteTable(
     creado_en: text("creado_en").notNull(),
     actualizado_en: text("actualizado_en").notNull(),
     activa: integer("activa", { mode: "boolean" }).notNull().default(true),
+    /**
+     * Confirmed booking (design D-1): materialised as one `bloqueos` row (origen 'propuesta') written
+     * in the same db.batch as the flag. Independent of `activa`; a duplicate starts unconfirmed.
+     */
+    confirmada: integer("confirmada", { mode: "boolean" }).notNull().default(false),
   },
   () => [check("propuestas_idioma_check", inList("idioma", IDIOMAS))],
+);
+
+/**
+ * The single occupancy table (design D-1): manual blocks, imported Airbnb events and confirmed
+ * proposals. Each covers the nights [llegada, salida) (design D-2). No foreign keys (project
+ * convention); `propuesta_id` is UNIQUE so a confirmation is an upsert.
+ */
+export const bloqueos = sqliteTable(
+  "bloqueos",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    origen: text("origen", { enum: ORIGENES_BLOQUEO }).notNull(),
+    /** ISO date YYYY-MM-DD (first night). */
+    llegada: text("llegada").notNull(),
+    /** ISO date YYYY-MM-DD (free departure day), after llegada. */
+    salida: text("salida").notNull(),
+    /** Internal note (<= 500), manual blocks only; never exported, never public. */
+    nota: text("nota"),
+    /** iCal UID of an imported event (informational). */
+    uid: text("uid"),
+    /** Set iff origen = 'propuesta'. */
+    propuesta_id: integer("propuesta_id").unique(),
+    /** Set iff origen = 'airbnb' (design D-3 / D-17 classification). */
+    tipo_airbnb: text("tipo_airbnb", { enum: TIPOS_AIRBNB }),
+    creado_en: text("creado_en").notNull(),
+    actualizado_en: text("actualizado_en").notNull(),
+  },
+  (t) => [
+    check("bloqueos_origen_check", inList("origen", ORIGENES_BLOQUEO)),
+    check("bloqueos_rango_check", sql`salida > llegada`),
+    check("bloqueos_propuesta_check", sql`(origen = 'propuesta') = (propuesta_id IS NOT NULL)`),
+    check("bloqueos_tipo_airbnb_check", inList("tipo_airbnb", TIPOS_AIRBNB)),
+    check("bloqueos_airbnb_check", sql`(origen = 'airbnb') = (tipo_airbnb IS NOT NULL)`),
+    index("bloqueos_llegada_salida_idx").on(t.llegada, t.salida),
+    index("bloqueos_origen_idx").on(t.origen),
+  ],
+);
+
+/**
+ * Nights the owner freed on the site, kept so Airbnb's echo of them is not re-imported (design
+ * D-17). Not an occupancy table: only the sync reads it.
+ */
+export const liberaciones = sqliteTable(
+  "liberaciones",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    llegada: text("llegada").notNull(),
+    salida: text("salida").notNull(),
+    creado_en: text("creado_en").notNull(),
+  },
+  (t) => [check("liberaciones_rango_check", sql`salida > llegada`), index("liberaciones_salida_idx").on(t.salida)],
+);
+
+/**
+ * Singleton settings row (id = 1, seeded by migration 0001 with a random export token). Every setter
+ * writes only its own column group plus actualizado_en (design D-1).
+ */
+export const ajustes = sqliteTable(
+  "ajustes",
+  {
+    id: integer("id").primaryKey(),
+    ical_import_url: text("ical_import_url"),
+    ical_export_token: text("ical_export_token").notNull(),
+    sync_ultima_en: text("sync_ultima_en"),
+    sync_ultimo_resultado: text("sync_ultimo_resultado", { enum: ["ok", "error"] }),
+    /** SyncDetalle (src/lib/validation/calendario.ts). */
+    sync_ultimo_detalle: text("sync_ultimo_detalle"),
+    sync_ultimos_eventos: integer("sync_ultimos_eventos"),
+    /** Hundredths: 4.98 is 498. */
+    airbnb_calificacion: integer("airbnb_calificacion"),
+    airbnb_resenas: integer("airbnb_resenas"),
+    airbnb_url: text("airbnb_url"),
+    sello_superanfitrion: integer("sello_superanfitrion", { mode: "boolean" }).notNull().default(false),
+    sello_luxe: integer("sello_luxe", { mode: "boolean" }).notNull().default(false),
+    actualizado_en: text("actualizado_en").notNull(),
+  },
+  () => [
+    check("ajustes_singleton_check", sql`id = 1`),
+    check("ajustes_sync_resultado_check", sql`sync_ultimo_resultado IN ('ok', 'error')`),
+    check("ajustes_calificacion_check", sql`airbnb_calificacion BETWEEN 0 AND 500`),
+    check("ajustes_resenas_check", sql`airbnb_resenas >= 0`),
+  ],
+);
+
+/** Guest reviews entered by hand (design D-1, R10). */
+export const resenas = sqliteTable(
+  "resenas",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    /** <= 60 characters. */
+    nombre: text("nombre").notNull(),
+    /** YYYY-MM. */
+    fecha: text("fecha").notNull(),
+    /** <= 2000 characters. */
+    texto: text("texto").notNull(),
+    idioma_original: text("idioma_original", { enum: IDIOMAS_RESENA }).notNull(),
+    visible: integer("visible", { mode: "boolean" }).notNull().default(true),
+    orden: integer("orden").notNull(),
+    creado_en: text("creado_en").notNull(),
+    actualizado_en: text("actualizado_en").notNull(),
+  },
+  (t) => [
+    check("resenas_idioma_original_check", inList("idioma_original", IDIOMAS_RESENA)),
+    index("resenas_visible_orden_idx").on(t.visible, t.orden),
+  ],
+);
+
+/** One translation of a review per site language (design D-1, D-9). Removed with its review. */
+export const resena_traducciones = sqliteTable(
+  "resena_traducciones",
+  {
+    resena_id: integer("resena_id").notNull(),
+    idioma: text("idioma", { enum: IDIOMAS }).notNull(),
+    texto: text("texto"),
+    estado: text("estado", { enum: ESTADOS_TRADUCCION }).notNull(),
+    actualizado_en: text("actualizado_en").notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.resena_id, t.idioma] }),
+    check("resena_traducciones_idioma_check", inList("idioma", IDIOMAS)),
+    check("resena_traducciones_estado_check", inList("estado", ESTADOS_TRADUCCION)),
+  ],
 );
 
 export type Solicitud = typeof solicitudes.$inferSelect;
 export type NewSolicitud = typeof solicitudes.$inferInsert;
 export type Propuesta = typeof propuestas.$inferSelect;
+export type Bloqueo = typeof bloqueos.$inferSelect;
+export type LiberacionRow = typeof liberaciones.$inferSelect;
+export type Ajustes = typeof ajustes.$inferSelect;
+export type Resena = typeof resenas.$inferSelect;
+export type ResenaTraduccion = typeof resena_traducciones.$inferSelect;

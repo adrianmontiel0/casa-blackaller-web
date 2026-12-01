@@ -1,5 +1,6 @@
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import type { Metadata } from "next";
+import { AirbnbSellos, airbnbHref } from "@/components/site/AirbnbSellos";
 import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
 import { InquiryForm, type PropuestaPrefill } from "@/components/site/InquiryForm";
@@ -8,6 +9,7 @@ import { getDb } from "@/db/client";
 import { getPropuestaBySlug } from "@/db/propuestas";
 import type { Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionary";
+import { cargarDatosPublicos } from "@/lib/server/datos-publicos";
 import { localizedUrl, openGraph, pageAlternates } from "@/lib/seo";
 import { isPropuestaPublic } from "@/lib/validation/propuesta";
 
@@ -55,8 +57,19 @@ export default async function ReservarPage({ params, searchParams }: Props) {
   const lang = (await params).lang as Locale;
   const raw = (await searchParams).propuesta;
   const prefill = await propuestaPrefill(Array.isArray(raw) ? raw[0] : raw);
+  // Listing URL and badges from D1 (design D-10, D-12); VACIO (today's placeholders) on any failure.
+  const { airbnb } = await cargarDatosPublicos(lang);
   const dict = getDictionary(lang);
   const t = dict.reservar;
+  const tarjetaAirbnb = (
+    <a {...airbnbHref(airbnb.url)} style={CARD}>
+      <span className="mono" style={{ color: "#5D4A50" }}>
+        {t.airbnbKicker}
+      </span>
+      <span className="disp h3">{t.airbnbTitle}</span>
+      <span className="mono">{airbnb.url ? dict.home.reviews.airbnbLink : t.airbnbValue}</span>
+    </a>
+  );
   return (
     <>
       <div className="res">
@@ -108,13 +121,15 @@ export default async function ReservarPage({ params, searchParams }: Props) {
                 <span className="disp h3">{t.whatsappTitle}</span>
                 <span className="mono">{t.whatsappValue}</span>
               </a>
-              <a href="#airbnb" style={CARD}>
-                <span className="mono" style={{ color: "#5D4A50" }}>
-                  {t.airbnbKicker}
-                </span>
-                <span className="disp h3">{t.airbnbTitle}</span>
-                <span className="mono">{t.airbnbValue}</span>
-              </a>
+              {/* With a badge on, the card and the badges share one grid cell (column); else today's markup. */}
+              {airbnb.superanfitrion || airbnb.luxe ? (
+                <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+                  {tarjetaAirbnb}
+                  <AirbnbSellos t={dict.sellos} url={airbnb.url} superanfitrion={airbnb.superanfitrion} luxe={airbnb.luxe} />
+                </div>
+              ) : (
+                tarjetaAirbnb
+              )}
             </div>
           </div>
         </Section>

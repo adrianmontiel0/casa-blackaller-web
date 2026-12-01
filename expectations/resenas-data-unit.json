@@ -1,0 +1,23 @@
+{
+  "test_id": "resenas-data-unit",
+  "spec": "tests/unit/resenas-data.test.ts",
+  "task": "adm-1.2 (tasks.md 1.2, src/db/resenas.ts)",
+  "requirement": "resenas: create/edit/delete with translation rows in one write, at most 10 visible enforced inside the statements (design D-7 'Visible cap (atomic)'), order, public text with its language (design D-10)",
+  "harness": "real local D1 from getFreshMigratedD1(); resenas and resena_traducciones deleted in beforeEach (design D-15)",
+  "steps": [
+    { "input": "crearResena Emily / 2026-10 / en / visible", "expected": "{resultado:'ok', id}; row stored last in orden; translation rows es, fr, de 'pendiente' with NULL text; 'otro' -> 4 rows" },
+    { "input": "10 visible reviews, then crearResena visible", "expected": "{resultado:'max_visibles'}; no review and no translation row added; a hidden create still succeeds" },
+    { "input": "9 visible, two crearResena visible issued concurrently (Promise.all)", "expected": "exactly one ok and one max_visibles; 10 visible" },
+    { "input": "actualizarResena showing an 11th / editing a visible one at 10 / unknown id", "expected": "max_visibles with nothing changed / ok / not_found" },
+    { "input": "actualizarResena changing the original text with fr 'revisada', de 'automatica'", "expected": "fr -> 'desactualizada' keeping its text, de -> 'pendiente'; same text -> states unchanged" },
+    { "input": "actualizarResena changing idioma_original en -> es", "expected": "es translation row deleted, en row added as pendiente" },
+    { "input": "borrarResena", "expected": "true; the review and all its translations removed; unknown id -> false" },
+    { "input": "reordenar(full set reversed) / a partial or foreign set", "expected": "true and orden follows the list / false and nothing changes" },
+    { "input": "setTraduccionManual(fr) / unknown language row", "expected": "true, state 'revisada' with the text / false" },
+    { "input": "contarVisibles, listarResenas", "expected": "visible count; every review by orden with its translations" },
+    { "input": "resenasPublicas(lang) with original = page language, pendiente, automatica, desactualizada translations, a hidden review", "expected": "visible only, by orden; text/idioma/traducidoDe per the D-10 rule" }
+  ],
+  "side_effects": "this file's own fresh test D1 only",
+  "audit_log": "n/a",
+  "expected_before": "fails (adm-1.2 RED): src/db/resenas.ts does not exist"
+}

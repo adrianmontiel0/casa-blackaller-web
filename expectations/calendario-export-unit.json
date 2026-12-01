@@ -1,0 +1,16 @@
+{
+  "test_id": "calendario-export-unit",
+  "spec": "tests/unit/calendario-export.test.ts",
+  "task": "adm-2.5 (tasks.md 2.5; src/lib/server/calendario-export.ts)",
+  "requirement": "calendario-ical: Token-protected iCalendar export; Export token is random, regenerable, and wrong tokens get 404; Export response headers; design D-6",
+  "harness": "handleCalendarioExport on a getFreshMigratedD1() database reset in beforeEach (manual / airbnb / propuesta rows seeded by SQL); getUnmigratedD1 for the 500 path",
+  "steps": [
+    { "input": "GET <stored token>.ics with manual 2031-03-10..14 (note 'Renta WhatsApp – familia López'), a propuesta block and an airbnb block", "expected": "200; text/calendar; charset=utf-8; private, max-age=0, no-store; X-Robots-Tag noindex; VEVENT DTSTART;VALUE=DATE:20310310 / DTEND;VALUE=DATE:20310314 / SUMMARY:No disponible; propuesta VEVENT; no airbnb dates; no 'López' / 'Renta'; parses with parseIcal to exactly the manual + propuesta ranges" },
+    { "input": "wrong token AAAA…(32).ics; token without .ics; malformed (31 chars, 65 chars, bad characters, '../x.ics'); the previous token after a regeneration", "expected": "404, no calendar data" },
+    { "input": "no manual or propuesta block", "expected": "200 with BEGIN:VCALENDAR, VERSION:2.0, PRODID, one VTIMEZONE, no VEVENT; parseIcal -> zero events" },
+    { "input": "no DB binding / unmigrated D1", "expected": "503 unavailable / 500 storage, logged without the token" }
+  ],
+  "side_effects": "rows in this file's own fresh test D1",
+  "audit_log": "n/a",
+  "expected_before": "fails (RED): src/lib/server/calendario-export.ts does not exist"
+}

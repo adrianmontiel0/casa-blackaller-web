@@ -2,6 +2,80 @@
   "test_id": "lighthouse-r01-9",
   "spec": "scripts/lighthouse.ts",
   "requirement": "R01-9",
-  "steps": [{"action": "3 Lighthouse 13.6.0 runs, default mobile + simulated throttling, http://localhost:8787/es/ on npm run preview", "expected": "median Performance >= 85, Accessibility >= 95, CLS < 0.1; exit 0"}],
-  "side_effects": "none (read-only GET)"
+  "steps": [
+    {
+      "action": "npm run lighthouse: 5 Lighthouse 13.6.0 runs (RD-52), default mobile + simulated throttling, http://127.0.0.1:8787/es/ on npm run preview; /es/ is now force-dynamic (adm-4.x)",
+      "expected": "median Performance >= 85, Accessibility >= 95, CLS < 0.1; exit 0"
+    }
+  ],
+  "side_effects": "none (read-only GET)",
+  "prior_reference": {
+    "source": "tests/visual/.lighthouse/summary.json of 2026-11-30T04:33Z (before this re-run)",
+    "median": {
+      "performance": 86,
+      "accessibility": 95,
+      "cls": 0,
+      "lcp_ms": 4214,
+      "tbt_ms": 4.5
+    }
+  },
+  "recorded_result": {
+    "task": "adm-7.4",
+    "run_at": "2026-12-01T02:41:28Z",
+    "command": "npm run lighthouse (5 runs, median), server: npm run preview build of the current tree (/[lang] rendered per request, ƒ)",
+    "url": "http://127.0.0.1:8787/es/",
+    "runs": [
+      {
+        "performance": 88,
+        "accessibility": 95,
+        "cls": 0,
+        "lcp": 3990.5960000000005,
+        "tbt": 19
+      },
+      {
+        "performance": 87,
+        "accessibility": 95,
+        "cls": 0,
+        "lcp": 4140.6647,
+        "tbt": 6
+      },
+      {
+        "performance": 89,
+        "accessibility": 95,
+        "cls": 0,
+        "lcp": 3842.6368999999995,
+        "tbt": 5
+      },
+      {
+        "performance": 88,
+        "accessibility": 95,
+        "cls": 0,
+        "lcp": 3991.0733,
+        "tbt": 4
+      },
+      {
+        "performance": 89,
+        "accessibility": 95,
+        "cls": 0,
+        "lcp": 3732.8732500000006,
+        "tbt": 6.5
+      }
+    ],
+    "median": {
+      "performance": 88,
+      "accessibility": 95,
+      "cls": 0,
+      "lcp_ms": 3991,
+      "tbt_ms": 6
+    },
+    "thresholds": {
+      "performance_min": 85,
+      "accessibility_min": 95,
+      "cls_max_exclusive": 0.1
+    },
+    "verdict": "pass (exit 0, 'R01-9 passed')",
+    "vs_prior_reference": "Performance 88 vs 86, Accessibility 95 vs 95, CLS 0 vs 0, LCP 3991 ms vs 4214 ms: no regression; budget unchanged",
+    "log": ".architect-team/check-integrity/adm-transversal-lighthouse.log",
+    "summary_copy": ".architect-team/check-integrity/adm-transversal-lighthouse-summary.json"
+  }
 }

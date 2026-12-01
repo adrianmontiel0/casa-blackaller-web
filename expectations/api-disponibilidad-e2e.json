@@ -1,0 +1,16 @@
+{
+  "test_id": "api-disponibilidad-e2e",
+  "spec": "tests/e2e/api-disponibilidad.spec.ts",
+  "task": "adm-2.8",
+  "requirement": "disponibilidad-publica: The client checks availability before sending — 'Availability endpoint contract', own confirmed proposal, echo; Airbnb availability-settings nights",
+  "harness": "real Worker :8787; 2031-11 rows only, own rows + own proposal deleted in beforeAll and afterAll via queryLocal",
+  "steps": [
+    { "input": "manual 2031-11-10..14; GET ?llegada=2031-11-12&salida=2031-11-16; llegada=2031-11-14", "expected": "200 {\"disponible\":false} with cache-control no-store and x-robots-tag noindex; {\"disponible\":true}" },
+    { "input": "confirmed proposal 2031-11-20..24 (slug S) with block and Airbnb echo; GET with propuesta=S / without", "expected": "true / false" },
+    { "input": "airbnb no_disponible 2031-11-26..29 alone; GET 27..28", "expected": "false" },
+    { "input": "GET with salida <= llegada; malformed propuesta; POST", "expected": "400 validation; 400 validation; 405 method" }
+  ],
+  "side_effects": "rows in the :8787 D1 within 2031-11 (removed in afterAll)",
+  "audit_log": "n/a",
+  "expected_before": "404 everywhere against a build without src/app/api/disponibilidad/route.ts"
+}

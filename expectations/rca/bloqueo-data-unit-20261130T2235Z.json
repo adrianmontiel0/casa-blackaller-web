@@ -1,0 +1,21 @@
+{
+  "test_id": "bloqueo-data-unit",
+  "task": "adm-1.2",
+  "symptom": "11 of 19 tests: TypeError: Cannot read properties of undefined (reading 'bind') at SQLiteD1Session.batch (node_modules/src/d1/session.ts:86) <- DrizzleD1Database.batch <- ejecutarLote (src/db/bloqueos.ts:20) <- borrarBloqueoManual / actualizarBloqueoManual / tests",
+  "pass_1_forward_data_flow": [
+    "src/db/bloqueos.ts liberarStatements / reemplazarAirbnbStatements build items with db.run(sql`... ${param} ...`)",
+    "node_modules/drizzle-orm/sqlite-core/db.js:248-257: run() on an async db returns new SQLiteRaw(...)",
+    "node_modules/drizzle-orm/sqlite-core/query-builders/raw.js:21-23: SQLiteRaw._prepare() returns this (no `stmt` field)",
+    "node_modules/drizzle-orm/d1/session.js batch(): `if (builtQuery.params.length > 0) builtQueries.push(preparedQuery.stmt.bind(...))` -> stmt undefined -> TypeError; the else branch (no params) uses this.client.prepare and works"
+  ],
+  "pass_2_backward_call_flow": "Every failing test reaches ejecutarLote with at least one parameterised db.run item; the 8 passing tests use only drizzle builders (select / insert...returning, which carry a prepared `stmt`) or no batch at all. Not an upstream service or schema defect; the misuse is in this slice's batching helper.",
+  "pass_3_alternative_hypotheses": [
+    "SQL syntax error in the release statements: rejected, the failure is raised before any SQL reaches D1 (stack ends in drizzle batch, not D1)",
+    "Miniflare D1 batch limitation: rejected, D1.batch is never called",
+    "Rewrite every raw statement as drizzle builders (insert().select() with aliases): possible but heavier and the design's SQL (INSERT ... SELECT with scalar min/max, EXISTS guards) maps directly to sql`` fragments"
+  ],
+  "category": "product-bug (inside this slice)",
+  "fix": "ejecutarLote renders each item (builder.toSQL() / SQLiteRaw.getQuery()) and prepares it on the D1 binding the Drizzle client wraps ($client, drizzle-orm d1/driver.js:38), then runs ONE native D1Database.batch; helpers cambios()/filasDe() read meta.changes / results. Documented in the module: batch these statements through ejecutarLote, never db.batch.",
+  "prevention": "API summary for groups 2/3 states that statement builders from src/db/{bloqueos,ajustes,resenas,propuestas}.ts are executed with ejecutarLote; tests exercise every builder through it against real local D1.",
+  "rerun": "npx vitest run tests/unit/bloqueo-data.test.ts -> 19 passed"
+}

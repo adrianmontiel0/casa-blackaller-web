@@ -1,0 +1,48 @@
+{
+  "test_id": "panel-confirmada-unit",
+  "spec": "tests/unit/panel-confirmada.test.ts",
+  "task": "adm-2.6 (tasks.md 2.6; handlePropuestaConfirmada + src/app/panel/propuestas/[id]/confirmada/route.ts)",
+  "requirement": "calendario-bloqueos: Confirmed proposals occupy their dates (confirm, unconfirm, dateless, idempotent); calendario-ical: Confirmed proposal exported; design D-1, D-7",
+  "harness": "handler with the dev-bypass env on a getFreshMigratedD1() database reset in beforeEach; proposals inserted by raw SQL (a dated one 2031-05-01..04 and a dateless one, never the parity fixture); .ics checked through handleCalendarioExport",
+  "steps": [
+    {
+      "input": "POST {confirmada:true}",
+      "expected": "200 {id, confirmada:true}; propuestas.confirmada 1; one bloqueos row origen propuesta 2031-05-01..04; the .ics contains DTSTART;VALUE=DATE:20310501 / DTEND;VALUE=DATE:20310504"
+    },
+    {
+      "input": "POST {confirmada:true} twice (sequential and concurrent)",
+      "expected": "both 200 {id, confirmada:true}; exactly one bloqueos row; never 500"
+    },
+    {
+      "input": "POST {confirmada:false} twice",
+      "expected": "both 200 {id, confirmada:false}; no bloqueos row; the .ics no longer contains 20310501"
+    },
+    {
+      "input": "unconfirm with the Airbnb echo 2031-05-01..04 stored",
+      "expected": "echo gone, liberation 2031-05-01..04 recorded"
+    },
+    {
+      "input": "POST on the dateless proposal",
+      "expected": "400 {error:validation, fields:{fechas:required}}; nothing changes"
+    },
+    {
+      "input": "unknown id / 'abc'",
+      "expected": "404 not_found"
+    },
+    {
+      "input": "body {confirmada:'si'} / {}",
+      "expected": "400 {error:validation, fields:{confirmada:invalid}}"
+    },
+    {
+      "input": "no Access header in production; GET/DELETE; cross origin; no DB; unmigrated D1",
+      "expected": "401; 405; 403; 503; 500 storage"
+    },
+    {
+      "input": "POST body of 16 KiB + 1 byte",
+      "expected": "413 {error:too_large} (PANEL_MAX_BODY_BYTES, design D-7); nothing changes"
+    }
+  ],
+  "side_effects": "rows in this file's own fresh test D1",
+  "audit_log": "n/a",
+  "expected_before": "fails (RED): handlePropuestaConfirmada is not exported"
+}

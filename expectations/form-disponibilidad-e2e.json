@@ -1,0 +1,53 @@
+{
+  "test_id": "form-disponibilidad-e2e",
+  "spec": "tests/e2e/form-disponibilidad.spec.ts",
+  "task": "adm-6.2",
+  "requirement": "disponibilidad-publica: The form shows a clear translated message; The client checks availability before sending; A rejected guest can retry with other dates (R09)",
+  "harness": "real Worker :8787 (persistent local D1, real Turnstile test keys, mail recorder); 2031-09 rows only, seeded and removed via queryLocal in beforeAll AND afterAll (design D-15 item 1); page.route used only to DELAY (continue) or ABORT GET /api/disponibilidad, never to fabricate a response",
+  "seed": "manual bloqueo 2031-09-10..14; confirmed active proposal e2eFormDisp2031sep000001 with fechas 2031-09-20..24, its propuesta bloqueo and an airbnb/no_disponible echo over the same nights",
+  "steps": [
+    {
+      "input": "/es/reservar, fill nombre/correo, llegada 2031-09-12, salida 2031-09-16, click Enviar solicitud",
+      "expected_dom": "#r-lle-error = es form.errors.no_disponible ('Esas fechas no están disponibles. Prueba con otras o escríbenos.'), llegada aria-invalid, nombre/correo/fechas kept, submit enabled, URL /es/reservar",
+      "expected_api": "exactly one GET /api/disponibilidad?llegada=2031-09-12&salida=2031-09-16 answered {disponible:false}; zero POST /api/solicitud",
+      "expected_db": "no solicitudes row for the unique correo"
+    },
+    {
+      "input": "same page: change llegada to 2031-09-14 (departure day of the block), click Enviar solicitud",
+      "expected_url": "/es/gracias?id=<21 chars>",
+      "expected_db": "one row llegada 2031-09-14 salida 2031-09-16"
+    },
+    {
+      "input": "/en/reservar, arrival 2031-09-11, departure 2031-09-13, click Send request",
+      "expected_dom": "#r-lle-error = en form.errors.no_disponible; no POST"
+    },
+    {
+      "input": "/es/reservar free dates 2031-09-01..05, GET /api/disponibilidad delayed 1500 ms (route.continue), click submit, then force-click again during the wait",
+      "expected_dom": "submit disabled during the wait",
+      "expected_api": "<= 1 GET /api/disponibilidad, exactly 1 POST /api/solicitud (200)",
+      "expected_url": "/es/gracias?id=<id> once",
+      "expected_db": "exactly one row for the correo"
+    },
+    {
+      "input": "R09-1.d retry: the window's manual block swapped for an airbnb/reserva row 2031-09-10..14 (queryLocal); GET /api/disponibilidad aborted (fault injection) so the server step decides; llegada 2031-09-12 salida 2031-09-16 submit",
+      "expected_api": "POST /api/solicitud → real 400 {error:validation, fields:{llegada:no_disponible}}",
+      "expected_dom": "#r-lle-error = no_disponible, no generic error, values kept, submit enabled; window.turnstile.reset observed exactly once (the always-pass test site key returns the same dummy token every time, so token inequality is not observable)"
+    },
+    {
+      "input": "then llegada 2031-09-14, submit again",
+      "expected_api": "second POST 200 with a non-empty token issued after the reset",
+      "expected_url": "/es/gracias?id=<id>",
+      "expected_db": "one row 2031-09-14..16"
+    },
+    {
+      "input": "/es/reservar?propuesta=e2eFormDisp2031sep000001 (prefilled 2031-09-20..24), fill nombre/correo, submit",
+      "expected_api": "the pre-check URL carries propuesta=e2eFormDisp2031sep000001 and answers {disponible:true}; POST 200",
+      "expected_url": "/es/gracias?id=<id>",
+      "expected_db": "row with origen propuesta and propuesta_slug e2eFormDisp2031sep000001"
+    }
+  ],
+  "side_effects": "solicitudes rows and mail-recorder lines for 2031-09 (rows removed in afterAll)",
+  "audit_log": "n/a",
+  "expected_before": "fails: the form never requests /api/disponibilidad and shows no no_disponible message",
+  "expectation_note": "Deviation from coverage-map R09-1.d 'the two POST bodies carry different turnstileToken values': with NEXT_PUBLIC_TURNSTILE_SITE_KEY=1x00000000000000000000AA (Cloudflare always-pass test key, .env.preview) every token is XXXX.DUMMY.TOKEN.XXXX, so the reset is asserted by observing the real widget's reset() call instead."
+}

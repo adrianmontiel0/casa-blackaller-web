@@ -92,9 +92,49 @@
     {
       "input": "editability r1: personas 24 / 25 / 0 / '1.5' / 'abc' / '' / absent; total {monto:'1,000'|'abc'|'10.555'|'-5', moneda MXN}",
       "expected": "ok 24 / personas out_of_range / out_of_range / invalid / invalid / required / required; fields {'total.monto':'invalid'} (the form places it on the total input)"
+    },
+    {
+      "input": "task adm-1.1: PRAGMA table_info(propuestas); duplicate META",
+      "expected": "17 columns ending activa, confirmada; content() still 12 keys with confirmada in META"
+    },
+    {
+      "input": "task adm-1.3 setConfirmada(id, true) on a dated proposal; twice",
+      "expected": "'ok'; confirmada 1; exactly one bloqueos row origen propuesta, propuesta_id id, llegada/salida from fechas; second call 'ok' with still exactly one block"
+    },
+    {
+      "input": "setConfirmada(id, false); twice",
+      "expected": "'ok'; confirmada 0; no block; second 'ok' unchanged"
+    },
+    {
+      "input": "setConfirmada on a dateless proposal / unknown id",
+      "expected": "'sin_fechas' with nothing written / 'not_found'"
+    },
+    {
+      "input": "duplicatePropuesta of a confirmed proposal",
+      "expected": "copy confirmada 0 (b?.confirmada false), no block for the copy"
+    },
+    {
+      "input": "updatePropuesta changing the dates of a confirmed proposal / of an unconfirmed one",
+      "expected": "its block moves to the new range in the same batch, returns true / no block created"
+    },
+    {
+      "input": "propuestaIdPorSlug(existing / unknown / malformed slug); propuestaSlugExists",
+      "expected": "id / null / null; wrapper true/false"
+    },
+    {
+      "input": "echo release: unconfirm with an airbnb/no_disponible echo inside the range and an airbnb/reserva over the same nights",
+      "expected": "echo gone, liberaciones row with the whole range, reserva kept"
+    },
+    {
+      "input": "date change 2031-01-10..14 -> 2031-01-12..16 with echo",
+      "expected": "only 2031-01-10..12 released and recorded; echo trimmed to 12..14"
+    },
+    {
+      "input": "merged echo 2031-01-10..18 over the proposal (10..14) and a manual block (14..18); unconfirm",
+      "expected": "hayEmpalme(10..14) false; remainder 14..18 kept"
     }
   ],
   "side_effects": "rows in this file's fresh test D1",
   "audit_log": "n/a",
-  "expected_before": "fails: src/lib/validation/propuesta.ts and the propuestas data functions do not exist"
+  "expected_before": "fails: src/lib/validation/propuesta.ts and the propuestas data functions do not exist | adm-1.3 RED: setConfirmada / propuestaIdPorSlug do not exist"
 }

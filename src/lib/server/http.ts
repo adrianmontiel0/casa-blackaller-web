@@ -1,13 +1,35 @@
 // HTTP helpers of the public write endpoint (RD-11: extends `json`, `sameOrigin` and
 // `MAX_BODY_BYTES` of T/src/lib/server/reservations.ts). Every response is no-store and noindex.
+import type { SyncDetalle } from "@/lib/validation/calendario";
 import type { FieldErrors } from "@/lib/validation/solicitud";
 
 export const MAX_BODY_BYTES = 16 * 1024;
 
-export type ApiSuccess = { id: string };
+/** `{ id }` of a created inquiry; `{ disponible }` of GET /api/disponibilidad (design D-8, AD-15). */
+export type ApiSuccess = { id: string } | { disponible: boolean };
+/**
+ * Every error body. `read_only`, `no_url`, `sync_superseded` and `sync_failed` are the calendar
+ * cores' (design D-7 "Shared response types"; owned by task 1.5 so no later task edits this union).
+ */
 export type ApiError =
   | { error: "validation"; fields: FieldErrors }
-  | { error: "method" | "origin" | "too_large" | "invalid_json" | "unavailable" | "turnstile" | "storage" | "unauthorized" | "forbidden" | "not_found" };
+  | { error: "sync_failed"; detalle: SyncDetalle }
+  | {
+      error:
+        | "method"
+        | "origin"
+        | "too_large"
+        | "invalid_json"
+        | "unavailable"
+        | "turnstile"
+        | "storage"
+        | "unauthorized"
+        | "forbidden"
+        | "not_found"
+        | "read_only"
+        | "no_url"
+        | "sync_superseded";
+    };
 
 export function json(status: number, body: ApiSuccess | ApiError): Response {
   return new Response(JSON.stringify(body), {

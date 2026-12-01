@@ -1,8 +1,9 @@
 ---
-last_routed: 2026-11-30T07:30:19Z
+last_routed: 2026-12-01T15:03:41Z  # doc-updater fix pass of run cb2adm-20261130151525 for audit-20261201T150102Z (F1, F2): Part A preamble gains the A.5 precedence rule; A.1 public-routes bullet gains an AS BUILT marker (/api/disponibilidad, /calendario/<token>.ics, next.config.ts:36 noindex); A.3 InquiryForm row re-derived against the working tree (mounts page.tsx:340 / reservar/page.tsx:107, home force-dynamic, 8 ERROR_CODES at solicitud.ts:25, es.json:351-360, server handler :40-118); previous value 2026-12-01T14:15:29Z: doc-updater re-anchor of run cb2adm-20261130151525 after the interaction sweep and master-review r1 (A HEAD-analysis paragraph: propuesta-confirm / propuesta-create anchors gain working-tree lines); previous value 2026-12-01T03:05:00Z: task adm-8.2 of run cb2adm-20261130151525: admin-panel routes (R09-R12) added to the Part A table and in A.5, from the UNCOMMITTED working tree on top of 0e85b67
+previous_last_routed: 2026-12-01T14:15:29Z
 codebase: /Users/adrianmontiel/codigo200ai/.casa-blackaller-web-worktrees/casa-blackaller-v2-nextjs
 framework: nextjs-16-app-router (src/app, [lang] segment, edge middleware on "/") on Cloudflare Workers via @opennextjs/cloudflare
-commit: 6ae98cdf3ba64227d2269499b448a682e691b486  # HEAD; casa-blackaller-v2-nextjs work uncommitted at this update
+commit: 0e85b673fb3e9327a8377d4c54d76b0943e741a9  # HEAD 0e85b67 (casa-blackaller-v2-nextjs: Next.js 16 + OpenNext on Cloudflare, R01-R08); the admin-panel change is uncommitted on top of it (A.5 cites working-tree lines); update mode diffs the working tree from here
 baseline_framework: static-html-multipage (no router; one .html file per route; vanilla JS `assets/js/main.js`)
 baseline_commit: 6ae98cdf3ba64227d2269499b448a682e691b486
 baseline_last_routed: 2026-11-27T05:46:00Z
@@ -10,7 +11,7 @@ baseline_last_routed: 2026-11-27T05:46:00Z
 
 # ROUTE_MAP — Casa Blackaller
 
-**Part A** lists the routes of the shipped Next.js app (openspec `casa-blackaller-v2-nextjs`; updated 2026-11-30T07:30:19Z from the working tree). **Part B** is the original route, component and interaction map of the static site at `6ae98cd`, kept verbatim. Its component names became the React components in `src/components/site/`, and its structure is still the behaviour contract those components were built against. Its `file:line` citations point at `6ae98cd`, whose files are no longer in the tree.
+**Part A** lists the routes of the shipped Next.js app (openspec `casa-blackaller-v2-nextjs`; re-derived 2026-11-30T15:25:00Z against HEAD 0e85b67). The admin-panel change (R09-R12, openspec `casa-blackaller-admin-panel`) is uncommitted on top of HEAD; section A.5 maps it from the working tree. **Where A.1-A.4 describe HEAD and disagree with A.5 or an AS BUILT (A.5) marker, A.5 is right** (the same precedence rule as `docs/CODEBASE_MAP.md` A0 and `docs/INTEGRATION_MAP.md` 0.18). **Part B** is the original route, component and interaction map of the static site at `6ae98cd`, kept verbatim. Its component names became the React components in `src/components/site/`, and its structure is still the behaviour contract those components were built against. Its `file:line` citations point at `6ae98cd`, whose files are no longer in the tree. **Location of `requirements-admin/`:** every bare `requirements-admin/...` citation in this map is OUT OF TREE: the directory does not exist under the `codebase:` root; it lives at `/Users/adrianmontiel/codigo200ai/casa-blackaller-web/requirements-admin/` (untracked in the main checkout; R09-calendario.md, R10-resenas.md, R11-airbnb-sellos.md, R12-despliegue-docs.md, README.md, sellos.html). `requirements/` (e.g. `requirements/00-contexto.md`) is in tree.
 
 # Part A — Current routes
 
@@ -19,30 +20,130 @@ baseline_last_routed: 2026-11-27T05:46:00Z
 | Route | Method | Source | Indexing | Notes |
 |---|---|---|---|---|
 | `/` | GET | `src/middleware.ts` | — | 307 to `/<lang>/` by `Accept-Language` (default `es`), `Vary: Accept-Language` |
-| `/<lang>/` | GET | `src/app/[lang]/page.tsx` | index | Home (was `index.html`) |
-| `/<lang>/experiencias/agua` | GET | `src/app/[lang]/experiencias/agua/page.tsx` | index | Was `experiencias-agua.html`; `ExperiencePage` template |
-| `/<lang>/experiencias/tierra` | GET | `src/app/[lang]/experiencias/tierra/page.tsx` | index | Was `experiencias-tierra.html` |
-| `/<lang>/reservar` | GET | `src/app/[lang]/reservar/page.tsx` | index | Was `reservar.html`; `?propuesta=<slug>` prefills from a proposal |
-| `/<lang>/gracias?id=<id>` | GET | `src/app/[lang]/gracias/page.tsx` | noindex | Was `gracias.html?…personal data…`; now reads the inquiry by id on the server, per request |
-| `/<lang>/aviso-de-privacidad` | GET | `src/app/[lang]/aviso-de-privacidad/page.tsx` | index | New (R03); replaces the dead `#privacidad` anchors |
-| `/<lang>/p/<slug>` | GET | `src/app/[lang]/p/[slug]/page.tsx` | noindex | Was `propuesta-privada.html`; unguessable slug; "Confirmar propuesta" goes to `/<lang>/reservar?propuesta=<slug>` |
-| `/api/solicitud` | POST (others 405) | `src/app/api/solicitud/route.ts` | noindex | The only public write endpoint |
+| `/<lang>/` | GET | `src/app/[lang]/page.tsx` | index | Home (was `index.html`). **AS BUILT (A.5): `force-dynamic` (:21), reads reviews and Airbnb data from D1 per request (`cargarDatosPublicos`, :75)**; at HEAD it was Static (prerendered, no D1) |
+| `/<lang>/experiencias/agua` | GET | `src/app/[lang]/experiencias/agua/page.tsx` | index | Was `experiencias-agua.html`; `ExperiencePage` template. **Static** |
+| `/<lang>/experiencias/tierra` | GET | `src/app/[lang]/experiencias/tierra/page.tsx` | index | Was `experiencias-tierra.html`. **Static** |
+| `/<lang>/reservar` | GET | `src/app/[lang]/reservar/page.tsx` | index | Was `reservar.html`; `?propuesta=<slug>` prefills from a proposal. **Dynamic** via `searchParams`; **AS BUILT (A.5)**: also reads the Airbnb data on every request (`cargarDatosPublicos`, :61), fail-soft to today's placeholders |
+| `/<lang>/gracias?id=<id>` | GET | `src/app/[lang]/gracias/page.tsx` | noindex | Was `gracias.html?…personal data…`; now reads the inquiry by id on the server, per request. **`force-dynamic`** (:17) |
+| `/<lang>/aviso-de-privacidad` | GET | `src/app/[lang]/aviso-de-privacidad/page.tsx` | index | New (R03); replaces the dead `#privacidad` anchors. **Static**, no D1 |
+| `/<lang>/p/<slug>` | GET | `src/app/[lang]/p/[slug]/page.tsx` | noindex | Was `propuesta-privada.html`; unguessable slug; "Confirmar propuesta" goes to `/<lang>/reservar?propuesta=<slug>`. **`force-dynamic`** + `dynamicParams = true` (:17-18). Two render states: unknown slug -> `notFound()` (:88); inactive or expired (`!isPropuestaPublic(propuesta, new Date())`, :96-127) -> separate 'unavailable' screen (`data-propuesta-no-disponible`, keys `propuesta.unavailable.*`, no prices); otherwise the full proposal. Rule in `src/lib/validation/propuesta.ts:144` (`vigente_hasta` compared with `todayInMazatlan`, :135, America/Mazatlan) |
+| `/api/solicitud` | POST (others 405) | `src/app/api/solicitud/route.ts` | noindex | The only public write endpoint. AS BUILT: rejects occupied dates with 400 `{fields:{llegada:"no_disponible"}}` (A.5) |
+| `/api/disponibilidad?llegada&salida[&propuesta=<slug>]` | GET (others 405) | `src/app/api/disponibilidad/route.ts` | noindex | NEW (R09). Public read, answers only `{disponible}` with `no-store`; 400 on bad dates or a malformed slug |
+| `/calendario/<token>.ics` | GET | `src/app/calendario/[token]/route.ts` | noindex | NEW (R09). Public, called by Airbnb without a JWT (no Access, no middleware, outside `[lang]`). Token must equal `ajustes.ical_export_token` (`^[A-Za-z0-9_-]{32,64}\.ics$`), else 404. `text/calendar`, `Cache-Control: private, max-age=0, no-store`. Manual and confirmed-proposal blocks only. Not in the sitemap |
 | `/panel` | GET | `src/app/panel/page.tsx` | noindex | Access; inquiries newest first, filters estado/origen, 25 per page |
 | `/panel/solicitudes/<id>` | GET | `src/app/panel/solicitudes/[id]/page.tsx` | noindex | Access; inquiry detail |
 | `/panel/solicitudes/<id>/estado` | POST | `…/solicitudes/[id]/estado/route.ts` | noindex | Access; status change |
 | `/panel/propuestas` | GET | `src/app/panel/propuestas/page.tsx` | noindex | Access; proposal list (copy link) |
 | `/panel/propuestas/nueva` | GET | `…/propuestas/nueva/page.tsx` | noindex | Access; new-proposal form |
-| `/panel/propuestas/crear` | POST | `…/propuestas/crear/route.ts` | noindex | Access; create (RD-48) |
+| `/panel/propuestas/crear` | POST | `…/propuestas/crear/route.ts` | noindex | Access; create (RD-48: a `route.ts` and a `page.tsx` cannot share a segment, so create lives at `crear/`, not in the list segment) |
 | `/panel/propuestas/<id>/editar` | GET | `…/propuestas/[id]/editar/page.tsx` | noindex | Access; edit form |
-| `/panel/propuestas/<id>` | POST | `…/propuestas/[id]/route.ts` | noindex | Access; update |
+| `/panel/propuestas/<id>` | POST | `…/propuestas/[id]/route.ts` | noindex | Access; update. POST-only `route.ts` occupies the `[id]` segment (RD-48), so NO GET detail page can exist at `/panel/propuestas/<id>`; R09 'Confirmar reserva' has no detail surface (candidates: `editar` page, list `PropuestaRowActions`) |
 | `/panel/propuestas/<id>/duplicar` | POST | `…/propuestas/[id]/duplicar/route.ts` | noindex | Access; duplicate under a new slug |
 | `/panel/propuestas/<id>/activa` | POST | `…/propuestas/[id]/activa/route.ts` | noindex | Access; activate / deactivate |
+| `/panel/propuestas/<id>/confirmada` | POST | `…/propuestas/[id]/confirmada/route.ts` | noindex | NEW (R09). Access; `{confirmada}` confirm / unconfirm, idempotent; dateless proposal → 400 `{fields:{fechas:"required"}}` |
+| `/panel/calendario?mes=YYYY-MM` | GET | `src/app/panel/calendario/page.tsx` | noindex | NEW (R09). Access; three month grids from `mesValido(mes)` (malformed → current America/Mazatlan month, 200), block manager, Airbnb import/export |
+| `/panel/calendario/bloqueos` | POST | `…/calendario/bloqueos/route.ts` | noindex | NEW. Create a manual block → `{id, empalme}` |
+| `/panel/calendario/bloqueos/<id>` | POST, DELETE | `…/calendario/bloqueos/[id]/route.ts` | noindex | NEW. Edit / delete a manual block; 409 `read_only` for Airbnb and proposal blocks |
+| `/panel/calendario/importar` | POST | `…/calendario/importar/route.ts` | noindex | NEW. Save `{url}` (→ `{mascara}`) or clear it with `""` (also deletes every Airbnb block and the `sync_*` record) |
+| `/panel/calendario/sincronizar` | POST | `…/calendario/sincronizar/route.ts` | noindex | NEW. "Sincronizar ahora": 200 `{resultado:"ok", eventos, en}`, 409 `no_url` / `sync_superseded`, 502 `sync_failed` + `detalle` |
+| `/panel/calendario/token` | POST | `…/calendario/token/route.ts` | noindex | NEW. Regenerate the export token → `{url}` |
+| `/panel/resenas` | GET | `src/app/panel/resenas/page.tsx` | noindex | NEW (R10). Access; reviews, "N de 10 visibles", translation editor |
+| `/panel/resenas/crear` | POST | `…/resenas/crear/route.ts` | noindex | NEW. → `{id, traducciones}`; 400 `{visible:"max_visibles"}` |
+| `/panel/resenas/<id>` | POST, DELETE | `…/resenas/[id]/route.ts` | noindex | NEW. Update or show/hide (same body as create) / delete |
+| `/panel/resenas/orden` | POST | `…/resenas/orden/route.ts` | noindex | NEW. `{ids}` = the full set in the new order |
+| `/panel/resenas/<id>/traducciones/<idioma>` | POST | `…/traducciones/[idioma]/route.ts` | noindex | NEW. Manual translation `{texto}` (≤ 4000) → `revisada` |
+| `/panel/resenas/<id>/traducciones/<idioma>/retraducir` | POST | `…/[idioma]/retraducir/route.ts` | noindex | NEW. "Volver a traducir" one language |
+| `/panel/airbnb` | GET | `src/app/panel/airbnb/page.tsx` | noindex | NEW (R11). Access; rating, review count, listing URL, two badge switches |
+| `/panel/airbnb/guardar` | POST | `…/airbnb/guardar/route.ts` | noindex | NEW. Save the five values; 400 `fields` |
 | `/sitemap.xml` | GET | `src/app/sitemap.ts` | — | 5 public paths × 4 languages with hreflang alternates |
 | `/robots.txt` | GET | `src/app/robots.ts` | — | Allow all + sitemap (was a static file that disallowed gracias/propuesta) |
 | `/manifest.webmanifest`, `/favicon.ico`, `/icon.png`, `/apple-icon.png`, `/icons/*` | GET | `src/app/*`, `public/icons/` | — | R04 |
 | `/assets/*`, `/_next/static/*` | GET | `public/`, build output | — | Cache headers from `public/_headers` |
 
-The legacy `*.html` URLs are not redirected (OQ-20). Panel access is decided by `src/lib/server/access.ts`: a missing token answers 401 (`unauthorized.tsx`), an invalid one 403 (`forbidden.tsx`).
+**Rendering mode.** **AS BUILT (A.5): the home is now `force-dynamic` and reads D1 on every request; `reservar` reads the Airbnb data on every request; Lighthouse on `/es/` after the change: median Performance 88, Accessibility 95, CLS 0 (`expectations/lighthouse-r01-9.json`, task adm-7.4). The rest of this paragraph is the HEAD analysis.** `src/app/[lang]/layout.tsx:11-15` (`dynamicParams = false` + `generateStaticParams` over the 4 locales) makes `/<lang>/`, `/<lang>/experiencias/{agua,tierra}` and `/<lang>/aviso-de-privacidad` statically prerendered per language, with no `getCloudflareContext` and no D1 access (the home page has only `generateMetadata`, :19, and no `dynamic` export). `reservar` is dynamic through `searchParams`; `gracias` and `p/[slug]` are `force-dynamic`. R10 and R11 need the home page to read D1 (reviews, rating, review count, Airbnb URL, badges), so that page must change from prerendered to per-request (PERFORMANCE BUDGET AT RISK: `scripts/lighthouse.ts:1-3,15` runs Lighthouse against `/es/` (default http://127.0.0.1:8787/es/) and fails below Performance 85, Accessibility 95 or CLS >= 0.1, with the tracked `expectations/lighthouse-r01-9.json`; `next.config.ts:6-8` records that one extra hop already cost about 610 ms of mobile LCP, so a per-request home needs `npm run lighthouse` re-run. SHARED STATE: the `e2e` and `visual` Playwright projects share ONE persistent local D1 behind the single :8787 preview server (`playwright.config.ts:10-11, :22-47`, `reuseExistingServer: !process.env["CI"]`, state in `.wrangler/state`; only :8788 has its own `--persist-to .wrangler/state-prod-sim`, :59-60) with no reset between specs or runs. R09 SHARED-STATE HAZARD (larger exposure): once `POST /api/solicitud` rejects stays overlapping a manual block or a confirmed proposal (`requirements-admin/R09-calendario.md:18`, `:22`), any block or confirmed proposal left in the persistent :8787 D1 turns these existing submissions into 400 'dates not available', in the same run and in every later run (`reuseExistingServer`, no reset). Fixed ranges submitted today: 2027-03-10..14 in `api-solicitud.spec.ts:34-35`, `turnstile.spec.ts:24-25`, `headers.spec.ts:61-62`, `reservar-to-gracias.spec.ts:24-25` (asserts the postcard :39-40) and `form-states.spec.ts:37-38, :176-177, :223-224, :362-363, :406-407`; 2027-09-01..05 `form-states.spec.ts:155-156`; 2027-04-10..12 `:263-264`; 2027-10-01..04 `:279-280`; 2027-11-01..03 `:296-297`; 2027-11-05..08 `:314-315`; 2027-05-01..04 `panel-list.spec.ts:28-29` and `propuesta-confirm.spec.ts:77` (working tree :78); 2027-08-01..03 `propuesta-confirm.spec.ts:108` (working tree :110); 2027-04-01..05 `email-language.spec.ts:25-26` (asserts a 200 at :27-31; nearest listed range is 2027-04-10..12); also `panel-flow.spec.ts:51-52, :101-102`, panel-access, propuesta-create, propuesta-public and integration journeys a-d. R09 acceptance 1 creates a block '10-14' (no month), which collides with the most reused range. So the statement that specs 'write solicitudes/propuestas freely' stops being true under R09: R09 specs must use non-overlapping dates (e.g. outside 2027) or delete their blocks and un-confirm their proposals before finishing. Today no prerendered public page reads D1; once home and reservar read D1, an R10/R11 e2e spec that creates a visible review, rating, Airbnb URL or badge changes what `home.spec.ts` (`reseña 01 de 10`, 10 dots) and the inicio (`/es/`) / reservar (`/es/reservar`, `tests/visual/pages.ts:16,19`) parity shots see, in the same run and in later runs. New specs must restore the empty state (at HEAD the only cleanup found by grep is `tests/e2e/propuesta-create.spec.ts:366` (working tree :368; the admin-panel specs added since reset their own rows, `docs/CODEBASE_MAP.md` A0 "Test topology"), `DELETE FROM propuestas WHERE id = ...`; a grep miss is not proof that no other reset exists).). The public pages' D1 pattern is `getCloudflareContext({async:true})` + `env.DB` + `getDb`, null on a missing binding (not the panel's `panelDb` / `PanelUnavailable`), but the three pages differ: reservar swallows any error with no log; gracias wraps context and the D1 query separately and logs the query failure with `safeErrorSummary` (`gracias/page.tsx:36-44`), keeping the `[placeholder]` template, which is the precedent for a home-page D1 read; p/[slug] guards only `getCloudflareContext` (`p/[slug]/page.tsx:65-74`), so a D1 query error throws (500) rather than reaching `notFound()`.
+
+The legacy `*.html` URLs are not redirected (OQ-20). `dynamicParams = false` in `src/app/[lang]/layout.tsx:12`: an unknown first segment (not `es|en|fr|de`) is a 404 and is not in the table.
+
+## A.1 Entry conditions (current app)
+
+- Public routes: no guard. `/` is the only middleware match (`src/middleware.ts`, matcher `["/"]`).
+- `/panel/**`: Cloudflare Access, enforced in two different places. **There is no central gate**: `src/app/panel/layout.tsx:7-10` deliberately does not guard (a throw there would render Next's English 401/403 above `unauthorized.tsx` / `forbidden.tsx`).
+  - Pages: each page calls `requirePanelAccess()` itself (`panel/page.tsx:20`, `propuestas/page.tsx:21`, `propuestas/nueva/page.tsx:12`, `propuestas/[id]/editar/page.tsx:19`, `solicitudes/[id]/page.tsx:27`). Missing token: Next `unauthorized()` renders `panel/unauthorized.tsx` (401); invalid: `forbidden()` renders `panel/forbidden.tsx` (403). A new panel page without the call is unprotected.
+  - Route handlers: each lib/server core calls `guardPanelRequest()` first (`panel-solicitudes.ts:17`, `panel-propuestas.ts:45`) and answers JSON `{error:"unauthorized"}` 401 / `{error:"forbidden"}` 403, not the screens.
+  - Dev bypass needs both `ACCESS_DEV_BYPASS=1` and `SITE_ENV=development`.
+- Public routes outside `[lang]` and `/panel` (at HEAD none existed; `src/app/api/` held only `solicitud/route.ts`). **AS BUILT (A.5):** there are now two, `GET /api/disponibilidad` (`src/app/api/disponibilidad/route.ts`) and `GET /calendario/<token>.ics` (`src/app/calendario/[token]/route.ts`), and `next.config.ts:36` adds the `/calendario/:path*` noindex source, so the noindex rules now span :29-36 and the `/:lang/` rewrite moved to :40. The constraints below were written before the build; the as-built routes meet them. A new one, such as R09's `GET /calendario/<token>.ics` (public, token-protected, 404 on wrong token, no Access JWT; `requirements-admin/R09-calendario.md:16,27`), meets these constraints: (1) it needs its own static top-level segment, because `[lang]` has `dynamicParams = false` (`layout.tsx:12`) and would 404 it; (2) `next.config.ts` redirect `/:lang/:rest+/` (:19) and rewrite `/:lang/` (:37 at HEAD, :40 as built) match any first segment, so a trailing-slash or `<x>/` path is rewritten or redirected as if `<x>` were a language; (3) at HEAD the `X-Robots-Tag: noindex` rules (:29-33) covered only gracias, `/p/*`, `/panel` and `/api`, so `/calendario/*` would have been served without it unless a source was added (AS BUILT: `next.config.ts:36` adds it); (4) it must NOT call `guardPanelRequest`; `src/middleware.ts` matcher is `["/"]` only, so no middleware touches it.
+- `/<lang>/p/<slug>`: unguessable slug, noindex. `/<lang>/gracias?id=<id>`: unguessable id, read on the server, noindex. `/<lang>/reservar?propuesta=<slug>` prefills from an active proposal; the unknown slug is rejected by the API with `validation.propuesta_slug = unknown`.
+
+## A.2 Pages to components (current app)
+
+| Route | Top-level render | Client islands / notable children |
+|---|---|---|
+| `/<lang>/` | `src/app/[lang]/page.tsx` | Header, MobileMenu, LanguageSwitcher, `ReviewsCarousel` (`#huespedes`, hard-coded `total = 10`, placeholder slides from `home.reviews.quote/caption`, no data source; pinned by `tests/e2e/home.spec.ts:11-25, :78-79, :248-254` and `expectations/home-reviews.json` and `expectations/home.json:17`; its `ArrowPrev`/`ArrowNext` exports are also used by RoomsTabs), FloorPlan, RoomsTabs, TimeOfDayGallery, ExperienceWorlds, `Postcard` (`#postales`, with the `ShareButton` client island from `PostcardShare.tsx`; labels `home.postales.copied` / `copyFailed`, reused by gracias), `InquiryForm` (home), Footer |
+| `/<lang>/experiencias/{agua,tierra}` | `ExperiencePage` | PackageCard, pick-package, Stepper, `InquiryForm` |
+| `/<lang>/reservar` | `reservar/page.tsx` | `InquiryForm`; WhatsApp card `href="#whatsapp"` (:104) and Airbnb card `href="#airbnb"` (:111-117, inline `CARD` style, keys `reservar.airbnbKicker/airbnbTitle/airbnbValue` = "[enlace al anuncio]") |
+| `/<lang>/aviso-de-privacidad` | `aviso-de-privacidad/page.tsx` (:37-79) | `Header variant="light"`, `Section c="#F6F1EB"` with the `data-privacy` block, `Footer c="#3A2F33"`; no client islands, static |
+| `/<lang>/gracias` | `gracias/page.tsx` | Postcard, `ShareButton` (shares `/<lang>/`, not the page URL), print button |
+| `/<lang>/p/<slug>` | `p/[slug]/page.tsx` | "Confirmar propuesta" link to `/<lang>/reservar?propuesta=<slug>`; `#whatsapp` at :234 |
+| `/panel` | `panel/page.tsx` | `PanelHeader`, `Filters`, `SolicitudesTable`, `Pagination`; list state in query `estado` / `origen` / `page` |
+| `/panel/solicitudes/<id>` | `solicitudes/[id]/page.tsx` | `PanelHeader`, field list, `EstadoForm` (:86), Volver keeps the list query |
+| `/panel/propuestas` | `propuestas/page.tsx` | `PanelHeader`, `CopyButton`, `PropuestaRowActions` (:74, :82) |
+| `/panel/propuestas/nueva`, `/<id>/editar` | form pages | `PropuestaForm` |
+
+Panel page skeleton (data-reading pages: `/panel`, `/panel/propuestas`, `/panel/solicitudes/<id>`, `/panel/propuestas/<id>/editar`): `requirePanelAccess()` -> `getCloudflareContext` -> `panelDb(env)` (null -> `<PanelUnavailable />`) -> `<Section c="#F6F1EB"><PanelHeader active=... />`. `PanelHeader` is a closed five-section nav (`active: PanelSeccion`, `PanelSeccion = "solicitudes" | "propuestas" | "calendario" | "resenas" | "airbnb"`, `src/components/panel/PanelHeader.tsx:4-13`); a new section must extend `PanelSeccion`, `SECCIONES` and `src/i18n/panel.json` `nav.*`. Lint gate: `react/jsx-no-literals` is an error on `src/app/**/*.tsx` and `src/components/**/*.tsx` (panel included); JSX text may only be `· — − + / , . :` or a space, props are exempt, so all labels and badge text ('Airbnb', 'Luxe', 'Superhost') must come from `panel.json` / `src/i18n/*.json` (`eslint.config.mjs:15-29`). `panel/layout.tsx` is its own root `<html lang="es">` (noindex, force-dynamic), separate from `[lang]/layout.tsx`. RD-48 (Next forbids `route.ts` + `page.tsx` in one segment, `design.md:270`): panel mutation handlers sit at sub-paths of a section that has a page (`propuestas/crear/route.ts`), so R09 `/panel/calendario`, R10 `/panel/resenas` and R11 `/panel/airbnb` (each with a `page.tsx`) must put their POST/DELETE handlers at a sub-path; there is no proposal detail page (only list, `nueva`, `[id]/editar`). `/panel/propuestas/nueva` does NOT follow the DB steps: it calls only `requirePanelAccess()` (no `getCloudflareContext`, no `panelDb`, no `PanelUnavailable`; page.tsx:1-26).
+
+## A.3 API call catalog (current app)
+
+| Caller (file:line) | Method + path | Request | Success | Errors observed |
+|---|---|---|---|---|
+| `src/components/site/InquiryForm.tsx:218` | POST `/api/solicitud` (JSON; error contract: 400 `{error:"validation", fields:{<field>:<code>}}` with code in `ERROR_CODES` = required / invalid / too_long / out_of_range / after_llegada / unknown / no_disponible / max_visibles (8 codes, `src/lib/validation/solicitud.ts:25`; `max_visibles` is panel-only R10 copy in `panel.json`, `no_disponible` is the R09 occupied-dates code); the client maps each code to `form.errors.<code>` in the 4 dictionaries (es.json:351-360: `generic` plus the 7 public codes, incl. `no_disponible`) at InquiryForm.tsx:232-239 and falls back to `form.errors.generic` for any field it cannot place or any non-400, BUT a code absent from `form.errors` is NOT routed to `generic`: `message()` (InquiryForm.tsx:149) silently shows `form.errors.invalid` ('Revisa este dato.'); client-side validation already runs before this POST (`submit` step 1, :157-175: browser constraint codes via `constraintCode` :104 plus `salida <= llegada` -> `after_llegada` :174), step 2 is the R09 availability pre-check (`consultarDisponibilidad` :86, `GET /api/disponibilidad`, called at :192; occupied nights stop the submit with no POST), and the POST is step 3 (:218); the form is mounted at `src/app/[lang]/page.tsx:340`, `reservar/page.tsx:107`, `ExperiencePage.tsx:135` (AS BUILT: the home is `force-dynamic`, `src/app/[lang]/page.tsx:21`, and reads D1 per request through `cargarDatosPublicos` at :75; reservar reads it too, `reservar/page.tsx:61`; only the experiencias stay prerendered with no D1 path; at HEAD home and experiencias were both prerendered); the R09 pre-check reads occupied dates from the public `GET /api/disponibilidad` (`src/app/api/disponibilidad/route.ts`), the only other route under `src/app/api` besides `/api/solicitud`; locale formatting note for R11: at HEAD the only locale-aware formatter was `INTL`/`money()` in `src/app/[lang]/p/[slug]/page.tsx:36,59-63`, whose `es` = `es-MX` yields `4.98`, not the `4,98` R11 requires (see CODEBASE_MAP A3, validation row); AS BUILT, the rating uses `formatCalificacion` with `NUMERO_LOCALE` (`es` = `es-ES`) in `src/i18n/config.ts:19-25`; a new rejection needs a new code + a new key in es/en/fr/de, enforced by `i18n-keys.test.ts`) | inquiry fields + Turnstile token + honeypot `sitio_web`, optional `propuesta_slug`, `origen` | 200 `{id}`, then `router.push('/<lang>/gracias?id=<id>')` (:225) | 405 method, 403 origin, 413 too_large (16 KiB), 400 invalid_json / validation `{fields}`, 503 unavailable, 403 turnstile, 500 storage (`handleSolicitud`, `src/lib/server/solicitud.ts:40-118`); AS BUILT, occupied dates return 400 `{error:"validation", fields:{llegada:"no_disponible"}}` (:86); a filled honeypot returns 200 `{id}` without writing |
+| `src/components/panel/PropuestaForm.tsx:175` | POST `/panel/propuestas/crear` or `/panel/propuestas/<id>` (JSON `PropuestaInput`) | proposal body | 200 `{id, slug, url}` | 401/403 guard, 403 origin, 413 (512 KiB), 400 invalid_json / validation, 404, 503, 500 |
+| `src/components/panel/PropuestaActions.tsx:54` (`post()` :50) | POST `/panel/propuestas/<id>/duplicar` (body ignored), `/<id>/activa` (`{activa:boolean}`) | | 200 `{id, slug, url}` (copy; then `router.push` to `/panel/propuestas/<new>/editar`, :79) / 200 `{id, activa}` | same set |
+| `src/components/panel/EstadoForm.tsx:10` | native `<form method="post">` to `/panel/solicitudes/<id>/estado<query>` (form-urlencoded `estado`) | | **303** back to `/panel/solicitudes/<id><query>` (not JSON) | JSON 401/403/413/400/404/503/500 (a non-POST never reaches the core: the route file exports only `POST`, so Next answers 405 itself, with no JSON body and before `guardPanelRequest`) |
+| `src/lib/server/turnstile.ts:13` | server-side POST to Turnstile siteverify (`new FormData()`, not a file upload) | secret + token | `success` boolean | treated as 403 turnstile |
+| `src/lib/server/resend.ts` | server-side POST to Resend over `fetch` (owner mail + guest mail) | | recorded in `correo_error` on failure | never fails the request |
+
+## A.4 Surviving placeholder anchors
+
+`#airbnb`: `src/app/[lang]/page.tsx:122` (reviews link) and :312 (`home.book.airbnb`), `src/app/[lang]/reservar/page.tsx:111`. `#whatsapp`: page.tsx:309, reservar/page.tsx:104, `p/[slug]/page.tsx:234`, `InquiryForm.tsx:360`. `#instagram`: page.tsx:257. These are dead in the shipped app; the targets must come from the client (never invented). `#privacidad` is replaced by `/<lang>/aviso-de-privacidad`.
+
+## A.5 Admin panel change (R09–R12), as built
+
+Mapped 2026-12-01 (task adm-8.2) from the uncommitted working tree on top of `0e85b67`; built, not deployed. Contracts are those of design D-7 (`openspec/changes/casa-blackaller-admin-panel/design.md`).
+
+**Entry conditions.** Every new panel page calls `requirePanelAccess()` and every new route file's exported method (DELETE included) enters `preamble()` of `src/lib/server/panel-http.ts`: `guardPanelRequest` (401/403) → method allow-list (405 JSON) → same origin (403) → body cap 16 KiB (413) → JSON (400) → zod (400 `fields`) → `parseId` (404 before any D1 access) → `DB` binding (503) → D1 (500). The dev bypass still needs `ACCESS_DEV_BYPASS=1` AND `SITE_ENV=development`; the :8788 production simulation probes every new page and every exported method (`panel-access.spec.ts`, `journey-d-prod-sim-denies.spec.ts`, `panel-denied.spec.ts`). The two public additions (`/api/disponibilidad`, `/calendario/<token>.ics`) carry no Access check by design. `/calendario/` is a static top-level segment because `[lang]` has `dynamicParams = false`; `next.config.ts` adds the `/calendario/:path*` noindex source.
+
+**Pages to components.**
+
+| Route | Top-level render | Children |
+|---|---|---|
+| `/panel/calendario?mes=` | `src/app/panel/calendario/page.tsx` | `PanelHeader active="calendario"`, `CalendarioMeses` (server; three grids `data-mes`, cells `data-fecha` / `data-origen`, legend `data-leyenda`, "Mes anterior / siguiente"), `BloqueosManager` (client; create form, rows `li[data-bloqueo-id][data-llegada][data-salida]` with inline edit and two-step delete, read-only Airbnb/proposal rows, `calendario.ecoNota`), `CalendarioAirbnb` (client; masked import URL, Guardar / Quitar URL (two-step), "Sincronizar ahora" and the last-sync line, export URL in `[data-export-url]` with the reused `CopyButton`, "Regenerar enlace" (two-step), instruction steps incl. `calendario.importar.ajustesAirbnb`) |
+| `/panel/resenas` | `src/app/panel/resenas/page.tsx` | `PanelHeader active="resenas"`, `ResenasManager` (client; counter, create/edit form with Mes/Año selects, Subir/Bajar/Ocultar/Mostrar/Borrar, per-language translation editor with state and "Volver a traducir") |
+| `/panel/airbnb` | `src/app/panel/airbnb/page.tsx` | `PanelHeader active="airbnb"`, `AirbnbForm` (client; five fields, inline field errors) |
+| `/panel/propuestas/<id>/editar` | existing page | + `ConfirmarReserva` (in `PropuestaActions.tsx`), disabled with an explanation when the proposal has no dates |
+| `/<lang>/` | `src/app/[lang]/page.tsx` | `ReviewsCarousel resenas=…` (only when reviews exist), real rating / count lines, `AirbnbSellos` between the rating lines and the Airbnb link, `#airbnb` anchors become the listing URL in a new tab when one is stored |
+| `/<lang>/reservar` | `src/app/[lang]/reservar/page.tsx` | Airbnb card link + `AirbnbSellos` in a column wrapper only when a badge is on |
+
+`PanelHeader` (`src/components/panel/PanelHeader.tsx:4`) is now `PanelSeccion = "solicitudes" | "propuestas" | "calendario" | "resenas" | "airbnb"`, five links in that order, wrapping at tablet and phone widths.
+
+**API call catalog (client callers).**
+
+| Caller (file:line) | Method + path | Success | Errors handled |
+|---|---|---|---|
+| `src/components/site/InquiryForm.tsx:92` | GET `/api/disponibilidad?llegada&salida[&propuesta]` (5 s timeout, after the double-submit guard is taken) | `{disponible:false}` → field error `no_disponible`, no POST; `true` → continue | any failure → continue to the POST (server authoritative) |
+| `src/components/site/InquiryForm.tsx:218` | POST `/api/solicitud` | 200 `{id}` | + 400 `llegada: no_disponible`; Turnstile reset on every non-200 |
+| `src/components/panel/BloqueosManager.tsx:105, :158, :175` | POST `/panel/calendario/bloqueos`, POST / DELETE `/panel/calendario/bloqueos/<id>` | `{id, empalme}` / `{id}` | through `enviarPanel` |
+| `src/components/panel/CalendarioAirbnb.tsx:94, :114, :127, :145` | POST `/panel/calendario/importar` (save, clear), `/sincronizar`, `/token` | `{mascara}`, `{resultado, eventos, en}`, `{url}` | 400 `url: invalid`, 409 `no_url` / `sync_superseded`, 502 `sync_failed` |
+| `src/components/panel/ResenasManager.tsx:130, :244, :326, :370, :393` | POST `/panel/resenas/crear` or `/<id>`, translation save / retraducir, `/orden`, DELETE `/<id>`, show/hide | `{id, traducciones}` … | 400 `max_visibles`, field errors, 404 |
+| `src/components/panel/AirbnbForm.tsx:50` | POST `/panel/airbnb/guardar` | saved values | 400 `fields` |
+| `src/components/panel/PropuestaActions.tsx:128` | POST `/panel/propuestas/<id>/confirmada` | `{id, confirmada}` | 400 `fechas: required`, 404 |
+| Airbnb's servers | GET `/calendario/<token>.ics` | RFC 5545 calendar (always one `VTIMEZONE`, even with zero blocks) | 404 on a wrong or regenerated token |
+| hourly Cron Trigger (`src/worker.ts` `scheduled`) | outbound GET of the stored Airbnb iCal URL | records `sync_*` | records `error` + `detalle`; nothing on a lost URL race |
+
+Every panel caller above sends through `src/components/panel/panelFetch.ts` `enviarPanel` (`redirect: "manual"`; `sesion` → `comun.sesionCaducada`, `red` → `comun.errorRed`, `rechazo` → the field / code errors), and changes what it shows only after a 2xx.
+
+**Placeholder anchors (A.4 update).** With an Airbnb listing URL stored in `/panel/airbnb`, the three `#airbnb` anchors (`page.tsx` reviews link and booking button, reservar card) become that URL with `target="_blank" rel="noopener"`; without it they stay `#airbnb`. `#whatsapp` and `#instagram` are unchanged.
+
+> Part B sections 11 (Entry Conditions) and 13 (API Endpoint Catalog) describe the retired static site; for the current app they are superseded by A.1, A.3 and A.5.
 
 # Part B — Baseline static site at `6ae98cd` (retired; original map, verbatim)
 
@@ -485,7 +586,7 @@ Inbound edges: `gracias.html` is reached ONLY by form submit; `propuesta-privada
 
 ## 11. Entry Conditions
 
-None. No auth, no middleware, no guards, no cookies, no redirects. Private pages (`gracias`, `propuesta-privada`) are protected only by `noindex` + robots.txt, not access control. `gracias.html` renders with or without a query string (placeholders remain).
+_Baseline only; superseded for the current app by Part A.1._ None. No auth, no middleware, no guards, no cookies, no redirects. Private pages (`gracias`, `propuesta-privada`) are protected only by `noindex` + robots.txt, not access control. `gracias.html` renders with or without a query string (placeholders remain).
 
 ## 12. Modal & Drawer Routes
 
@@ -495,7 +596,7 @@ None. No auth, no middleware, no guards, no cookies, no redirects. Private pages
 
 ## 13. API Endpoint Catalog
 
-No `fetch`/`axios`/XHR/GraphQL/server actions anywhere in the codebase (verified by reading all of `main.js`). The only network/IO surfaces:
+_Baseline only; superseded for the current app by Part A.3._ No `fetch`/`axios`/XHR/GraphQL/server actions anywhere in the codebase (verified by reading all of `main.js`). The only network/IO surfaces:
 
 | Caller (file:line) | Kind | Method | Target | Request | Response consumption | Error handling |
 |---|---|---|---|---|---|---|

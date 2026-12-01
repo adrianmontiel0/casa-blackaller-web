@@ -56,6 +56,25 @@ declare global {
     ACCESS_DEV_BYPASS?: string;
     /** Absolute site origin (var + build-time), the single source for email links (OQ-17). */
     NEXT_PUBLIC_SITE_URL?: string;
+    /**
+     * Anthropic API key for review translation (secret, `wrangler secret put ANTHROPIC_API_KEY`, or
+     * .dev.vars locally). Unset → translations stay `pendiente` (design D-9).
+     */
+    ANTHROPIC_API_KEY?: string;
+    /** Claude model for review translation (var; default `claude-sonnet-5-5`, design D-9/D-14). */
+    ANTHROPIC_MODEL?: string;
+  }
+
+  // Minimal Workers types for the custom entry's `scheduled` handler (src/worker.ts, design D-4):
+  // the project does not depend on @cloudflare/workers-types (INTEGRATION_MAP 0.12).
+  interface ScheduledController {
+    readonly scheduledTime: number;
+    readonly cron: string;
+    noRetry(): void;
+  }
+  interface ExecutionContext {
+    waitUntil(promise: Promise<unknown>): void;
+    passThroughOnException(): void;
   }
 }
 

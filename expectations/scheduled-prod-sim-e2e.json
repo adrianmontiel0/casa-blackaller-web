@@ -1,0 +1,14 @@
+{
+  "test_id": "scheduled-prod-sim-e2e",
+  "spec": "tests/e2e/calendario-global/scheduled-prod-sim.spec.ts",
+  "task": "adm-2.3 (design D-4)",
+  "requirement": "calendario-ical: Hourly sync through a Cron Trigger — 'The Worker's scheduled export is wired'",
+  "harness": ":8788 production simulation started with --test-scheduled; its own persisted D1 (.wrangler/state-prod-sim); ical_import_url and sync_* reset to NULL in beforeAll and afterAll via queryProdSim; serial calendario-global project",
+  "steps": [
+    { "input": "GET http://localhost:8788/__scheduled?cron=0+*+*+*+* with no URL stored", "expected": "200; after waitUntil work, sync_ultima_en / sync_ultimo_resultado / sync_ultimo_detalle / sync_ultimos_eventos all NULL" },
+    { "input": "store https://www.airbnb.com:1/calendar/ical/0.ics via queryProdSim; GET /__scheduled again", "expected": "expect.poll (30 s) -> sync_ultimo_resultado 'error' and sync_ultimo_detalle in network|timeout; airbnb block count unchanged" }
+  ],
+  "side_effects": ":8788 D1 ajustes import URL / sync_* (reset afterwards)",
+  "audit_log": "n/a",
+  "expected_before": "fails without src/worker.ts (no scheduled export: /__scheduled reports no handler, sync_* stay NULL)"
+}

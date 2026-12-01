@@ -1,0 +1,22 @@
+{
+  "test_id": "disponibilidad-unit",
+  "spec": "tests/unit/disponibilidad.test.ts",
+  "task": "adm-2.8 (tasks.md 2.8; src/lib/server/disponibilidad.ts)",
+  "requirement": "disponibilidad-publica: The client checks availability before sending (endpoint contract, own confirmed proposal, Airbnb echo), A proposal slug never hides other blocks, Airbnb availability-settings nights count as occupied; calendario-bloqueos: merged echo release; design D-7, D-8, D-17, D-18",
+  "harness": "handleDisponibilidad on a getFreshMigratedD1() database reset in beforeEach; rows seeded by SQL; borrarBloqueoManual for the merged-echo case; getUnmigratedD1 for 500",
+  "steps": [
+    { "input": "manual 2031-11-10..14; GET llegada=2031-11-12&salida=2031-11-16; llegada=2031-11-14", "expected": "200 {disponible:false} with cache-control no-store; {disponible:true}; body has only `disponible`" },
+    { "input": "confirmed proposal 2031-11-10..14 with slug S; query its nights with propuesta=S / without", "expected": "true / false" },
+    { "input": "same + Airbnb echo airbnb/no_disponible 2031-11-10..14 (propuesta_id NULL)", "expected": "true with S; false without" },
+    { "input": "unknown slug", "expected": "excludes nothing: false over the proposal's nights" },
+    { "input": "slug S + a manual block / an airbnb reserva / an airbnb no_disponible outside the proposal's nights, each overlapping the queried range", "expected": "false each (NULL-safe exclusion)" },
+    { "input": "only an imported no_disponible 2031-11-20..24; query 21..23", "expected": "false (design D-18)" },
+    { "input": "merged echo 2031-11-01..05 over manual 01..03 and 03..05; borrarBloqueoManual(first)", "expected": "true over 01..03; false over 03..05" },
+    { "input": "missing / malformed / equal dates; malformed propuesta ('a b', 65 chars, '')", "expected": "400 {error:validation, fields:{...}}" },
+    { "input": "POST / PUT / DELETE", "expected": "405 {error:method}" },
+    { "input": "no DB / unmigrated D1", "expected": "503 unavailable / 500 storage" }
+  ],
+  "side_effects": "rows in this file's own fresh test D1",
+  "audit_log": "n/a",
+  "expected_before": "fails (RED): src/lib/server/disponibilidad.ts does not exist"
+}

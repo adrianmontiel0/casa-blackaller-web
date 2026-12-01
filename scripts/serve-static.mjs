@@ -1,6 +1,11 @@
 // Minimal static file server for the parity baselines (RD-34). Serves a directory as-is, the way a
 // static host would serve the original site at 6ae98cd: no rewrites, 404 for missing files.
 // Usage: node scripts/serve-static.mjs <dir> <port>
+// Admin panel (task adm-2.2, design D-15 / AD-30): an optional third argument
+// `{ onRequest?, redirects? }` turns it into the REAL local iCal server of the sync tests (P-07, no
+// HTTP mock): `onRequest(req)` sees every incoming request (the tests record its headers) and
+// `redirects` maps a path to `{ status, location? }`, answered before the file lookup (read on each
+// request, so a test may change it). Without the argument the behaviour is exactly the original.
 import { createReadStream, statSync } from "node:fs";
 import { createServer } from "node:http";
 import { extname, join, normalize, resolve } from "node:path";
@@ -15,10 +20,16 @@ const TYPES = {
   ".txt": "text/plain; charset=utf-8",
 };
 
-export function serveStatic(dir, port) {
+export function serveStatic(dir, port, { onRequest, redirects } = {}) {
   const root = resolve(dir);
   const server = createServer((req, res) => {
+    onRequest?.(req);
     const path = decodeURIComponent(new URL(req.url ?? "/", "http://x").pathname);
+    const redirect = redirects && Object.hasOwn(redirects, path) ? redirects[path] : undefined;
+    if (redirect) {
+      res.writeHead(redirect.status, redirect.location === undefined ? {} : { Location: redirect.location }).end();
+      return;
+    }
     let file = normalize(join(root, path));
     if (!file.startsWith(root)) {
       res.writeHead(403).end();

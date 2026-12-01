@@ -31,6 +31,9 @@ const nextConfig: NextConfig = {
       { source: "/panel", headers: noindex },
       { source: "/panel/:path*", headers: noindex },
       { source: "/api/:path*", headers: noindex },
+      // Admin panel (task adm-2.5, design D-6): the token-protected .ics export is never indexed (its
+      // handler also sets X-Robots-Tag; this keeps any other response under /calendario covered).
+      { source: "/calendario/:path*", headers: noindex },
     ];
   },
   async rewrites() {

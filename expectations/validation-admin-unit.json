@@ -1,0 +1,29 @@
+{
+  "test_id": "validation-admin-unit",
+  "spec": "tests/unit/validation-admin.test.ts",
+  "task": "adm-1.4 (tasks.md 1.4)",
+  "requirement": "calendario-bloqueos (half-open ranges, month navigation fallback), calendario-ical (import URL rule, masking, sync detail vocabulary), resenas (review fields), airbnb-sellos (rating / count / listing URL); design D-1, D-2, D-5, D-12, D-17",
+  "harness": "pure functions, no network, no storage (node environment)",
+  "steps": [
+    { "input": "seEmpalman over half-open ranges", "expected": "touching ranges (a.salida == b.llegada) do not overlap; any shared night overlaps; symmetric" },
+    { "input": "mesValido(raw, hoy='2031-03-15') for 'abc', '2031-13', '2031-00', '1999-12', '2031-3', '', ['2031-03','2031-04'], undefined, '2101-01'", "expected": "'2031-03' (the current Mazatlan month = hoy.slice(0,7))" },
+    { "input": "mesValido('2031-07', hoy) / mesValido('2000-01') / mesValido('2100-12')", "expected": "returned unchanged" },
+    { "input": "nochesDelMes('2031-02') / ('2032-02') / ('2031-12')", "expected": "28 / 29 / 31 dates, first 'YYYY-MM-01', last day of month, no time-zone shift" },
+    { "input": "sumarDias('2031-12-31', 1), ('2031-03-01', -1), ('2032-02-28', 1)", "expected": "'2032-01-01', '2031-02-28', '2032-02-29'" },
+    { "input": "bloqueoSchema / parseBloqueo: missing dates, '2031-02-30', salida == llegada, nota 501 chars, nota '' / whitespace, valid", "expected": "fields llegada/salida 'required', 'invalid', salida 'after_llegada', nota 'too_long'; blank nota -> null; valid -> {llegada, salida, nota}" },
+    { "input": "restarLiberaciones: no overlap; liberation strictly inside a no_disponible event; covering liberation; reserva event under a liberation; liberation overlapping an edge", "expected": "unchanged; split into two ranges (uid and tipo kept); removed; reserva unchanged; trimmed to the part outside" },
+    { "input": "liberacionesVigentes(libs, eventos, ahora, hoy)", "expected": "overlapping no_disponible + creado_en within 48 h -> vigente; no event or only a reserva -> terminada; exactly 48 h old -> vigente; 48 h + 1 s -> terminada; salida <= hoy -> terminada; LIBERACION_TTL_HORAS === 48" },
+    { "input": "AIRBNB_DOMINIOS", "expected": "exactly the 72 registrable domains of design D-5 (sorted list equality, no duplicates)" },
+    { "input": "esHostAirbnb / icalUrlSchema('production') / parseAirbnb url for hosts www.airbnb.mx, airbnb.com, es.airbnb.com, www.airbnb.co.uk, www.airbnb.pl, www.airbnb.co.in, hi.airbnb.co.in, www.airbnb.com.au, www.airbnb.com.br, www.airbnb.cl, fr.airbnb.ca, www.airbnb.cat", "expected": "valid under both URL rules" },
+    { "input": "airbnb.ab.io, airbnb.xyz.de, airbnb.com.evil.io, notairbnb.com, evilairbnb.com, airbnb.zz, https://www.airbnb.com@example.com/x.ics, trailing-dot airbnb.com.", "expected": "invalid under both URL rules" },
+    { "input": "icalUrlSchema: http airbnb under production; http://127.0.0.1:8941/a.ics and http://localhost under development vs production/preview/unset; >2048 chars; 'not a url'", "expected": "https only in production; local http only with SITE_ENV=development; over 2048 or unparsable -> 'invalid'" },
+    { "input": "enmascararUrl('https://www.airbnb.com/calendar/ical/123.ics?s=abcdef1234')", "expected": "'https://www.airbnb.com/…1234'" },
+    { "input": "SYNC_DETALLES / esSyncDetalle / detalleHttp(404)", "expected": "exactly network, timeout, too_large, invalid_ical, invalid_url, too_many_redirects; http_<3 digits> accepted, 'no_url' and 'http_x' rejected; detalleHttp(404) = 'http_404'" },
+    { "input": "parseResena: valid en review; nombre '' / 61 chars; fecha '2026-13' / '2026-1'; texto '' / 2001 chars; idioma_original 'pt'; visible 'yes'", "expected": "ok with trimmed values; required / too_long; invalid; required / too_long; invalid; invalid. IDIOMAS_RESENA = es,en,fr,de,otro; destinosDe('en') = es,fr,de; destinosDe('otro') = es,en,fr,de" },
+    { "input": "parseTraduccionTexto: '' / '  Bonjour ' / over the limit", "expected": "required / 'Bonjour' / too_long" },
+    { "input": "parseAirbnb calificacion '4.98', '4,98', 4.98, '5', '0', '5.3', '-1', '4.987', 'abc', '' ; resenas '132', 0, '-1', '1.5', '' ; url '' ; switches", "expected": "498, 498, 498, 500, 0, out_of_range, out_of_range, invalid, invalid, null ; 132, 0, invalid, invalid, null ; null ; booleans (non-boolean -> invalid)" }
+  ],
+  "side_effects": "none (pure functions)",
+  "audit_log": "n/a",
+  "expected_before": "fails: src/lib/validation/{bloqueo,calendario,resena,airbnb}.ts do not exist (import resolution error)"
+}

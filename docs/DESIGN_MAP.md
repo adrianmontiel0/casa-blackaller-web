@@ -1,26 +1,27 @@
 ---
-last_designed: 2026-11-30T07:31:19Z  # Phase 8 doc-updater: section "Implementation status" added; sections 0-10 are the baseline map of 2026-11-27T05:46:00Z
+last_designed: 2026-12-01T15:03:41Z  # doc-updater fix pass of run cb2adm-20261130151525 for audit-20261201T150102Z (F4, F5): 4.6 gains the 'Confirmar reserva' block of /panel/propuestas/<id>/editar (PropuestaActions.tsx:143-170, editar/page.tsx:41) and the badge paragraph records why the accessible names follow the visible order instead of R11's 'Superanfitrión en Airbnb' (design D-12); previous value 2026-12-01T03:10:00Z: task adm-8.2 of run cb2adm-20261130151525: admin-panel change (R09-R12, uncommitted working tree on 0e85b67) added to Implementation status and 4.6 (Airbnb badges design B, panel calendario / resenas / airbnb, responsive panel header); previous value 2026-11-30T16:12:41Z, re-derived against HEAD 0e85b67; sections 0-10 are the baseline map of 2026-11-27T05:46:00Z, Implementation status, 4.6 and the section 9 shipped-asset columns describe the Next.js app
 baseline_designed: 2026-11-27T05:46:00Z
 implementation: public/assets/css/styles.css (byte-identical to 6ae98cd) + src/styles/fonts.ts + src/styles/font-map.css
 design_baseline: "casa-blackaller approved static site @ commit 6ae98cd (translation of the approved Claude Design canvas; README.md:5)"
 codebase: /Users/adrianmontiel/codigo200ai/.casa-blackaller-web-worktrees/casa-blackaller-v2-nextjs
-source_of_truth: assets/css/styles.css + inline styles in the six *.html files
+source_of_truth: public/assets/css/styles.css (byte-identical to 6ae98cd:assets/css/styles.css) + inline styles in src/app/**, src/components/** (the six *.html files and top-level assets/ exist only at 6ae98cd)
 reference_viewports: ["1440x900", "834x1194", "390x844"]
 ---
 
 # DESIGN_MAP — Casa Blackaller (visual-parity baseline)
 
-This map is the reference a visual-parity test is measured against (R01 acceptance #1: pixel diff <= 2 % per page at the 3 viewports, fonts rendering excluded). All values are read from the stylesheet or inline styles with `file:line` citations. Nothing is estimated from an image: there are NO design images, Figma, Storybook, or token files; the static site itself is the design source (`requirements/00-contexto.md`, "Fuente de verdad visual").
+This map is the reference a visual-parity test is measured against (R01 acceptance #1: pixel diff <= 2 % per page at the 3 viewports, fonts rendering excluded). All values are read from the stylesheet or inline styles with `file:line` citations. Nothing is estimated from an image: there are NO design images, Figma, Storybook, or token files in this codebase; the static site itself is the design source for everything mapped here (ONE out-of-tree exception, for R11 only: the approved HTML reference `requirements-admin/sellos.html`, see section 0) (`requirements/00-contexto.md`, "Fuente de verdad visual").
 
 ## Implementation status (casa-blackaller-v2-nextjs)
 
-Added 2026-11-30T07:31:19Z from the working tree. The tokens, components and geometry below are still the **parity baseline**, measured against the static site at `6ae98cd`. That site is retired from the tree and rebuilt from git by `tests/visual/capture-baseline.ts`. How the Next.js app relates to it:
+Re-derived 2026-11-30T15:25:00Z against HEAD 0e85b67 (the Next.js work is committed). The tokens, components and geometry below are still the **parity baseline**, measured against the static site at `6ae98cd`. That site is retired from the tree and rebuilt from git by `tests/visual/capture-baseline.ts`. How the Next.js app relates to it:
 
 - **Stylesheet**: `public/assets/css/styles.css` is byte-identical to `6ae98cd:assets/css/styles.css` (sha256 `8cf53aecb6473caeb7e6d0b9d3eb33f149695ffb3ce01bcbc16dade7cf7f6d7a`). Every value in sections 1 to 3 is served unchanged.
 - **Fonts (supersedes 1.4's Google Fonts `<link>`)**: the same four families are self-hosted with `next/font` (`src/styles/fonts.ts`). Only the weights a rule renders are loaded: Josefin Sans 300, Jost 300/400, Courier Prime 400, Mrs Saint Delafield 400 (not preloaded). `src/styles/font-map.css` maps the 16 rules that name a family to the `next/font` variables (RD-38). Next's own CSS is inlined (RD-41).
-- **Assets (section 9)**: 20 of the 22 images are byte-identical. `grano.png` was re-encoded losslessly and keeps the same RGBA pixels (RD-52). The poster `terraza-atardecer.jpg` was re-encoded lossy, with the same name and dimensions, by user decision (RD-57), so its section 9 hash is the `6ae98cd` original, not the shipped file. Logo and isotipo files are untouched.
+- **Assets (section 9)**: 20 of the 22 images are byte-identical. `grano.png` was re-encoded losslessly and keeps the same RGBA pixels (RD-52). The poster `terraza-atardecer.jpg` was re-encoded lossy, with the same name and dimensions, by user decision (RD-57), so its section 9 `SHA-256` is the `6ae98cd` original; the shipped file hashes `ffdc06a2dfeef41ee31845ca2779a9e3fcbc7712b3deae615f7ca4884eb0d54e`. Likewise the `grano.png` row keeps the original hash; the shipped file hashes `b30ad078e94a2194fcb8191adeb117a4735be8717546a1ebb5463682026d3e54`. Both shipped hashes are in the section 9 `Shipped SHA-256` rows. Logo and isotipo files are untouched.
 - **Parity gate**: `tests/visual/parity.spec.ts` compares 6 pages × the 3 reference viewports (section 6) = 18 shots, each within `maxDiffPixelRatio` 0.02, against `tests/visual/baseline/`. Mandated new elements, such as the R03 privacy link beside each submit row, are hidden only in the capture and asserted in e2e (RD-46).
 - **Mandated additions outside the static design, which render only in their own state**: a `<noscript>` notice on the forms (RD-50), honest copy-failure labels (RD-58), and form sending and error states (R05).
+- **Admin panel change (R09–R12, working tree on top of `0e85b67`; `appearance_mode: strict`)**: the only approved visual additions are the Airbnb badges, direction B "Etiqueta editorial" of the out-of-tree `requirements-admin/sellos.html`, and the new `/panel` sections. Every other public visual is unchanged: `styles.css` stays byte-identical (no new class; badges and panel screens use inline styles over `.mono` / `.disp` / `.btn` / `.fld` / `.lnk`), and with no captured data the public pages render the previous markup (the 18 parity shots stay within 2 %; the `visual-reset` setup project empties public data before them). With captured data the home and reservar show the real reviews (same carousel markup, `total` = number of visible reviews, an optional `.mono` 12px note at opacity .7 under a translated review), the real rating and count lines, the badges, and the listing URL on the `#airbnb` anchors. Values in 4.6.
 - **Icons (R04)**: `apple-icon.png` is rendered on ivory `#F6F1EB` instead of sand `#E7D2C3`, because the isotipo's dot is `#E7D2C3` (RD-45). The manifest `theme_color` stays `#E7D2C3`.
 
 ### Prior context from MemPalace
@@ -31,12 +32,12 @@ No prior context found (no per-workspace palace exists). Clean-room map.
 
 | Input | Present | Notes |
 |---|---|---|
-| `$REQ_DIR/designs|screens|mockups` images | no | none provided |
+| `$REQ_DIR/designs|screens|mockups` images | no | none provided for the mapped static-site baseline. EXCEPTION for R11 (not mapped here, per Lead scope): `/Users/adrianmontiel/codigo200ai/casa-blackaller-web/requirements-admin/sellos.html` is an approved HTML mockup of the Airbnb badges (direction B "Etiqueta editorial", plus an "En contexto" block placing them in the reviews section), cited as "Referencia exacta" by `requirements-admin/R11-airbnb-sellos.md:17` and `requirements-admin/README.md:22`. It has its own token block (`:root{--ivory:#F6F1EB;--paper:#FBF8F4;--ink:#2A2829;--mauve:#5D4A50;--sand:#E7D2C3;--clay:#DCC6B5;--plum:#3A2F33}`) and a `.mono` spec that DIFFERS from the site's (`sellos.html` 12px / .14em uppercase vs `styles.css:13` 13px / .05em); `.tag` rules at lines 33-37, option B markup at lines 89-95. Mtime 2026-11-30T15:14:49Z. Not specced in this map; the R11 work must read it directly |
 | Figma export / URL | no | — |
 | Tokens file (`tokens.json`, `tailwind.config`, `theme.ts`, `tokens.css`) | no | Tokens live as literals in `styles.css` + inline styles. No CSS custom properties except per-element `--c`, `--w`, `--k` |
 | `.storybook/` | no | — |
 | Brand guideline doc | no | README mentions a brand book that names the fonts "Minimal" and "Beyond Infinity" (not in repo; `README.md:29`) |
-| Assets directory | yes | `assets/img/` (22 files, SHA-256 in section 9), `assets/video/` (hero.mp4 missing) |
+| Assets directory | yes | `public/assets/img/` (was `assets/img/` at 6ae98cd) (22 files, SHA-256 in section 9), `assets/video/` (hero.mp4 missing) |
 
 ## 1. Design tokens
 
@@ -114,7 +115,7 @@ No prior context found (no per-workspace palace exists). Clean-room map.
 | Courier Prime | 400 | 400 (`.mono` `:13`, `.fld label` `:42`, `.lang button` `:38`, `.spot` `:69`) | labels, captions |
 | Mrs Saint Delafield | 400 | 400 (`.script` `:14`) | signature accents only |
 
-Fallback stacks: `'Jost',system-ui,sans-serif` (only `.cb`, `styles.css:4`); all other Jost declarations use `'Jost',sans-serif` without `system-ui` (`.btn` :26, `.lnk` :30, `.hdr .links a` :36, `.fld` inputs :43, `.tod button .t` :81, `.stepper button` :114/:130, `button.lnk` :163); `'Josefin Sans',sans-serif`; `'Courier Prime',ui-monospace,monospace` (`.lang` :38, `.fld label` :42 and `.spot` :69 use `'Courier Prime',monospace`); `'Mrs Saint Delafield',cursive`. `display=swap`. Next.js: `next/font/google` with the same families/weights (R01).
+Fallback stacks: `'Jost',system-ui,sans-serif` (only `.cb`, `styles.css:4`); all other Jost declarations use `'Jost',sans-serif` without `system-ui` (`.btn` :26, `.lnk` :30, `.hdr .links a` :36, `.fld` inputs :43, `.tod button .t` :81, `.stepper button` :114/:130, `button.lnk` :163); `'Josefin Sans',sans-serif`; `'Courier Prime',ui-monospace,monospace` (`.lang` :38, `.fld label` :42 and `.spot` :69 use `'Courier Prime',monospace`); `'Mrs Saint Delafield',cursive`. `display=swap`. Next.js: `next/font/google` with the same families but NOT all the same weights (R01): `src/styles/fonts.ts:7-8` loads Josefin Sans 300 only and Jost 300 and 400; Josefin Sans 400 and Jost 500 are dropped (see Implementation status).
 
 ### 1.5 Type scale (exact)
 
@@ -331,6 +332,31 @@ Single sand section min-height 1200: header, eyebrow centred, stage with rotated
 ### 4.5 propuesta-privada
 Minimal header (logo + chip), eyebrow, h1 `max-width:12em`, 4-cell meta row, 21/9 photo; itinerary rows; investment (7/5) with price rows and CTAs; footer `#22393F`.
 
+### 4.6 Screens with no static baseline (Next.js app only)
+
+These have no `6ae98cd` render and no pixel gate; they reuse site tokens through inline styles. Values read from code, none estimated.
+
+**Panel (all screens)**: Spanish only, own document (`src/app/panel/layout.tsx`: `.cb` wrapper, same stylesheet and fonts, `viewport.themeColor #E7D2C3`, noindex).
+- Page shell: `<Section c="#F6F1EB" style={{paddingTop: 0, minHeight: "100vh"}}>` (`panel/page.tsx:31`, `propuestas/page.tsx:28`, `solicitudes/[id]/page.tsx:58`, `propuestas/nueva/page.tsx:15`, `propuestas/[id]/editar/page.tsx:30`).
+- `PanelHeader` (`src/components/panel/PanelHeader.tsx`): `<header className="hdr pad wrap" style={{color: "#2A2829"}}>`; logo `/assets/img/logo-horizontal.png` width 188 (height auto); `<nav>` flex, gap 28, align center, links `.lnk` with `borderBottomColor: transparent` when inactive and `aria-current="page"` when active; right-hand `.mono` kicker colour `#5D4A50`.
+- Content column: `.pad.wrap` flex column, gap 40, paddingTop 24 (list, propuestas); the detail page uses gap 36, paddingTop 24, maxWidth 980; the proposal form pages (`propuestas/nueva/page.tsx:15-17`, `propuestas/[id]/editar/page.tsx:30-32`) use a third variant: gap 36, paddingTop 24, maxWidth 1100, with a `.lnk` Volver link above the title (a new single-form panel section would copy this one). Title `h1.disp.h2`.
+- Tables (`SolicitudesTable.tsx:5-6`, `propuestas/page.tsx:16-17`): cell padding `16px 16px 16px 0`, `borderTop: 1px solid rgba(42,40,41,.18)`, left-aligned, top-aligned.
+- Forms and filters use the site's `.fld` / `.btn` classes (`Filters`, `EstadoForm`, `PropuestaForm`); list state is in the query string.
+- 401 / 403 (`unauthorized.tsx`, `forbidden.tsx`) and `PanelUnavailable`: same `Section c="#F6F1EB"` with `minHeight: 100vh`, `.pad.wrap` flex column gap 18: `.mono` kicker `#5D4A50`, `h1.disp.h2`, `p.lead`. No header, no data.
+- Any new panel section (calendario, resenas, airbnb) must reuse this shell, `PanelHeader` and `panel.json` copy (AS BUILT: they do; values in "Panel sections calendario, resenas, airbnb" below). Lint gate: `react/jsx-no-literals` is an error for `src/app/**/*.tsx` and `src/components/**/*.tsx`; JSX text may only be `· — − + / , . :` or a space (props exempt), so badge text ('Airbnb', 'Luxe', 'Superhost') and every label must come from `panel.json` / `src/i18n/*.json` (`eslint.config.mjs:15-29`).
+
+**`/<lang>/aviso-de-privacidad`** (`src/app/[lang]/aviso-de-privacidad/page.tsx`, 81 lines): `<Section c="#F6F1EB" style={{paddingTop: 0}}>`; content `.pad.wrap` with paddingTop `clamp(40px,5cqw,80px)`; header block flex column gap 22 (`.mono` `#5D4A50` kicker, `h1.disp.h1`, `p.lead`, `.mono` date line); the notice body container (`data-privacy`, `page.tsx:51-59`) has `maxWidth: 68ch` (the text measure), `marginTop: clamp(48px,5cqw,72px)`, `display: flex`, `flexDirection: column`, `gap: 40` (spacing between notice sections); each notice section is a flex column gap 14 with `h2.disp.h3` and a gap-12 body. Legal data are `[placeholder]`.
+
+**Public 'proposal unavailable' screen** (`/<lang>/p/[slug]` when `isPropuestaPublic` is false, `src/app/[lang]/p/[slug]/page.tsx:96-127`; no 6ae98cd baseline, no pixel gate): `<Section c="#F6F1EB" style={{paddingTop: 0, minHeight: 900}}>` (:101); `Header variant="minimal"` (:102); content `.pad.wrap` with `data-propuesta-no-disponible`, flex column gap 26, paddingTop `clamp(40px,5cqw,80px)`, maxWidth 900 (:103-107); `.mono` kicker `#5D4A50`, `h1.disp.h1`, `p.lead` (:108-112); contact block flex column gap 10 with a `.mono` label and two `p.small` lines (correo, whatsapp) (:113-119); `a.btn.btn-ink` to `/<lang>/reservar` with `alignSelf: flex-start` (:120-122); `Footer c="#22393F"` (:125). Only the `t.unavailable` strings reach the HTML (no concepto, total or currency).
+
+**Airbnb badges, design B** (`src/components/site/AirbnbSellos.tsx`; R11, design D-12; reference `requirements-admin/sellos.html` "En contexto" block `.ctx .badges .tag`, out of tree; no 6ae98cd baseline, no pixel gate; asserted by `tests/e2e/estado-publico/airbnb-sellos.spec.ts`): row `<div data-sellos>` `display: flex, gap: 14, flexWrap: wrap, marginTop: 6`, rendered only when at least one badge is on. Tag: `border: 1px solid currentColor`, `padding: 10px 14px 8px`, `display: inline-block`, `textAlign: left`, `textDecoration: none`. Kicker "Airbnb": `.mono` (Courier Prime) `display: block`, 10px, `letterSpacing .2em`, uppercase, `opacity .75`, `lineHeight: normal`. Name: `.disp` (Josefin Sans 300) `display: block`, 16px, `letterSpacing .14em`, uppercase, `margin 6px 0 8px`, `lineHeight 1`. Superanfitrión = outline in the text colour; Luxe = filled `background #2A2829`, `color #F6F1EB`, `borderColor #2A2829`. With a listing URL each badge is an `<a target="_blank" rel="noopener">`, otherwise `<span role="img">`; accessible name (`aria-label` from `sellos.superanfitrionLabel` / `sellos.luxeLabel`, `src/i18n/es.json:318-319`) in visible order, kicker then name: "Airbnb Superanfitrión" (en/de "Airbnb Superhost", fr "Airbnb Superhôte") / "Airbnb Luxe". This deliberately departs from R11's literal "Superanfitrión en Airbnb" (`requirements-admin/R11-airbnb-sellos.md:19`, out of tree): the reversed wording fails axe `label-content-name-mismatch` (WCAG 2.5.3 Label in Name) on the linked badge, which would break R11's "axe sin violaciones nuevas"; Lead decision, design D-12 (`openspec/changes/casa-blackaller-admin-panel/design.md:173`). Placement: home, between the rating lines and the Airbnb link; reservar, under the Airbnb card in a `flex column gap 14` wrapper that exists only when a badge is on. No logo, icon or gradient (P-04).
+
+**Panel sections calendario, resenas, airbnb** (R09–R11, design D-13; no baseline, no pixel gate): same page shell as the other panel screens (`Section c="#F6F1EB"` with `paddingTop 0, minHeight 100vh`). `/panel/calendario` uses the list variant (`.pad.wrap` flex column gap 40, paddingTop 24, no max width, `src/app/panel/calendario/page.tsx:52-55`); `/panel/resenas` and `/panel/airbnb` use the form variant (gap 36, paddingTop 24, maxWidth 1100). Calendar (`src/components/panel/CalendarioMeses.tsx`): three months in `display: grid, gridTemplateColumns: repeat(auto-fit, minmax(260px, 1fr)), gap 28` (three per row at 1440, two then one at 834, one per row at 390); each month a 7-column grid `repeat(7, minmax(0, 1fr))`, gap 4, Monday first, weekday initials `.mono` `#5D4A50`; occupied-night cells: manual `#2A2829` on ivory text, Airbnb sand `#E7D2C3` with ink text, confirmed proposal mauve `#5D4A50` with ivory text (several origins: the first in that order plus a `title`); a text legend in `[data-leyenda]`. `CalendarioAirbnb`: import and export blocks in `repeat(auto-fit, minmax(min(100%, 420px), 1fr))`, gap 48; long values (masked URL, export URL, results) `overflowWrap: anywhere`; secondary copy `.mono` `#5D4A50`. Messages use `role="status"` (success) or `role="alert"` (failure, incl. `comun.sesionCaducada` / `comun.errorRed`). `PanelHeader` now holds five links and wraps (`header` `flexWrap: wrap, rowGap 14`; `nav` `flexWrap: wrap, columnGap 28, rowGap 10`): one line at 1440 as before, more lines at 834 and 390; every new panel page has no horizontal overflow at 834×1194 and 390×844 (`tests/e2e/panel-responsive.spec.ts`). No icons, gradients, emoji or UI kit; all copy from `panel.json`.
+
+**'Confirmar reserva' block** (`/panel/propuestas/<id>/editar`; R09-4, design D-1 and D-13; no baseline, no pixel gate): `ConfirmarReserva` (`src/components/panel/PropuestaActions.tsx:113-173`), mounted in the form-page column (`.pad.wrap` flex column gap 36, paddingTop 24, maxWidth 1100) between the `h1.disp.h2` title and `PropuestaForm` (`src/app/panel/propuestas/[id]/editar/page.tsx:40-42`). It uses the panel's existing vocabulary only: `<section data-confirmar-reserva>` flex column gap 12 (:143); `.mono` kicker `#5D4A50` with `propuestas.confirmar.titulo` (:144-146); a `p.small` state line (`confirmada` / `sinConfirmar`, :147-149); a button row `display: flex, flexWrap: wrap, alignItems: center, gap 20` (:150) holding one site button, `.btn.btn-ink` "Confirmar reserva" when unconfirmed and `.btn.btn-line` "Quitar confirmación" when confirmed, label `comun.guardando` while the request runs (:151-159); without dates the button is disabled and `aria-describedby` points at `p#confirmar-sin-fechas.mono` `#5D4A50` with `sinFechas` (:155, :161-165); a failure shows a `.mono role="alert"` line (:166-170). The state shown is the server's and changes only after a 2xx (`router.refresh()`). No icons or new colours; all copy from `panel.json` `propuestas.confirmar`.
+
+**Form states** (sending, error, `<noscript>`; R05, RD-50): rendered by `InquiryForm` with `.mono role="alert"` error text (`InquiryForm.tsx:48`); these appear only in their own state and are hidden or absent from the parity capture.
+
 ## 5. Inline override catalogue (values to replicate verbatim)
 
 Frequent inline patterns (the stylesheet does not provide them):
@@ -475,6 +501,10 @@ No separate design source exists to compare with (no images/Figma/tokens), so im
 
 ## 9. Asset registry (SHA-256 computed with `shasum -a 256`)
 
+**TEST COUPLING (do not reformat rows).** `tests/e2e/shell.spec.ts:73-76` reads this file at run time, extracts every row matching `/^\| `([^`]+)` \| [^|]+ \| `([0-9a-f]{64})` \|/gm` and requires exactly 23 of them (the 22 images + `LEEME.txt` in this section), then fetches each named asset and compares bytes; `tests/unit/icons.test.ts:39` (working-tree line; HEAD :38, the file carries an uncommitted line-1 comment) also cites 'DESIGN_MAP §9'. Adding a plain `| `name` | dims | `sha256` |` row anywhere (for example a new asset for the airbnb/sellos work), or tidying a 9.1 row into that plain form, fails the e2e suite with no code change. The eight 9.1 rows escape the regex only because each carries a parenthetical after the name or after the hash: keep that, and if a registered asset is genuinely added, update the test's count in the same change.
+
+Paths: rows below use bare file names. Shipped location is `public/assets/img/<name>` (images) and `public/assets/video/LEEME.txt`; at `6ae98cd` it was `assets/img/`. The hashes are the `6ae98cd` originals; 20 of 22 images and LEEME.txt verified identical on disk at HEAD. The two re-encoded files have shipped-hash rows in the table in 9.1.
+
 | Asset | Dimensions | SHA-256 | Referenced by |
 |---|---|---|---|
 | `agave-atardecer.jpg` | 2000x1334 | `f2a9c5daf608759d83e3f92b031db3ee982c09616293e68dc9736afe391ca423` | index (gallery panel 2 b, bitácora 6) |
@@ -501,13 +531,29 @@ No separate design source exists to compare with (no images/Figma/tokens), so im
 | `tierra-sierra-san-francisco.jpg` | 2000x934 | `b6112df4dfd3d9f2d65c8988ad95cf34926875a4a3b871865b0a3778397231ee` | tierra (hero, og), index (world tierra, bitácora 4, postal 2) |
 | `assets/video/LEEME.txt` | 175 bytes | `560a57f8f9fe2901c4cbe693034c835db046008f394a01362a973aa66ca92cdf` | instruction only; `hero.mp4` absent (H.264, 1920 px, no audio, < 8 MB) |
 
-Logos are never modified (client rule). Copy to `/public/assets/img` with the same names (R01).
+Logos are never modified (client rule). Copied to `public/assets/img` with the same names (R01).
+
+### 9.1 Shipped hashes that differ from the rows above, and shipped assets not in the baseline
+
+Row-format constraint: keep a parenthetical after the asset name or after the hash in every row below; a plain `| `name` | dims | `sha256` |` row would be counted by `tests/e2e/shell.spec.ts:75-76` (see the TEST COUPLING note in section 9).
+
+| Asset (path at HEAD) | Dimensions | Shipped SHA-256 | Referenced by |
+|---|---|---|---|
+| `public/assets/img/grano.png` (re-encoded lossless, RD-52; baseline row `747709d3...`) | 220x220 RGBA | `b30ad078e94a2194fcb8191adeb117a4735be8717546a1ebb5463682026d3e54` | `public/assets/css/styles.css` |
+| `public/assets/img/terraza-atardecer.jpg` (lossy re-encode, RD-57; baseline row `110e4bc1...`) | 2000x1334 | `ffdc06a2dfeef41ee31845ca2779a9e3fcbc7712b3deae615f7ca4884eb0d54e` | same pages as the baseline row |
+| `public/assets/css/styles.css` | 166 lines | `8cf53aecb6473caeb7e6d0b9d3eb33f149695ffb3ce01bcbc16dade7cf7f6d7a` (identical to baseline) | root layout `<link>` |
+| `public/icons/icon-192.png` (R04) | 192x192 RGBA | `9f620cff3b4a25ebafa1dafccf8f430d8dc232df3555667da5367584bd196957` | `src/app/manifest.ts:14` |
+| `public/icons/icon-512.png` (R04) | 512x512 RGBA | `736514aa5427bf6531b25ec37fda67276b3056029ae7f6354eae42976ce00816` | `src/app/manifest.ts:15` |
+| `src/app/icon.png` (R04) | 512x512 RGBA | `898b722390fd8216fc6290b7c60164ede0dfd975a8c6e66a3fce0e889abd869d` | Next file-convention icon |
+| `src/app/apple-icon.png` (R04; ivory `#F6F1EB` ground, RD-45) | 180x180 RGBA | `68e8e8cea6dcf1e0e181ea2df4d1082fb9ce12853efd22b6c9f6b24c5e74467b` | Next file-convention apple icon |
+| `src/app/favicon.ico` (R04) | 3 icons: 16x16, 32x32, 48x48 (48 per `scripts/generate-icons.ts:3`; `file` confirms 3 entries and decodes 16 and 32) PNG-in-ICO | `39d031ce347a5e135cec2d506492d00b1fc0446bdc06e0aa95ccf06a1aefd654` | Next file-convention favicon |
+
 
 ## 10. Coverage & Gaps
 
 | # | Gap | escalate |
 |---|---|---|
-| 1 | No design images, Figma or tokens exist: visual parity is defined by the static render itself (screenshots of the six pages at 1440x900, 834x1194, 390x844 must be captured from this repo and stored as the baseline before any Next.js work). Full-page captures are not included in this map | false (process note) |
+| 1 | (R11 note: an approved HTML badge mockup, `requirements-admin/sellos.html`, DOES exist outside this codebase; see section 0. It is not mapped here.) No design images, Figma or tokens exist for the static-site baseline: visual parity is defined by the static render itself (screenshots of the six pages at 1440x900, 834x1194, 390x844 must be captured from this repo and stored as the baseline before any Next.js work). Full-page captures are not included in this map | false (process note) |
 | 2 | `assets/video/hero.mp4` does not exist; parity baseline must be captured without video (poster `terraza-atardecer.jpg`). Real video would change the hero | true (confirm baseline excludes video) |
 | 3 | Fonts load from Google at runtime; parity run must wait for `document.fonts.ready` (the R01 criterion already excludes font rendering) | false |
 | 4 | Measured geometry (6.1) used real fonts over the network; heights can shift by a few px depending on font load and OS rendering; scrollbar width changes every `cqw` value | false |

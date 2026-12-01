@@ -1,0 +1,16 @@
+{
+  "test_id": "integration-journey-b",
+  "test": "tests/e2e/integration/journey-b-propuesta-to-solicitud.spec.ts:12 (step 6, panel list)",
+  "run_log": ".architect-team/checks/mr-r1-rev1-playwright.txt",
+  "symptom": "first row of /panel?origen=propuesta had nombre 'Ana Prueba' instead of the journey's 'Huesped B <run>'",
+  "pass_1_forward_data_flow": "journey (b) stores its inquiry then reads the panel list ordered by creado_en desc (src/db/solicitudes.ts) and asserted the FIRST row; form-disponibilidad.spec.ts (guest of a confirmed proposal) and api-solicitud-disponibilidad.spec.ts store origen='propuesta' rows named 'Ana Prueba' in the same :8787 D1 from the other e2e worker",
+  "pass_2_backward_call_flow": "when the other file's insert lands between journey (b)'s submit and its panel read, the newest propuesta row is not journey (b)'s; isolated the spec passes",
+  "pass_3_alternative_hypotheses": [
+    { "hypothesis": "the panel origen filter is wrong", "falsified_by": "the received row is also origen=propuesta (stored by the other spec with propuesta_slug), so the filter is correct" }
+  ],
+  "category": "test-author-error (page-wide assertion, design D-15 item 1)",
+  "root_cause": "the assertion depended on global ordering of a table other files write concurrently",
+  "fix": "journey (b) locates its own row by exact nombre (toHaveCount(1)) and asserts origen and the detail link on that row",
+  "prevention": "D-15 item 1: assertions on shared lists scope to the test's own rows",
+  "product_change": "none"
+}

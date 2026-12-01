@@ -35,5 +35,19 @@
   ],
   "side_effects": "R05-5 stores one solicitud in the local D1 (unique correo)",
   "audit_log": "n/a",
-  "expected_before": "fails: no security headers in next.config.ts headers() and no public/_headers"
+  "expected_before": "fails: no security headers in next.config.ts headers() and no public/_headers",
+  "adm_extension": {
+    "task": "adm-7.2 (R12-D3)",
+    "steps": [
+      {
+        "action": "request.get /panel/calendario, /panel/resenas, /panel/airbnb on :8787",
+        "expected": "the four security headers, CSP byte-identical to the constant"
+      },
+      {
+        "action": "page.goto each of the three pages with the securitypolicyviolation watcher",
+        "expected": "status 200, zero CSP violations"
+      }
+    ],
+    "side_effects": "none"
+  }
 }

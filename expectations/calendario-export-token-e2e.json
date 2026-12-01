@@ -1,0 +1,17 @@
+{
+  "test_id": "calendario-export-token-e2e",
+  "spec": "tests/e2e/calendario-global/export-token.spec.ts",
+  "task": "adm-2.5 (R09-3, R09-3.b, R09-D6)",
+  "requirement": "calendario-ical: Token-protected iCalendar export; Export token is random, regenerable, wrong tokens 404; Export response headers (production simulation)",
+  "harness": "real Worker :8787 (dev bypass, migrated persistent D1) and :8788 production simulation (SITE_ENV=production); July 2031 rows only, deleted in beforeAll and afterAll via queryLocal; serial calendario-global project after e2e",
+  "steps": [
+    { "input": "SQL-seed manual 2031-07-10..14 (note 'Renta WhatsApp – familia López') and airbnb 2031-07-20..22; read token via queryLocal; GET /calendario/<token>.ics", "expected": "200 text/calendar; CRLF only; one VTIMEZONE; VEVENT 20310710..20310714 SUMMARY:No disponible; no 20310720; no 'López'/'Renta'" },
+    { "input": "GET /calendario/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.ics; /calendario/<token> (no suffix)", "expected": "404 each" },
+    { "input": "POST /panel/calendario/token (dev bypass, same-origin Origin header)", "expected": "200 {url}; url = https://sitio-pendiente.invalid/calendario/<32-64 URL-safe>.ics; its pathname answers 200 on :8787; the old path 404; D1 token equals the new one" },
+    { "input": "queryProdSim token; GET http://localhost:8788/calendario/<token>.ics with no Access header", "expected": "200; content-type text/calendar; charset=utf-8; cache-control private, max-age=0, no-store; x-robots-tag noindex (read-only on :8788)" },
+    { "input": "GET /sitemap.xml", "expected": "contains no /calendario/" }
+  ],
+  "side_effects": ":8787 D1 bloqueos rows of 2031-07 (removed in afterAll) and ajustes.ical_export_token regenerated",
+  "audit_log": "n/a",
+  "expected_before": "fails against a build without src/app/calendario/[token]/route.ts (404 everywhere)"
+}

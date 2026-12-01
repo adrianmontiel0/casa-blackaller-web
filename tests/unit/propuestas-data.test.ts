@@ -2,7 +2,7 @@
 // propuestas-privadas (task 8.1): validation (pesos in, centavos stored, noches derived, total
 // prefilled when the monedas match) and the data access against REAL local D1 (P-07).
 import { inspect } from "node:util";
-import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { getDb, type Db } from "@/db/client";
 import { propuestas as propuestasTable } from "@/db/schema";
 import {
@@ -12,9 +12,13 @@ import {
   getPropuestaById,
   getPropuestaBySlug,
   listPropuestas,
+  propuestaIdPorSlug,
+  propuestaSlugExists,
   setActiva,
+  setConfirmada,
   updatePropuesta,
 } from "@/db/propuestas";
+import { hayEmpalme } from "@/db/bloqueos";
 import { isPropuestaPublic, parsePropuesta, todayInMazatlan, type PropuestaData } from "@/lib/validation/propuesta";
 import {
   PROPUESTA_MAX_BODY_BYTES,
@@ -141,7 +145,7 @@ describe("propuestas data access", () => {
     const cols = (await fresh.db.prepare("PRAGMA table_info(propuestas)").all<{ name: string }>()).results.map((c) => c.name);
     expect(cols).toEqual([
       "id", "slug", "idioma", "grupo", "fechas", "personas", "noches", "itinerario", "conceptos", "total",
-      "incluye", "no_incluye", "vigente_hasta", "creado_en", "actualizado_en", "activa",
+      "incluye", "no_incluye", "vigente_hasta", "creado_en", "actualizado_en", "activa", "confirmada",
     ]);
   });
 
@@ -153,12 +157,22 @@ describe("propuestas data access", () => {
     const b = await getPropuestaById(db, copy!.id);
     expect(copy!.slug).toMatch(SLUG);
     expect(copy!.slug).not.toBe(a?.slug);
-    const META = ["id", "slug", "creado_en", "actualizado_en"];
+    const META = ["id", "slug", "creado_en", "actualizado_en", "confirmada"];
     const content = (p: typeof a) => Object.fromEntries(Object.entries(p ?? {}).filter(([k]) => !META.includes(k)));
     expect(Object.keys(content(a))).toHaveLength(12);
     expect(content(b)).toEqual(content(a));
     expect(b?.creado_en).toBe("2026-11-27T10:00:00.000Z");
     expect(await duplicatePropuesta(db, 999999, new Date())).toBeNull();
+  });
+
+  it("a copy of a confirmed proposal starts unconfirmed, with no block (task adm-1.3)", async () => {
+    const { id } = await createPropuesta(db, dataOf(r071({ grupo: "Confirmada original" })), new Date("2026-11-20T10:00:00Z"));
+    expect(await setConfirmada(db, id, true, new Date())).toBe("ok");
+    const copy = await duplicatePropuesta(db, id, new Date("2026-11-27T10:00:00Z"));
+    const b = await getPropuestaById(db, copy!.id);
+    expect(b?.confirmada).toBe(false);
+    expect((await getPropuestaById(db, id))?.confirmada).toBe(true);
+    expect(await blocksOf(copy!.id)).toEqual([]);
   });
 
   it("updates content in place, keeping slug and creado_en", async () => {
@@ -374,5 +388,119 @@ describe("proposal body limit and slug retry (8.2 round 2)", () => {
     }
     expect(other).toBeDefined();
     expect(isUniqueSlugViolation(other)).toBe(false);
+  });
+});
+
+// --- Confirmed proposals as bloqueos (task adm-1.3; design D-1, D-8, D-17) ----------------------
+
+const T = new Date("2026-12-01T10:00:00.000Z");
+type BlockRow = { id: number; origen: string; llegada: string; salida: string; propuesta_id: number | null; tipo_airbnb: string | null; uid: string | null };
+async function blocksOf(propuestaId: number): Promise<BlockRow[]> {
+  return (await fresh.db.prepare("SELECT * FROM bloqueos WHERE propuesta_id = ? ORDER BY id").bind(propuestaId).all<BlockRow>()).results;
+}
+const rows2031 = async (origen: string) =>
+  (await fresh.db.prepare("SELECT * FROM bloqueos WHERE origen = ? AND llegada LIKE '2031-01-%' ORDER BY llegada").bind(origen).all<BlockRow>()).results.map(
+    (b) => `${b.llegada}..${b.salida}${b.tipo_airbnb ? `:${b.tipo_airbnb}` : ""}`,
+  );
+const libs2031 = async () =>
+  (await fresh.db.prepare("SELECT llegada, salida FROM liberaciones WHERE llegada LIKE '2031-01-%' ORDER BY llegada").all<{ llegada: string; salida: string }>()).results.map(
+    (l) => `${l.llegada}..${l.salida}`,
+  );
+async function seedBlock(origen: "manual" | "airbnb", llegada: string, salida: string, tipo: "reserva" | "no_disponible" | null = origen === "airbnb" ? "no_disponible" : null) {
+  await fresh.db
+    .prepare("INSERT INTO bloqueos (origen, llegada, salida, tipo_airbnb, uid, creado_en, actualizado_en) VALUES (?, ?, ?, ?, ?, ?, ?)")
+    .bind(origen, llegada, salida, tipo, origen === "airbnb" ? "eco@airbnb.com" : null, T.toISOString(), T.toISOString())
+    .run();
+}
+const enero = (over: Record<string, unknown> = {}) => r071({ llegada: "2031-01-10", salida: "2031-01-14", vigente_hasta: "2030-12-31", ...over });
+
+describe("setConfirmada (idempotent; flag and block in one batch)", () => {
+  // 2031-01 window of this file's own fresh database (design D-15 rule 3); rows cleaned per test.
+  afterEach(async () => {
+    await fresh.db.batch([
+      fresh.db.prepare("DELETE FROM bloqueos WHERE llegada LIKE '2031-01-%'"),
+      fresh.db.prepare("DELETE FROM liberaciones WHERE llegada LIKE '2031-01-%'"),
+    ]);
+  });
+
+  it("confirms, re-confirms, unconfirms and re-unconfirms", async () => {
+    const { id } = await createPropuesta(db, dataOf(enero()), new Date());
+    expect((await getPropuestaById(db, id))?.confirmada).toBe(false);
+    expect(await setConfirmada(db, id, true, T)).toBe("ok");
+    expect((await getPropuestaById(db, id))?.confirmada).toBe(true);
+    expect(await blocksOf(id)).toEqual([expect.objectContaining({ origen: "propuesta", llegada: "2031-01-10", salida: "2031-01-14", propuesta_id: id })]);
+    expect(await setConfirmada(db, id, true, T)).toBe("ok");
+    expect(await blocksOf(id)).toHaveLength(1);
+    expect(await setConfirmada(db, id, false, T)).toBe("ok");
+    expect((await getPropuestaById(db, id))?.confirmada).toBe(false);
+    expect(await blocksOf(id)).toEqual([]);
+    expect(await setConfirmada(db, id, false, T)).toBe("ok");
+    expect(await blocksOf(id)).toEqual([]);
+    expect(await libs2031()).toEqual(["2031-01-10..2031-01-14"]);
+  });
+
+  it("refuses a dateless proposal (nothing written) and an unknown id", async () => {
+    const stamp = "2026-11-27T19:00:00.000Z";
+    const r = await fresh.db
+      .prepare("INSERT INTO propuestas (slug, idioma, creado_en, actualizado_en) VALUES ('sinfechas-adm13-0000000001', 'es', ?, ?)")
+      .bind(stamp, stamp)
+      .run();
+    const id = Number(r.meta["last_row_id"]);
+    expect(await setConfirmada(db, id, true, T)).toBe("sin_fechas");
+    expect(await getPropuestaById(db, id)).toMatchObject({ confirmada: false, actualizado_en: stamp });
+    expect(await blocksOf(id)).toEqual([]);
+    expect(await setConfirmada(db, 999999, true, T)).toBe("not_found");
+    expect(await setConfirmada(db, 999999, false, T)).toBe("not_found");
+  });
+
+  it("an edit moves a confirmed proposal's block and creates none for an unconfirmed one", async () => {
+    const { id } = await createPropuesta(db, dataOf(enero()), new Date());
+    await setConfirmada(db, id, true, T);
+    expect(await updatePropuesta(db, id, dataOf(enero({ llegada: "2031-01-20", salida: "2031-01-25" })), T)).toBe(true);
+    expect(await blocksOf(id)).toEqual([expect.objectContaining({ llegada: "2031-01-20", salida: "2031-01-25" })]);
+    const otra = await createPropuesta(db, dataOf(enero()), new Date());
+    expect(await updatePropuesta(db, otra.id, dataOf(enero({ llegada: "2031-01-02", salida: "2031-01-05" })), T)).toBe(true);
+    expect(await blocksOf(otra.id)).toEqual([]);
+  });
+
+  it("unconfirm releases the echo inside the range but never an Airbnb reserva", async () => {
+    const { id } = await createPropuesta(db, dataOf(enero()), new Date());
+    await setConfirmada(db, id, true, T);
+    await seedBlock("airbnb", "2031-01-10", "2031-01-14");
+    await seedBlock("airbnb", "2031-01-10", "2031-01-14", "reserva");
+    expect(await setConfirmada(db, id, false, T)).toBe("ok");
+    expect(await rows2031("airbnb")).toEqual(["2031-01-10..2031-01-14:reserva"]);
+    expect(await libs2031()).toEqual(["2031-01-10..2031-01-14"]);
+  });
+
+  it("a date change releases only the nights outside the new range", async () => {
+    const { id } = await createPropuesta(db, dataOf(enero()), new Date());
+    await setConfirmada(db, id, true, T);
+    await seedBlock("airbnb", "2031-01-10", "2031-01-14");
+    expect(await updatePropuesta(db, id, dataOf(enero({ llegada: "2031-01-12", salida: "2031-01-16" })), T)).toBe(true);
+    expect(await libs2031()).toEqual(["2031-01-10..2031-01-12"]);
+    expect(await rows2031("airbnb")).toEqual(["2031-01-12..2031-01-14:no_disponible"]);
+    expect(await blocksOf(id)).toEqual([expect.objectContaining({ llegada: "2031-01-12", salida: "2031-01-16" })]);
+  });
+
+  it("a merged echo over the proposal and an adjacent manual block: unconfirm frees the proposal's nights only", async () => {
+    const { id } = await createPropuesta(db, dataOf(enero()), new Date());
+    await setConfirmada(db, id, true, T);
+    await seedBlock("manual", "2031-01-14", "2031-01-18");
+    await seedBlock("airbnb", "2031-01-10", "2031-01-18");
+    expect(await setConfirmada(db, id, false, T)).toBe("ok");
+    expect(await hayEmpalme(db, "2031-01-10", "2031-01-14")).toBe(false);
+    expect(await rows2031("airbnb")).toEqual(["2031-01-14..2031-01-18:no_disponible"]);
+  });
+});
+
+describe("propuestaIdPorSlug (design D-8)", () => {
+  it("maps a slug to its id; unknown or malformed → null; propuestaSlugExists wraps it", async () => {
+    const { id, slug } = await createPropuesta(db, dataOf(r071()), new Date());
+    expect(await propuestaIdPorSlug(db, slug)).toBe(id);
+    expect(await propuestaIdPorSlug(db, "doesnotexist000000000000")).toBeNull();
+    expect(await propuestaIdPorSlug(db, "../x")).toBeNull();
+    expect(await propuestaSlugExists(db, slug)).toBe(true);
+    expect(await propuestaSlugExists(db, "doesnotexist000000000000")).toBe(false);
   });
 });

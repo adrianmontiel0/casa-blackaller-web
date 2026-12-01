@@ -1,0 +1,18 @@
+{
+  "test_id": "ajustes-data-unit",
+  "spec": "tests/unit/ajustes-data.test.ts",
+  "task": "adm-1.2 (tasks.md 1.2, src/db/ajustes.ts)",
+  "requirement": "design D-1 (column-scoped ajustes setters), D-4 (sync result guarded by the URL read), D-7/D-17 (clearing the import URL)",
+  "harness": "real local D1 from getFreshMigratedD1(); whole-database state reset in beforeEach (design D-15)",
+  "steps": [
+    { "input": "getAjustes on the fresh database", "expected": "id 1, a 48-hex token, every other column NULL / false" },
+    { "input": "setUrlImportacion then setAirbnb (different groups)", "expected": "both values present: neither setter clobbers the other; actualizado_en advances" },
+    { "input": "setTokenExportacion(newExportToken())", "expected": "token replaced, import URL and Airbnb columns untouched" },
+    { "input": "registrarSync(urlLeida = stored URL, ok 12 events) / (error http_403)", "expected": "true; sync_ultima_en, resultado ok, eventos 12, detalle NULL / resultado error, detalle http_403" },
+    { "input": "registrarSync with urlLeida != stored URL", "expected": "false; sync_* unchanged" },
+    { "input": "borrarUrlImportacion with manual, propuesta and airbnb blocks present", "expected": "ical_import_url and every sync_* NULL; airbnb blocks gone; manual and propuesta kept; Airbnb columns untouched" }
+  ],
+  "side_effects": "this file's own fresh test D1 only",
+  "audit_log": "n/a",
+  "expected_before": "fails (adm-1.2 RED): src/db/ajustes.ts does not exist"
+}

@@ -74,6 +74,32 @@ const IDS: Record<"H" | "R" | "X", Record<string, string>> = {
   X: { paquete: "x-pkg", llegada: "x-lle", salida: "x-sal", nombre: "x-nom", correo: "x-cor", mensaje: "x-msg" },
 };
 
+/** Wait for the availability pre-check, never longer (design D-8). */
+const DISPONIBILIDAD_TIMEOUT_MS = 5000;
+
+/**
+ * R09 pre-check (design D-8): the same-origin `GET /api/disponibilidad`, with the proposal slug when
+ * the form confirms one (its own block and Airbnb's echo of it are then not counted). `false` only on
+ * a definite `{disponible:false}`; any failure (timeout, network, non-200, odd body) → `null`, and
+ * the caller posts anyway: the inquiry endpoint stays authoritative.
+ */
+async function consultarDisponibilidad(llegada: string, salida: string, propuesta: string | undefined): Promise<boolean | null> {
+  const q = new URLSearchParams({ llegada, salida });
+  if (propuesta) q.set("propuesta", propuesta);
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), DISPONIBILIDAD_TIMEOUT_MS);
+  try {
+    const res = await fetch(`/api/disponibilidad?${q.toString()}`, { cache: "no-store", signal: controller.signal });
+    if (!res.ok) return null;
+    const body = (await res.json()) as { disponible?: unknown } | null;
+    return typeof body?.disponible === "boolean" ? body.disponible : null;
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 /** Browser constraint (same as the static markup: required, type=email, min/max) → API error code. */
 function constraintCode(el: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement): ErrorCode | null {
   const v = el.validity;
@@ -88,10 +114,12 @@ function constraintCode(el: HTMLInputElement | HTMLTextAreaElement | HTMLSelectE
  * The inquiry forms (docs/ROUTE_MAP.md §8): Form H (home #reservar), Form R (reservar) and Form X
  * (experience pages: paquete select with stable keys, persona stepper). Markup, ids, labels and
  * placeholders are the static ones. Submission (R05, OQ-3/OQ-12): browser constraints with inline
- * errors (`noValidate`), then JSON `POST /api/solicitud` with `idioma` from the route, the Turnstile
- * token and the honeypot `sitio_web`; the button is disabled while sending (label unchanged); a
- * failure shows one generic .mono message above the submit row and keeps every value; success
- * navigates to `/[lang]/gracias?id=<id>` (no personal data in the URL).
+ * errors (`noValidate`), then the R09 availability pre-check (`GET /api/disponibilidad`, 5 s; occupied
+ * nights → `no_disponible` on llegada and no POST), then JSON `POST /api/solicitud` with `idioma` from
+ * the route, the Turnstile token and the honeypot `sitio_web`; the button is disabled from the
+ * pre-check on (label unchanged); a failure shows one generic .mono message above the submit row and
+ * keeps every value, and any non-200 resets Turnstile for the retry; success navigates to
+ * `/[lang]/gracias?id=<id>` (no personal data in the URL).
  */
 export function InquiryForm({
   lang,
@@ -153,9 +181,23 @@ export function InquiryForm({
       return;
     }
 
-    // 2. JSON POST to the single inquiry endpoint.
+    // The double-submit guard is taken BEFORE the awaited pre-check (design D-8): a second click or
+    // Enter during the wait starts neither a second check nor a second inquiry.
     inFlight.current = true;
     setSending(true);
+
+    // 2. Availability pre-check (R09): occupied nights → the field error on llegada, no POST, every
+    // typed value kept and the guard released. Any failure → continue (the server decides).
+    const llegadaId = ids["llegada"];
+    if (llegadaId && (await consultarDisponibilidad(llegada, salida, prefill?.slug)) === false) {
+      setErrors({ [llegadaId]: message("no_disponible") });
+      inFlight.current = false;
+      setSending(false);
+      document.getElementById(llegadaId)?.focus();
+      return;
+    }
+
+    // 3. JSON POST to the single inquiry endpoint.
     const huespedes = value("huespedes");
     const payload = {
       nombre: value("nombre"),
@@ -183,7 +225,9 @@ export function InquiryForm({
         router.push(`/${lang}/gracias?id=${encodeURIComponent(body.id)}`);
         return; // stays disabled while the page navigates
       }
-      if (res.status === 403) turnstile.reset();
+      // The token was spent by the Worker (design D-8, INTEGRATION_MAP 0.9): a retry needs a fresh one
+      // after ANY non-200 answer, not only after a Turnstile 403.
+      turnstile.reset();
       const apiErrors: Errors = {};
       let unplaced = res.status !== 400 || !body?.fields;
       for (const [field, code] of Object.entries(body?.fields ?? {})) {
@@ -194,6 +238,7 @@ export function InquiryForm({
       setErrors(apiErrors);
       setFormError(unplaced);
     } catch {
+      turnstile.reset();
       setFormError(true);
     }
     inFlight.current = false;

@@ -27,5 +27,77 @@
   ],
   "dependency": "GET /panel and GET /panel/solicitudes/<id> render through frontend-shell's src/app/panel/layout.tsx + detail page (tasks 7.3/7.4) calling requirePanelAccess(); until they exist those two routes 404",
   "audit_log": "n/a",
-  "expected_before": "fails: nothing listens on :8788 (no second webServer) and the panel routes do not exist"
+  "expected_before": "fails: nothing listens on :8788 (no second webServer) and the panel routes do not exist",
+  "adm_extension": {
+    "task": "adm-7.1 (R09-6, R10-6, R11-6; design D-7, D-15)",
+    "seed": "own rows on the :8788 prod-sim D1 under the spec's own prefix (solicitud id / propuesta slug+grupo / manual bloqueo nota / resena nombre + its fr translation), deleted in afterAll; leftovers of an aborted run deleted in beforeAll",
+    "cases": [
+      {
+        "request": "GET /panel/calendario, /panel/resenas, /panel/airbnb without / with a malformed JWT",
+        "expected": "401 / 403; body contains no seeded marker"
+      },
+      {
+        "request": "POST /panel/calendario/bloqueos (Origin :8788, JSON body) without / with a malformed JWT",
+        "expected": "401 {error:'unauthorized'} / 403 {error:'forbidden'}, Cache-Control no-store"
+      },
+      {
+        "request": "POST /panel/calendario/bloqueos/<own id> (Origin :8788, JSON body) without / with a malformed JWT",
+        "expected": "401 {error:'unauthorized'} / 403 {error:'forbidden'}, Cache-Control no-store"
+      },
+      {
+        "request": "DELETE /panel/calendario/bloqueos/<own id> (Origin :8788, JSON body) without / with a malformed JWT",
+        "expected": "401 {error:'unauthorized'} / 403 {error:'forbidden'}, Cache-Control no-store"
+      },
+      {
+        "request": "POST /panel/calendario/importar (Origin :8788, JSON body) without / with a malformed JWT",
+        "expected": "401 {error:'unauthorized'} / 403 {error:'forbidden'}, Cache-Control no-store"
+      },
+      {
+        "request": "POST /panel/calendario/sincronizar (Origin :8788, JSON body) without / with a malformed JWT",
+        "expected": "401 {error:'unauthorized'} / 403 {error:'forbidden'}, Cache-Control no-store"
+      },
+      {
+        "request": "POST /panel/calendario/token (Origin :8788, JSON body) without / with a malformed JWT",
+        "expected": "401 {error:'unauthorized'} / 403 {error:'forbidden'}, Cache-Control no-store"
+      },
+      {
+        "request": "POST /panel/propuestas/<own id>/confirmada (Origin :8788, JSON body) without / with a malformed JWT",
+        "expected": "401 {error:'unauthorized'} / 403 {error:'forbidden'}, Cache-Control no-store"
+      },
+      {
+        "request": "POST /panel/resenas/crear (Origin :8788, JSON body) without / with a malformed JWT",
+        "expected": "401 {error:'unauthorized'} / 403 {error:'forbidden'}, Cache-Control no-store"
+      },
+      {
+        "request": "POST /panel/resenas/orden (Origin :8788, JSON body) without / with a malformed JWT",
+        "expected": "401 {error:'unauthorized'} / 403 {error:'forbidden'}, Cache-Control no-store"
+      },
+      {
+        "request": "POST /panel/resenas/<own id> (Origin :8788, JSON body) without / with a malformed JWT",
+        "expected": "401 {error:'unauthorized'} / 403 {error:'forbidden'}, Cache-Control no-store"
+      },
+      {
+        "request": "DELETE /panel/resenas/<own id> (Origin :8788, JSON body) without / with a malformed JWT",
+        "expected": "401 {error:'unauthorized'} / 403 {error:'forbidden'}, Cache-Control no-store"
+      },
+      {
+        "request": "POST /panel/resenas/<own id>/traducciones/fr (Origin :8788, JSON body) without / with a malformed JWT",
+        "expected": "401 {error:'unauthorized'} / 403 {error:'forbidden'}, Cache-Control no-store"
+      },
+      {
+        "request": "POST /panel/resenas/<own id>/traducciones/fr/retraducir (Origin :8788, JSON body) without / with a malformed JWT",
+        "expected": "401 {error:'unauthorized'} / 403 {error:'forbidden'}, Cache-Control no-store"
+      },
+      {
+        "request": "POST /panel/airbnb/guardar (Origin :8788, JSON body) without / with a malformed JWT",
+        "expected": "401 {error:'unauthorized'} / 403 {error:'forbidden'}, Cache-Control no-store"
+      },
+      {
+        "request": "GET /calendario/<32 A>.ics, /calendario/x.ics and /calendario/<real token with one char changed>.ics on :8788",
+        "expected": "404, no BEGIN:VCALENDAR in the body"
+      }
+    ],
+    "d1_invariant": "full-content snapshot of solicitudes, propuestas, bloqueos, liberaciones, resenas, resena_traducciones and ajustes, excluding ONLY rows that carry the other :8788 seeding spec's prefix, identical before and after every probe",
+    "race_fix": "replaces the global COUNT/MAX(id) comparisons, which a concurrent seed of journey-d (or panel-access, for journey-d) on the other worker changed (54→55)"
+  }
 }

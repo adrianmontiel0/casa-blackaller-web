@@ -10,7 +10,7 @@ import type { SolicitudEnv } from "@/lib/server/env";
 import { RESEND_URL, type OutgoingEmail } from "@/lib/server/resend";
 import { SITEVERIFY_URL } from "@/lib/server/turnstile";
 import { safeErrorSummary } from "@/lib/server/log";
-import { countRows, getTestD1, getUnmigratedD1, type TestD1 } from "./setup/d1";
+import { countRows, getFreshMigratedD1, getTestD1, getUnmigratedD1, type TestD1 } from "./setup/d1";
 
 const PASS_SECRET = "1x0000000000000000000000000000000AA";
 const FAIL_SECRET = "2x0000000000000000000000000000000AA";
@@ -376,6 +376,91 @@ describe("POST /api/solicitud handler", () => {
   });
 });
 
+describe("availability step (task adm-2.7; design D-7, D-8, D-17, D-18)", () => {
+  // Month window 2031-02 on the shared test D1 (design D-15): only this block's own rows, removed after each test.
+  const T = "2026-11-30T00:00:00.000Z";
+  const slugs: string[] = [];
+  afterEach(async () => {
+    await d1.db.batch([
+      d1.db.prepare("DELETE FROM bloqueos WHERE llegada LIKE '2031-02-%'"),
+      d1.db.prepare("DELETE FROM liberaciones WHERE llegada LIKE '2031-02-%'"),
+      d1.db.prepare("DELETE FROM solicitudes WHERE llegada LIKE '2031-02-%'"),
+      ...slugs.splice(0).map((s) => d1.db.prepare("DELETE FROM propuestas WHERE slug = ?").bind(s)),
+    ]);
+  });
+  const bloque = (origen: string, llegada: string, salida: string, extra: Record<string, unknown> = {}) => {
+    const row: Record<string, unknown> = { origen, llegada, salida, creado_en: T, actualizado_en: T, ...extra };
+    if (origen === "airbnb" && !("tipo_airbnb" in row)) row["tipo_airbnb"] = "no_disponible";
+    const keys = Object.keys(row);
+    return d1.db.prepare(`INSERT INTO bloqueos (${keys.join(", ")}) VALUES (${keys.map(() => "?").join(", ")})`).bind(...Object.values(row)).run();
+  };
+  /** A confirmed proposal 2031-02-20..24 with its materialised block; returns its slug. */
+  const propuestaConfirmada = async () => {
+    const slug = `disp${Date.now()}${Math.floor(Math.random() * 1e6)}`.padEnd(24, "x").slice(0, 24);
+    slugs.push(slug);
+    const r = await d1.db
+      .prepare("INSERT INTO propuestas (slug, idioma, fechas, confirmada, creado_en, actualizado_en) VALUES (?, 'es', ?, 1, ?, ?) RETURNING id")
+      .bind(slug, JSON.stringify({ llegada: "2031-02-20", salida: "2031-02-24" }), T, T)
+      .first<{ id: number }>();
+    await bloque("propuesta", "2031-02-20", "2031-02-24", { propuesta_id: r!.id });
+    return slug;
+  };
+  const rows = (where: string, ...b: unknown[]) => countRows(d1.db, "solicitudes", where, ...b);
+  const NO_DISPONIBLE = { error: "validation", fields: { llegada: "no_disponible" } };
+
+  it("an overlapping stay → 400 no_disponible, nothing stored or sent; the departure day is free", async () => {
+    await bloque("manual", "2031-02-10", "2031-02-14", { nota: "Renta WhatsApp – familia López" });
+    const h = harness();
+    const r1 = await handleSolicitud(request(payload({ llegada: "2031-02-12", salida: "2031-02-16" })), env(), h.deps);
+    expect(r1.status).toBe(400);
+    expect(await readJson(r1)).toEqual(NO_DISPONIBLE);
+    expect(await rows("llegada = '2031-02-12'")).toBe(0);
+    expect(h.recorded).toHaveLength(0);
+    expect(h.resend).toHaveLength(0);
+    const r2 = await handleSolicitud(request(payload({ llegada: "2031-02-14", salida: "2031-02-16" })), env(), harness().deps);
+    expect(r2.status).toBe(200);
+    expect(await rows("id = ?", (await readJson(r2))["id"])).toBe(1);
+  });
+
+  it("the inquiry's own confirmed proposal does not block it, before and after Airbnb echoes it", async () => {
+    const slug = await propuestaConfirmada();
+    const enviar = () =>
+      handleSolicitud(request(payload({ origen: "propuesta", propuesta_slug: slug, llegada: "2031-02-20", salida: "2031-02-24" })), env(), harness().deps);
+    const r1 = await enviar();
+    expect(r1.status).toBe(200);
+    expect(await rows("id = ?", (await readJson(r1))["id"])).toBe(1);
+    await bloque("airbnb", "2031-02-20", "2031-02-24");
+    const r2 = await enviar();
+    expect(r2.status).toBe(200);
+    expect(await rows("id = ? AND propuesta_slug = ?", (await readJson(r2))["id"], slug)).toBe(1);
+  });
+
+  it.each([
+    ["a manual block", "manual", {}],
+    ["an Airbnb reservation", "airbnb", { tipo_airbnb: "reserva" }],
+    ["an Airbnb not-available block outside the proposal's nights", "airbnb", { tipo_airbnb: "no_disponible" }],
+  ])("a valid propuesta_slug never hides %s → 400 no_disponible, no row", async (_l, origen, extra) => {
+    const slug = await propuestaConfirmada();
+    await bloque(origen, "2031-02-10", "2031-02-14", extra);
+    const res = await handleSolicitud(
+      request(payload({ origen: "propuesta", propuesta_slug: slug, llegada: "2031-02-12", salida: "2031-02-16" })),
+      env(),
+      harness().deps,
+    );
+    expect(res.status).toBe(400);
+    expect(await readJson(res)).toEqual(NO_DISPONIBLE);
+    expect(await rows("llegada = '2031-02-12'")).toBe(0);
+  });
+
+  it("an imported not-available night with no site block behind it counts as occupied (design D-18)", async () => {
+    await bloque("airbnb", "2031-02-05", "2031-02-09");
+    const res = await handleSolicitud(request(payload({ llegada: "2031-02-06", salida: "2031-02-08" })), env(), harness().deps);
+    expect(res.status).toBe(400);
+    expect(await readJson(res)).toEqual(NO_DISPONIBLE);
+    expect(await rows("llegada = '2031-02-06'")).toBe(0);
+  });
+});
+
 /** Every console line written while `run` executes, objects fully inspected (nested causes too). */
 async function captureLogs(run: () => Promise<unknown>): Promise<string[]> {
   const lines: string[] = [];
@@ -403,13 +488,35 @@ const expectNoCanary = (lines: string[]) => {
 describe("log safety (no personal data in server logs)", () => {
   afterEach(() => vi.restoreAllMocks());
 
-  it("a failed insert (real unmigrated D1) logs the D1 failure but none of the submitted values", async () => {
+  it("a failed D1 read (real unmigrated D1) logs the D1 failure but none of the submitted values", async () => {
     let res: Response | undefined;
     const lines = await captureLogs(async () => {
       res = await handleSolicitud(request(payload(CANARY)), env({ DB: empty.db }), harness().deps);
     });
     expect(res?.status).toBe(500);
-    expect(lines.some((l) => /solicitud: insert failed: .*no such table/i.test(l)), lines.join("\n")).toBe(true);
+    // adm-2.7: without a slug the first D1 read is now the availability step (design D-8), before the insert.
+    expect(lines.some((l) => /solicitud: availability check failed: .*no such table/i.test(l)), lines.join("\n")).toBe(true);
+    expectNoCanary(lines);
+  });
+
+  it("a failed INSERT (real D1 whose solicitudes table is gone; range free, no slug) logs the D1 failure but no submitted value", async () => {
+    // adm-2.7 review round 1: the availability step now reads D1 before the insert, so the insert's
+    // own log line is reached only on a database where bloqueos exists and the insert genuinely fails.
+    const roto = await getFreshMigratedD1();
+    let res: Response | undefined;
+    let lines: string[] = [];
+    try {
+      await roto.db.prepare("DROP TABLE solicitudes").run();
+      lines = await captureLogs(async () => {
+        res = await handleSolicitud(request(payload(CANARY)), env({ DB: roto.db }), harness().deps);
+      });
+    } finally {
+      await roto.dispose();
+    }
+    expect(res?.status).toBe(500);
+    expect(await res?.json()).toEqual({ error: "storage" });
+    expect(lines.some((l) => /solicitud: insert failed: .*no such table: solicitudes/i.test(l)), lines.join("\n")).toBe(true);
+    expect(lines.some((l) => l.includes("availability check failed")), lines.join("\n")).toBe(false);
     expectNoCanary(lines);
   });
 

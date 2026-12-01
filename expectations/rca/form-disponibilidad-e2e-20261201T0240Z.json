@@ -1,0 +1,18 @@
+{
+  "test_id": "form-disponibilidad-e2e",
+  "test": "tests/e2e/form-disponibilidad.spec.ts › R09-1.d (retry after the server rejection)",
+  "run_log": ".architect-team/check-integrity/adm-publico-run6-form.log",
+  "symptom": "90 s test timeout waiting for the SECOND POST /api/solicitud (spec line 180) after the first POST had been rejected 400; the same lock-held session's estado-publico command then failed 'Timed out waiting 600000ms from config.webServer' before running any test",
+  "context": "the run waited ~25 min for the lock behind another teammate's full e2e run; load averages 39.01 / 36.52 at 19:37 (uptime); the run took 11.1 min for 5 tests (the 'en' test 7.8 s vs 1.0-2.8 s in every other run)",
+  "pass_1_forward_data_flow": "first submit → aborted pre-check → POST 400 no_disponible → turnstile.reset() → the second submit awaits turnstile.getToken(), which waits for a fresh token from the external Turnstile widget (or TOKEN_TIMEOUT_MS 15 s) before the POST is sent; under this load the second POST did not appear within the remaining test time",
+  "pass_2_backward_call_flow": "the only code path between the second click and the POST is step 1 checks (synchronous), the aborted pre-check (immediate failure) and getToken; the product code is identical to run2/run5/run7, where the same test passed",
+  "pass_3_alternative_hypotheses": [
+    { "hypothesis": "a regression from the post-review edits", "falsified_by": "the edits were the de.json no_disponible string (not used on /es/) and three resenas.spec.ts titles; run7 on the same build inputs passes 6/6 at load 10" },
+    { "hypothesis": "the retry is flaky by design", "falsified_by": "passed in run1, run2, run6-rerun (run7) and in its own earlier runs; failure coincides only with the load-39 session in which the webServer itself also timed out" }
+  ],
+  "category": "environment (resource contention)",
+  "root_cause": "not proven at the step level: the trace was deleted when the second command of the same session reset test-results/artifacts; correlated with load average ~39 that also made the :8787 webServer miss its 600 s start timeout",
+  "prevention": "the rerun used separate --output directories (test-results/adm-publico-run7-*) so a failing trace survives",
+  "rerun": ".architect-team/check-integrity/adm-publico-run7-form.log 6/6 (incl. visual-reset), .architect-team/check-integrity/adm-publico-run7-estado.log 8/8",
+  "product_change": "none"
+}

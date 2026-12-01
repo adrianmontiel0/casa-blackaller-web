@@ -1,0 +1,35 @@
+{
+ "test_id": "d1-harness-cesion-unit",
+ "sr": "SR-calendario-sync-2000-d1-proxy-20261130T2345Z",
+ "task": "adm-SR-d1proxy",
+ "written_at": "2026-12-01T00:58:00Z",
+ "root_cause_confirmed": {
+  "source": "node_modules/miniflare/dist/src/index.js (miniflare 5.20261109.0-beta, wrangler 4.159.0)",
+  "sync_path": "ProxyStubHandler call -> #syncCall (lines ~119127-119140) -> bridge.sync.fetch = SynchronousFetcher (line 118520): request sent from a worker_thread while the main thread waits in Atomics.wait (line 118509). Used for prepare()/bind() (non-stream, not knownAsync).",
+  "async_path": "#asyncCall (lines ~119141-119175) -> bridge.dispatchFetch on the MAIN thread's undici keep-alive pool; its only await before writing is a microtask, so a socket workerd closed during a long blocked phase is not processed before the request is written -> ECONNRESET.",
+  "production": "unaffected: a deployed Worker's D1 binding runs prepare/bind in-isolate and a batch is one request"
+ },
+ "reproduction": {
+  "script": "/private/tmp/claude-501/-Users-adrianmontiel-codigo200ai-casa-blackaller-web/c4053889-291d-4e64-925a-5bc31a7764aa/scratchpad/repro/cesion.repro.test.ts (scratch, not in the repo; run with --config /private/tmp/claude-501/-Users-adrianmontiel-codigo200ai-casa-blackaller-web/c4053889-291d-4e64-925a-5bc31a7764aa/scratchpad/repro/vitest.repro.config.mjs)",
+  "procedure": "same binding, per round: await first(); 20 s synchronous busy block; await batch([prepare('SELECT 1')])",
+  "raw_getPlatformProxy_binding": "9 rounds: ok, ECONNRESET, ok, ECONNRESET, ok, ECONNRESET, ok, ECONNRESET, ok (4/9 fail)",
+  "harness_binding_after_fix": "8 rounds: 8/8 ok (round 9 not reached: scratch test's 300 s cap)",
+  "raw_output": "/private/tmp/claude-501/-Users-adrianmontiel-codigo200ai-casa-blackaller-web/c4053889-291d-4e64-925a-5bc31a7764aa/scratchpad/repro/repro-result2.txt"
+ },
+ "fix": "tests/unit/setup/d1.ts proxyAt() returns conCesion(proxy.env.DB): batch/exec/dump and prepared-statement first/run/all/raw await one setImmediate, then delegate unchanged to the real binding; prepare()/bind() return wrapped statements, unwrapped via a WeakMap before batch() so Miniflare serializes its own native proxies. No mock (P-07), no production change.",
+ "convergence": {
+  "calendario_sync_runs": [
+   "run1 17:36 load 5.0: 23/23 passed 25.4 s",
+   "run2 17:37 load 5.8: 23/23 passed 24.3 s",
+   "run3 17:37 load 7.2: 23/23 passed 24.9 s",
+   "(file gained a 24th test from another writer at 17:51)",
+   "run4 verbose 17:55: 24/24 passed; 2000-event case 8864 ms (CPU parse+build 93.0 ms); never-answers timeout case 15294 ms",
+   "run5 17:56 load 17.5: 24/24 passed 39.8 s",
+   "run6 17:56 load 18.5: 24/24 passed 38.5 s"
+  ],
+  "npm_test": "exit 0: 36 files, 574 passed, 3 skipped (577); check-readme-env passed (17:52, load 6.6); log /private/tmp/claude-501/-Users-adrianmontiel-codigo200ai-casa-blackaller-web/c4053889-291d-4e64-925a-5bc31a7764aa/scratchpad/npm-test-full.txt",
+  "lint": "npm run lint exit 0",
+  "tsc": "npx tsc --noEmit exit 0"
+ },
+ "timeouts_kept": "Both 120 s caps in calendario-sync.test.ts stay. The yield removes the ECONNRESET, not the cost of the synchronous prepare()/bind() RPCs (~3 ms each, 2003 statements: 8.9 s at load ~6, 41-44 s recorded under load 30-70 in the RCA), which exceeds the 30 s testTimeout under load; the never-answers case waits its real 15 s AbortSignal.timeout and hit a 40 s cap under load (RCA load_observations run 4)."
+}

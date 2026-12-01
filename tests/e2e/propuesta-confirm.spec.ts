@@ -4,6 +4,7 @@
 import { execFileSync } from "node:child_process";
 import path from "node:path";
 import { expect, test, type APIRequestContext } from "@playwright/test";
+import { queryLocal as execLocal } from "./integration/support";
 
 const ROOT = path.resolve(import.meta.dirname, "../..");
 const WRANGLER = path.join(ROOT, "node_modules/.bin/wrangler");
@@ -82,10 +83,11 @@ test("an active proposal with NULL fechas still confirms as origen propuesta wit
   // Test data setup only: the create route requires fechas, so the row is inserted like the parity
   // fixture (active, no expiry, fechas and personas NULL), with a run-unique 24-character slug.
   const slug = `nullfechas${Date.now().toString(36)}`.padEnd(24, "0").slice(0, 24);
-  execFileSync(WRANGLER, ["d1", "execute", "DB", "--local", "--command",
+  // Through the running Worker (integration/support.ts), never a second sqlite writer (SQLITE_BUSY).
+  execLocal(
     `INSERT INTO propuestas (slug, idioma, grupo, fechas, personas, noches, itinerario, conceptos, total, incluye, no_incluye, vigente_hasta, creado_en, actualizado_en, activa) ` +
-    `VALUES ('${slug}', 'es', 'Grupo Sin Fechas', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2026-11-29T12:00:00.000Z', '2026-11-29T12:00:00.000Z', 1)`],
-    { cwd: ROOT, env: { ...process.env, CI: "1" } });
+    `VALUES ('${slug}', 'es', 'Grupo Sin Fechas', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2026-11-29T12:00:00.000Z', '2026-11-29T12:00:00.000Z', 1)`,
+  );
 
   await page.goto(`/es/reservar?propuesta=${slug}`);
   await expect(page.getByLabel("llegada")).toHaveValue("");

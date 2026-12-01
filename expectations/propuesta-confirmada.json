@@ -1,0 +1,55 @@
+{
+  "test_id": "propuesta-confirmada",
+  "spec": "tests/e2e/propuesta-confirmada.spec.ts",
+  "requirement": "R09-4 (calendario-bloqueos: confirmed proposals block the calendar); task adm-5.4; design D-1, D-6, D-13, D-15 item 1 (2031-05 window only)",
+  "written": "before the first run",
+  "cleanup": "beforeAll and afterAll: bloqueos of proposals with grupo 'Prueba calendario', those proposals, and bloqueos/liberaciones with llegada LIKE '2031-05-%'",
+  "steps": [
+    {
+      "action": "/panel/propuestas/nueva: grupo 'Prueba calendario', 2031-05-01 → 2031-05-04, personas 4, válida hasta +30d, incluye/no incluye, one day, one concepto 1000 MXN; Guardar",
+      "expected_db": "one proposal, confirmada 0, no bloqueos row"
+    },
+    {
+      "action": "list row Editar → /panel/propuestas/<id>/editar",
+      "expected_dom": "section 'reserva' with 'Sin confirmar…' and an enabled 'Confirmar reserva'"
+    },
+    {
+      "action": "open a second tab on the same edit page (still showing 'Confirmar reserva')",
+      "expected_dom": "'Confirmar reserva'"
+    },
+    {
+      "action": "tab 1: click 'Confirmar reserva'",
+      "expected_api": "POST /panel/propuestas/<id>/confirmada {confirmada:true} → 200 {id, confirmada:true}",
+      "expected_dom": "'Reserva confirmada…' and 'Quitar confirmación'",
+      "expected_db": "confirmada 1; one bloqueos row origen propuesta 2031-05-01..2031-05-04"
+    },
+    {
+      "action": "/panel/calendario?mes=2031-05",
+      "expected_dom": "[data-mes='2031-05'] nights 01–03 data-origen~=propuesta, 04 free; read-only row 'Propuesta confirmada'"
+    },
+    {
+      "action": "GET /calendario/<token from queryLocal>.ics (pathname against baseURL)",
+      "expected": "200 text/calendar containing DTSTART;VALUE=DATE:20310501 and DTEND;VALUE=DATE:20310504"
+    },
+    {
+      "action": "tab 2: click the stale 'Confirmar reserva' (a second POST {confirmada:true})",
+      "expected_api": "200",
+      "expected_db": "still exactly one block for the proposal"
+    },
+    {
+      "action": "clear llegada and salida in the proposal form; Guardar",
+      "expected_dom": "'Este dato es necesario.' under llegada and under salida",
+      "expected_db": "confirmada 1, block still 2031-05-01..04"
+    },
+    {
+      "action": "reload; click 'Quitar confirmación'",
+      "expected_dom": "'Sin confirmar…' and 'Confirmar reserva'",
+      "expected_db": "confirmada 0; no block; .ics has no 20310501 VEVENT; grid nights 01–03 free"
+    },
+    {
+      "action": "read-only: /panel/propuestas/<parity fixture id>/editar (fechas NULL)",
+      "expected_dom": "'Confirmar reserva' disabled, aria-describedby confirmar-sin-fechas, explanation text visible",
+      "written": "before its first run"
+    }
+  ]
+}

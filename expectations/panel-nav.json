@@ -1,0 +1,12 @@
+{
+  "test_id": "panel-nav",
+  "spec": "tests/e2e/panel-nav.spec.ts",
+  "requirement": "panel-ampliado-operacion 'Panel navigation lists the five sections' / 'Navigate between sections'; task adm-5.7; design D-13",
+  "written": "before the first run",
+  "steps": [
+    { "action": "goto /panel", "expected_dom": "nav[aria-label='Panel'] a texts exactly Solicitudes, Propuestas, Calendario, Reseñas, Airbnb; hrefs /panel, /panel/propuestas, /panel/calendario, /panel/resenas, /panel/airbnb; 'Solicitudes' aria-current=page" },
+    { "action": "click each link in turn (Propuestas, Calendario, Reseñas, Airbnb, Solicitudes)", "expected_url": "the link's href", "expected_dom": "that link aria-current=page, exactly one aria-current link" },
+    { "action": "header at 1440×900", "expected_dom": "logo, nav and kicker on one line (same top within tolerance), as before the change" }
+  ],
+  "side_effects": "none (read-only GETs)"
+}

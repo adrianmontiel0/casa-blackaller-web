@@ -1,0 +1,16 @@
+{
+  "test_id": "estado-publico-airbnb-sellos-e2e",
+  "test": "tests/e2e/estado-publico/airbnb-sellos.spec.ts › R11-1/R11-2: rating, count, links and both badges from the panel on /es/, /es/reservar and /en/",
+  "run_log": ".architect-team/check-integrity/adm-publico-run2.log",
+  "symptom": "computed display of the badge <a> was 'block', the test expected 'inline-block'",
+  "pass_1_forward_data_flow": "AirbnbSellos TAG style sets display:inline-block on the badge; the badge is a child of the [data-sellos] row (display:flex); CSS Display 3 §2.7 blockifies the outer display type of flex items, so getComputedStyle reports 'block'. Every other asserted property (border, padding, text-align, text-decoration-line) matched.",
+  "pass_2_backward_call_flow": "the only producer of the badge's display is the inline style of AirbnbSellos.tsx; no stylesheet rule targets [data-sello] (styles.css untouched); the flex parent is the design's row (`display: flex, gap 14, flexWrap wrap`, D-12), so the computed value is the browser's blockification, not a styling defect",
+  "pass_3_alternative_hypotheses": [
+    { "hypothesis": "a site rule overrides display on links", "falsified_by": "styles.css has only `:where(.cb) a{color:inherit}` for bare links; no display rule matches the badge" },
+    { "hypothesis": "the rendering differs from sellos.html", "falsified_by": "sellos.html's .tag is a <div> (display:block) inside `.ctx .badges` (display:flex) — the reference badge is also a block-level flex item, so 'block' is the reference value" }
+  ],
+  "category": "test-author-error",
+  "root_cause": "the expectation asserted the specified inline-block value instead of the computed value of a flex item",
+  "fix": "display removed from the computed-style expectation (it is not part of the R11 badge-style acceptance criteria); the other properties stay asserted",
+  "product_change": "none"
+}

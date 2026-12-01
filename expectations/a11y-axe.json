@@ -5,12 +5,42 @@
   "written": "before the red run (interaction convergence gate, round 2)",
   "environment": "real local Worker :8787 (npm run preview), local D1 with the parity proposal fixture; reducedMotion 'reduce' so the scroll reveals add no hidden state (useReveal.tsx:17) and every section is in the scanned tree",
   "steps": [
-    { "action": "for es, en, fr, de: goto /<lang>/, /<lang>/experiencias/agua, /<lang>/experiencias/tierra, /<lang>/reservar, /<lang>/reservar?propuesta=paritypropuestafixture01, /<lang>/gracias, /<lang>/aviso-de-privacidad, /<lang>/p/paritypropuestafixture01 at 1440x900; AxeBuilder tags wcag2a, wcag2aa, wcag21a, wcag21aa", "expected": "violations == [] on every page" },
-    { "action": "/es/ at 390x844, click 'Menú' (dialog open)", "expected": "violations == [] with the menu dialog open" },
-    { "action": "/es/reservar click 'Enviar solicitud' empty (inline errors shown, no POST)", "expected": "violations == [] in the error state" },
-    { "action": "/panel, click the first row's detail link → /panel/solicitudes/<id>; /panel/propuestas; /panel/propuestas/nueva (dev bypass on :8787)", "expected": "violations == [] on each" }
+    {
+      "action": "for es, en, fr, de: goto /<lang>/, /<lang>/experiencias/agua, /<lang>/experiencias/tierra, /<lang>/reservar, /<lang>/reservar?propuesta=paritypropuestafixture01, /<lang>/gracias, /<lang>/aviso-de-privacidad, /<lang>/p/paritypropuestafixture01 at 1440x900; AxeBuilder tags wcag2a, wcag2aa, wcag21a, wcag21aa",
+      "expected": "violations == [] on every page"
+    },
+    {
+      "action": "/es/ at 390x844, click 'Menú' (dialog open)",
+      "expected": "violations == [] with the menu dialog open"
+    },
+    {
+      "action": "/es/reservar click 'Enviar solicitud' empty (inline errors shown, no POST)",
+      "expected": "violations == [] in the error state"
+    },
+    {
+      "action": "/panel, click the first row's detail link → /panel/solicitudes/<id>; /panel/propuestas; /panel/propuestas/nueva (dev bypass on :8787)",
+      "expected": "violations == [] on each"
+    }
   ],
   "expected_red": "fails on /<lang>/: label-content-name-mismatch (serious, WCAG 2.5.3) on the 6 floor-plan spot buttons button[data-spot]: visible text '01'..'06' is not part of the accessible name (aria-label is the title only, FloorPlan.tsx aria-label={t.spots[k]?.title}). Found by the exploratory scan of this round.",
   "fix": "aria-label = '<NN> <title>' (e.g. '06 Fosa de buceo'): the visible number starts the name; no visual change",
-  "side_effects": "none (GET navigations, client-side validation only, no POST)"
+  "side_effects": "none (GET navigations, client-side validation only, no POST)",
+  "adm_extension": {
+    "task": "adm-7.2 (R12; R11-5 badges is owned by estado-publico)",
+    "steps": [
+      {
+        "action": "goto /panel/calendario (dev bypass :8787) → axe",
+        "expected": "[] violations"
+      },
+      {
+        "action": "click nav link 'Reseñas' → URL /panel/resenas, aria-current page → axe",
+        "expected": "[]"
+      },
+      {
+        "action": "click nav link 'Airbnb' → URL /panel/airbnb, aria-current page → axe",
+        "expected": "[]"
+      }
+    ],
+    "side_effects": "none (navigation only)"
+  }
 }

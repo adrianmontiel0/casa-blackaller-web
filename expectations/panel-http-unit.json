@@ -1,0 +1,24 @@
+{
+  "test_id": "panel-http-unit",
+  "spec": "tests/unit/panel-http.test.ts",
+  "task": "adm-1.5 (tasks.md 1.5)",
+  "requirement": "panel-ampliado-operacion/access + panel route contracts (design D-7 'every core: guardPanelRequest -> method -> same origin -> body cap -> JSON', 'Shared response types'; AD-10, AD-16)",
+  "harness": "pure Request objects through the moved helpers; withDb against the real local D1 (getUnmigratedD1 for the 500 path, getFreshMigratedD1 for the success path); dev-bypass env (SITE_ENV=development, ACCESS_DEV_BYPASS=1) and a production env with [placeholder] Access values for the guard path",
+  "steps": [
+    { "input": "preamble({metodos:['POST']}) with GET, PUT, DELETE", "expected": "405 {error:'method'}" },
+    { "input": "preamble({metodos:['POST','DELETE']}) with DELETE and no body / '' body", "expected": "{ body: {} }" },
+    { "input": "preamble({metodos:['POST','DELETE']}) with GET", "expected": "405 {error:'method'}" },
+    { "input": "DELETE with body '{x' / without Origin", "expected": "400 {error:'invalid_json'} / 403 {error:'origin'}" },
+    { "input": "POST body of PANEL_MAX_BODY_BYTES bytes (valid JSON) / +1 byte, cap 16 KiB", "expected": "{body} / 413 {error:'too_large'}; PANEL_MAX_BODY_BYTES === 16384" },
+    { "input": "POST body of PROPUESTA_MAX_BODY_BYTES / +1 byte with maxBytes 512 KiB", "expected": "{body} / 413" },
+    { "input": "production env, no Cf-Access-Jwt-Assertion, method GET (not in the allow-list)", "expected": "401 (guard before method), never 405" },
+    { "input": "DELETE on handlePropuestaActiva / handlePropuestaCreate (propuestas callers pass ['POST'])", "expected": "405 {error:'method'}; propuestas table unchanged" },
+    { "input": "withDb with no DB / an unmigrated D1 throwing / a migrated D1", "expected": "503 {error:'unavailable'} / 500 {error:'storage'} with one log line '<contexto>: D1 failure: ... no such table' / the op's response" },
+    { "input": "ok({id:1})", "expected": "200 JSON with Cache-Control no-store and X-Robots-Tag noindex" },
+    { "input": "type level: json() with {error:'read_only'|'no_url'|'sync_superseded'}, {error:'sync_failed', detalle:'http_403'|'invalid_url'}, {disponible:true}, {id:'x'}; FieldErrors {llegada:'no_disponible'}, {visible:'max_visibles'}", "expected": "type-checks (tsc --noEmit); an unknown error string and detalle 'no_url' are @ts-expect-error; runtime: statuses and bodies round-trip; ERROR_CODES contains no_disponible and max_visibles" },
+    { "input": "newExportToken() x 50", "expected": "32 URL-safe characters each, all distinct" }
+  ],
+  "side_effects": "none beyond the throw-away test D1 directories (fresh + -empty) of this run",
+  "audit_log": "n/a",
+  "expected_before": "fails (adm-1.5 RED): src/lib/server/panel-http.ts and newExportToken do not exist; ApiError lacks the new variants"
+}

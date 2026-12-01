@@ -66,7 +66,67 @@ async function proxyAt(persistPath: string): Promise<TestD1> {
     envFiles: [],
     remoteBindings: false,
   });
-  return { db: proxy.env.DB, dispose: () => proxy.dispose() };
+  return { db: conCesion(proxy.env.DB), dispose: () => proxy.dispose() };
+}
+
+// Event-loop yield around the proxied binding (SR-calendario-sync-2000-d1-proxy-20261130T2345Z, RCA
+// expectations/rca/calendario-sync-2000-20261130T2330Z.json). Through getPlatformProxy, Miniflare runs
+// prepare()/bind() as SYNCHRONOUS calls (its SynchronousFetcher: a worker thread + Atomics.wait, so
+// Node's main thread is blocked ~3 ms per call), while batch()/run()/all()/first()/raw()/exec()/dump()
+// go out on the main thread's undici keep-alive pool. After a long synchronous phase (~2000 prepared
+// statements: 13 s or more), workerd has closed the idle pooled socket but undici could not see it (loop
+// blocked), and the next async call is written onto the dead socket -> "fetch failed" / ECONNRESET. One
+// setImmediate before each async call lets the poll phase process the close so undici reconnects.
+// Every call still reaches the REAL local D1 unchanged (P-07); a deployed Worker's binding is
+// in-isolate and has no such RPC, so production code is untouched.
+const cede = () => new Promise<void>((r) => setImmediate(r));
+const ASYNC_DB = new Set<PropertyKey>(["batch", "exec", "dump"]);
+const ASYNC_STMT = new Set<PropertyKey>(["first", "run", "all", "raw"]);
+/** Wrapped statement -> the binding's own statement (batch() must receive Miniflare's native proxies). */
+const originales = new WeakMap<object, D1PreparedStatement>();
+
+function sentenciaConCesion(stmt: D1PreparedStatement): D1PreparedStatement {
+  const envuelta = new Proxy(stmt, {
+    get(target, key) {
+      const v = Reflect.get(target, key) as unknown;
+      if (typeof v !== "function") return v;
+      const f = v as (...a: unknown[]) => unknown;
+      if (ASYNC_STMT.has(key)) {
+        return async (...a: unknown[]) => {
+          await cede();
+          return f.apply(target, a);
+        };
+      }
+      if (key === "bind") return (...a: unknown[]) => sentenciaConCesion(f.apply(target, a) as D1PreparedStatement);
+      return f.bind(target);
+    },
+  });
+  originales.set(envuelta, stmt);
+  return envuelta;
+}
+
+function conCesion(d1: D1Database): D1Database {
+  return new Proxy(d1, {
+    get(target, key) {
+      const v = Reflect.get(target, key) as unknown;
+      if (typeof v !== "function") return v;
+      const f = v as (...a: unknown[]) => unknown;
+      if (key === "prepare") return (sql: string) => sentenciaConCesion(f.call(target, sql) as D1PreparedStatement);
+      if (key === "batch") {
+        return async (sentencias: D1PreparedStatement[]) => {
+          await cede();
+          return f.call(target, sentencias.map((s) => originales.get(s) ?? s));
+        };
+      }
+      if (ASYNC_DB.has(key)) {
+        return async (...a: unknown[]) => {
+          await cede();
+          return f.apply(target, a);
+        };
+      }
+      return f.bind(target);
+    },
+  });
 }
 
 /** Row count of a table (helper for "nothing written" assertions). */

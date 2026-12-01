@@ -1,0 +1,21 @@
+{
+  "test_id": "anthropic-unit",
+  "spec": "tests/unit/anthropic.test.ts",
+  "task": "adm-3.1 (tasks.md 3.1, src/lib/server/anthropic.ts)",
+  "requirement": "resenas 'Automatic translation with the Claude API on save' + 'Translation failure never blocks the save' (design D-9): plain fetch client, anthropic-version 2023-06-01, model ANTHROPIC_MODEL default claude-sonnet-5-5, fixed faithful-translation system prompt, 25 s timeout, {ok, texto} | {ok:false, error}, logs only safeErrorSummary / codes",
+  "harness": "node; no D1. The Anthropic API is never simulated (P-07, R10-5): the no-key path proves no network call through a fetch spy that records calls; the invalid-key and live tests call the REAL https://api.anthropic.com",
+  "steps": [
+    { "input": "peticionTraduccion({texto, origen:'en', destino:'es'}, {ANTHROPIC_API_KEY:'k'})", "expected": "url https://api.anthropic.com/v1/messages, POST, headers x-api-key k, anthropic-version 2023-06-01, content-type application/json; body {model:'claude-sonnet-5-5', max_tokens:4096, system: prompt with English/Spanish, messages:[{role:'user', content: texto}]}" },
+    { "input": "ANTHROPIC_MODEL='claude-x' / '' ", "expected": "model 'claude-x' / default 'claude-sonnet-5-5'" },
+    { "input": "promptSistema('en','fr') and promptSistema('otro','de')", "expected": "the D-9 English prompt verbatim with {source}/{target} filled; otro -> 'its original language (identify it yourself)'" },
+    { "input": "textoDeRespuesta({content:[{type:'text',text:'Hola '},{type:'text',text:'mundo'}]}) / empty / whitespace / no content / stop_reason max_tokens", "expected": "'Hola mundo' / null / null / null / null (a truncated answer is not a translation)" },
+    { "input": "clasificarFallo(DOMException TimeoutError) / TypeError fetch failed", "expected": "'timeout' / 'network'" },
+    { "input": "traducir with no ANTHROPIC_API_KEY (undefined, '', '   ')", "expected": "{ok:false, error:'no_key'}; the fetch spy is never called" },
+    { "input": "traducir with ANTHROPIC_API_KEY='invalid' against the real API", "expected": "{ok:false, error:'http_401'}; the logged line has the code only, never the key or the text" },
+    { "input": "it.runIf(ANTHROPIC_API_KEY) live: traducir English review -> es", "expected": "{ok:true, texto} non-empty and different from the original" }
+  ],
+  "side_effects": "none (outbound HTTPS to api.anthropic.com only in the invalid-key and live tests)",
+  "audit_log": "console.error lines carry 'anthropic:' + code / safeErrorSummary only",
+  "environment_note": "outbound HTTPS is intercepted on this machine (SELF_SIGNED_CERT_IN_CHAIN), so the invalid-key test is expected to fail with error 'network' here = environment failure, not a product bug; the live test is skipped (no key)",
+  "expected_before": "fails (adm-3.1 RED): src/lib/server/anthropic.ts does not exist"
+}

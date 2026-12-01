@@ -1,0 +1,29 @@
+{
+  "test_id": "panel-calendario-unit",
+  "spec": "tests/unit/panel-calendario.test.ts",
+  "task": "adm-2.4 (tasks.md 2.4; src/lib/server/panel-calendario.ts + src/app/panel/calendario/**/route.ts)",
+  "requirement": "calendario-bloqueos (create/edit/delete, read-only, overlap warning, echo release), calendario-ical (import URL save/mask/clear, on-demand sync, export token); design D-7 table, D-4, D-5, D-6, D-17",
+  "harness": "handler cores called directly with the dev-bypass env (SITE_ENV=development, ACCESS_DEV_BYPASS=1) on a getFreshMigratedD1() database reset in beforeEach; a REAL local iCal server (serveStatic) for the sync cases; the 401 path with SITE_ENV=production and no Access header; getUnmigratedD1() for the 500 path",
+  "steps": [
+    { "input": "POST bloqueos {2031-03-10, 2031-03-14, nota}; then {2031-03-12, 2031-03-16}", "expected": "200 {id, empalme:false}; 200 {id, empalme:true}; both rows manual with notes" },
+    { "input": "POST bloqueos with missing / equal / malformed dates and a 501-char note", "expected": "400 validation with required / after_llegada / invalid / too_long; no row" },
+    { "input": "POST bloqueos/[id] on a lone block (extend salida); onto another block", "expected": "200 {id, empalme:false}; 200 {id, empalme:true}" },
+    { "input": "POST and DELETE bloqueos/[id] on an airbnb row and a propuesta row", "expected": "409 {error:read_only}; rows unchanged" },
+    { "input": "POST / DELETE bloqueos/[id] on an unknown id and on 'abc'", "expected": "404 not_found" },
+    { "input": "DELETE a manual block with its airbnb/no_disponible echo", "expected": "200 {id}; block and echo gone; liberation of the whole range; nights free (hayEmpalme false, GET /api/disponibilidad true)" },
+    { "input": "shift 2031-03-10..14 -> 12..16 with echo 10..14", "expected": "200 empalme:false; echo trimmed to 12..14; liberaciones holds only 10..12" },
+    { "input": "extend 2031-03-01..03 -> 01..04 with echo 01..03", "expected": "200 empalme:false; no liberation; echo kept" },
+    { "input": "note-only edit with echo present", "expected": "200 empalme:false; echo row still stored; no liberation" },
+    { "input": "merged echo 2031-03-01..05 over manual 01..03 and 03..05; shrink first to 01..02; delete first", "expected": "empalme:false and remainder 03..05 stored; after delete nights 01..03 free, remainder over the adjacent block kept" },
+    { "input": "move a block onto an airbnb no_disponible row outside its previous range; onto an airbnb reserva", "expected": "empalme:true; empalme:true" },
+    { "input": "POST importar valid dev URL / production airbnb.pl, airbnb.co.in, airbnb.com.au URLs", "expected": "200 {mascara} (never the full URL); stored in ajustes.ical_import_url" },
+    { "input": "POST importar https://example.com/cal.ics, https://airbnb.ab.io/..., http://www.airbnb.mx/... under production; missing url; number", "expected": "400 {error:validation, fields:{url:invalid}}; D1 unchanged" },
+    { "input": "POST importar \"\" with airbnb, manual and propuesta blocks and sync_* set", "expected": "200 {mascara:null}; URL and every sync_* NULL; no airbnb row; manual and propuesta kept" },
+    { "input": "POST sincronizar with a served two-event calendar / no URL / garbage / http URL under production / URL replaced during the fetch", "expected": "200 {resultado:ok, eventos:2, en}; 409 no_url; 502 {sync_failed, invalid_ical}; 502 {sync_failed, invalid_url}; 409 sync_superseded" },
+    { "input": "POST token", "expected": "200 {url} = <NEXT_PUBLIC_SITE_URL>/calendario/<32 URL-safe>.ics; ajustes.ical_export_token updated" },
+    { "input": "every core: no Access header in production; GET; DELETE on POST-only cores; cross origin; 17 KiB body; no DB; unmigrated D1", "expected": "401 unauthorized (DELETE export too); 405; 405; 403 origin; 413; 503 unavailable; 500 storage" }
+  ],
+  "side_effects": "rows in this file's own fresh test D1",
+  "audit_log": "n/a",
+  "expected_before": "panel-calendario.ts was drafted before this test first ran (not a clean RED; recorded in the evidence)"
+}

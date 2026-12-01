@@ -13,6 +13,29 @@ export function fmt(template: string, vars: Record<string, string | number>): st
 
 export const pad2 = (n: number) => String(n).padStart(2, "0");
 
+/**
+ * Number and date locale of each site language (design D-12, AD-23). Not the private `es-MX`
+ * `INTL` of the proposal page, which prints `4.98` on `/es/`.
+ */
+export const NUMERO_LOCALE: Record<Locale, string> = { es: "es-ES", en: "en-US", fr: "fr-FR", de: "de-DE" };
+
+/** The Airbnb rating stored as hundredths (498), with exactly two decimals: `4,98` / `4.98`. */
+export function formatCalificacion(lang: Locale, centesimas: number): string {
+  return new Intl.NumberFormat(NUMERO_LOCALE[lang], { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(centesimas / 100);
+}
+
+/**
+ * A review month `YYYY-MM` as the localized month and year ("octubre de 2026", "October 2026"),
+ * formatted in UTC from a UTC date so no time zone can shift it (design D-11). A malformed value
+ * is returned unchanged rather than turned into an invented date.
+ */
+export function formatMesAnio(lang: Locale, mes: string): string {
+  const m = /^(\d{4})-(0[1-9]|1[0-2])$/.exec(mes);
+  if (!m) return mes;
+  const fecha = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, 1));
+  return new Intl.DateTimeFormat(NUMERO_LOCALE[lang], { month: "long", year: "numeric", timeZone: "UTC" }).format(fecha);
+}
+
 /** Query keys that identify the page's content and carry no personal data (R02-2). */
 const KEPT_QUERY_KEYS = ["id", "propuesta"] as const;
 

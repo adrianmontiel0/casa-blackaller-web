@@ -1,3 +1,4 @@
+// @prod-safe — pure: exercises panelDb() with a fake/absent DB binding; no database is touched.
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { MISSING_DB_LOG, panelDb } from "@/components/panel/panelDb";
 
