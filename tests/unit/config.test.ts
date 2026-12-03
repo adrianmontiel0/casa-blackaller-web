@@ -70,7 +70,8 @@ describe("deployed environments", () => {
     it(`${env}: own worker and database, placeholders or real Cloudflare values`, () => {
       expect(c.name).not.toBe(env === "preview" ? read("production").name : undefined);
       expect(c.d1_databases[0]?.database_name).toBeTruthy();
-      expect(new URL(vars["NEXT_PUBLIC_SITE_URL"]!).hostname).toMatch(/\.invalid$/);
+      // The reserved .invalid placeholder until the environment has an address (preview: its workers.dev URL).
+      expect(new URL(vars["NEXT_PUBLIC_SITE_URL"]!).hostname).toMatch(env === "preview" ? /(\.invalid|\.workers\.dev)$/ : /\.invalid$/);
       expect(vars["FROM_EMAIL"]).toBe("[placeholder]");
       // Access: a [placeholder] until the environment's Access application exists, then its real values.
       expect(vars["ACCESS_TEAM_DOMAIN"]).toMatch(/^(\[placeholder\]|[a-z0-9-]+\.cloudflareaccess\.com)$/);

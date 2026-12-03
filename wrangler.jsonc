@@ -64,7 +64,7 @@
         "OWNER_EMAIL": "delivered@resend.dev",
         "FROM_EMAIL": "[placeholder]",
         "FROM_NAME": "Casa Blackaller",
-        "NEXT_PUBLIC_SITE_URL": "https://sitio-pendiente.invalid",
+        "NEXT_PUBLIC_SITE_URL": "https://casa-blackaller-preview.casablackaller-admin.workers.dev",
         "ACCESS_TEAM_DOMAIN": "casablackaller.cloudflareaccess.com",
         "ACCESS_AUD": "7fcf60326ce6a570ea83d556ab3756afd3827490adefa934ad953c9c3b370038",
         "ANTHROPIC_MODEL": "claude-sonnet-5-5"
