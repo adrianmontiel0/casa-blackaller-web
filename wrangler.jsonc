@@ -54,7 +54,7 @@
         {
           "binding": "DB",
           "database_name": "casa-blackaller-preview",
-          "database_id": "[placeholder]",
+          "database_id": "82161c26-72c7-4eae-aa86-6cc5da32375d",
           "migrations_dir": "migrations"
         }
       ],
@@ -65,8 +65,8 @@
         "FROM_EMAIL": "[placeholder]",
         "FROM_NAME": "Casa Blackaller",
         "NEXT_PUBLIC_SITE_URL": "https://sitio-pendiente.invalid",
-        "ACCESS_TEAM_DOMAIN": "[placeholder]",
-        "ACCESS_AUD": "[placeholder]",
+        "ACCESS_TEAM_DOMAIN": "casablackaller.cloudflareaccess.com",
+        "ACCESS_AUD": "7fcf60326ce6a570ea83d556ab3756afd3827490adefa934ad953c9c3b370038",
         "ANTHROPIC_MODEL": "claude-sonnet-5-5"
       }
     },

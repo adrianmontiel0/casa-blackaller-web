@@ -45,7 +45,8 @@ describe.each([
   it("binds D1 DB with the migrations folder and R2 MEDIA", () => {
     const db = c.d1_databases.find((d: { binding: string }) => d.binding === "DB");
     expect(db?.migrations_dir).toBe("migrations");
-    expect(db?.database_id).toBe("[placeholder]");
+    // Each value is a [placeholder] until its Cloudflare resource exists (preview: created 2026-12-02).
+    expect(db?.database_id).toMatch(/^(\[placeholder\]|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/);
     expect(c.r2_buckets.some((b: { binding: string; bucket_name?: string }) => b.binding === "MEDIA" && !!b.bucket_name)).toBe(true);
   });
 
@@ -66,11 +67,14 @@ describe("deployed environments", () => {
   for (const env of ["preview", "production"] as const) {
     const c = read(env);
     const vars = c.vars as Record<string, string>;
-    it(`${env}: own worker and database, placeholders only`, () => {
+    it(`${env}: own worker and database, placeholders or real Cloudflare values`, () => {
       expect(c.name).not.toBe(env === "preview" ? read("production").name : undefined);
       expect(c.d1_databases[0]?.database_name).toBeTruthy();
       expect(new URL(vars["NEXT_PUBLIC_SITE_URL"]!).hostname).toMatch(/\.invalid$/);
-      for (const name of ["ACCESS_TEAM_DOMAIN", "ACCESS_AUD", "FROM_EMAIL"]) expect(vars[name], name).toBe("[placeholder]");
+      expect(vars["FROM_EMAIL"]).toBe("[placeholder]");
+      // Access: a [placeholder] until the environment's Access application exists, then its real values.
+      expect(vars["ACCESS_TEAM_DOMAIN"]).toMatch(/^(\[placeholder\]|[a-z0-9-]+\.cloudflareaccess\.com)$/);
+      expect(vars["ACCESS_AUD"]).toMatch(/^(\[placeholder\]|[0-9a-f]{64})$/);
       expect(vars["OWNER_EMAIL"]).toMatch(/^(\[placeholder\]|[^@\s]+@resend\.dev)$/);
       expect(c.routes ?? []).toEqual([]);
       expect(c.account_id).toBeUndefined();

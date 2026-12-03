@@ -7,9 +7,13 @@
 
 const TURNSTILE = "https://challenges.cloudflare.com";
 
+// `next dev` only: React's dev build needs eval() to rebuild call stacks. Production builds
+// (NODE_ENV=production) and tests never get 'unsafe-eval'.
+const DEV_EVAL = process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : "";
+
 export const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline' ${TURNSTILE}`,
+  `script-src 'self' 'unsafe-inline'${DEV_EVAL} ${TURNSTILE}`,
   `frame-src ${TURNSTILE}`,
   `connect-src 'self' ${TURNSTILE}`,
   "style-src 'self' 'unsafe-inline'",
