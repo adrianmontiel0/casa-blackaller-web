@@ -1,14 +1,41 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useMemo, useRef, useState, type FormEvent } from "react";
+import { AreaTexto } from "@/components/forms/AreaTexto";
+import { AvisoFormulario, MensajeCampo, ResumenErrores, useEnfocarPrimerError, type CampoError } from "@/components/forms/ErroresFormulario";
+import { RangoFechas, type Ocupacion } from "@/components/forms/SelectorFechas";
 import { fmt } from "@/i18n/config";
 import panel from "@/i18n/panel.json";
-import { BLOQUEO_NOTA_MAX } from "@/lib/validation/bloqueo";
+import { mesMas } from "@/lib/fechas";
+import { BLOQUEO_NOTA_MAX, nochesOcupadas, type ExclusionesNoches, type FilaOcupacion } from "@/lib/validation/bloqueo";
 import { camposDe, enviarPanel, textoFallo, type RespuestaPanel } from "./panelFetch";
 
 const t = panel.calendario;
 const tb = t.bloqueos;
+/** The panel's picker locale (design D-3): month and weekday names in Mexican Spanish. */
+export const LOCALE_PANEL = "es-MX";
+
+/**
+ * The panel pickers' occupied nights (design D-5) from the rows the page read server-side: the
+ * shared expansion `nochesOcupadas` per month (cached), minus the record being edited
+ * (`excluirBloqueoId` for a manual block, `excluirPropuestaId` for a proposal).
+ */
+export function ocupacionDeFilas(filas: readonly FilaOcupacion[], ex: ExclusionesNoches = {}): Ocupacion {
+  const porMes = new Map<string, Set<string>>();
+  return {
+    estado: "listo",
+    ocupada(fecha) {
+      const mes = fecha.slice(0, 7);
+      let noches = porMes.get(mes);
+      if (!noches) {
+        noches = new Set(nochesOcupadas(filas, `${mes}-01`, `${mesMas(mes, 1)}-01`, ex));
+        porMes.set(mes, noches);
+      }
+      return noches.has(fecha);
+    },
+  };
+}
 const LINK_BUTTON = { background: "none", borderTop: 0, borderLeft: 0, borderRight: 0, cursor: "pointer" } as const;
 const RULE = "1px solid rgba(42,40,41,.18)";
 
@@ -20,13 +47,16 @@ const VACIO: Valores = { llegada: "", salida: "", nota: "" };
 type ErrorKey = keyof typeof t.errors;
 const mensaje = (code: string) => t.errors[(code in t.errors ? code : "invalid") as ErrorKey];
 
-/** What a failed save shows: inline field errors, or one alert (session, network, other refusal). */
+/**
+ * What a failed save shows: field error codes (shown under their fields and in the summary), and/or
+ * one warning (session, network, other refusal) through the shared mechanism (design D-7).
+ */
 function fallo(r: Extract<RespuestaPanel, { ok: false }>): { campos: Record<string, string>; alerta: string | null } {
   if (r.motivo !== "rechazo") return { campos: {}, alerta: textoFallo(r.motivo) };
   const campos: Record<string, string> = {};
   let sinCampo = false;
   for (const [k, code] of Object.entries(camposDe(r.data))) {
-    if (k === "llegada" || k === "salida" || k === "nota") campos[k] ??= mensaje(code);
+    if (k === "llegada" || k === "salida" || k === "nota") campos[k] ??= code;
     else sinCampo = true;
   }
   const error = r.data?.["error"];
@@ -34,41 +64,55 @@ function fallo(r: Extract<RespuestaPanel, { ok: false }>): { campos: Record<stri
   return { campos, alerta: conocido ?? (sinCampo || Object.keys(campos).length === 0 ? textoFallo("rechazo") : null) };
 }
 
-function Alerta({ children }: { children: ReactNode }) {
-  return (
-    <p className="mono" role="alert">
-      {children}
-    </p>
-  );
-}
+const ETIQUETAS: Record<keyof Valores, string> = { llegada: tb.llegada, salida: tb.salida, nota: tb.nota };
 
-/** llegada / salida / nota fields shared by the create form and the inline edit (ids prefixed). */
-function Campos({ prefijo, v, set, errores }: { prefijo: string; v: Valores; set: (v: Valores) => void; errores: Record<string, string> }) {
-  const campo = (key: keyof Valores, label: string, control: (p: { id: string; "aria-invalid"?: true; "aria-describedby"?: string }) => ReactNode, full?: boolean) => {
-    const id = `${prefijo}-${key}`;
-    const err = errores[key];
-    return (
-      <div className={full ? "fld full" : "fld"}>
-        <label htmlFor={id}>{label}</label>
-        {control({ id, ...(err ? { "aria-invalid": true as const, "aria-describedby": `${id}-error` } : {}) })}
-        {err && (
-          <p id={`${id}-error`} className="mono" role="alert">
-            {err}
-          </p>
-        )}
-      </div>
-    );
-  };
+/** The summary entries of the field errors (`campos` = field → code), ids prefixed like the fields. */
+const camposError = (prefijo: string, campos: Record<string, string>): CampoError[] =>
+  (Object.keys(ETIQUETAS) as (keyof Valores)[])
+    .filter((k) => campos[k])
+    .map((k) => ({ id: `${prefijo}-${k}`, etiqueta: ETIQUETAS[k], codigo: campos[k] as string }));
+
+/**
+ * llegada / salida (the shared range picker, design D-2) and nota (the shared textarea, D-11) of the
+ * create form and the inline edit (ids prefixed). `errores` maps a field to its error code.
+ */
+function Campos({
+  prefijo,
+  v,
+  set,
+  errores,
+  ocupacion,
+}: {
+  prefijo: string;
+  v: Valores;
+  set: (v: Valores) => void;
+  errores: Record<string, string>;
+  ocupacion: Ocupacion;
+}) {
+  const error = (k: keyof Valores) => (errores[k] ? mensaje(errores[k]) : null);
+  const notaId = `${prefijo}-nota`;
   return (
     <div className="fgrid">
-      {campo("llegada", tb.llegada, (p) => <input {...p} type="date" value={v.llegada} onChange={(e) => set({ ...v, llegada: e.target.value })} />)}
-      {campo("salida", tb.salida, (p) => <input {...p} type="date" value={v.salida} onChange={(e) => set({ ...v, salida: e.target.value })} />)}
-      {campo(
-        "nota",
-        tb.nota,
-        (p) => <textarea {...p} maxLength={BLOQUEO_NOTA_MAX} value={v.nota} onChange={(e) => set({ ...v, nota: e.target.value })} />,
-        true,
-      )}
+      <RangoFechas
+        locale={LOCALE_PANEL}
+        textos={panel.comun.fechas}
+        llegada={{ id: `${prefijo}-llegada`, label: tb.llegada, error: error("llegada"), valor: v.llegada }}
+        salida={{ id: `${prefijo}-salida`, label: tb.salida, error: error("salida"), valor: v.salida }}
+        alCambiar={(r) => set({ ...v, ...r })}
+        ocupacion={ocupacion}
+      />
+      <div className="fld full">
+        <label htmlFor={notaId}>{tb.nota}</label>
+        <AreaTexto
+          id={notaId}
+          maxLength={BLOQUEO_NOTA_MAX}
+          placeholder={tb.guiaNota}
+          value={v.nota}
+          error={error("nota")}
+          onChange={(e) => set({ ...v, nota: e.target.value })}
+        />
+        <MensajeCampo id={notaId} mensaje={error("nota")} />
+      </div>
     </div>
   );
 }
@@ -91,7 +135,7 @@ function useEnvio() {
   return { ocupado, enviar };
 }
 
-function NuevoBloqueo() {
+function NuevoBloqueo({ filas }: { filas: readonly FilaOcupacion[] }) {
   const router = useRouter();
   const { ocupado, enviar } = useEnvio();
   const [v, setV] = useState<Valores>(VACIO);
@@ -99,6 +143,10 @@ function NuevoBloqueo() {
   const [alerta, setAlerta] = useState<string | null>(null);
   const [empalme, setEmpalme] = useState(false);
   const [guardado, setGuardado] = useState(false);
+  const [intento, setIntento] = useState(0);
+  const ocupacion = useMemo(() => ocupacionDeFilas(filas), [filas]);
+  const resumen = camposError("nb", errores);
+  useEnfocarPrimerError(resumen, intento);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -118,13 +166,14 @@ function NuevoBloqueo() {
     setAlerta(f.alerta);
     setEmpalme(false);
     setGuardado(false);
+    setIntento((n) => n + 1);
   }
 
   return (
     <form aria-label={tb.nuevo} data-nuevo-bloqueo="" onSubmit={submit} noValidate aria-busy={ocupado} style={{ display: "flex", flexDirection: "column", gap: 24 }}>
       <h3 className="disp h3">{tb.nuevo}</h3>
-      <Campos prefijo="nb" v={v} set={setV} errores={errores} />
-      {alerta && <Alerta>{alerta}</Alerta>}
+      <Campos prefijo="nb" v={v} set={setV} errores={errores} ocupacion={ocupacion} />
+      <ResumenErrores campos={resumen} aviso={alerta} textos={panel.comun.resumen} />
       <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 20 }}>
         <button className="btn btn-ink" type="submit" disabled={ocupado}>
           {ocupado ? panel.comun.guardando : tb.crear}
@@ -144,7 +193,7 @@ function NuevoBloqueo() {
   );
 }
 
-function FilaManual({ b }: { b: BloqueoManual }) {
+function FilaManual({ b, filas }: { b: BloqueoManual; filas: readonly FilaOcupacion[] }) {
   const router = useRouter();
   const { ocupado, enviar } = useEnvio();
   const [modo, setModo] = useState<"ver" | "editar" | "borrar">("ver");
@@ -152,6 +201,11 @@ function FilaManual({ b }: { b: BloqueoManual }) {
   const [errores, setErrores] = useState<Record<string, string>>({});
   const [alerta, setAlerta] = useState<string | null>(null);
   const [empalme, setEmpalme] = useState(false);
+  const [intento, setIntento] = useState(0);
+  // The block being edited does not see its own nights as occupied (design D-5).
+  const ocupacion = useMemo(() => ocupacionDeFilas(filas, { excluirBloqueoId: b.id }), [filas, b.id]);
+  const resumen = camposError(`b${b.id}`, errores);
+  useEnfocarPrimerError(resumen, intento);
 
   async function guardar(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -169,6 +223,7 @@ function FilaManual({ b }: { b: BloqueoManual }) {
     setErrores(f.campos);
     setAlerta(f.alerta);
     setEmpalme(false);
+    setIntento((n) => n + 1);
   }
 
   async function borrar() {
@@ -192,8 +247,8 @@ function FilaManual({ b }: { b: BloqueoManual }) {
     >
       {modo === "editar" ? (
         <form aria-label={tb.editar} onSubmit={guardar} noValidate style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-          <Campos prefijo={`b${b.id}`} v={v} set={setV} errores={errores} />
-          {alerta && <Alerta>{alerta}</Alerta>}
+          <Campos prefijo={`b${b.id}`} v={v} set={setV} errores={errores} ocupacion={ocupacion} />
+          <ResumenErrores campos={resumen} aviso={alerta} textos={panel.comun.resumen} />
           <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 20 }}>
             <button className="btn btn-ink" type="submit" disabled={ocupado}>
               {ocupado ? panel.comun.guardando : tb.guardar}
@@ -265,7 +320,7 @@ function FilaManual({ b }: { b: BloqueoManual }) {
               {b.nota}
             </p>
           )}
-          {alerta && <Alerta>{alerta}</Alerta>}
+          <AvisoFormulario texto={alerta} />
         </>
       )}
       {empalme && modo === "ver" && (
@@ -279,15 +334,25 @@ function FilaManual({ b }: { b: BloqueoManual }) {
 
 /**
  * Manual blocks of the three displayed months (R09, design D-13): create form, list with inline edit
- * and a two-step delete, the overlap warning after a create or an edit, and the read-only list of the
+ * and a two-step delete (dates through the shared picker with the occupied nights struck, change
+ * ajustes-formularios-fechas D-2 / D-5; errors and warnings through the shared mechanism, D-7), the overlap warning after a create or an edit, and the read-only list of the
  * Airbnb and confirmed-proposal blocks of the same months. Every action goes through `enviarPanel`;
  * nothing changes on screen before the server answered 2xx, then the page data is re-read.
  */
-export function BloqueosManager({ manuales, soloLectura }: { manuales: readonly BloqueoManual[]; soloLectura: readonly BloqueoSoloLectura[] }) {
+export function BloqueosManager({
+  manuales,
+  soloLectura,
+  filas,
+}: {
+  manuales: readonly BloqueoManual[];
+  soloLectura: readonly BloqueoSoloLectura[];
+  /** Every block from 12 months back on (design D-5, RD-F9): the pickers' occupied nights. */
+  filas: readonly FilaOcupacion[];
+}) {
   const ts = t.soloLectura;
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 48 }}>
-      <NuevoBloqueo />
+      <NuevoBloqueo filas={filas} />
       <section aria-label={tb.titulo} style={{ display: "flex", flexDirection: "column", gap: 12 }}>
         <h3 className="disp h3">{tb.titulo}</h3>
         {manuales.length === 0 ? (
@@ -297,7 +362,7 @@ export function BloqueosManager({ manuales, soloLectura }: { manuales: readonly 
         ) : (
           <ul data-bloqueos-manuales="" style={{ listStyle: "none", margin: 0, padding: 0 }}>
             {manuales.map((b) => (
-              <FilaManual key={b.id} b={b} />
+              <FilaManual key={b.id} b={b} filas={filas} />
             ))}
           </ul>
         )}

@@ -40,7 +40,11 @@ test("journey (a): EN tierra inquiry → gracias → /panel newest-first → res
     ["message", "Phase 5 integration journey A"],
   ] as const) {
     const field = form.getByLabel(label, { exact: true });
-    await witness(field, label === "message" ? "textarea" : "input");
+    // The date fields are the site's own picker (change ajustes-formularios-fechas D-1): a text
+    // combobox that takes a typed ISO date; the message is the auto-growing textarea (D-11).
+    const fecha = label === "arrival" || label === "departure";
+    await witness(field, label === "message" ? "textarea" : "input", fecha ? ["role", "combobox"] : undefined);
+    if (fecha) await expect(field).toHaveAttribute("data-campo-fecha", "");
     await field.fill(value);
   }
   const submit = form.getByRole("button", { name: "Request information" });
@@ -128,11 +132,21 @@ test("journey (a): EN tierra inquiry → gracias → /panel newest-first → res
   await estado.selectOption("respondida");
   const guardar = page.getByRole("button", { name: "Guardar" });
   await witness(guardar, "button", ["type", "submit"]);
+  const detalle = page.url();
   const [post] = await Promise.all([
     page.waitForResponse((r) => r.url().includes(`/panel/solicitudes/${id}/estado`) && r.request().method() === "POST"),
     guardar.click(),
   ]);
-  expect(post.status()).toBe(303);
+  // Change ajustes-formularios-fechas D-8: with JavaScript the status is saved in place — the same
+  // form-urlencoded body through enviarPanel (Accept: application/json) answered 200 {id, estado}
+  // instead of the no-JS 303; the page shows "Estado guardado." and re-reads the stored value.
+  expect(post.status()).toBe(200);
+  expect(post.request().headers()["accept"]).toContain("application/json");
+  expect(post.request().postData()).toBe("estado=respondida");
+  expect(await post.json()).toEqual({ id, estado: "respondida" });
+  await expect(page.locator("[data-estado-form]").getByRole("status")).toHaveText("Estado guardado.");
+  await expect(page.locator("[data-estado-form]").locator('[role="alert"]')).toHaveCount(0);
+  expect(page.url()).toBe(detalle);
   await expect(page.locator("[data-estado-actual]")).toHaveText("respondida");
   expect(queryLocal(`SELECT estado FROM solicitudes WHERE id = '${id}'`)).toEqual([{ estado: "respondida" }]);
 

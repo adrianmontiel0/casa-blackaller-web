@@ -3,6 +3,8 @@ import type { ReactNode } from "react";
 import t from "@/i18n/panel.json";
 import { fontVariables } from "@/styles/fonts";
 import "@/styles/font-map.css";
+// Form states, textareas and the date picker (change ajustes-formularios-fechas, design D-9), after styles.css.
+import "@/styles/forms.css";
 
 // The panel document (R06): Spanish, noindex (also X-Robots-Tag, next.config.ts), the site's own
 // stylesheet and fonts (RD-31). The Cloudflare Access guard runs in every page, not here: a throw

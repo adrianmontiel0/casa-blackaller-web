@@ -34,20 +34,28 @@ async function cuerpoJson(res: Response): Promise<DatosPanel | null> {
 }
 
 /**
- * Sends one panel action. `body` is sent as JSON (POST); a DELETE, or a POST without `body`, is sent
- * with no body (the route's preamble reads it as `{}`).
+ * Sends one panel action. `body` is sent as JSON (POST); `formulario` as an
+ * `application/x-www-form-urlencoded` body (POST; the request-status form, change
+ * ajustes-formularios-fechas D-8); a DELETE, or a POST without either, is sent with no body (the
+ * route's preamble reads it as `{}`). Every call sends `Accept: application/json`, so a route that
+ * also serves the no-JS form post (303) answers JSON here.
  */
-export async function enviarPanel(path: string, opciones: { method?: "POST" | "DELETE"; body?: unknown } = {}): Promise<RespuestaPanel> {
+export async function enviarPanel(
+  path: string,
+  opciones: { method?: "POST" | "DELETE"; body?: unknown; formulario?: URLSearchParams } = {},
+): Promise<RespuestaPanel> {
   const method = opciones.method ?? "POST";
-  const conCuerpo = method === "POST" && opciones.body !== undefined;
+  const headers: Record<string, string> = { Accept: "application/json" };
+  let body: string | URLSearchParams | undefined;
+  if (method === "POST" && opciones.formulario !== undefined) {
+    body = opciones.formulario;
+  } else if (method === "POST" && opciones.body !== undefined) {
+    headers["Content-Type"] = "application/json";
+    body = JSON.stringify(opciones.body);
+  }
   let res: Response;
   try {
-    res = await fetch(path, {
-      method,
-      redirect: "manual",
-      credentials: "same-origin",
-      ...(conCuerpo ? { headers: { "Content-Type": "application/json" }, body: JSON.stringify(opciones.body) } : {}),
-    });
+    res = await fetch(path, { method, redirect: "manual", credentials: "same-origin", headers, ...(body !== undefined ? { body } : {}) });
   } catch {
     return { ok: false, motivo: "red", status: 0, data: null };
   }

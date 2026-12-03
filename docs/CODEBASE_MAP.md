@@ -1,9 +1,9 @@
 ---
-last_mapped: 2026-12-01T15:03:41Z  # doc-updater fix pass of run cb2adm-20261130151525 for audit-20261201T150102Z (advisory): the Part A preamble's 'the work is committed, 8 tests/unit files carry uncommitted edits' sentence replaced by the current tree state (admin-panel change uncommitted on top of HEAD; A0 precedence); previous value 2026-12-01T14:15:29Z: doc-updater re-anchor of run cb2adm-20261130151525 after the interaction sweep and master-review r1 (A1 test-spec rows :158-159 and the README pin :167 gain working-tree lines); previous value 2026-12-01T03:00:00Z: task adm-8.2 of run cb2adm-20261130151525: section A0 added for the admin-panel change (R09-R12), built UNCOMMITTED in the working tree on top of HEAD 0e85b67; A1-A5 rows that A0 contradicts carry an AS BUILT pointer. Part B unchanged
-previous_last_mapped: 2026-12-01T14:15:29Z
+last_mapped: 2026-12-03T12:00:00Z  # task fx-4.5 of run cb3form-20261203063303: section A00 added for the forms-and-dates change (openspec ajustes-formularios-fechas), built UNCOMMITTED on top of HEAD c986f7b; the admin-panel change described in A0 is now committed (017f0e4), so A0 working-tree lines are its lines at 017f0e4; previous value 2026-12-01T15:03:41Z (doc-updater fix pass of run cb2adm-20261130151525)
+previous_last_mapped: 2026-12-01T15:03:41Z
 source: native
 codebase: /Users/adrianmontiel/codigo200ai/.casa-blackaller-web-worktrees/casa-blackaller-v2-nextjs
-commit: 0e85b673fb3e9327a8377d4c54d76b0943e741a9  # HEAD 0e85b67 (casa-blackaller-v2-nextjs: Next.js 16 + OpenNext on Cloudflare, R01-R08) on branch architect-team/casa-blackaller-v2-nextjs; the admin-panel change (openspec casa-blackaller-admin-panel) is NOT committed: A0 cites WORKING-TREE lines; update mode diffs the working tree from this commit
+commit: c986f7bd0b2a80801aed8fbf04aad25013c3b3c6  # HEAD c986f7b on branch architect-team/casa-blackaller-v2-nextjs (admin panel committed at 017f0e4, preview fixes e4a1458, c986f7b); the forms-and-dates change (openspec ajustes-formularios-fechas) is NOT committed: A00 cites WORKING-TREE lines; update mode diffs the working tree from this commit
 kind: nextjs-16-app-router on Cloudflare Workers (@opennextjs/cloudflare), D1/Drizzle, Turnstile, Resend, Cloudflare Access
 baseline_commit: 6ae98cdf3ba64227d2269499b448a682e691b486
 baseline_kind: static-site (HTML + CSS + vanilla JS, no build, no dependencies); retired from the tree, kept as the visual-parity source (tests/visual/baseline/, requirements/00-contexto.md, R01)
@@ -15,6 +15,56 @@ baseline_last_mapped: 2026-11-27T05:46:00Z
 This file has two parts. **Part A** maps the shipped Next.js app (openspec change `casa-blackaller-v2-nextjs`; re-derived 2026-11-30T15:25:00Z against HEAD 0e85b67; the R01-R08 work is committed; the admin-panel change (R09-R12) is NOT: it sits uncommitted on top of HEAD (69 tracked files modified against `0e85b67`, 13 of them in `tests/unit`, plus new untracked files), section A0 cites its working-tree lines, and where A1-A5 describe HEAD and disagree with A0, A0 is right. Of the modified `tests/unit` files, 8 gained only one line-1 `// @prod-safe ...` comment, so citations into those 8 files, including i18n-keys.test.ts and icons.test.ts, are WORKING-TREE line numbers, one more than HEAD; HEAD lines are i18n-keys :40/:45/:57 and icons :38). **Part B** is the original map of the static site at `6ae98cd`, kept verbatim. Those files are no longer in the tree, but Part B is still the visual-parity source: `tests/visual/capture-baseline.ts` rebuilds the site from `git archive 6ae98cd`. Its `file:line` citations point at `6ae98cd`. Companion maps: `docs/ROUTE_MAP.md`, `docs/DESIGN_MAP.md`, `docs/INTEGRATION_MAP.md`, `docs/INTERACTION_INTUITION_MAP.md` (R01-R08 only; for the R09-R12 panel interactions see its "Scope (R09-R12)" note). **Location of `requirements-admin/`:** every bare `requirements-admin/...` citation in this map is OUT OF TREE: the directory does not exist under the `codebase:` root; it lives at `/Users/adrianmontiel/codigo200ai/casa-blackaller-web/requirements-admin/` (untracked in the main checkout; R09-calendario.md, R10-resenas.md, R11-airbnb-sellos.md, R12-despliegue-docs.md, README.md, sellos.html). `requirements/` (e.g. `requirements/00-contexto.md`) is in tree.
 
 # Part A — Current app (Next.js 16 on Cloudflare Workers)
+
+## A00. Forms and dates change (`ajustes-formularios-fechas`), as built in the working tree
+
+Mapped 2026-12-03 by task fx-4.5 of run `cb3form-20261203063303` against the working tree on top of HEAD `c986f7b` (openspec change `ajustes-formularios-fechas`: design D-1..D-13, RD-F1..RD-F14; items 1, 2, 3 and 5 of `requirements-ajustes/PENDIENTES.md`, out of tree). The code is uncommitted, so every `file:line` here is a WORKING-TREE line. Where A0-A5 disagree with this section, A00 is right. Built is not deployed.
+
+**Structure added or changed**
+
+```
+src/components/forms/      NEW, 3 client files shared by the public and panel forms (all text arrives as props: ESLint react/jsx-no-literals)
+  SelectorFechas.tsx       RangoFechas (:431) / FechaUnica (:565): the site's own date picker (design D-1/D-2/D-4). Each field is
+                           <input type="text" inputMode="none" role="combobox" aria-haspopup="dialog" data-campo-fecha> with the old
+                           id / name / label, value YYYY-MM-DD or empty, the guide text as placeholder; ONE inline region
+                           #<llegada-id>-calendario[data-calendario] role=dialog (aria-modal=false) as the next .fgrid row; two
+                           <table role="grid"> months (forms.css hides the second under 760 px; RangoFechas grids carry
+                           aria-multiselectable), roving tabindex day buttons, aria-selected on the chosen days, aria-disabled
+                           occupied days, aria-expanded true only on the field that opened the region; Ocupacion {ocupada, asegurar, estado}
+  ErroresFormulario.tsx    propsCampo (:27), MensajeCampo (:33, p#<id>-error.fld-msg, no role), ResumenErrores (:79, the form's ONE
+                           div[role=alert][data-form-errors]: p[data-form-error] warning and/or p[data-resumen] count line + a[data-error-link]
+                           per field in document order), AvisoFormulario (:109), useEnfocarPrimerError (:123)
+  AreaTexto.tsx            auto-growing textarea (:43): rows 3, grows to maxFilas 12 (309 px), then scrolls (data-al-maximo)
+src/lib/fechas.ts          NEW, zero imports: isCalendarDate, sumarDias, nochesDelMes, nochesEntre, todayInMazatlan, mesMas MOVED here
+                           unchanged and re-exported from validation/solicitud.ts, bloqueo.ts, propuesta.ts and CalendarioMeses.tsx;
+                           grid model semanasDelMes, moverFoco, ajustarVentana, habilitada, soloSalida, elegir, etiquetaDia
+src/lib/foco.ts            NEW: ordenarPorDocumento (compareDocumentPosition), enfocarCampo (scrollIntoView center, "instant" under
+                           prefers-reduced-motion, then focus({preventScroll}))
+src/styles/forms.css       NEW (RD-F6), imported next to font-map.css in src/app/[lang]/layout.tsx and src/app/panel/layout.tsx:
+                           --cb-error #9A3B26 / .dark #E39A7F, invalid line + message, 2 px focus line on every field type (light and
+                           .dark), textarea 96 -> 309 px, date field min-height 48.8px, the .cal calendar region (see DESIGN_MAP 1.9)
+src/lib/validation/bloqueo.ts  + FilaOcupacion, aFilaOcupacion (:97, drops notes), nochesOcupadas (:117, per-night expansion of the
+                           D-7 occupancy predicate with excluirBloqueoId / excluirPropuestaId and the Airbnb echo rule)
+src/lib/server/disponibilidad.ts  + nights mode GET /api/disponibilidad?desde&hasta[&propuesta] -> {ocupadas: string[]} (:16-59)
+src/lib/server/panel-solicitudes.ts  handleEstadoPost answers 200 {id, estado} when Accept has application/json (:42), else the 303
+src/components/panel/panelFetch.ts  enviarPanel(path, {method, body, formulario}) sends Accept: application/json on every call (:48)
+src/components/panel/EstadoForm.tsx  client component: same native post without JS; with JS saves in place through enviarPanel (:36)
+src/app/panel/calendario, propuestas/nueva, propuestas/[id]/editar  pages read bloqueosEntre(12 months back .. 9999-12-31) rows for the pickers
+tests/unit/                41 vitest files: + fechas, noches-ocupadas, estilos (styles.css byte identity, forms.css rules), foco
+tests/e2e/                 + form-fechas-publico, form-errores-publico, panel-formularios, webkit/fecha-vacia (project webkit)
+```
+
+**Forms (who uses what).** InquiryForm H/R/X (`src/components/site/InquiryForm.tsx`): RangoFechas (uncontrolled, the proposal prefill as `valorInicial`) with occupancy loaded from the nights endpoint for the visible months plus five ahead, cached by month, `prefill.slug` as `propuesta`; AreaTexto for `mensaje`; ResumenErrores + useEnfocarPrimerError for client checks, `no_disponible`, server 400 fields and the generic failure. Panel: PropuestaForm (RangoFechas with `excluirPropuestaId` when editing, FechaUnica for `vigente_hasta`, AreaTexto for incluye / no incluye / itinerary), BloqueosManager create and inline edit (`excluirBloqueoId` on edit; `ocupacionDeFilas` exported from BloqueosManager.tsx), ResenasManager (review text and translations), AirbnbForm, CalendarioAirbnb import URL, EstadoForm, PropuestaActions row alerts (AvisoFormulario).
+
+**Conventions added (A5 additions).**
+- Field messages never carry `role="alert"`; each form has at most one `[role="alert"]` (the summary or a standalone warning), so a screen reader hears one announcement.
+- "First invalid field" is first in document order (`ordenarPorDocumento`), not first object key.
+- The scroll to a field passes `"instant"` under reduced motion, because `html{scroll-behavior:smooth}` (styles.css:152) is not neutralised by the reduced-motion block and `"auto"` would inherit it.
+- New CSS goes in `src/styles/forms.css`; `public/assets/css/styles.css` stays byte-identical to 6ae98cd (`tests/unit/estilos.test.ts`).
+- Date values on the wire stay `YYYY-MM-DD`; existing specs keep `getByLabel("llegada").fill("2027-03-10")`.
+- Part B fact 30 (no visible focus on `.dark` fields and on `select`) is repaired in the app by the forms.css focus rule (a 2 px line in the text colour on every `.fld` field, light and dark); styles.css itself is unchanged.
+
+**Test topology (A1 `playwright.config.ts` row, AS BUILT).** + project `webkit` (`devices["Desktop Safari"]`, `testDir tests/e2e/webkit`, depends on `visual-reset`; `e2e` ignores `webkit/**`); needs `npx playwright install webkit` once (README). Visual parity masks the date fields and textareas of `form.fgrid` with a style rule beside the RD-46 one (text and guide text transparent, box kept); baselines unchanged. Month windows: `form-fechas-publico` 2032-04, `panel-formularios` 2032-05; the review textareas are tested in `panel-resenas` on its own reviews (a review created by a parallel spec voids Subir / Bajar). Counts on this tree (`npx playwright test --list`, 2026-12-03): 472 tests in 53 files (`e2e` 422, `visual` 18, `visual-reset` 1, `calendario-global` 14, `estado-publico` 12, `webkit` 5). vitest: 660 passed + 3 skipped in 41 files.
 
 ## A0. Admin panel change (R09–R12), as built in the working tree
 

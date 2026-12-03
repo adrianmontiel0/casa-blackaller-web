@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { LOCALES } from "@/i18n/config";
 import { PAQUETE_KEYS } from "@/lib/paquetes";
+import { isCalendarDate } from "@/lib/fechas";
 
 // Inquiry payload (RD-28: zod composed with the fieldErrors pattern of
 // T/src/lib/booking/schema.ts). Limits: OQ-22. huéspedes: OQ-11. paquete keys: OQ-10.
@@ -38,11 +39,8 @@ const requiredText = (max: number) =>
 const optionalText = (max: number) =>
   z.preprocess(blankToUndefined, z.string({ message: "invalid" }).max(max, "too_long").optional());
 
-export const isCalendarDate = (s: string) => {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
-  const d = new Date(`${s}T00:00:00Z`);
-  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === s;
-};
+/** Moved to src/lib/fechas.ts (design D-3); re-exported so no import site changes. */
+export { isCalendarDate };
 const isoDate = z.preprocess(
   trimmed,
   z.string({ message: "required" }).min(1, "required").refine(isCalendarDate, "invalid"),

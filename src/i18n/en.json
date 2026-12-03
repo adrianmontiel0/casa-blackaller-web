@@ -359,7 +359,34 @@
       "unknown": "Choose an option from the list.",
       "no_disponible": "Those dates are not available. Try other dates or write to us."
     },
-    "noscript": "This form needs JavaScript enabled to be sent."
+    "noscript": "This form needs JavaScript enabled to be sent.",
+    "fechas": {
+      "guiaLlegada": "Choose your arrival date",
+      "guiaSalida": "Choose your departure date",
+      "guiaFecha": "Choose a date",
+      "dialogoRango": "Calendar for the dates of your stay",
+      "dialogoFecha": "Calendar to choose a date",
+      "mesAnterior": "previous month",
+      "mesSiguiente": "next month",
+      "borrar": "Clear dates",
+      "listo": "Done",
+      "eligeLlegada": "Choose your arrival date",
+      "eligeSalida": "Choose your departure date",
+      "noches": "{n} nights",
+      "noche": "1 night",
+      "ocupada": "unavailable",
+      "soloSalida": "check-out only",
+      "hoy": "today",
+      "leyendaOcupadas": "Struck-through dates are already taken.",
+      "sinDisponibilidad": "We could not load the taken dates; we will confirm them when you send.",
+      "formato": "Type the date as YYYY-MM-DD or choose it in the calendar."
+    },
+    "resumen": {
+      "faltanUno": "1 detail missing:",
+      "faltanVarios": "{n} details missing:",
+      "revisarUno": "Check 1 detail:",
+      "revisarVarios": "Check {n} details:"
+    }
   },
   "experience": {
     "breadcrumb": "experiences / {slug}",

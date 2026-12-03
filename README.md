@@ -55,6 +55,7 @@ npm run preview                     # construye y sirve el Worker en http://loca
 
 - `npm test`: pruebas unitarias y de backend contra la D1 local, más la revisión de este README. Las tres pruebas de traducción real con Claude solo corren si el entorno trae `ANTHROPIC_API_KEY`; sin ella se omiten y el resto comprueba que la traducción queda «pendiente» sin bloquear el guardado.
 - `npm run test:e2e`: toda la suite de Playwright (flujos, accesibilidad con axe-core en `tests/e2e/a11y.spec.ts` y paridad visual) contra el Worker local, más una simulación de producción en el puerto 8788. Los proyectos `calendario-global` y `estado-publico` corren en serie después de los demás porque cambian datos que comparten (enlace de exportación, URL de importación, reseñas visibles y datos de Airbnb).
+- La primera vez, antes de `npm run test:e2e`, instala los navegadores de Playwright: `npx playwright install chromium webkit`. El proyecto `webkit` (`tests/e2e/webkit/`, motor de Safari) comprueba que los campos de fecha vacíos no muestran ninguna fecha; sin WebKit instalado ese proyecto falla al arrancar.
 - `npm run test:visual`: solo la paridad de píxeles contra el sitio estático original (capturas en `tests/visual/baseline/`).
 - `npm run baseline:capture`: vuelve a capturar esas referencias desde el sitio estático original (commit `6ae98cd`), nunca desde esta aplicación.
 - `npm run lighthouse`: presupuesto de rendimiento en `/es/`.
@@ -70,6 +71,7 @@ Sin `RESEND_API_KEY` en local los correos no salen: se registran en el log del W
 - **Tierra:** `#E8D3BE → #D9B596 → #6E4A3A → #4A3328`.
 - **Cortes:** cada `.sec` define `--c`; su `.tab` es la pestaña que encapsula la sección siguiente.
 - **Tipografías:** Josefin Sans (sustituto de “Minimal” del brand book), Jost (texto), Courier Prime (rótulos), Mrs Saint Delafield (firma, solo como acento), servidas desde el propio sitio con `next/font`. Si el cliente entrega los archivos de “Minimal” y “Beyond Infinity”, se pueden cargar con `next/font/local`.
+- **Formularios:** el selector de fechas propio (calendario en línea que muestra dos meses solo si su propio ancho deja cada día de al menos 40 px, como en `/reservar` a 1440 px, y uno en el formulario de inicio, en los de experiencias y en móvil; noches ocupadas tachadas), el resumen de errores, el color de error (`#9A3B26`; `#E39A7F` en secciones oscuras), la línea de foco de 2 px y los campos de texto largo que crecen viven en `src/styles/forms.css`; `public/assets/css/styles.css` no se toca.
 - **Responsive:** usa *container queries* sobre `.cb`, con cortes en 1100, 980, 760 y 560 px.
 
 ## Reglas del cliente

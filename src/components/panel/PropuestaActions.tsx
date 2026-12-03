@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
+import { AvisoFormulario } from "@/components/forms/ErroresFormulario";
 import panel from "@/i18n/panel.json";
 import { camposDe, enviarPanel, textoFallo } from "./panelFetch";
 
@@ -93,11 +94,7 @@ export function PropuestaRowActions({ id, activa }: { id: number; activa: boolea
       >
         {activa ? t.desactivar : t.reactivar}
       </button>
-      {error && (
-        <span className="mono" role="alert">
-          {t.error}
-        </span>
-      )}
+      <AvisoFormulario texto={error ? t.error : null} />
     </div>
   );
 }
@@ -163,11 +160,7 @@ export function ConfirmarReserva({ id, confirmada, tieneFechas }: { id: number; 
           {tc.sinFechas}
         </p>
       )}
-      {alerta && (
-        <p className="mono" role="alert">
-          {alerta}
-        </p>
-      )}
+      <AvisoFormulario texto={alerta} />
     </section>
   );
 }

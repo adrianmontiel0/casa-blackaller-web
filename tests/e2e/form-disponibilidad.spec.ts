@@ -78,7 +78,10 @@ test("es: occupied nights → the message on llegada, no POST, values kept; the 
   ]);
   expect(await check.json()).toEqual({ disponible: false });
   await expect(page.locator("#r-lle-error")).toHaveText(es.form.errors.no_disponible);
+  await expect(page.locator("#r-lle-error")).not.toHaveAttribute("role", "alert");
   await expect(page.getByText("Esas fechas no están disponibles. Prueba con otras o escríbenos.")).toBeVisible();
+  await expect(page.locator("form [data-form-errors] [data-resumen]")).toHaveText(es.form.resumen.revisarUno);
+  await expect(page.getByLabel("llegada", { exact: true })).toBeFocused();
   await expect(page.getByLabel("llegada", { exact: true })).toHaveAttribute("aria-invalid", "true");
   await expect(page.getByLabel("nombre", { exact: true })).toHaveValue("Ana Prueba");
   await expect(page.getByLabel("correo", { exact: true })).toHaveValue(correo);
@@ -108,9 +111,16 @@ test("en: the English message, no POST", async ({ page }) => {
   await page.getByRole("button", { name: en.form.enviar }).click();
   await expect(page.locator("#r-lle-error")).toHaveText(en.form.errors.no_disponible);
   await expect(page.getByLabel(en.form.llegada, { exact: true })).toHaveValue("2031-09-11");
-  // R09-D8: the availability check adds no picker: llegada/salida stay the native date inputs.
-  await expect(page.locator("#r-lle")).toHaveAttribute("type", "date");
-  await expect(page.locator("#r-sal")).toHaveAttribute("type", "date");
+  // Change ajustes-formularios-fechas (design D-1): llegada/salida are the site's own picker, a text
+  // combobox (no native date input), and the field message is not an alert (the summary is the one).
+  for (const id of ["#r-lle", "#r-sal"]) {
+    await expect(page.locator(id)).toHaveAttribute("type", "text");
+    await expect(page.locator(id)).toHaveAttribute("role", "combobox");
+  }
+  await expect(page.locator('input[type="date"]')).toHaveCount(0);
+  await expect(page.locator("#r-lle-error")).not.toHaveAttribute("role", "alert");
+  await expect(page.locator("form [role=alert]")).toHaveCount(1);
+  await expect(page.locator("form [data-form-errors] a[data-error-link]")).toHaveText([en.form.llegada]);
   await expect(page.getByRole("button", { name: en.form.enviar })).toBeEnabled();
   await expect(page).toHaveURL(/\/en\/reservar$/);
   expect(req.solicitudes).toEqual([]);
@@ -140,8 +150,12 @@ for (const v of [
     await expect(form.locator(v.error)).toHaveText(es.form.errors.no_disponible);
     const llegada = form.locator(`#${v.llegadaId}`);
     await expect(llegada).toHaveAttribute("aria-invalid", "true");
-    await expect(llegada).toHaveAttribute("aria-describedby", `${v.llegadaId}-error`);
-    await expect(llegada).toHaveAttribute("type", "date");
+    // The message id first, then the picker's format hint (design D-7); a text combobox, no native date input.
+    await expect(llegada).toHaveAttribute("aria-describedby", `${v.llegadaId}-error ${v.llegadaId}-formato`);
+    await expect(llegada).toHaveAttribute("type", "text");
+    await expect(llegada).toHaveAttribute("role", "combobox");
+    await expect(form.locator(v.error)).not.toHaveAttribute("role", "alert");
+    await expect(form.locator("[data-form-errors][role=alert]")).toHaveCount(1);
     await expect(llegada).toBeFocused();
     await expect(llegada).toHaveValue("2031-09-11");
     await expect(form.getByLabel(es.form.salida, { exact: true })).toHaveValue("2031-09-13");

@@ -2,6 +2,8 @@
 // GET /api/disponibilidad (task adm-2.8; design D-7, D-8, D-17, D-18): the public availability core
 // against a REAL local D1 — the {disponible} contract, the own-proposal and echo exclusion through the
 // slug, the NULL-safe exclusion, availability-settings nights, the merged-echo release, and errors.
+// Nights mode (task fx-1.2, design D-5): `?desde&hasta[&propuesta]` → {ocupadas}, its 400 matrix and
+// span cap, and the legacy mode unchanged beside it.
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { getDb } from "@/db/client";
 import { borrarBloqueoManual } from "@/db/bloqueos";
@@ -142,5 +144,81 @@ describe("GET /api/disponibilidad", () => {
     expect(lineas).toHaveLength(1);
     expect(lineas[0]).toMatch(/^disponibilidad: D1 failure: /);
     expect(lineas[0]).not.toContain(SLUG);
+  });
+});
+
+describe("GET /api/disponibilidad nights mode (?desde&hasta)", () => {
+  const ocupadas = async (qs: string) => {
+    const r = await get(qs);
+    expect(r.status, qs).toBe(200);
+    expect(r.cache).toBe("no-store");
+    return r.body;
+  };
+
+  it("answers {ocupadas} only: the sorted occupied nights of [desde, hasta), nothing else", async () => {
+    await seed("manual", "2031-11-10", "2031-11-14", { nota: "Renta WhatsApp – familia López" });
+    await seed("airbnb", "2031-11-26", "2031-11-29");
+    await seed("airbnb", "2031-11-01", "2031-11-03", { tipo_airbnb: "reserva" });
+    expect(await ocupadas("desde=2031-11-01&hasta=2031-12-01")).toEqual({
+      ocupadas: ["2031-11-01", "2031-11-02", "2031-11-10", "2031-11-11", "2031-11-12", "2031-11-13", "2031-11-26", "2031-11-27", "2031-11-28"],
+    });
+    expect(await ocupadas("desde=2031-11-11&hasta=2031-11-27")).toEqual({ ocupadas: ["2031-11-11", "2031-11-12", "2031-11-13", "2031-11-26"] });
+    expect(await ocupadas("desde=2031-12-01&hasta=2031-12-31")).toEqual({ ocupadas: [] });
+  });
+
+  it("with the slug of a confirmed proposal its block and Airbnb's echo are not occupied; other blocks are", async () => {
+    await propuestaBloque();
+    await seed("airbnb", "2031-11-10", "2031-11-14");
+    await seed("manual", "2031-11-16", "2031-11-18");
+    expect(await ocupadas(`desde=2031-11-01&hasta=2031-12-01&propuesta=${SLUG}`)).toEqual({ ocupadas: ["2031-11-16", "2031-11-17"] });
+    expect(await ocupadas("desde=2031-11-01&hasta=2031-12-01")).toEqual({
+      ocupadas: ["2031-11-10", "2031-11-11", "2031-11-12", "2031-11-13", "2031-11-16", "2031-11-17"],
+    });
+    expect(await ocupadas("desde=2031-11-01&hasta=2031-12-01&propuesta=desconocidoDesconocido00")).toEqual({
+      ocupadas: ["2031-11-10", "2031-11-11", "2031-11-12", "2031-11-13", "2031-11-16", "2031-11-17"],
+    });
+  });
+
+  it("a span of 400 days is accepted, 401 is not", async () => {
+    expect((await get("desde=2031-11-01&hasta=2032-12-05")).status).toBe(200); // 400 nights
+    expect(await get("desde=2031-11-01&hasta=2032-12-06")).toEqual({ status: 400, cache: "no-store", body: { error: "validation", fields: { hasta: "out_of_range" } } });
+  });
+
+  it("400 matrix", async () => {
+    const casos: [string, Record<string, string>][] = [
+      ["desde=", { desde: "required", hasta: "required" }],
+      ["desde=2031-11-01", { hasta: "required" }],
+      ["desde=&hasta=2031-12-01", { desde: "required" }],
+      ["desde=2031-11-31&hasta=2031-12-01", { desde: "invalid" }],
+      ["desde=2031-11-01&hasta=01/12/2031", { hasta: "invalid" }],
+      ["desde=2031-11-05&hasta=2031-11-05", { hasta: "after_llegada" }],
+      ["desde=2031-11-05&hasta=2031-11-01", { hasta: "after_llegada" }],
+      ["desde=2031-11-01&hasta=2033-01-01", { hasta: "out_of_range" }],
+      ["desde=2031-11-01&hasta=2031-12-01&propuesta=a%20b", { propuesta: "invalid" }],
+      ["desde=2031-11-01&hasta=2031-12-01&propuesta=", { propuesta: "invalid" }],
+      ["desde=2031-11-31&hasta=2031-12-01&propuesta=a%20b", { desde: "invalid", propuesta: "invalid" }],
+    ];
+    for (const [qs, fields] of casos) {
+      expect(await get(qs), qs).toEqual({ status: 400, cache: "no-store", body: { error: "validation", fields } });
+    }
+  });
+
+  it("the legacy mode is unchanged when desde is absent, even with hasta present", async () => {
+    await seed("manual", "2031-11-10", "2031-11-14");
+    expect(await get("llegada=2031-11-11&salida=2031-11-12")).toEqual({ status: 200, cache: "no-store", body: { disponible: false } });
+    expect(await get("hasta=2031-12-01")).toEqual({ status: 400, cache: "no-store", body: { error: "validation", fields: { llegada: "required", salida: "required" } } });
+  });
+
+  it("405 for other methods, 503 without DB, 500 on a D1 failure", async () => {
+    expect(await get("desde=2031-11-01&hasta=2031-12-01", { DB: fresh.db }, "POST")).toEqual({ status: 405, cache: "no-store", body: { error: "method" } });
+    expect((await get("desde=2031-11-01&hasta=2031-12-01", {})).status).toBe(503);
+    const vacio = await getUnmigratedD1();
+    const spy = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    try {
+      expect((await get("desde=2031-11-01&hasta=2031-12-01", { DB: vacio.db })).body).toEqual({ error: "storage" });
+    } finally {
+      spy.mockRestore();
+      await vacio.dispose();
+    }
   });
 });

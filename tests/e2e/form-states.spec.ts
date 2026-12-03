@@ -67,7 +67,10 @@ test("R05-7: no correo → inline error on correo, the other values kept, no POS
   await fillReservar(page, null);
   await page.getByRole("button", { name: "Enviar solicitud" }).click();
   await expect(page.locator("#r-cor-error")).toHaveText(es.form.errors.required);
+  await expect(page.locator("#r-cor-error")).not.toHaveAttribute("role", "alert");
   await expect(page.getByLabel("correo")).toHaveAttribute("aria-invalid", "true");
+  await expect(page.getByLabel("correo")).toBeFocused();
+  await expect(page.locator("form [data-form-errors] [data-resumen]")).toHaveText(es.form.resumen.faltanUno);
   await expect(page.getByLabel("nombre")).toHaveValue("Ana Prueba");
   await expect(page.getByLabel("llegada")).toHaveValue("2027-03-10");
   await expect(page.getByLabel("salida")).toHaveValue("2027-03-14");
@@ -110,8 +113,16 @@ test("a forced 403 shows one generic .mono error above the submit row, keeps the
   const error = page.locator("form [data-form-error]");
   await expect(error).toHaveText(es.form.errors.generic);
   await expect(error).toHaveClass(/\bmono\b/);
-  // Above the submit row: the error element precedes the row that holds the submit button.
-  expect(await error.evaluate((el) => el.nextElementSibling?.querySelector('button[type="submit"]') !== null)).toBe(true);
+  // Change ajustes-formularios-fechas (design D-7): the warning sits in the form's single alert
+  // `[data-form-errors]`, in the error colour; that block's grid row directly precedes the submit row.
+  const alerta = page.locator("form [data-form-errors]");
+  await expect(alerta).toHaveAttribute("role", "alert");
+  await expect(page.locator("form [role=alert]")).toHaveCount(1);
+  await expect(alerta.locator("[data-form-error]")).toHaveText(es.form.errors.generic);
+  await expect(error).toHaveCSS("color", "rgb(154, 59, 38)");
+  expect(
+    await alerta.evaluate((el) => el.closest(".full")?.nextElementSibling?.querySelector('button[type="submit"]') !== null),
+  ).toBe(true);
   await expect(page.getByLabel("correo")).toHaveValue(correo);
   await expect(page.getByLabel("nombre")).toHaveValue("Ana Prueba");
   await expect(submit).toBeEnabled();
@@ -138,6 +149,7 @@ for (const [label, fail] of [
     const submit = page.getByRole("button", { name: "Enviar solicitud" });
     await submit.click();
     await expect(page.locator("form [data-form-error]")).toHaveText(es.form.errors.generic, { timeout: 30_000 });
+    await expect(page.locator("form [data-form-errors] [data-form-error]")).toHaveCSS("color", "rgb(154, 59, 38)");
     await expect(page.getByLabel("nombre")).toHaveValue("Ana Prueba");
     await expect(page.getByLabel("correo")).toHaveValue(correo);
     await expect(page.getByLabel("llegada")).toHaveValue("2027-03-10");
@@ -368,7 +380,7 @@ for (const [path, formSel, button] of [
     await expect(submit).toHaveText(button);
     await submit.click({ force: true });
     await expectRealTurnstile403(await rejected);
-    const error = form.locator("[data-form-error]");
+    const error = form.locator("[data-form-errors][role=alert] [data-form-error]");
     await expect(error).toHaveText(es.form.errors.generic, { timeout: 30_000 });
     await expect(error).toHaveClass(/\bmono\b/);
     expect(posts.length).toBe(1);
@@ -411,7 +423,10 @@ for (const [path, formSel, button, msgId] of [
     expect(((await response.json()) as { fields?: Record<string, string> }).fields).toEqual({ mensaje: "too_long" });
     await expect(page.locator(`#${msgId}-error`)).toHaveText(es.form.errors.too_long);
     await expect(page.locator(`#${msgId}`)).toHaveAttribute("aria-invalid", "true");
+    await expect(page.locator(`#${msgId}`)).toHaveAttribute("data-area-texto", "");
+    await expect(page.locator(`#${msgId}`)).toBeFocused();
     await expect(page.locator("[data-form-error]")).toHaveCount(0);
+    await expect(form.locator("[data-form-errors] a[data-error-link]")).toHaveText([es.form.mensaje]);
     await expect(page).toHaveURL(new RegExp(`${path.replace(/\/$/, "")}/?$`));
   });
 }

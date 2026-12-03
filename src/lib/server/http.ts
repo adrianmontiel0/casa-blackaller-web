@@ -5,8 +5,11 @@ import type { FieldErrors } from "@/lib/validation/solicitud";
 
 export const MAX_BODY_BYTES = 16 * 1024;
 
-/** `{ id }` of a created inquiry; `{ disponible }` of GET /api/disponibilidad (design D-8, AD-15). */
-export type ApiSuccess = { id: string } | { disponible: boolean };
+/**
+ * `{ id }` of a created inquiry; `{ disponible }` of GET /api/disponibilidad (design D-8, AD-15) and
+ * `{ ocupadas }` of its nights mode (`?desde&hasta`, change ajustes-formularios-fechas design D-5).
+ */
+export type ApiSuccess = { id: string } | { disponible: boolean } | { ocupadas: string[] };
 /**
  * Every error body. `read_only`, `no_url`, `sync_superseded` and `sync_failed` are the calendar
  * cores' (design D-7 "Shared response types"; owned by task 1.5 so no later task edits this union).

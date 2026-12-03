@@ -25,6 +25,10 @@ test("R11-3: 5.3 and https://example.com/rooms/1 show field errors and leave aju
   expect(await r1.json()).toMatchObject({ error: "validation", fields: { calificacion: "out_of_range" } });
   await expect(form.locator("#airbnb-calificacion-error")).toHaveText("La calificación va de 0 a 5, con dos decimales como máximo.");
   await expect(calificacion).toHaveAttribute("aria-invalid", "true");
+  // Shared error mechanism (change ajustes-formularios-fechas D-7): the summary is the form's one alert.
+  await expect(form.getByRole("alert")).toHaveCount(1);
+  await expect(form.locator("[data-form-errors] [data-resumen]")).toHaveText("Revisa 1 dato:");
+  await expect(calificacion).toBeFocused();
   await expect(calificacion).toHaveValue("5.3");
   await expect(form.getByText("Datos guardados.")).toHaveCount(0);
   expect(snapshot()).toEqual(antes);

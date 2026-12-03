@@ -358,7 +358,34 @@
       "unknown": "Elige una opción de la lista.",
       "no_disponible": "Esas fechas no están disponibles. Prueba con otras o escríbenos."
     },
-    "noscript": "Este formulario necesita JavaScript activado para enviarse."
+    "noscript": "Este formulario necesita JavaScript activado para enviarse.",
+    "fechas": {
+      "guiaLlegada": "Elige la fecha de llegada",
+      "guiaSalida": "Elige la fecha de salida",
+      "guiaFecha": "Elige una fecha",
+      "dialogoRango": "Calendario de las fechas de la estancia",
+      "dialogoFecha": "Calendario para elegir una fecha",
+      "mesAnterior": "mes anterior",
+      "mesSiguiente": "mes siguiente",
+      "borrar": "Borrar fechas",
+      "listo": "Listo",
+      "eligeLlegada": "Elige la fecha de llegada",
+      "eligeSalida": "Elige la fecha de salida",
+      "noches": "{n} noches",
+      "noche": "1 noche",
+      "ocupada": "ocupada",
+      "soloSalida": "solo como salida",
+      "hoy": "hoy",
+      "leyendaOcupadas": "Las fechas tachadas ya están ocupadas.",
+      "sinDisponibilidad": "No pudimos cargar las fechas ocupadas; las confirmamos al enviar.",
+      "formato": "Escribe la fecha como AAAA-MM-DD o elígela en el calendario."
+    },
+    "resumen": {
+      "faltanUno": "Falta 1 dato:",
+      "faltanVarios": "Faltan {n} datos:",
+      "revisarUno": "Revisa 1 dato:",
+      "revisarVarios": "Revisa {n} datos:"
+    }
   },
   "experience": {
     "breadcrumb": "experiencias / {slug}",

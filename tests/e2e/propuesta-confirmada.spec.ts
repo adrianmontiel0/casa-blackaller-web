@@ -138,6 +138,10 @@ test("clearing llegada and salida while confirmed shows the existing errors and 
   await page.getByRole("button", { name: "Guardar", exact: true }).click();
   await expect(page.locator("#p-llegada-error")).toHaveText("Este dato es necesario.");
   await expect(page.locator("#p-salida-error")).toHaveText("Este dato es necesario.");
+  // Shared error mechanism (change ajustes-formularios-fechas D-7): "Faltan 2 datos" linking both dates.
+  await expect(page.locator("form [data-form-errors] [data-resumen]")).toHaveText("Faltan 2 datos:");
+  await expect(page.locator("form [data-form-errors] a[data-error-link]")).toHaveText(["llegada", "salida"]);
+  await expect(page.locator("#p-llegada")).toBeFocused();
   expect(confirmada()).toBe(1);
   expect(bloques()).toEqual([{ origen: "propuesta", llegada: "2031-05-01", salida: "2031-05-04" }]);
 });
@@ -149,6 +153,8 @@ test("a Quitar confirmación that fails at the network level shows the role=aler
   await seccion(page).getByRole("button", { name: "Quitar confirmación" }).click();
   const alerta = seccion(page).getByRole("alert");
   await expect(alerta).toHaveText("No se pudo confirmar que el cambio se guardara. Revisa tu conexión y recarga la página para ver el estado real.");
+  // The shared warning (change ajustes-formularios-fechas D-7): p[data-form-error] in the error colour.
+  await expect(alerta.locator("[data-form-error]")).toHaveCSS("color", "rgb(154, 59, 38)");
   await expect(seccion(page)).toHaveAttribute("data-confirmar-reserva", "confirmada");
   await expect(seccion(page).getByRole("button", { name: "Quitar confirmación" })).toBeEnabled();
   expect(await violaciones(page), "edit page, error alert").toEqual([]);

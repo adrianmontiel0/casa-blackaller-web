@@ -90,6 +90,12 @@ test("R09-D5: an invalid URL is refused; a valid one is stored and only its mask
   const [malo] = await Promise.all([page.waitForResponse((r) => r.url().endsWith("/panel/calendario/importar")), sec.getByRole("button", { name: "Guardar URL" }).click()]);
   expect(malo.status()).toBe(400);
   await expect(sec.locator("#ical-url-error")).toContainText("La URL debe empezar con https:// y ser de un dominio de Airbnb.");
+  // Shared error mechanism (change ajustes-formularios-fechas D-7): wiring, summary with its link, focus.
+  await expect(campo).toHaveAttribute("aria-invalid", "true");
+  await expect(campo).toHaveAttribute("aria-describedby", "ical-url-error");
+  await expect(sec.locator("form [data-form-errors] [data-resumen]")).toHaveText("Revisa 1 dato:");
+  await expect(sec.locator("form [data-form-errors] a[data-error-link]")).toHaveAttribute("href", "#ical-url");
+  await expect(campo).toBeFocused();
   await expect(campo).toHaveValue("https://example.com/x.ics");
   expect(sync()["ical_import_url"]).toBeNull();
 
@@ -144,7 +150,10 @@ test("R09-2: an event removed from Airbnb is removed; a garbage calendar keeps t
   await expect(importar(page).locator("[data-sync-mensaje]")).toHaveText(
     "La sincronización falló; las fechas importadas no cambiaron. El enlace no devolvió un calendario válido. Copia de nuevo el enlace de exportación de Airbnb.",
   );
-  await expect(importar(page).locator("[data-sync-mensaje]")).toHaveAttribute("role", "alert");
+  // Change ajustes-formularios-fechas D-7: the failure is the shared warning (role=alert container,
+  // p[data-form-error], error colour) inside the [data-sync-mensaje="error"] wrapper.
+  await expect(importar(page).locator("[data-sync-mensaje]")).toHaveAttribute("data-sync-mensaje", "error");
+  await expect(importar(page).locator("[data-sync-mensaje] [role='alert'] [data-form-error]")).toHaveCSS("color", "rgb(154, 59, 38)");
   await expect(importar(page).locator("[data-sync-resultado]")).toHaveText(
     "Resultado: error. El enlace no devolvió un calendario válido. Copia de nuevo el enlace de exportación de Airbnb.",
   );
@@ -237,6 +246,7 @@ test("Quitar URL (two steps) removes the masked value, the imported Airbnb night
   // An empty field never clears the URL: clearing is only the explicit two-step Quitar URL.
   await sec.getByRole("button", { name: "Guardar URL" }).click();
   await expect(sec.locator("#ical-url-error")).toHaveText("Pega la URL del calendario de Airbnb.");
+  await expect(sec.locator("form [data-form-errors] [data-resumen]")).toHaveText("Falta 1 dato:");
   expect(await violaciones(page), "url field error").toEqual([]);
   await sec.getByRole("button", { name: "Quitar URL" }).click();
   await expect(sec.locator("[data-quitar-aviso]")).toBeVisible();
@@ -289,7 +299,7 @@ test("R09-2.b: a redirect off the allowed hosts is recorded as invalid_url and t
     expect(pedidas).toEqual(["/calendar/ical/41234.ics?s=redirigeabcd"]);
     const TEXTO = "La URL guardada no es un enlace de Airbnb permitido (https y dominio de Airbnb). Guárdala de nuevo.";
     await expect(sec.locator("[data-sync-mensaje]")).toHaveText(`La sincronización falló; las fechas importadas no cambiaron. ${TEXTO}`);
-    await expect(sec.locator("[data-sync-mensaje]")).toHaveAttribute("role", "alert");
+    await expect(sec.locator("[data-sync-mensaje] [role='alert'] [data-form-error]")).toHaveCount(1);
     await expect(sec.locator("[data-sync-resultado]")).toHaveAttribute("data-sync-resultado", "error");
     await expect(sec.locator("[data-sync-resultado]")).toHaveText(`Resultado: error. ${TEXTO}`);
     expect(sync()).toMatchObject({ ical_import_url: urlRedirige, sync_ultimo_resultado: "error", sync_ultimo_detalle: "invalid_url" });

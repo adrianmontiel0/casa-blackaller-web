@@ -138,8 +138,9 @@ describe("panel list, detail and estado (7.2)", () => {
   describe("POST /panel/solicitudes/[id]/estado", () => {
     const SITE = "http://localhost:8787";
     const devEnv = () => ({ DB: fresh.db, ACCESS_DEV_BYPASS: "1", SITE_ENV: "development" });
-    const post = (id: string, estado: string, init: { origin?: string | null; token?: string; query?: string } = {}) => {
+    const post = (id: string, estado: string, init: { origin?: string | null; token?: string; query?: string; accept?: string } = {}) => {
       const headers = new Headers({ "Content-Type": "application/x-www-form-urlencoded" });
+      if (init.accept !== undefined) headers.set("Accept", init.accept);
       if (init.origin !== null) headers.set("Origin", init.origin ?? SITE);
       if (init.token !== undefined) headers.set("Cf-Access-Jwt-Assertion", init.token);
       return new Request(`${SITE}/panel/solicitudes/${id}/estado${init.query ?? ""}`, {
@@ -194,6 +195,34 @@ describe("panel list, detail and estado (7.2)", () => {
       expect(r401.status).toBe(401);
       const r403 = await handleEstadoPost(post(id, "descartada", { token: "not-a-jwt" }), id, prod, deps);
       expect(r403.status).toBe(403);
+      expect(await estadoOf(id)).toBe("nueva");
+    });
+
+    it("answers 200 {id, estado} instead of the 303 when Accept includes application/json (D-8)", async () => {
+      const id = agua[15] as string;
+      const res = await handleEstadoPost(post(id, "respondida", { accept: "application/json", query: "?page=2" }), id, devEnv(), deps);
+      expect(res.status).toBe(200);
+      expect(res.headers.get("location")).toBeNull();
+      expect(res.headers.get("cache-control")).toBe("no-store");
+      expect(await res.json()).toEqual({ id, estado: "respondida" });
+      expect(await estadoOf(id)).toBe("respondida");
+    });
+
+    it("keeps the 303 for a browser form post (Accept without application/json)", async () => {
+      const id = agua[16] as string;
+      const res = await handleEstadoPost(post(id, "respondida", { accept: "text/html,application/xhtml+xml,*/*;q=0.8" }), id, devEnv(), deps);
+      expect(res.status).toBe(303);
+      expect(res.headers.get("location")).toBe(`${SITE}/panel/solicitudes/${id}`);
+      expect(await estadoOf(id)).toBe("respondida");
+    });
+
+    it("answers 400 to a bad estado with and without Accept: application/json", async () => {
+      const id = agua[17] as string;
+      for (const accept of ["application/json", undefined]) {
+        const res = await handleEstadoPost(post(id, "archivada", accept ? { accept } : {}), id, devEnv(), deps);
+        expect(res.status, String(accept)).toBe(400);
+        expect(await res.json()).toEqual({ error: "validation", fields: { estado: "invalid" } });
+      }
       expect(await estadoOf(id)).toBe("nueva");
     });
 

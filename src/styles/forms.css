@@ -1,0 +1,82 @@
+/*
+ * Form states, auto-growing textareas and the date picker (change ajustes-formularios-fechas,
+ * design D-9, RD-F6). styles.css stays byte-identical to the static site (RD-1); this sheet is
+ * imported next to font-map.css by src/app/[lang]/layout.tsx and src/app/panel/layout.tsx, so it
+ * follows styles.css and its equal-specificity rules win. Site look only: 1 px lines, Josefin /
+ * Courier, charcoal / ivory; no shadow other than the 1 px inset focus line, no gradient, no
+ * backdrop filter (P-04). Colour transitions only; the reduced-motion block of styles.css removes them.
+ */
+
+/* Error colour tokens (confirmed by the owner): 6.18:1 on ivory, 4.76:1 on sand; 6.41:1 on charcoal,
+   5.33:1 on agua, 5.12:1 on tierra. */
+.cb{--cb-error:#9A3B26;container-name:cb}
+.dark{--cb-error:#E39A7F}
+
+/* Clear focus on every field type, light and dark: the line in the text colour, 2 px, no layout shift. */
+.fld input:focus,.fld textarea:focus,.fld select:focus{border-bottom-color:currentColor;box-shadow:inset 0 -1px 0 currentColor}
+
+/* Invalid fields: the line and the message in the error colour, also while focused. No background, no icon. */
+.fld input[aria-invalid="true"],.fld textarea[aria-invalid="true"],.fld select[aria-invalid="true"]{border-bottom-color:var(--cb-error)}
+.fld input[aria-invalid="true"]:focus,.fld textarea[aria-invalid="true"]:focus,.fld select[aria-invalid="true"]:focus{border-bottom-color:var(--cb-error);box-shadow:inset 0 -1px 0 var(--cb-error)}
+.fld .fld-msg,[data-form-errors],[data-form-error]{color:var(--cb-error)}
+[data-form-errors]{display:flex;flex-direction:column;gap:6px}
+[data-form-errors] a[data-error-link]{text-underline-offset:3px}
+/* The count line is its own paragraph (design D-7) that reads inline with the field links after it. */
+[data-form-errors] p[data-resumen]{display:inline}
+
+/* Textareas (design D-11): about three lines at rest (96 px, today's minimum), grow to twelve lines
+   (309 px), then scroll; no manual resize handle. */
+.fld textarea{min-height:96px;max-height:309px;resize:none;overflow-y:hidden}
+.fld textarea[data-al-maximo]{overflow-y:auto}
+.fld textarea::placeholder{color:rgba(42,40,41,.45)}
+
+/* Date fields: a text input with the native date control's rendered height. styles.css:159 gives the
+   native control min-height:47px, but Chromium renders it 48.797 px tall (its date edit box is taller
+   than one Jost line), which is what the visual-parity baselines hold; 48.8px lays out to exactly that
+   (RCA .architect-team/rca/cb3form-fecha-altura-20261203.json). */
+.fld input[data-campo-fecha]{min-height:48.8px;cursor:pointer}
+
+/* The inline calendar region (design D-2, D-9). It is its own inline-size container ("cal") so the
+   month count follows the region's width, not the page's: the narrow form column of the experience
+   pages gets one month. The .cb container is named "cb" for the queries below that keep the 760 px
+   page breakpoint (the region's descendants would otherwise query the region). The side padding stops
+   at 24 px so the /reservar column at 1440 px (647 px region) still holds two 40 px-day months. */
+.cal{container:cal/inline-size;gap:20px;padding:22px clamp(16px,2cqw,24px) 20px;border:1px solid rgba(42,40,41,.35);border-radius:3px;background:transparent;box-shadow:none}
+.dark .cal{border-color:rgba(246,241,235,.4)}
+.cal button{color:inherit;cursor:pointer}
+.cal button.lnk{background:none;border:0;border-bottom:1px solid currentColor;padding:0 0 6px;border-radius:0}
+.cal-nav,.cal-pie{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px 24px}
+.cal-acciones{display:flex;flex-wrap:wrap;gap:12px 28px}
+.cal-meses{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px}
+.cal-mes{display:flex;flex-direction:column;gap:12px;min-width:0}
+.cal-titulo{font-size:22px;line-height:1.2}
+.cal table{width:100%;border-collapse:collapse;table-layout:fixed}
+.cal th{padding:0 0 8px;font-weight:400;text-align:center;color:#5D4A50}
+.dark .cal th{color:rgba(246,241,235,.7)}
+.cal td{padding:0;text-align:center}
+.cal-dia{width:100%;min-width:0;min-height:40px;padding:0;border:0;border-radius:0;background:transparent;transition:background-color .3s ease,color .3s ease}
+.cal td[data-en-rango] .cal-dia{background:rgba(42,40,41,.08)}
+.dark .cal td[data-en-rango] .cal-dia{background:rgba(246,241,235,.14)}
+.cal td[data-extremo] .cal-dia{background:#2A2829;color:#F6F1EB}
+.dark .cal td[data-extremo] .cal-dia{background:#F6F1EB;color:#2A2829}
+.cal-dia[aria-current="date"]{text-decoration-line:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.cal-dia[data-ocupada]{text-decoration-line:line-through;text-decoration-thickness:1px}
+.cal-dia[data-ocupada][aria-current="date"]{text-decoration-line:underline line-through}
+.cal-dia[aria-disabled="true"]{opacity:.45;cursor:not-allowed}
+.cal .cal-dia:focus-visible{outline-offset:-3px}
+.cal-nota{color:#5D4A50}
+.dark .cal-nota{color:rgba(246,241,235,.7)}
+
+/* One month at 760 px or less (the .fgrid breakpoint of styles.css); taller touch targets. */
+@container cb (max-width:760px){
+  .cal-meses{grid-template-columns:minmax(0,1fr)}
+  .cal-mes + .cal-mes{display:none}
+  .cal-dia{min-height:44px}
+}
+
+/* One month whenever two cannot give every day 40 px: 2 x 7 x 40 px + the 36 px gap = 596 px of region
+   content (design D-9). SelectorFechas reads the visible count from the layout. */
+@container cal (max-width:595.98px){
+  .cal-meses{grid-template-columns:minmax(0,1fr)}
+  .cal-mes + .cal-mes{display:none}
+}

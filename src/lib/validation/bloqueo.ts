@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { nochesDelMes, sumarDias } from "@/lib/fechas";
 import { fieldErrors, isCalendarDate, type FieldErrors } from "./solicitud";
 
 // Calendar blocks and their date helpers (design D-1, D-2, D-17; composes isCalendarDate and the
@@ -80,20 +81,57 @@ export function mesValido(raw: string | string[] | undefined, hoy: string): stri
   return hoy.slice(0, 7);
 }
 
-const partes = (fecha: string) => fecha.split("-").map(Number) as [number, number, number];
-const isoDeUtc = (ms: number) => new Date(ms).toISOString().slice(0, 10);
+/** sumarDias and nochesDelMes moved to src/lib/fechas.ts (design D-3); re-exported here. */
+export { nochesDelMes, sumarDias };
 
-/** `fecha` plus `n` days (negative allowed), on UTC parts. */
-export function sumarDias(fecha: string, n: number): string {
-  const [y, m, d] = partes(fecha);
-  return isoDeUtc(Date.UTC(y, m - 1, d + n));
+/**
+ * A block as the occupied-nights expansion needs it (design D-5): no note, no uid, no timestamps.
+ * The panel pages pass exactly these fields to the client picker.
+ */
+export type FilaOcupacion = Rango & { id: number; origen: OrigenBloqueo; propuestaId: number | null; tipoAirbnb: TipoAirbnb | null };
+
+/** Exclusions of the expansion, the same as the SQL overlap check's (`Exclusiones`, src/db/bloqueos.ts). */
+export type ExclusionesNoches = { excluirBloqueoId?: number; excluirPropuestaId?: number };
+
+/** A stored `bloqueos` row (snake_case columns) → the picker's row, dropping every other column. */
+export function aFilaOcupacion(b: {
+  id: number;
+  origen: OrigenBloqueo;
+  llegada: string;
+  salida: string;
+  propuesta_id: number | null;
+  tipo_airbnb: TipoAirbnb | null;
+}): FilaOcupacion {
+  return { id: b.id, origen: b.origen, llegada: b.llegada, salida: b.salida, propuestaId: b.propuesta_id, tipoAirbnb: b.tipo_airbnb };
 }
 
-/** Every date (night) of a validated `YYYY-MM` month, in order. */
-export function nochesDelMes(yyyyMm: string): string[] {
-  const [y, m] = yyyyMm.split("-").map(Number) as [number, number];
-  const dias = new Date(Date.UTC(y, m, 0)).getUTCDate();
-  return Array.from({ length: dias }, (_, i) => isoDeUtc(Date.UTC(y, m - 1, i + 1)));
+/**
+ * The occupied nights of [desde, hasta), sorted (design D-5): night `n` is occupied when a row covers
+ * it (`llegada <= n < salida`) and that row is not excluded — `excluirBloqueoId` drops the row with
+ * that id, `excluirPropuestaId` the row of that proposal (NULL-safe: manual and Airbnb rows stay) —
+ * and, with any exclusion, it is not an Airbnb `no_disponible` row whose night `n` lies inside the
+ * stored range of an excluded block (the per-night reading of the D-7 echo exclusion of
+ * `predicadoEmpalme`). For every `n`, the answer equals `hayEmpalme(db, n, n + 1 day, exclusiones)`
+ * (pinned by tests/unit/noches-ocupadas.test.ts). Pure; the client panel picker uses it too.
+ */
+export function nochesOcupadas(filas: readonly FilaOcupacion[], desde: string, hasta: string, ex: ExclusionesNoches = {}): string[] {
+  const esExcluido = (f: FilaOcupacion) =>
+    (ex.excluirBloqueoId !== undefined && f.id === ex.excluirBloqueoId) ||
+    (ex.excluirPropuestaId !== undefined && f.propuestaId !== null && f.propuestaId === ex.excluirPropuestaId);
+  const conExclusion = ex.excluirBloqueoId !== undefined || ex.excluirPropuestaId !== undefined;
+  const excluidos = conExclusion ? filas.filter(esExcluido) : [];
+  const cuentan = filas.filter((f) => !esExcluido(f));
+  const ocupadas: string[] = [];
+  for (let n = desde; n < hasta; n = sumarDias(n, 1)) {
+    const ocupa = cuentan.some(
+      (f) =>
+        f.llegada <= n &&
+        n < f.salida &&
+        !(f.origen === "airbnb" && f.tipoAirbnb === "no_disponible" && excluidos.some((s) => s.llegada <= n && n < s.salida)),
+    );
+    if (ocupa) ocupadas.push(n);
+  }
+  return ocupadas;
 }
 
 /**

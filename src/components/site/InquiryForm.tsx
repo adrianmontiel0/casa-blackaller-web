@@ -1,19 +1,13 @@
 "use client";
 
-import {
-  createContext,
-  useContext,
-  useRef,
-  useState,
-  type CSSProperties,
-  type FormEvent,
-  type InputHTMLAttributes,
-  type ReactNode,
-  type TextareaHTMLAttributes,
-} from "react";
+import { useCallback, useMemo, useRef, useState, type CSSProperties, type FormEvent, type InputHTMLAttributes, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionary";
+import { isCalendarDate, mesMas } from "@/lib/fechas";
+import { AreaTexto } from "@/components/forms/AreaTexto";
+import { AvisoFormulario, MensajeCampo, ResumenErrores, propsCampo, useEnfocarPrimerError, type CampoError } from "@/components/forms/ErroresFormulario";
+import { RangoFechas, type Ocupacion } from "@/components/forms/SelectorFechas";
 import { Stepper } from "./Stepper";
 import { TurnstileSlot, useTurnstile } from "./Turnstile";
 
@@ -23,10 +17,8 @@ type Origen = "inicio" | "reservar" | "experiencias-agua" | "experiencias-tierra
 export type PropuestaPrefill = { slug: string; llegada?: string; salida?: string; huespedes: number | null };
 type FormText = Dictionary["form"];
 type ErrorCode = keyof FormText["errors"];
+/** Field errors of the current form: input id → API error code (`required`, `invalid`, …). */
 type Errors = Partial<Record<string, string>>;
-
-/** Inline field errors of the current form, keyed by input id. */
-const ErrorsContext = createContext<Errors>({});
 
 /** R03-2: "Al enviar aceptas el aviso de privacidad", beside the submit (same row, same mono note style). */
 function Consent({ lang, text, style }: { lang: Locale; text: string; style: CSSProperties }) {
@@ -37,34 +29,20 @@ function Consent({ lang, text, style }: { lang: Locale; text: string; style: CSS
   );
 }
 
-/** `.fld` with its label; the inline error (if any) appears under the control, in the mono note style. */
-function Field({ id, label, full, children }: { id: string; label: string; full?: boolean; children: ReactNode }) {
-  const error = useContext(ErrorsContext)[id];
+/** A `.fld` cell: the label, the control and its message (shared MensajeCampo, not an alert). */
+function Celda({ id, label, mensaje, full, children }: { id: string; label: string; mensaje?: string; full?: boolean; children: ReactNode }) {
   return (
     <div className={full ? "fld full" : "fld"}>
       <label htmlFor={id}>{label}</label>
       {children}
-      {error && (
-        <p id={`${id}-error`} className="mono" role="alert">
-          {error}
-        </p>
-      )}
+      <MensajeCampo id={id} mensaje={mensaje} />
     </div>
   );
 }
 
-/** aria-invalid / aria-describedby for a control from the current errors. */
-function useInvalid(id: string) {
-  const error = useContext(ErrorsContext)[id];
-  return error ? { "aria-invalid": true as const, "aria-describedby": `${id}-error` } : {};
-}
-
-function Input(props: InputHTMLAttributes<HTMLInputElement> & { id: string }) {
-  return <input {...props} {...useInvalid(props.id)} />;
-}
-
-function TextArea(props: TextareaHTMLAttributes<HTMLTextAreaElement> & { id: string }) {
-  return <textarea {...props} {...useInvalid(props.id)}></textarea>;
+/** A single-line input with the shared ARIA wiring of its error. */
+function Input({ error, ...props }: InputHTMLAttributes<HTMLInputElement> & { id: string; error?: string }) {
+  return <input {...props} {...propsCampo(props.id, error)} />;
 }
 
 /** Field name → input id of each variant (ids of the static markup). */
@@ -110,16 +88,98 @@ function constraintCode(el: HTMLInputElement | HTMLTextAreaElement | HTMLSelectE
   return null;
 }
 
+/** A date field is a text input now (design D-1): empty → `required`, not an ISO calendar date → `invalid`. */
+function dateCode(value: string): ErrorCode | null {
+  if (value === "") return "required";
+  return isCalendarDate(value) ? null : "invalid";
+}
+
+/** Months loaded beyond the visible ones each time the calendar opens or moves (design D-5). */
+const MESES_ADELANTE = 5;
+
+/**
+ * Occupied nights of the public calendar (design D-5): `GET /api/disponibilidad?desde&hasta`, with
+ * `propuesta=<slug>` when the form confirms a proposal (its own nights are then free). The picker
+ * asks for its visible months; this adds the five months ahead, requests only the months not loaded
+ * or loading yet (one contiguous span per call) and caches the answer by month. Any failure (network,
+ * timeout, non-200, odd body) → `estado: "error"`: nothing is struck and the picker shows
+ * `fechas.sinDisponibilidad`; the submit pre-check and the server still decide.
+ */
+function useOcupacion(propuesta: string | undefined): Ocupacion {
+  const noches = useRef(new Map<string, Set<string>>());
+  const pendientes = useRef(new Set<string>());
+  const enCurso = useRef(0);
+  const fallo = useRef(false);
+  const [estado, setEstado] = useState<NonNullable<Ocupacion["estado"]>>("listo");
+  const [version, setVersion] = useState(0);
+
+  const asegurar = useCallback(
+    (desde: string, hasta: string) => {
+      const ultimo = mesMas(mesMas(hasta.slice(0, 7), -1), MESES_ADELANTE);
+      const faltan: string[] = [];
+      for (let mes = desde.slice(0, 7); mes <= ultimo; mes = mesMas(mes, 1)) {
+        if (!noches.current.has(mes) && !pendientes.current.has(mes)) faltan.push(mes);
+      }
+      if (faltan.length === 0) return;
+      const meses: string[] = [];
+      for (let mes = faltan[0]!; mes <= faltan[faltan.length - 1]!; mes = mesMas(mes, 1)) meses.push(mes);
+      for (const mes of meses) pendientes.current.add(mes);
+      if (enCurso.current === 0) fallo.current = false;
+      enCurso.current += 1;
+      setEstado("cargando");
+
+      const q = new URLSearchParams({ desde: `${meses[0]}-01`, hasta: `${mesMas(meses[meses.length - 1]!, 1)}-01` });
+      if (propuesta) q.set("propuesta", propuesta);
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), DISPONIBILIDAD_TIMEOUT_MS);
+      fetch(`/api/disponibilidad?${q.toString()}`, { cache: "no-store", signal: controller.signal })
+        .then(async (res) => {
+          const body = res.ok ? ((await res.json()) as { ocupadas?: unknown } | null) : null;
+          const lista = body?.ocupadas;
+          if (!Array.isArray(lista) || !lista.every((n): n is string => typeof n === "string" && isCalendarDate(n))) {
+            throw new Error("disponibilidad");
+          }
+          for (const mes of meses) noches.current.set(mes, new Set(lista.filter((n) => n.startsWith(`${mes}-`))));
+        })
+        .catch(() => {
+          fallo.current = true;
+        })
+        .finally(() => {
+          clearTimeout(timer);
+          for (const mes of meses) pendientes.current.delete(mes);
+          enCurso.current -= 1;
+          if (enCurso.current === 0) setEstado(fallo.current ? "error" : "listo");
+          setVersion((v) => v + 1);
+        });
+    },
+    [propuesta],
+  );
+
+  return useMemo(
+    () => ({
+      // `version` changes after every answer, so the picker re-renders with the new nights.
+      ocupada: (fecha: string) => (version >= 0 && noches.current.get(fecha.slice(0, 7))?.has(fecha)) ?? false,
+      asegurar,
+      estado,
+    }),
+    [asegurar, estado, version],
+  );
+}
+
 /**
  * The inquiry forms (docs/ROUTE_MAP.md §8): Form H (home #reservar), Form R (reservar) and Form X
- * (experience pages: paquete select with stable keys, persona stepper). Markup, ids, labels and
- * placeholders are the static ones. Submission (R05, OQ-3/OQ-12): browser constraints with inline
- * errors (`noValidate`), then the R09 availability pre-check (`GET /api/disponibilidad`, 5 s; occupied
- * nights → `no_disponible` on llegada and no POST), then JSON `POST /api/solicitud` with `idioma` from
- * the route, the Turnstile token and the honeypot `sitio_web`; the button is disabled from the
- * pre-check on (label unchanged); a failure shows one generic .mono message above the submit row and
- * keeps every value, and any non-200 resets Turnstile for the retry; success navigates to
- * `/[lang]/gracias?id=<id>` (no personal data in the URL).
+ * (experience pages: paquete select with stable keys, persona stepper). Ids, names, labels and
+ * placeholders are the static ones; the dates use the site's own range picker (`RangoFechas`, design
+ * D-1/D-2, occupied nights struck from `GET /api/disponibilidad?desde&hasta`) and `mensaje` the shared
+ * auto-growing `AreaTexto` (D-11). Submission (R05, OQ-3/OQ-12): client constraints (`noValidate`;
+ * dates by value: empty → required, not ISO → invalid), then the R09 availability pre-check
+ * (`GET /api/disponibilidad`, 5 s; occupied nights → `no_disponible` on llegada and no POST), then JSON
+ * `POST /api/solicitud` with `idioma` from the route, the Turnstile token and the honeypot `sitio_web`;
+ * the button is disabled from the pre-check on (label unchanged); any non-200 resets Turnstile for the
+ * retry; success navigates to `/[lang]/gracias?id=<id>` (no personal data in the URL). Errors go
+ * through the shared mechanism (design D-7): field messages, one `role="alert"` summary with links
+ * above the submit row (the generic failure as its warning), and the first invalid field in document
+ * order scrolled to and focused after each failed submit. Every value is kept on failure.
  */
 export function InquiryForm({
   lang,
@@ -142,11 +202,41 @@ export function InquiryForm({
   const ids = IDS[variant];
   const [errors, setErrors] = useState<Errors>({});
   const [formError, setFormError] = useState(false);
+  const [intento, setIntento] = useState(0);
   const [sending, setSending] = useState(false);
   const inFlight = useRef(false);
   const router = useRouter();
   const { container, handle: turnstile } = useTurnstile(lang);
+  const ocupacion = useOcupacion(prefill?.slug);
   const message = (code: string) => t.errors[(code in t.errors ? code : "invalid") as ErrorCode];
+  const error = (id: string) => {
+    const code = errors[id];
+    return code ? message(code) : undefined;
+  };
+
+  /** Field name → its label (the summary link text). */
+  const labels: Record<string, string> = {
+    nombre: t.nombre,
+    correo: t.correo,
+    telefono: t.telefono,
+    huespedes: t.huespedes,
+    llegada: t.llegada,
+    salida: t.salida,
+    mensaje: t.mensaje,
+    paquete: t.paquete,
+  };
+  const campos: CampoError[] = Object.entries(ids).flatMap(([name, id]) => {
+    const codigo = errors[id];
+    return codigo ? [{ id, etiqueta: labels[name] ?? name, codigo }] : [];
+  });
+  useEnfocarPrimerError(campos, intento);
+
+  /** A failed submit: show these field errors (and the generic warning), then focus the first. */
+  const fallar = (found: Errors, generic: boolean) => {
+    setErrors(found);
+    setFormError(generic);
+    setIntento((n) => n + 1);
+  };
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -154,32 +244,38 @@ export function InquiryForm({
     const form = event.currentTarget;
     turnstile.activate();
 
-    // 1. Browser constraints of the static markup, shown inline in the page language.
-    const found: Errors = {};
-    for (const [name, id] of Object.entries(ids)) {
-      const el = form.elements.namedItem(name);
-      if (!(el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement)) continue;
-      const code = constraintCode(el);
-      if (code) found[id] = message(code);
-    }
     const value = (name: string) => {
       const el = form.elements.namedItem(name);
       return el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement
         ? el.value.trim()
         : "";
     };
+
+    // 1. Client constraints of the static markup (dates checked by value), in the page language.
+    const found: Errors = {};
+    for (const [name, id] of Object.entries(ids)) {
+      if (name === "llegada" || name === "salida") {
+        const code = dateCode(value(name));
+        if (code) found[id] = code;
+        continue;
+      }
+      const el = form.elements.namedItem(name);
+      if (!(el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement)) continue;
+      const code = constraintCode(el);
+      if (code) found[id] = code;
+    }
     const llegada = value("llegada");
     const salida = value("salida");
-    if (llegada && salida && salida <= llegada && ids["salida"] && !found[ids["salida"]]) {
-      found[ids["salida"]] = message("after_llegada");
+    const salidaId = ids["salida"];
+    if (salidaId && !found[salidaId] && !found[ids["llegada"] ?? ""] && salida <= llegada) {
+      found[salidaId] = "after_llegada";
     }
-    setFormError(false);
-    setErrors(found);
-    const firstInvalid = Object.keys(found)[0];
-    if (firstInvalid) {
-      document.getElementById(firstInvalid)?.focus();
+    if (Object.keys(found).length > 0) {
+      fallar(found, false);
       return;
     }
+    setErrors({});
+    setFormError(false);
 
     // The double-submit guard is taken BEFORE the awaited pre-check (design D-8): a second click or
     // Enter during the wait starts neither a second check nor a second inquiry.
@@ -190,10 +286,9 @@ export function InquiryForm({
     // typed value kept and the guard released. Any failure → continue (the server decides).
     const llegadaId = ids["llegada"];
     if (llegadaId && (await consultarDisponibilidad(llegada, salida, prefill?.slug)) === false) {
-      setErrors({ [llegadaId]: message("no_disponible") });
       inFlight.current = false;
       setSending(false);
-      document.getElementById(llegadaId)?.focus();
+      fallar({ [llegadaId]: "no_disponible" }, false);
       return;
     }
 
@@ -232,14 +327,13 @@ export function InquiryForm({
       let unplaced = res.status !== 400 || !body?.fields;
       for (const [field, code] of Object.entries(body?.fields ?? {})) {
         const id = ids[field];
-        if (id) apiErrors[id] = message(code);
+        if (id) apiErrors[id] = code;
         else unplaced = true;
       }
-      setErrors(apiErrors);
-      setFormError(unplaced);
+      fallar(apiErrors, unplaced);
     } catch {
       turnstile.reset();
-      setFormError(true);
+      fallar({}, true);
     }
     inFlight.current = false;
     setSending(false);
@@ -247,18 +341,25 @@ export function InquiryForm({
 
   // Without JavaScript the browser POSTs to the API (no personal data ever goes into a URL).
   const action = "/api/solicitud";
-  // Shared by every variant: the generic error just above the submit row, the honeypot (off-screen,
-  // out of the grid flow, unreachable by keyboard and screen readers) and the zero-size Turnstile.
+  // Shared by every variant: the errors just above the submit row, the honeypot (off-screen, out of
+  // the grid flow, unreachable by keyboard and screen readers) and the zero-size Turnstile.
   // RD-50: without JavaScript the form cannot send; say so in the mono note style, above the submit row.
   const noscript = (
     <noscript>
       <p className="full mono">{t.noscript}</p>
     </noscript>
   );
-  const genericError = formError && (
-    <p className="full mono" role="alert" data-form-error="">
-      {t.errors.generic}
-    </p>
+  // The form's single role="alert" (design D-7): the summary with links, the generic failure as its
+  // warning (`[data-form-error]`, same text). Rendered only when there is something to say, so the
+  // page at rest keeps the static layout; `.full` spans the grid row.
+  const errorsBlock = (campos.length > 0 || formError) && (
+    <div className="full">
+      {campos.length > 0 ? (
+        <ResumenErrores campos={campos} aviso={formError ? t.errors.generic : null} textos={t.resumen} />
+      ) : (
+        <AvisoFormulario texto={t.errors.generic} />
+      )}
+    </div>
   );
   const hidden = (
     <>
@@ -277,34 +378,41 @@ export function InquiryForm({
     onFocus: turnstile.activate,
     onPointerDown: turnstile.activate,
   };
+  /** The arrival / departure pair and its calendar row; R starts from the proposal being confirmed. */
+  const fechas = (lle: string, sal: string) => (
+    <RangoFechas
+      locale={lang}
+      textos={t.fechas}
+      llegada={{ id: lle, name: "llegada", label: t.llegada, error: error(lle), requerido: true, valorInicial: prefill?.llegada }}
+      salida={{ id: sal, name: "salida", label: t.salida, error: error(sal), requerido: true, valorInicial: prefill?.salida }}
+      ocupacion={ocupacion}
+    />
+  );
+  const mensaje = (id: string, placeholder: string) => (
+    <Celda id={id} label={t.mensaje} mensaje={error(id)} full>
+      <AreaTexto id={id} name="mensaje" placeholder={placeholder} error={error(id)} />
+    </Celda>
+  );
 
-  let body: ReactNode;
   if (variant === "H") {
-    body = (
+    return (
       <form {...formProps} aria-label={t.labelReserva}>
-        <Field id="h-nombre" label={t.nombre}>
-          <Input id="h-nombre" name="nombre" required type="text" placeholder={t.placeholderNombre} />
-        </Field>
-        <Field id="h-correo" label={t.correo}>
-          <Input id="h-correo" name="correo" required type="email" placeholder={t.placeholderCorreo} />
-        </Field>
-        <Field id="h-tel" label={t.telefono}>
-          <Input id="h-tel" name="telefono" type="tel" placeholder={t.placeholderTelefono} />
-        </Field>
-        <Field id="h-hue" label={t.huespedes}>
-          <Input id="h-hue" name="huespedes" type="number" min="1" max="24" placeholder={t.placeholderHuespedes} />
-        </Field>
-        <Field id="h-lle" label={t.llegada}>
-          <Input id="h-lle" name="llegada" required type="date" />
-        </Field>
-        <Field id="h-sal" label={t.salida}>
-          <Input id="h-sal" name="salida" required type="date" />
-        </Field>
-        <Field id="h-msg" label={t.mensaje} full>
-          <TextArea id="h-msg" name="mensaje" placeholder={t.placeholderMensajeInicio} />
-        </Field>
+        <Celda id="h-nombre" label={t.nombre} mensaje={error("h-nombre")}>
+          <Input id="h-nombre" name="nombre" required type="text" placeholder={t.placeholderNombre} error={error("h-nombre")} />
+        </Celda>
+        <Celda id="h-correo" label={t.correo} mensaje={error("h-correo")}>
+          <Input id="h-correo" name="correo" required type="email" placeholder={t.placeholderCorreo} error={error("h-correo")} />
+        </Celda>
+        <Celda id="h-tel" label={t.telefono} mensaje={error("h-tel")}>
+          <Input id="h-tel" name="telefono" type="tel" placeholder={t.placeholderTelefono} error={error("h-tel")} />
+        </Celda>
+        <Celda id="h-hue" label={t.huespedes} mensaje={error("h-hue")}>
+          <Input id="h-hue" name="huespedes" type="number" min="1" max="24" placeholder={t.placeholderHuespedes} error={error("h-hue")} />
+        </Celda>
+        {fechas("h-lle", "h-sal")}
+        {mensaje("h-msg", t.placeholderMensajeInicio)}
         {noscript}
-        {genericError}
+        {errorsBlock}
         <div className="full" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 20 }}>
           <button className="btn btn-ink" type="submit" disabled={sending}>
             {t.enviar}
@@ -317,18 +425,19 @@ export function InquiryForm({
         {hidden}
       </form>
     );
-  } else if (variant === "R") {
-    body = (
+  }
+  if (variant === "R") {
+    return (
       <form {...formProps} aria-label={t.labelReserva}>
-        <Field id="r-nom" label={t.nombre}>
-          <Input id="r-nom" name="nombre" required type="text" placeholder={t.placeholderNombre} />
-        </Field>
-        <Field id="r-cor" label={t.correo}>
-          <Input id="r-cor" name="correo" required type="email" placeholder={t.placeholderCorreo} />
-        </Field>
-        <Field id="r-tel" label={t.telefono}>
-          <Input id="r-tel" name="telefono" type="tel" placeholder={t.placeholderTelefono} />
-        </Field>
+        <Celda id="r-nom" label={t.nombre} mensaje={error("r-nom")}>
+          <Input id="r-nom" name="nombre" required type="text" placeholder={t.placeholderNombre} error={error("r-nom")} />
+        </Celda>
+        <Celda id="r-cor" label={t.correo} mensaje={error("r-cor")}>
+          <Input id="r-cor" name="correo" required type="email" placeholder={t.placeholderCorreo} error={error("r-cor")} />
+        </Celda>
+        <Celda id="r-tel" label={t.telefono} mensaje={error("r-tel")}>
+          <Input id="r-tel" name="telefono" type="tel" placeholder={t.placeholderTelefono} error={error("r-tel")} />
+        </Celda>
         <div className="fld">
           <span className="mono">{t.huespedes}</span>
           <Stepper
@@ -339,17 +448,10 @@ export function InquiryForm({
             fontSize={30}
           />
         </div>
-        <Field id="r-lle" label={t.llegada}>
-          <Input id="r-lle" name="llegada" required type="date" defaultValue={prefill?.llegada} />
-        </Field>
-        <Field id="r-sal" label={t.salida}>
-          <Input id="r-sal" name="salida" required type="date" defaultValue={prefill?.salida} />
-        </Field>
-        <Field id="r-msg" label={t.mensaje} full>
-          <TextArea id="r-msg" name="mensaje" placeholder={t.placeholderMensajeReservar} />
-        </Field>
+        {fechas("r-lle", "r-sal")}
+        {mensaje("r-msg", t.placeholderMensajeReservar)}
         {noscript}
-        {genericError}
+        {errorsBlock}
         <div className="full" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 14 }}>
           <button className="btn btn-ink" type="submit" disabled={sending}>
             {t.enviar}
@@ -362,54 +464,45 @@ export function InquiryForm({
         {hidden}
       </form>
     );
-  } else {
-    body = (
-      <form {...formProps} aria-label={t.labelInfo}>
-        <input type="hidden" name="origen" value={origen} />
-        <Field id="x-pkg" label={t.paquete} full>
-          <select id="x-pkg" name="paquete" defaultValue={selectedPackage}>
-            {[...(packages ?? []), { key: "aun-no-se", label: t.aunNoSe }].map((option) => (
-              <option key={option.key} value={option.key}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-        </Field>
-        <div className="fld full">
-          <span className="mono" id="x-pp">
-            {t.personas}
-          </span>
-          <Stepper max={24} lessLabel={t.personaMenos} moreLabel={t.personaMas} fontSize={34} labelledBy="x-pp" />
-        </div>
-        <Field id="x-lle" label={t.llegada}>
-          <Input id="x-lle" name="llegada" required type="date" />
-        </Field>
-        <Field id="x-sal" label={t.salida}>
-          <Input id="x-sal" name="salida" required type="date" />
-        </Field>
-        <Field id="x-nom" label={t.nombre}>
-          <Input id="x-nom" name="nombre" required type="text" placeholder={t.placeholderNombre} />
-        </Field>
-        <Field id="x-cor" label={t.correo}>
-          <Input id="x-cor" name="correo" required type="email" placeholder={t.placeholderCorreo} />
-        </Field>
-        <Field id="x-msg" label={t.mensaje} full>
-          <TextArea id="x-msg" name="mensaje" placeholder={t.placeholderMensajeExperiencia} />
-        </Field>
-        {noscript}
-        {genericError}
-        <div className="full" style={{ display: "flex", flexWrap: "wrap", gap: 14 }}>
-          <button className="btn btn-sand" type="submit" disabled={sending}>
-            {t.solicitar}
-          </button>
-          <a className="btn btn-line" href="#whatsapp" style={{ color: "#F6F1EB" }}>
-            {t.whatsapp}
-          </a>
-          <Consent lang={lang} text={t.consent} style={{ alignSelf: "center", opacity: 0.8 }} />
-        </div>
-        {hidden}
-      </form>
-    );
   }
-  return <ErrorsContext.Provider value={errors}>{body}</ErrorsContext.Provider>;
+  return (
+    <form {...formProps} aria-label={t.labelInfo}>
+      <input type="hidden" name="origen" value={origen} />
+      <Celda id="x-pkg" label={t.paquete} mensaje={error("x-pkg")} full>
+        <select id="x-pkg" name="paquete" defaultValue={selectedPackage} {...propsCampo("x-pkg", error("x-pkg"))}>
+          {[...(packages ?? []), { key: "aun-no-se", label: t.aunNoSe }].map((option) => (
+            <option key={option.key} value={option.key}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+      </Celda>
+      <div className="fld full">
+        <span className="mono" id="x-pp">
+          {t.personas}
+        </span>
+        <Stepper max={24} lessLabel={t.personaMenos} moreLabel={t.personaMas} fontSize={34} labelledBy="x-pp" />
+      </div>
+      {fechas("x-lle", "x-sal")}
+      <Celda id="x-nom" label={t.nombre} mensaje={error("x-nom")}>
+        <Input id="x-nom" name="nombre" required type="text" placeholder={t.placeholderNombre} error={error("x-nom")} />
+      </Celda>
+      <Celda id="x-cor" label={t.correo} mensaje={error("x-cor")}>
+        <Input id="x-cor" name="correo" required type="email" placeholder={t.placeholderCorreo} error={error("x-cor")} />
+      </Celda>
+      {mensaje("x-msg", t.placeholderMensajeExperiencia)}
+      {noscript}
+      {errorsBlock}
+      <div className="full" style={{ display: "flex", flexWrap: "wrap", gap: 14 }}>
+        <button className="btn btn-sand" type="submit" disabled={sending}>
+          {t.solicitar}
+        </button>
+        <a className="btn btn-line" href="#whatsapp" style={{ color: "#F6F1EB" }}>
+          {t.whatsapp}
+        </a>
+        <Consent lang={lang} text={t.consent} style={{ alignSelf: "center", opacity: 0.8 }} />
+      </div>
+      {hidden}
+    </form>
+  );
 }

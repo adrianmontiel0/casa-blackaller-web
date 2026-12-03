@@ -18,6 +18,20 @@ for (const vp of VIEWPORTS) {
         // here; its presence, placement, href and style are asserted positively in privacy.spec.ts.
         // Threshold and baselines are unchanged.
         await page.addStyleTag({ content: 'form.fgrid a[href$="/aviso-de-privacidad"]{display:none!important}' });
+        // Change ajustes-formularios-fechas (design D-12, task 4.3): the site's own date fields (a
+        // text input with its guide text instead of the native date control, D-1 / D-6) and the
+        // auto-growing textareas (faint guide text, D-11) are mandated changes absent from the
+        // baselines. Exactly those controls are masked, beside the RD-46 rule: their painted text and
+        // guide text are made transparent while the box, its padding and its 1 px line stay, so a size
+        // or line change still moves or repaints the page and fails. (A toHaveScreenshot `mask` would
+        // paint the box magenta, which the unmasked baseline counts as different pixels.) Their look
+        // is asserted positively by computed style in form-fechas-publico.spec.ts and
+        // form-errores-publico.spec.ts. Threshold and baselines are unchanged.
+        await page.addStyleTag({
+          content:
+            "form.fgrid input[data-campo-fecha],form.fgrid textarea{color:transparent!important;caret-color:transparent!important}" +
+            "form.fgrid input[data-campo-fecha]::placeholder,form.fgrid textarea::placeholder{color:transparent!important}",
+        });
         await settle(page);
         await expect(page).toHaveScreenshot(shotName(id, vp), {
           ...SHOT,

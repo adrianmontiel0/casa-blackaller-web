@@ -7,6 +7,7 @@ import { defineConfig, devices } from "@playwright/test";
 //   visual — pixel parity against the static-site baselines in tests/visual/baseline (R01-1)
 //   visual-reset — setup: clears leftover public reviews / Airbnb values before e2e and visual (D-15)
 //   calendario-global, estado-publico — serial projects for whole-set / public state (D-15)
+//   webkit — the empty-date-field check in Safari's engine (change ajustes-formularios-fechas D-12)
 // webServers: the preview on :8787 and the production simulation on :8788 (task 7.5, R06-1).
 const PORT = 8787;
 const baseURL = `http://localhost:${PORT}`;
@@ -27,7 +28,7 @@ export default defineConfig({
       testDir: "tests/e2e",
       // Admin panel (design D-15 item 2): specs that mutate whole-set / singleton state live in their
       // own serial project that starts after e2e has finished.
-      testIgnore: ["calendario-global/**", "estado-publico/**"],
+      testIgnore: ["calendario-global/**", "estado-publico/**", "webkit/**"],
       // Task adm-6.5 (design D-15): home.spec, no-hardcoded-text and a11y assert EMPTY public data.
       dependencies: ["visual-reset"],
       use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } },
@@ -59,6 +60,15 @@ export default defineConfig({
       workers: 1,
       dependencies: ["e2e", "visual"],
       use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } },
+    },
+    {
+      // Change ajustes-formularios-fechas (task 4.1, design D-12, RD-F13): Safari's engine, where the
+      // native date control painted a phantom date in an empty field. One read-only spec; needs
+      // `npx playwright install webkit` once (README).
+      name: "webkit",
+      testDir: "tests/e2e/webkit",
+      dependencies: ["visual-reset"],
+      use: { ...devices["Desktop Safari"] },
     },
     {
       name: "visual",

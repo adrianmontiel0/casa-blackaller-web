@@ -1,0 +1,75 @@
+{
+ "schema": "principles-verdicts/v1",
+ "subject": {
+  "kind": "design",
+  "ref": "openspec/changes/ajustes-formularios-fechas/design.md"
+ },
+ "verdicts": [
+  {
+   "id": "P-R1",
+   "verdict": "respected",
+   "why": "Existing modules are extended first: bloqueo.ts gains nochesOcupadas, disponibilidad.ts gains the nights mode, http.ts ApiSuccess widened, panelFetch.ts gains the formulario option, panel-solicitudes.ts handleEstadoPost answers JSON on request, the three panel pages and all seven form components are extended, the dictionaries gain keys, playwright.config.ts gains a project; date helpers are moved (extraction) with re-exports so no import site changes.",
+   "where": "design.md ## Reuse Decisions RD-F1, RD-F7..RD-F13"
+  },
+  {
+   "id": "P-R2",
+   "verdict": "respected",
+   "why": "New pieces compose existing public interfaces: the picker composes the moved date helpers and the .fld/.fgrid/.mono/.disp/.lnk classes, the endpoint composes bloqueosEntre and propuestaIdPorSlug, the panel pages compose the panel page skeleton and panelDb, forms.css composes with styles.css through cascade order like font-map.css, the new specs compose queryLocal/queryProdSim and AxeBuilder.",
+   "where": "design.md D-2, D-5, D-9; ## Reuse Decisions RD-F2, RD-F6, RD-F8, RD-F9, RD-F14"
+  },
+  {
+   "id": "P-R3",
+   "verdict": "respected",
+   "why": "bloqueosEntre, propuestaIdPorSlug, hayEmpalme (as the parity oracle), enviarPanel/textoFallo, the existing dictionary keys for errors and public placeholders, the Turnstile and pre-check pipeline of InquiryForm, and the static-site parity baselines are reused as-is.",
+   "where": "design.md D-5, D-7, D-12; ## Reuse Decisions RD-F8, RD-F9, RD-F10"
+  },
+  {
+   "id": "P-R4",
+   "verdict": "respected",
+   "why": "Every new file carries a Reuse Decision naming the existing candidates and why extend/compose/reuse fall short: src/lib/fechas.ts (zod-free extraction), SelectorFechas.tsx (CalendarioMeses is a static server grid with panel-only strings; no third-party dependency), ErroresFormulario.tsx and foco.ts (one mechanism for seven forms), AreaTexto.tsx, forms.css (RD-1 keeps styles.css byte-identical), and the new test files.",
+   "where": "design.md ## Reuse Decisions RD-F1..RD-F6, RD-F14"
+  },
+  {
+   "id": "P-01",
+   "verdict": "respected",
+   "why": "No price is added to any public surface; the public endpoint returns only occupied night dates, and the proposal form's amounts stay in the private panel.",
+   "where": "design.md D-5; specs/selector-fechas Occupied-nights source"
+  },
+  {
+   "id": "P-02",
+   "verdict": "respected",
+   "why": "No data is invented: date fields start empty unless real stored or prefilled data exists, guide texts describe what to write without stating facts about the house, occupancy comes only from D1, and existing [placeholder] content is untouched.",
+   "where": "design.md D-6, D-11; specs/selector-fechas Date fields start empty; specs/campos-texto-largo Faint guide text"
+  },
+  {
+   "id": "P-03",
+   "verdict": "not-applicable",
+   "why": "The change adds no press or awards content; it only touches form controls, error reporting and textareas.",
+   "where": "proposal.md ## What Changes"
+  },
+  {
+   "id": "P-04",
+   "verdict": "respected",
+   "why": "The calendar, errors and textareas use 1 px lines, the site palette and fonts, text buttons instead of icons, a confirmed dark-terracotta error colour on the line and message only, and explicitly no shadow (other than the 1 px inset focus line), gradient, backdrop filter, emoji or generic icon; specs assert computed box-shadow/background-image/backdrop-filter none and no img/svg.",
+   "where": "design.md D-9; specs/selector-fechas Range calendar layout and look; specs/errores-formulario Error colour"
+  },
+  {
+   "id": "P-05",
+   "verdict": "respected",
+   "why": "Only colour transitions are used, removed under reduced motion by the existing rule; the error scroll is a single scrollIntoView on submit failure (instant under prefers-reduced-motion), never scroll hijacking.",
+   "where": "design.md D-7, D-9; specs/errores-formulario Failed submit scrolls"
+  },
+  {
+   "id": "P-06",
+   "verdict": "not-applicable",
+   "why": "The logo is not touched; no header, footer or brand asset is edited.",
+   "where": "proposal.md Out of scope"
+  },
+  {
+   "id": "P-07",
+   "verdict": "respected",
+   "why": "Every Playwright flow runs against the real Worker on :8787 with local D1 and Turnstile test keys (and :8788 prod-sim for the real 401); the occupancy parity is proven against real D1 queries; the only fault injections are request aborts for network-failure branches and an unchanged re-route to :8788, never a fabricated response.",
+   "where": "design.md D-12; specs scenarios naming queryLocal/queryProdSim; tasks.md 2.3, 3.5"
+  }
+ ]
+}

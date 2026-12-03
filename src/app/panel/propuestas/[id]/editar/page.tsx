@@ -7,9 +7,12 @@ import { PropuestaForm } from "@/components/panel/PropuestaForm";
 import { PanelUnavailable } from "@/components/panel/PanelUnavailable";
 import { panelDb } from "@/components/panel/panelDb";
 import { Section } from "@/components/site/Section";
+import { bloqueosEntre } from "@/db/bloqueos";
 import { getPropuestaById } from "@/db/propuestas";
 import panel from "@/i18n/panel.json";
 import { requirePanelAccess } from "@/lib/server/access";
+import { mesMas, todayInMazatlan } from "@/lib/fechas";
+import { aFilaOcupacion } from "@/lib/validation/bloqueo";
 
 export const dynamic = "force-dynamic";
 
@@ -29,6 +32,9 @@ export default async function EditarPropuestaPage({ params }: Props) {
   if (!db) return <PanelUnavailable />;
   const p = await getPropuestaById(db, id);
   if (!p) notFound();
+  // The date picker's occupied nights (change ajustes-formularios-fechas D-5, RD-F9): every block from
+  // 12 months back on; the form excludes this proposal's own block.
+  const filas = (await bloqueosEntre(db, `${mesMas(todayInMazatlan(new Date()).slice(0, 7), -12)}-01`, "9999-12-31")).map(aFilaOcupacion);
   const t = panel.propuestas.form;
   return (
     <Section c="#F6F1EB" style={{ paddingTop: 0, minHeight: "100vh" }}>
@@ -41,6 +47,7 @@ export default async function EditarPropuestaPage({ params }: Props) {
         <ConfirmarReserva id={p.id} confirmada={p.confirmada} tieneFechas={p.fechas !== null} />
         <PropuestaForm
           id={p.id}
+          filas={filas}
           stored={{
             grupo: p.grupo,
             idioma: p.idioma,

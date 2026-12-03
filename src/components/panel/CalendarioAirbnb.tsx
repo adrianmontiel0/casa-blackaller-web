@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
+import { AvisoFormulario, MensajeCampo, propsCampo, ResumenErrores, useEnfocarPrimerError } from "@/components/forms/ErroresFormulario";
 import { fmt } from "@/i18n/config";
 import panel from "@/i18n/panel.json";
 import { CopyButton } from "./PropuestaActions";
@@ -57,14 +58,28 @@ function useEnvio() {
   return { ocupado, enviar };
 }
 
+/**
+ * The result of an action: a success as `role="status"`, a failure as the shared warning (change
+ * ajustes-formularios-fechas D-7). Both carry `data-<data>="ok|error"` on their outer element.
+ */
 function Aviso({ m, data }: { m: Mensaje; data: string }) {
   if (!m) return null;
+  const marca = { [`data-${data}`]: m.tipo };
+  if (m.tipo === "error") {
+    return (
+      <div {...marca} style={{ overflowWrap: "anywhere" }}>
+        <AvisoFormulario texto={m.texto} />
+      </div>
+    );
+  }
   return (
-    <p className="mono" role={m.tipo === "ok" ? "status" : "alert"} {...{ [`data-${data}`]: m.tipo }} style={{ overflowWrap: "anywhere" }}>
+    <p className="mono" role="status" {...marca} style={{ overflowWrap: "anywhere" }}>
       {m.texto}
     </p>
   );
 }
+
+type CodigoUrl = keyof typeof ti.errors;
 
 /**
  * Airbnb calendar connection (R09, design D-5, D-6, D-13, D-17, D-18): the import URL (saved, shown
@@ -76,7 +91,11 @@ export function CalendarioAirbnb({ mascara, exportUrl, ultima }: { mascara: stri
   const router = useRouter();
   const { ocupado, enviar } = useEnvio();
   const [url, setUrl] = useState("");
-  const [urlError, setUrlError] = useState<string | null>(null);
+  /** The import URL's error code (`required` on the client, `invalid` from the server). */
+  const [urlError, setUrlError] = useState<CodigoUrl | null>(null);
+  const [intento, setIntento] = useState(0);
+  const camposUrl = urlError ? [{ id: "ical-url", etiqueta: ti.url, codigo: urlError }] : [];
+  useEnfocarPrimerError(camposUrl, intento);
   const [quitar, setQuitar] = useState(false);
   const [regenerar, setRegenerar] = useState(false);
   const [mImport, setMImport] = useState<Mensaje>(null);
@@ -87,8 +106,9 @@ export function CalendarioAirbnb({ mascara, exportUrl, ultima }: { mascara: stri
     event.preventDefault();
     // An empty value would clear the URL: clearing is only the explicit two-step "Quitar URL".
     if (url.trim() === "") {
-      setUrlError(ti.errors.required);
+      setUrlError("required");
       setMImport(null);
+      setIntento((n) => n + 1);
       return;
     }
     const r = await enviar("guardar", "/panel/calendario/importar", { body: { url } });
@@ -102,8 +122,9 @@ export function CalendarioAirbnb({ mascara, exportUrl, ultima }: { mascara: stri
     }
     const campos = r.motivo === "rechazo" ? camposDe(r.data) : {};
     if (campos["url"]) {
-      setUrlError(ti.errors.invalid);
+      setUrlError("invalid");
       setMImport(null);
+      setIntento((n) => n + 1);
     } else {
       setUrlError(null);
       setMImport({ tipo: "error", texto: textoFallo(r.motivo) });
@@ -193,14 +214,15 @@ export function CalendarioAirbnb({ mascara, exportUrl, ultima }: { mascara: stri
               autoComplete="off"
               value={url}
               onChange={(e) => setUrl(e.target.value)}
-              {...(urlError ? { "aria-invalid": true, "aria-describedby": "ical-url-error" } : {})}
+              {...propsCampo("ical-url", urlError)}
             />
-            {urlError && (
-              <p id="ical-url-error" className="mono" role="alert">
-                {urlError}
-              </p>
-            )}
+            <MensajeCampo id="ical-url" mensaje={urlError ? ti.errors[urlError] : null} />
           </div>
+          {mImport?.tipo === "error" ? (
+            <Aviso m={mImport} data="importar-mensaje" />
+          ) : (
+            <ResumenErrores campos={camposUrl} textos={panel.comun.resumen} />
+          )}
           <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 20 }}>
             <button className="btn btn-ink" type="submit" disabled={ocupado !== null}>
               {ocupado === "guardar" ? panel.comun.guardando : ti.guardar}
@@ -224,7 +246,7 @@ export function CalendarioAirbnb({ mascara, exportUrl, ultima }: { mascara: stri
                 </button>
               ))}
           </div>
-          <Aviso m={mImport} data="importar-mensaje" />
+          {mImport?.tipo === "ok" && <Aviso m={mImport} data="importar-mensaje" />}
         </form>
         <div style={{ display: "flex", flexDirection: "column", gap: 12 }} aria-busy={ocupado === "sync"}>
           <h3 className="mono" style={{ color: "#5D4A50" }}>

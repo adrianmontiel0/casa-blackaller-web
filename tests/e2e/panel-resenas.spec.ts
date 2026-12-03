@@ -3,9 +3,11 @@
 // manual translation edit, "Volver a traducir", Subir, editing nombre/Mes/Año/idioma, the two-step delete (and its Cancelar) and axe on
 // the row states. Every review this file creates is hidden, so no public page changes (Mostrar, the
 // 10-visible cap and the create form's visible switch at the cap: estado-publico, 6.6).
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { AxeBuilder } from "@axe-core/playwright";
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { queryLocal } from "./integration/support";
+import { queryLocal, ROOT } from "./integration/support";
 
 test.describe.configure({ mode: "serial" });
 test.setTimeout(90_000);
@@ -44,6 +46,8 @@ async function sinSelectorDeMes(form: Locator) {
   await expect(form.locator('input[type="month"]')).toHaveCount(0);
 }
 const fila = (page: Page, id: number): Locator => page.locator(`li[data-resena-id="${id}"]`);
+const GUIAS = (JSON.parse(readFileSync(path.join(ROOT, "src/i18n/panel.json"), "utf8")) as { resenas: { guiaTexto: string; guiaTraduccion: string } }).resenas;
+const alto = (l: Locator) => l.evaluate((el) => el.getBoundingClientRect().height);
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
 async function violaciones(page: Page) {
   const { violations } = await new AxeBuilder({ page }).withTags(TAGS).analyze();
@@ -61,6 +65,13 @@ test("validation: an empty texto is refused inline and nothing is written", asyn
   const [res] = await Promise.all([page.waitForResponse((r) => r.url().endsWith("/panel/resenas/crear")), form.getByRole("button", { name: "Guardar reseña" }).click()]);
   expect(res.status()).toBe(400);
   await expect(form.locator("#nueva-texto-error")).toHaveText("Este dato es necesario.");
+  // Shared error mechanism (change ajustes-formularios-fechas D-7) on the shared textarea.
+  await expect(form.locator("#nueva-texto-error")).not.toHaveAttribute("role", /.*/);
+  await expect(form.getByRole("alert")).toHaveCount(1);
+  await expect(form.locator("[data-form-errors] [data-resumen]")).toHaveText("Falta 1 dato:");
+  await expect(form.locator("[data-form-errors] a[data-error-link]")).toHaveText(["texto original"]);
+  await expect(form.getByLabel("texto original")).toBeFocused();
+  await expect(form.getByLabel("texto original")).toHaveAttribute("data-area-texto", "");
   await expect(form.getByLabel("nombre")).toHaveValue(`${PREFIJO} Vacía`);
   expect(queryLocal(`SELECT id FROM resenas WHERE nombre = '${PREFIJO} Vacía'`)).toEqual([]);
 });
@@ -181,6 +192,40 @@ test("Bajar moves it back; Cancelar closes the edit form without saving", async 
   await expect(row.locator("[data-resena-texto]")).toHaveText("Una casa tranquila.");
   expect(peticiones).toBe(0);
   expect(queryLocal(`SELECT texto FROM resenas WHERE id = ${ana}`)).toEqual([{ texto: "Una casa tranquila." }]);
+});
+
+// Change ajustes-formularios-fechas (campos-texto-largo): the review and translation textareas. It
+// lives here, on this file's own reviews, because any review created or deleted by a spec on the
+// other worker changes the full set that Subir / Bajar send, and the server then refuses the reorder
+// (RCA .architect-team/rca/master-fix-r1-resenas-conjunto-20261203.json). Nothing is saved.
+test("review and translation textareas: guides present, both grow with 8 lines", async ({ page }) => {
+  // Ana: a Spanish original with an English translation row, created and deleted by this file.
+  const id = idDe(`${PREFIJO} Ana`);
+  const textoAntes = queryLocal(`SELECT texto FROM resenas WHERE id = ${id}`);
+  await page.goto("/panel/resenas");
+  const row = fila(page, id);
+  await row.locator("summary", { hasText: "traducciones" }).click();
+  const tr = page.locator(`#tr-${id}-en`);
+  await expect(tr).toBeVisible();
+  await expect(tr).toHaveAttribute("placeholder", GUIAS.guiaTraduccion);
+  await expect(tr).toHaveAttribute("data-area-texto", "");
+  const trAntes = await alto(tr);
+  await tr.click();
+  await page.keyboard.press("ControlOrMeta+End");
+  await page.keyboard.type("\nlínea".repeat(8));
+  expect(await alto(tr)).toBeGreaterThan(trAntes);
+
+  await row.getByRole("button", { name: "Editar" }).click();
+  const texto = page.locator(`#r${id}-texto`);
+  await expect(texto).toHaveAttribute("placeholder", GUIAS.guiaTexto);
+  await expect(texto).toHaveAttribute("data-area-texto", "");
+  const antes = await alto(texto);
+  await texto.click();
+  await page.keyboard.press("ControlOrMeta+End");
+  await page.keyboard.type("\nlínea".repeat(8));
+  expect(await alto(texto)).toBeGreaterThan(antes);
+  await row.getByRole("form", { name: "Editar reseña" }).getByRole("button", { name: "Cancelar" }).click();
+  expect(queryLocal(`SELECT texto FROM resenas WHERE id = ${id}`)).toEqual(textoAntes);
 });
 
 test("edit nombre, Mes/Año and idioma original of a hidden review: row, date, language and D1 follow; translation targets follow the language", async ({ page }) => {

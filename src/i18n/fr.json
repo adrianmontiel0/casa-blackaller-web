@@ -359,7 +359,34 @@
       "unknown": "Choisissez une option de la liste.",
       "no_disponible": "Ces dates ne sont pas disponibles. Essayez-en d'autres ou écrivez-nous."
     },
-    "noscript": "Ce formulaire nécessite que JavaScript soit activé pour être envoyé."
+    "noscript": "Ce formulaire nécessite que JavaScript soit activé pour être envoyé.",
+    "fechas": {
+      "guiaLlegada": "Choisissez votre date d'arrivée",
+      "guiaSalida": "Choisissez votre date de départ",
+      "guiaFecha": "Choisissez une date",
+      "dialogoRango": "Calendrier des dates du séjour",
+      "dialogoFecha": "Calendrier pour choisir une date",
+      "mesAnterior": "mois précédent",
+      "mesSiguiente": "mois suivant",
+      "borrar": "Effacer les dates",
+      "listo": "Terminé",
+      "eligeLlegada": "Choisissez votre date d'arrivée",
+      "eligeSalida": "Choisissez votre date de départ",
+      "noches": "{n} nuits",
+      "noche": "1 nuit",
+      "ocupada": "indisponible",
+      "soloSalida": "départ uniquement",
+      "hoy": "aujourd'hui",
+      "leyendaOcupadas": "Les dates barrées sont déjà prises.",
+      "sinDisponibilidad": "Nous n'avons pas pu charger les dates prises ; nous les confirmerons à l'envoi.",
+      "formato": "Saisissez la date au format AAAA-MM-JJ ou choisissez-la dans le calendrier."
+    },
+    "resumen": {
+      "faltanUno": "Il manque 1 information :",
+      "faltanVarios": "Il manque {n} informations :",
+      "revisarUno": "Vérifiez 1 information :",
+      "revisarVarios": "Vérifiez {n} informations :"
+    }
   },
   "experience": {
     "breadcrumb": "expériences / {slug}",

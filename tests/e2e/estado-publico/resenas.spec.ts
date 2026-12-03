@@ -308,6 +308,8 @@ test("R10-3: with 10 visible the 11th (Mostrar) is refused in the panel with the
   expect(res.status()).toBe(400);
   expect(await res.json()).toEqual({ error: "validation", fields: { visible: "max_visibles" } });
   await expect(row.getByRole("alert")).toHaveText("Ya hay 10 reseñas visibles. Oculta una antes de mostrar otra.");
+  // The shared warning (change ajustes-formularios-fechas D-7): p[data-form-error] in the error colour.
+  await expect(row.getByRole("alert").locator("[data-form-error]")).toHaveCSS("color", "rgb(154, 59, 38)");
   expect(queryLocal(`SELECT visible FROM resenas WHERE id = ${marc}`)).toEqual([{ visible: 0 }]);
   expect(queryLocal("SELECT COUNT(*) AS n FROM resenas WHERE visible = 1")).toEqual([{ n: 10 }]);
 
@@ -357,6 +359,10 @@ test("R10-3: creating an 11th visible review from a stale tab (form loaded at 9,
   await expect(nueva.locator("#nueva-visible-error")).toHaveText("Ya hay 10 reseñas visibles. Oculta una antes de mostrar otra.");
   await expect(casilla).toHaveAttribute("aria-invalid", "true");
   await expect(casilla).toHaveAttribute("aria-describedby", "nueva-visible-error");
+  // Shared error mechanism (change ajustes-formularios-fechas D-7): summary with one link, focus on it.
+  await expect(nueva.locator("[data-form-errors] [data-resumen]")).toHaveText("Revisa 1 dato:");
+  await expect(nueva.locator("[data-form-errors] a[data-error-link]")).toHaveText(["visible en el sitio"]);
+  await expect(nueva.locator("#nueva-visible-error")).not.toHaveAttribute("role", /.*/);
   await expect(nueva.getByRole("status")).toHaveCount(0);
   // The typed values are kept; D1 is unchanged.
   await expect(nueva.getByLabel("nombre")).toHaveValue("Pestaña vieja");

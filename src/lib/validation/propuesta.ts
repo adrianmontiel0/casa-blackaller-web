@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { nochesEntre, todayInMazatlan } from "@/lib/fechas";
 import { IDIOMAS, isCalendarDate, type ErrorCode, type FieldErrors, type Idioma } from "./solicitud";
 
 // Proposal form payload (RD-28; R07, design data model, task 8.1). The panel form sends amounts in
@@ -92,9 +93,8 @@ export function sumConceptos(conceptos: readonly { monto: number; moneda: Moneda
   return { monto: conceptos.reduce((acc, c) => acc + c.monto, 0), moneda: first.moneda };
 }
 
-/** Whole nights between two ISO dates. */
-export const nochesEntre = (llegada: string, salida: string) =>
-  Math.round((Date.parse(`${salida}T00:00:00Z`) - Date.parse(`${llegada}T00:00:00Z`)) / 86_400_000);
+/** nochesEntre and todayInMazatlan moved to src/lib/fechas.ts (design D-3); re-exported here. */
+export { nochesEntre, todayInMazatlan };
 
 const CODES: readonly string[] = ["required", "invalid", "too_long", "out_of_range", "after_llegada", "unknown"];
 function dottedErrors(error: z.ZodError): FieldErrors {
@@ -129,11 +129,6 @@ export function parsePropuesta(body: unknown): PropuestaParse {
       vigente_hasta: v.vigente_hasta,
     },
   };
-}
-
-/** Today's date (YYYY-MM-DD) in America/Mazatlan, the house's time zone. */
-export function todayInMazatlan(now: Date): string {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Mazatlan", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
 }
 
 /**

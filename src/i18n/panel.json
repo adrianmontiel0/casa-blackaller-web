@@ -63,7 +63,8 @@
     },
     "vacio": "—",
     "cambiarEstado": "Cambiar estado",
-    "guardar": "Guardar"
+    "guardar": "Guardar",
+    "estadoGuardado": "Estado guardado."
   },
   "propuestas": {
     "list": {
@@ -129,7 +130,10 @@
         "out_of_range": "Fuera del rango permitido.",
         "after_llegada": "La salida debe ser posterior a la llegada.",
         "unknown": "Elige una opción de la lista."
-      }
+      },
+      "guiaTexto": "Llegada, check-in y cena en la terraza…",
+      "guiaIncluye": "Lo que la propuesta incluye",
+      "guiaNoIncluye": "Lo que la propuesta no incluye"
     },
     "confirmar": {
       "titulo": "reserva",
@@ -149,7 +153,35 @@
     "errorRed": "No se pudo confirmar que el cambio se guardara. Revisa tu conexión y recarga la página para ver el estado real.",
     "rechazo": "No se pudo guardar el cambio. Revisa los datos e inténtalo de nuevo.",
     "guardando": "Guardando…",
-    "cancelar": "Cancelar"
+    "cancelar": "Cancelar",
+    "fechas": {
+      "guiaLlegada": "Elige la fecha de llegada",
+      "guiaSalida": "Elige la fecha de salida",
+      "guiaFecha": "Elige una fecha",
+      "dialogoRango": "Calendario de las fechas",
+      "dialogoFecha": "Calendario para elegir una fecha",
+      "mesAnterior": "mes anterior",
+      "mesSiguiente": "mes siguiente",
+      "borrar": "Borrar fechas",
+      "listo": "Listo",
+      "eligeLlegada": "Elige la fecha de llegada",
+      "eligeSalida": "Elige la fecha de salida",
+      "noches": "{n} noches",
+      "noche": "1 noche",
+      "ocupada": "ocupada",
+      "soloSalida": "solo como salida",
+      "hoy": "hoy",
+      "leyendaOcupadas": "Las fechas tachadas ya están ocupadas.",
+      "sinDisponibilidad": "No se pudieron cargar las fechas ocupadas.",
+      "formato": "Escribe la fecha como AAAA-MM-DD o elígela en el calendario.",
+      "guiaVigencia": "Elige hasta qué día vale"
+    },
+    "resumen": {
+      "faltanUno": "Falta 1 dato:",
+      "faltanVarios": "Faltan {n} datos:",
+      "revisarUno": "Revisa 1 dato:",
+      "revisarVarios": "Revisa {n} datos:"
+    }
   },
   "calendario": {
     "titulo": "Calendario",
@@ -190,7 +222,8 @@
       "guardar": "Guardar",
       "borrar": "Borrar",
       "confirmarBorrado": "Confirmar borrado",
-      "borrarAviso": "¿Borrar este bloqueo? Sus noches quedarán libres en el sitio."
+      "borrarAviso": "¿Borrar este bloqueo? Sus noches quedarán libres en el sitio.",
+      "guiaNota": "Para qué es este bloqueo"
     },
     "soloLectura": {
       "titulo": "Airbnb y propuestas confirmadas",
@@ -336,7 +369,9 @@
       "too_long": "Es demasiado largo.",
       "max_visibles": "Ya hay 10 reseñas visibles. Oculta una antes de mostrar otra.",
       "not_found": "Esta reseña ya no existe; recarga la página."
-    }
+    },
+    "guiaTexto": "El texto de la reseña tal como lo escribió el huésped",
+    "guiaTraduccion": "La traducción del texto original a este idioma"
   },
   "airbnb": {
     "titulo": "Airbnb",

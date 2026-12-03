@@ -11,7 +11,8 @@ import { bloqueosEntre, listarManuales } from "@/db/bloqueos";
 import panel from "@/i18n/panel.json";
 import { requirePanelAccess } from "@/lib/server/access";
 import { siteUrlOf } from "@/lib/server/env";
-import { mesValido } from "@/lib/validation/bloqueo";
+import { mesMas } from "@/lib/fechas";
+import { aFilaOcupacion, mesValido } from "@/lib/validation/bloqueo";
 import { enmascararUrl } from "@/lib/validation/calendario";
 import { todayInMazatlan } from "@/lib/validation/propuesta";
 
@@ -25,7 +26,8 @@ const ENLA_PAZ = new Intl.DateTimeFormat("es-MX", { timeZone: "America/Mazatlan"
 /**
  * /panel/calendario (R09, design D-2, D-13): three months of occupied nights from `?mes=` (validated
  * by `mesValido`; anything else shows the current America/Mazatlan month), the manual blocks of those
- * months with create / edit / delete, the read-only Airbnb and proposal blocks, and the Airbnb
+ * months with create / edit / delete (their pickers strike every occupied night from 12 months back
+ * on), the read-only Airbnb and proposal blocks, and the Airbnb
  * import / sync / export controls. The full import URL never reaches the browser (masked, D-5).
  */
 export default async function CalendarioPage({ searchParams }: Props) {
@@ -35,7 +37,15 @@ export default async function CalendarioPage({ searchParams }: Props) {
   if (!db) return <PanelUnavailable />;
   const mes = mesValido((await searchParams)["mes"], todayInMazatlan(new Date()));
   const { desde, hasta } = rangoDeMeses(mes);
-  const [todos, manuales, ajustes] = await Promise.all([bloqueosEntre(db, desde, hasta), listarManuales(db, desde, hasta), getAjustes(db)]);
+  // The pickers' occupied nights (change ajustes-formularios-fechas D-5, RD-F9): every block from the
+  // first day of the month 12 months back on, as rows without notes.
+  const desdePicker = `${mesMas(todayInMazatlan(new Date()).slice(0, 7), -12)}-01`;
+  const [todos, manuales, ajustes, paraPicker] = await Promise.all([
+    bloqueosEntre(db, desde, hasta),
+    listarManuales(db, desde, hasta),
+    getAjustes(db),
+    bloqueosEntre(db, desdePicker, "9999-12-31"),
+  ]);
   const soloLectura: BloqueoSoloLectura[] = todos
     .filter((b) => b.origen !== "manual")
     .map((b) => ({ id: b.id, origen: b.origen as "airbnb" | "propuesta", llegada: b.llegada, salida: b.salida, tipo: b.tipo_airbnb }));
@@ -59,7 +69,11 @@ export default async function CalendarioPage({ searchParams }: Props) {
           </p>
         </div>
         <CalendarioMeses mes={mes} bloqueos={todos.map((b) => ({ origen: b.origen, llegada: b.llegada, salida: b.salida }))} />
-        <BloqueosManager manuales={manuales.map((b) => ({ id: b.id, llegada: b.llegada, salida: b.salida, nota: b.nota }))} soloLectura={soloLectura} />
+        <BloqueosManager
+          manuales={manuales.map((b) => ({ id: b.id, llegada: b.llegada, salida: b.salida, nota: b.nota }))}
+          soloLectura={soloLectura}
+          filas={paraPicker.map(aFilaOcupacion)}
+        />
         <CalendarioAirbnb
           mascara={ajustes.ical_import_url ? enmascararUrl(ajustes.ical_import_url) : null}
           exportUrl={`${siteUrlOf(env)}/calendario/${ajustes.ical_export_token}.ics`}

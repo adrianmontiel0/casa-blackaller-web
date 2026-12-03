@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useRef, useState, type FormEvent, type ReactNode } from "react";
+import { MensajeCampo, propsCampo, ResumenErrores, useEnfocarPrimerError, type CampoError } from "@/components/forms/ErroresFormulario";
 import panel from "@/i18n/panel.json";
 import { AIRBNB_URL_MAX } from "@/lib/validation/airbnb";
 import { camposDe, enviarPanel, textoFallo } from "./panelFetch";
@@ -22,6 +23,9 @@ const aForm = (v: ValoresAirbnbForm): Valores => ({
 const esValores = (d: Record<string, unknown>): d is ValoresAirbnbForm =>
   typeof d["superanfitrion"] === "boolean" && typeof d["luxe"] === "boolean" && "calificacion" in d && "resenas" in d && "url" in d;
 
+type Clave = "calificacion" | "resenas" | "url";
+const ETIQUETAS: Record<Clave, string> = { calificacion: t.calificacion, resenas: t.resenas, url: t.url };
+
 /** Server field code → the field's message (`url: invalid` has its own rule text). */
 function mensaje(campo: string, code: string): string {
   if (campo === "url") return t.errors.url;
@@ -30,14 +34,21 @@ function mensaje(campo: string, code: string): string {
 
 /**
  * The Airbnb data form (R11, design D-12, D-13): rating, review count, listing URL and the two badge
- * switches, with inline field errors (the PropuestaForm pattern). The save goes through
+ * switches, with field errors, the summary and warnings of the shared mechanism (change
+ * ajustes-formularios-fechas D-7). The save goes through
  * `enviarPanel`; the shown values are the server's saved values, set only after a 2xx.
  */
 export function AirbnbForm({ guardados }: { guardados: ValoresAirbnbForm }) {
   const router = useRouter();
   const [v, setV] = useState<Valores>(aForm(guardados));
-  const [errores, setErrores] = useState<Record<string, string>>({});
+  /** Field → server error code. */
+  const [errores, setErrores] = useState<Partial<Record<Clave, string>>>({});
   const [alerta, setAlerta] = useState<string | null>(null);
+  const [intento, setIntento] = useState(0);
+  const resumen: CampoError[] = (Object.keys(ETIQUETAS) as Clave[])
+    .filter((k) => errores[k])
+    .map((k) => ({ id: `airbnb-${k}`, etiqueta: ETIQUETAS[k], codigo: errores[k] as string }));
+  useEnfocarPrimerError(resumen, intento);
   const [guardado, setGuardado] = useState(false);
   const [ocupado, setOcupado] = useState(false);
   const enCurso = useRef(false);
@@ -66,28 +77,26 @@ export function AirbnbForm({ guardados }: { guardados: ValoresAirbnbForm }) {
       setAlerta(textoFallo(r.motivo));
       return;
     }
-    const found: Record<string, string> = {};
+    const found: Partial<Record<Clave, string>> = {};
     let sinCampo = false;
     for (const [k, code] of Object.entries(camposDe(r.data))) {
-      if (k === "calificacion" || k === "resenas" || k === "url") found[k] = mensaje(k, code);
+      if (k === "calificacion" || k === "resenas" || k === "url") found[k] = code;
       else sinCampo = true;
     }
     setErrores(found);
     setAlerta(sinCampo || Object.keys(found).length === 0 ? textoFallo("rechazo") : null);
+    setIntento((n) => n + 1);
   }
 
-  const campo = (key: "calificacion" | "resenas" | "url", label: string, control: (p: { id: string; "aria-invalid"?: true; "aria-describedby"?: string }) => ReactNode, full?: boolean) => {
+  const campo = (key: Clave, label: string, control: (p: { id: string; "aria-invalid"?: true; "aria-describedby"?: string }) => ReactNode, full?: boolean) => {
     const id = `airbnb-${key}`;
-    const err = errores[key];
+    const code = errores[key];
+    const err = code ? mensaje(key, code) : null;
     return (
       <div className={full ? "fld full" : "fld"}>
         <label htmlFor={id}>{label}</label>
-        {control({ id, ...(err ? { "aria-invalid": true as const, "aria-describedby": `${id}-error` } : {}) })}
-        {err && (
-          <p id={`${id}-error`} className="mono" role="alert">
-            {err}
-          </p>
-        )}
+        {control({ id, ...propsCampo(id, err) })}
+        <MensajeCampo id={id} mensaje={err} />
       </div>
     );
   };
@@ -120,11 +129,7 @@ export function AirbnbForm({ guardados }: { guardados: ValoresAirbnbForm }) {
         {interruptor("superanfitrion", t.superanfitrion)}
         {interruptor("luxe", t.luxe)}
       </div>
-      {alerta && (
-        <p className="mono" role="alert">
-          {alerta}
-        </p>
-      )}
+      <ResumenErrores campos={resumen} aviso={alerta} textos={panel.comun.resumen} />
       <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 20 }}>
         <button className="btn btn-ink" type="submit" disabled={ocupado}>
           {ocupado ? panel.comun.guardando : t.guardar}

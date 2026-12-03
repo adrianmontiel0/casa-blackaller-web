@@ -2,9 +2,14 @@
 
 import { useRouter } from "next/navigation";
 import { useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { AreaTexto } from "@/components/forms/AreaTexto";
+import { MensajeCampo, propsCampo, ResumenErrores, useEnfocarPrimerError, type CampoError } from "@/components/forms/ErroresFormulario";
+import { FechaUnica, RangoFechas } from "@/components/forms/SelectorFechas";
 import { fmt, LOCALES } from "@/i18n/config";
 import panel from "@/i18n/panel.json";
+import type { FilaOcupacion } from "@/lib/validation/bloqueo";
 import { MONEDAS, nochesEntre, PROPUESTA_LIMITS, toCentavos, type Moneda } from "@/lib/validation/propuesta";
+import { LOCALE_PANEL, ocupacionDeFilas } from "./BloqueosManager";
 import { CopyButton } from "./PropuestaActions";
 
 const t = panel.propuestas.form;
@@ -100,20 +105,51 @@ function hasField(key: string, v: PropuestaFormValues): boolean {
 
 const RULE = "1px solid rgba(42,40,41,.18)";
 
+/** The control id of a server field key (`itinerario.0.texto` → `p-itinerario-0-texto`). */
+const idDe = (key: string) => `p-${key.replace(/\./g, "-")}`;
+
+/** The label of a field key, as its control shows it (the summary links' text, design D-7). */
+function etiquetaDe(key: string): string {
+  const fila = /^(itinerario|conceptos)\.(\d+)\.(titulo|texto|concepto|monto|moneda)$/.exec(key);
+  if (fila) {
+    const n = Number(fila[2]) + 1;
+    const plantilla = { titulo: t.titulo, texto: t.texto, concepto: t.concepto, monto: t.monto, moneda: t.moneda }[fila[3] as "titulo"];
+    return fmt(plantilla, { n });
+  }
+  const fijas: Record<string, string> = {
+    grupo: t.grupo,
+    idioma: t.idioma,
+    llegada: t.llegada,
+    salida: t.salida,
+    personas: t.personas,
+    vigente_hasta: t.vigente,
+    incluye: t.incluye,
+    no_incluye: t.noIncluye,
+    total: t.total,
+    "total.moneda": t.totalMoneda,
+  };
+  return fijas[key] ?? key;
+}
+
 /**
- * Proposal form (R07, task 8.3): grupo, idioma, two date pickers with read-only noches, personas,
- * vigencia, incluye / no incluye, itinerary rows (Agregar / Quitar día), price rows (Agregar / Quitar
+ * Proposal form (R07, task 8.3): grupo, idioma, the shared range picker (occupied nights struck, the
+ * proposal's own block free when editing; change ajustes-formularios-fechas D-2 / D-5) with read-only
+ * noches, personas, vigencia (the shared single-date picker), incluye / no incluye, itinerary rows (Agregar / Quitar día), price rows (Agregar / Quitar
  * concepto, MXN/USD per row) and a total prefilled with the sum while the monedas match (editable).
- * Saves as JSON to the guarded route handlers (create: POST /panel/propuestas/crear, RD-48; update:
+ * Long texts use the shared auto-growing textarea (D-11); a refused save shows the shared summary and
+ * focuses the first invalid field (D-7). Saves as JSON to the guarded route handlers (create: POST /panel/propuestas/crear, RD-48; update:
  * POST /panel/propuestas/<id>) and then shows the absolute public URL with Copiar.
  */
 export function PropuestaForm({
   id: initialId,
   stored,
+  filas,
 }: {
   id?: number;
   /** The proposal being edited (amounts in integer centavos, as stored); absent for a new one. */
   stored?: StoredPropuesta;
+  /** Every block from 12 months back on (design D-5, RD-F9): the date picker's occupied nights. */
+  filas: readonly FilaOcupacion[];
 }) {
   const router = useRouter();
   const initial = stored ? fromStored(stored) : EMPTY_PROPUESTA;
@@ -124,8 +160,10 @@ export function PropuestaForm({
     const sum = sumOf(initial.conceptos);
     return initial.total.monto !== "" && !(sum && sum.monto === initial.total.monto && sum.moneda === initial.total.moneda);
   });
+  /** Field key → server error code. */
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState(false);
+  const [intento, setIntento] = useState(0);
   const [saved, setSaved] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
   const inFlight = useRef(false);
@@ -135,19 +173,31 @@ export function PropuestaForm({
   const noches = v.llegada && v.salida && v.salida > v.llegada ? String(nochesEntre(v.llegada, v.salida)) : "";
   const set = <K extends keyof PropuestaFormValues>(key: K, value: PropuestaFormValues[K]) => setV((s) => ({ ...s, [key]: value }));
   const message = (code: string) => t.errors[(code in t.errors ? code : "invalid") as ErrorCode];
+  const error = (key: string) => (errors[key] ? message(errors[key]) : null);
+  // An existing proposal does not see its own block's nights as occupied (design D-5).
+  const ocupacion = useMemo(() => ocupacionDeFilas(filas, id ? { excluirPropuestaId: id } : {}), [filas, id]);
+  const resumen: CampoError[] = Object.entries(errors).map(([key, codigo]) => ({ id: idDe(key), etiqueta: etiquetaDe(key), codigo }));
+  useEnfocarPrimerError(resumen, intento);
 
   function field(key: string, label: string, control: (props: { id: string; "aria-invalid"?: true; "aria-describedby"?: string }) => ReactNode, full?: boolean) {
-    const err = errors[key];
-    const fid = `p-${key.replace(/\./g, "-")}`;
+    const fid = idDe(key);
     return (
       <div className={full ? "fld full" : "fld"} key={key}>
         <label htmlFor={fid}>{label}</label>
-        {control({ id: fid, ...(err ? { "aria-invalid": true as const, "aria-describedby": `${fid}-error` } : {}) })}
-        {err && (
-          <p id={`${fid}-error`} className="mono" role="alert">
-            {err}
-          </p>
-        )}
+        {control({ id: fid, ...propsCampo(fid, error(key)) })}
+        <MensajeCampo id={fid} mensaje={error(key)} />
+      </div>
+    );
+  }
+
+  /** A long-text field: the shared auto-growing textarea with its guide (design D-11). */
+  function areaField(key: string, label: string, guia: string, value: string, onChange: (texto: string) => void) {
+    const fid = idDe(key);
+    return (
+      <div className="fld full" key={key}>
+        <label htmlFor={fid}>{label}</label>
+        <AreaTexto id={fid} placeholder={guia} value={value} error={error(key)} onChange={(e) => onChange(e.target.value)} />
+        <MensajeCampo id={fid} mensaje={error(key)} />
       </div>
     );
   }
@@ -192,15 +242,19 @@ export function PropuestaForm({
         let unplaced = false;
         for (const [key, code] of Object.entries(data?.fields ?? {})) {
           const target = FIELD_OF[key] ?? key;
-          if (hasField(target, v)) found[target] ??= message(code);
+          if (hasField(target, v)) found[target] ??= code;
           else unplaced = true;
         }
         setErrors(found);
         setFormError(unplaced || Object.keys(found).length === 0);
         setSaved(null);
+        setIntento((n) => n + 1);
       }
     } catch {
+      // Network failure (or an unreadable answer): the warning only, no field marked invalid.
+      setErrors({});
       setFormError(true);
+      setSaved(null);
     }
     inFlight.current = false;
     setSending(false);
@@ -220,19 +274,32 @@ export function PropuestaForm({
             ))}
           </select>
         ))}
-        {field("llegada", t.llegada, (p) => <input {...p} type="date" value={v.llegada} onChange={(e) => set("llegada", e.target.value)} />)}
-        {field("salida", t.salida, (p) => <input {...p} type="date" value={v.salida} onChange={(e) => set("salida", e.target.value)} />)}
+        <RangoFechas
+          locale={LOCALE_PANEL}
+          textos={panel.comun.fechas}
+          llegada={{ id: "p-llegada", label: t.llegada, error: error("llegada"), valor: v.llegada }}
+          salida={{ id: "p-salida", label: t.salida, error: error("salida"), valor: v.salida }}
+          alCambiar={(r) => setV((s) => ({ ...s, ...r }))}
+          ocupacion={ocupacion}
+        />
         {field("noches", t.noches, (p) => <input {...p} type="text" value={noches} readOnly />)}
         {field("personas", t.personas, (p) => (
           <input {...p} type="number" min="1" max={PROPUESTA_LIMITS.personas} value={v.personas} onChange={(e) => set("personas", e.target.value)} />
         ))}
-        {field("vigente_hasta", t.vigente, (p) => (
-          <input {...p} type="date" value={v.vigente_hasta} onChange={(e) => set("vigente_hasta", e.target.value)} />
-        ))}
-        {field("incluye", t.incluye, (p) => <textarea {...p} value={v.incluye} onChange={(e) => set("incluye", e.target.value)} />, true)}
-        {field("no_incluye", t.noIncluye, (p) => (
-          <textarea {...p} value={v.no_incluye} onChange={(e) => set("no_incluye", e.target.value)} />
-        ), true)}
+        <FechaUnica
+          locale={LOCALE_PANEL}
+          textos={panel.comun.fechas}
+          campo={{
+            id: "p-vigente_hasta",
+            label: t.vigente,
+            error: error("vigente_hasta"),
+            valor: v.vigente_hasta,
+            guia: panel.comun.fechas.guiaVigencia,
+          }}
+          alCambiar={(fecha) => set("vigente_hasta", fecha)}
+        />
+        {areaField("incluye", t.incluye, t.guiaIncluye, v.incluye, (texto) => set("incluye", texto))}
+        {areaField("no_incluye", t.noIncluye, t.guiaNoIncluye, v.no_incluye, (texto) => set("no_incluye", texto))}
       </div>
 
       <fieldset style={{ border: 0, margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: 24 }}>
@@ -265,13 +332,9 @@ export function PropuestaForm({
                   onChange={(e) => set("itinerario", v.itinerario.map((d, j) => (j === k ? { ...d, titulo: e.target.value } : d)))}
                 />
               ))}
-              {field(`itinerario.${k}.texto`, fmt(t.texto, { n: k + 1 }), (p) => (
-                <textarea
-                  {...p}
-                  value={dia.texto}
-                  onChange={(e) => set("itinerario", v.itinerario.map((d, j) => (j === k ? { ...d, texto: e.target.value } : d)))}
-                />
-              ), true)}
+              {areaField(`itinerario.${k}.texto`, fmt(t.texto, { n: k + 1 }), t.guiaTexto, dia.texto, (texto) =>
+                set("itinerario", v.itinerario.map((d, j) => (j === k ? { ...d, texto } : d))),
+              )}
             </div>
           </div>
         ))}
@@ -383,11 +446,7 @@ export function PropuestaForm({
         </p>
       </fieldset>
 
-      {formError && (
-        <p className="mono" role="alert" data-form-error="">
-          {t.errors.generic}
-        </p>
-      )}
+      <ResumenErrores campos={resumen} aviso={formError ? t.errors.generic : null} textos={panel.comun.resumen} />
       <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 20 }}>
         <button className="btn btn-ink" type="submit" disabled={sending}>
           {t.guardar}

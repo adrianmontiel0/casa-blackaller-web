@@ -5,7 +5,7 @@
 // Read-only GETs.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 type Json = string | number | boolean | null | Json[] | { [key: string]: Json };
 const load = (lang: string) => JSON.parse(readFileSync(join(process.cwd(), "src/i18n", `${lang}.json`), "utf8")) as Json;
@@ -35,11 +35,39 @@ const PAGES = [
   "/en/p/paritypropuestafixture01",
 ];
 
+const enDict = load("en") as { form: { enviar: string; fechas: Record<string, string>; resumen: Record<string, string> } };
+
+/**
+ * Change ajustes-formularios-fechas (task 4.2, design D-12): on /en/reservar the picker and the error
+ * summary must be on screen when the page is scanned, so their strings (dialog name, month buttons,
+ * day names, status line, legend, summary line) are checked in English. Client-side only: the empty
+ * submit is refused by the form's own constraints before any request.
+ */
+async function mostrarSelectorYResumen(page: Page) {
+  await page.waitForFunction(() => {
+    const campo = document.querySelector("input[data-campo-fecha]");
+    return campo !== null && Object.keys(campo).some((k) => k.startsWith("__reactProps"));
+  });
+  const form = page.locator("form.fgrid");
+  await form.getByRole("button", { name: enDict.form.enviar, exact: true }).click();
+  const resumen = form.locator("[data-form-errors]");
+  await expect(resumen).toBeVisible();
+  await expect(resumen.locator("[data-resumen]")).toBeVisible();
+  await form.locator("#r-lle").click();
+  const cal = page.locator("#r-lle-calendario");
+  await expect(cal).toBeVisible();
+  await expect(cal).toHaveAttribute("aria-label", enDict.form.fechas.dialogoRango!);
+  await expect(cal.getByRole("button", { name: enDict.form.fechas.mesSiguiente!, exact: true })).toBeVisible();
+  await expect(cal.getByRole("status")).toHaveText(enDict.form.fechas.eligeLlegada!);
+  await expect(resumen).toBeVisible();
+}
+
 for (const path of PAGES) {
   test(`${path} renders no Spanish-only dictionary text`, async ({ page }) => {
     const response = await page.goto(path);
     expect(response?.status()).toBe(200);
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    if (path === "/en/reservar") await mostrarSelectorYResumen(page);
     // A private proposal's body is in its stored idioma on every route (R07-4); only its chrome
     // (menu, header, footer) follows the route language, so only the chrome is scanned there.
     const chromeOnly = path.includes("/p/");

@@ -96,6 +96,14 @@ test("R09-D3: an inverted range is refused under salida and nothing is written",
   expect((await res.json()).fields).toMatchObject({ salida: "after_llegada" });
   await expect(form.locator("#nb-salida-error")).toHaveText("La salida debe ser posterior a la llegada.");
   await expect(form.getByLabel("salida")).toHaveAttribute("aria-invalid", "true");
+  // Shared error mechanism (change ajustes-formularios-fechas D-7): one summary alert with its link,
+  // the message in the error colour without a role, the field focused.
+  await expect(form.locator("#nb-salida-error")).not.toHaveAttribute("role", /.*/);
+  await expect(form.locator("#nb-salida-error")).toHaveCSS("color", "rgb(154, 59, 38)");
+  await expect(form.getByRole("alert")).toHaveCount(1);
+  await expect(form.locator("[data-form-errors] [data-resumen]")).toHaveText("Revisa 1 dato:");
+  await expect(form.locator("[data-form-errors] a[data-error-link]")).toHaveText(["salida"]);
+  await expect(form.getByLabel("salida")).toBeFocused();
   await expect(form.getByLabel("llegada")).toHaveValue("2031-03-14");
   await expect(form.getByLabel("salida")).toHaveValue("2031-03-10");
   expect(filasMarzo()).toEqual([]);

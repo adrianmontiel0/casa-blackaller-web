@@ -2,7 +2,9 @@
 // R06-2 / task 7.4, front to back: public reservar submission → its row in /panel (found by its
 // run-unique nombre) with estado "nueva" → detail → "respondida" + Guardar → the "respondida" filter
 // shows it → D1 updated. Volver keeps the list query. The detail shows every stored value (paquete as
-// its Spanish label, the email outcome) and "descartada" is saved too.
+// its Spanish label, the email outcome) and "descartada" is saved too. Change ajustes-formularios-fechas
+// D-8: the status is saved in place (no reload, `detail.estadoGuardado` status) and a failed save shows
+// the shared warning without leaving the page ("Status refused in place").
 import { execFileSync } from "node:child_process";
 import path from "node:path";
 import { readFileSync } from "node:fs";
@@ -43,6 +45,12 @@ async function seed(request: APIRequestContext, baseURL: string, origen: string,
 
 test.describe.configure({ mode: "serial" });
 
+const PANEL = JSON.parse(readFileSync(path.join(ROOT, "src/i18n/panel.json"), "utf8")) as {
+  detail: { estadoGuardado: string };
+  comun: { errorRed: string };
+};
+const ESTADO_GUARDADO = PANEL.detail.estadoGuardado;
+
 test("R06-2: a reservar submission appears first, its estado changes and the filter shows it", async ({ page }) => {
   const nombre = `Panel Flujo ${Date.now()}`;
   await page.goto("/es/reservar");
@@ -62,10 +70,16 @@ test("R06-2: a reservar submission appears first, its estado changes and the fil
   await expect(page).toHaveURL(new RegExp(`/panel/solicitudes/${id}`));
   await expect(page.getByRole("heading", { level: 1, name: nombre })).toBeVisible();
 
+  // In place: a marker on the window survives only if the page did not reload.
+  await page.evaluate(() => ((window as unknown as { __sinRecarga?: boolean }).__sinRecarga = true));
   await page.getByLabel("Cambiar estado").selectOption("respondida");
+  const respuesta = page.waitForResponse((r) => r.url().includes(`/panel/solicitudes/${id}/estado`) && r.request().method() === "POST");
   await page.getByRole("button", { name: "Guardar" }).click();
-  await expect(page).toHaveURL(new RegExp(`/panel/solicitudes/${id}`));
+  expect((await respuesta).status()).toBe(200);
+  await expect(page.locator("form[data-estado-form]").getByRole("status")).toHaveText(ESTADO_GUARDADO);
+  await expect(page).toHaveURL(new RegExp(`/panel/solicitudes/${id}$`));
   await expect(page.locator("[data-estado-actual]")).toHaveText("respondida");
+  expect(await page.evaluate(() => (window as unknown as { __sinRecarga?: boolean }).__sinRecarga)).toBe(true);
   expect(queryLocal(`SELECT estado FROM solicitudes WHERE id = '${id}'`)).toEqual([{ estado: "respondida" }]);
 
   await page.getByRole("link", { name: "Volver" }).click();
@@ -141,4 +155,43 @@ test("the detail shows every stored value; descartada is saved; an unknown id is
   expect(queryLocal(`SELECT estado FROM solicitudes WHERE id = '${id}'`)).toEqual([{ estado: "descartada" }]);
 
   expect((await page.goto("/panel/solicitudes/AAAAAAAAAAAAAAAAAAAAA"))?.status()).toBe(404);
+});
+
+test("Status refused in place: an aborted save shows the network warning and changes nothing", async ({ page, request, baseURL }) => {
+  const nombre = `Panel Rechazo ${Date.now().toString(36)}`;
+  // Test data setup only: the real inquiry API.
+  const res = await request.post("/api/solicitud", {
+    headers: { Origin: baseURL! },
+    data: {
+      nombre,
+      correo: `e2e-rechazo-${Date.now()}@example.com`,
+      llegada: "2027-08-01",
+      salida: "2027-08-03",
+      huespedes: 2,
+      origen: "reservar",
+      idioma: "es",
+      turnstileToken: "XXXX.DUMMY.TOKEN.XXXX",
+      sitio_web: "",
+    },
+  });
+  expect(res.status()).toBe(200);
+  const { id } = (await res.json()) as { id: string };
+
+  await page.goto(`/panel/solicitudes/${id}`);
+  await page.evaluate(() => ((window as unknown as { __sinRecarga?: boolean }).__sinRecarga = true));
+  // A real network failure cannot be produced locally: abort the request (never a fabricated body).
+  await page.route(`**/panel/solicitudes/${id}/estado**`, (r) => r.abort());
+  await page.getByLabel("Cambiar estado").selectOption("confirmada");
+  await page.getByRole("button", { name: "Guardar" }).click();
+
+  const form = page.locator("form[data-estado-form]");
+  const aviso = form.locator("[data-form-errors] [data-form-error]");
+  await expect(aviso).toHaveText(PANEL.comun.errorRed);
+  await expect(form.getByRole("alert")).toHaveCount(1);
+  await expect(aviso).toHaveCSS("color", "rgb(154, 59, 38)");
+  await expect(form.getByRole("status")).toHaveCount(0);
+  await expect(page).toHaveURL(new RegExp(`/panel/solicitudes/${id}$`));
+  expect(await page.evaluate(() => (window as unknown as { __sinRecarga?: boolean }).__sinRecarga)).toBe(true);
+  await expect(page.locator("[data-estado-actual]")).toHaveText("nueva");
+  expect(queryLocal(`SELECT estado FROM solicitudes WHERE id = '${id}'`)).toEqual([{ estado: "nueva" }]);
 });

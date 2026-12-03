@@ -2,6 +2,38 @@
 
 Registro de cambios del sitio de Casa Blackaller. El proyecto no lleva número de versión en `package.json`; cada entrada se identifica por el cambio de OpenSpec que la define.
 
+## [Sin publicar] — ajustes-formularios-fechas (2026-12-03)
+
+Cambio de OpenSpec: `openspec/changes/ajustes-formularios-fechas/` (propuesta, diseño D-1 a D-13, 4 grupos de tareas, 3 especificaciones: `selector-fechas`, `errores-formulario`, `campos-texto-largo`). Cubre los puntos 1, 2, 3 y 5 de `requirements-ajustes/PENDIENTES.md` (fuera de este árbol). Construido sin commit sobre `c986f7b`. **No está publicado.**
+
+### Agrega
+
+- **Selector de fechas propio (punto 1):** reemplaza todos los `<input type="date">` del sitio (formularios de inicio, reservar y experiencias; bloqueos y propuestas en el panel). Es un calendario en línea debajo de los campos que muestra dos meses solo cuando su propio ancho deja cada día de al menos 40 px y uno en los demás casos: en escritorio, `/reservar` a 1440 px muestra dos, y el formulario de inicio y los de experiencias (columnas más angostas) muestran uno, igual que en móvil. Lleva el estilo del sitio (Josefin / Courier, tinta y marfil, línea de 1 px, sin sombras). Se maneja con ratón, teclado (flechas, Inicio / Fin, RePág / AvPág) y lector de pantalla. Las noches ocupadas salen tachadas y no se pueden elegir; el día de salida de una ocupación sí se puede elegir como salida. El valor enviado sigue siendo `AAAA-MM-DD` y se puede escribir a mano; ningún contrato del servidor cambió. `vigente_hasta` usa la versión de una sola fecha.
+- **Noches ocupadas para el público:** `GET /api/disponibilidad?desde&hasta[&propuesta]` responde `{ocupadas}`, solo fechas (sin origen, notas ni nombres), con un máximo de 400 noches por consulta. El modo anterior (`llegada/salida` → `{disponible}`) no cambia. En el panel las noches se leen en el servidor; al editar un bloqueo o una propuesta sus propias noches quedan libres.
+- **Errores de formulario (punto 3):** un solo mecanismo en todos los formularios (solicitud pública, propuestas, bloqueos, reseñas, Airbnb, URL de importación, estado de una solicitud y avisos de las acciones). Al enviar con errores, la página se desplaza y enfoca el primer campo inválido en orden de pantalla; encima del botón aparece un resumen («Faltan 2 datos:» / «Revisa 1 dato:») con enlaces a cada campo, que es el único aviso para lectores de pantalla. La línea y el mensaje del campo usan el color de error aprobado: `#9A3B26` sobre fondos claros, `#E39A7F` en secciones oscuras (contraste de 4.76:1 o más en todos los fondos).
+- **Campos de texto largo (punto 5):** empiezan con unas tres líneas, crecen con el texto hasta doce y después se desplazan. Llevan texto guía tenue y la misma línea de foco clara que los campos de una línea.
+- **Prueba en WebKit:** el proyecto de Playwright `webkit` (motor de Safari) comprueba que los campos de fecha vacíos no muestran ninguna fecha (punto 2). Requiere `npx playwright install webkit` una vez.
+
+### Cambia
+
+- Los campos de fecha vacíos muestran el texto guía («Elige la fecha de llegada») y nunca una fecha que nadie eligió (punto 2).
+- El foco de todos los campos se ve como una línea de 2 px en el color del texto, también en las secciones oscuras, donde antes no se veía.
+- Guardar el estado de una solicitud en el panel ya no recarga la página ni muestra un JSON crudo cuando falla: con JavaScript, `POST /panel/solicitudes/<id>/estado` responde `200 {id, estado}`, la página muestra «Estado guardado.» y relee el valor; sin JavaScript sigue el `303` de antes.
+- `enviarPanel` acepta `formulario` (cuerpo `x-www-form-urlencoded`) y envía siempre `Accept: application/json`.
+- Los mensajes de cada campo dejaron de ser `role="alert"`; cada formulario tiene un solo aviso.
+- En el calendario, el día enfocado con el teclado ya no se pierde si las noches ocupadas terminan de cargar entre dos teclas.
+- Los campos de llegada y salida de los formularios públicos siguen marcados como obligatorios (`required` y `aria-required="true"`), igual que los controles nativos a los que reemplazan; la validación no cambia (el formulario usa `noValidate` y revisa las fechas por su valor).
+- Estilos nuevos en `src/styles/forms.css`; `public/assets/css/styles.css` sigue idéntico al del sitio estático.
+- La comparación visual tapa solo el texto de los campos de fecha y de texto largo de los formularios (la caja se conserva); las referencias no se regeneraron.
+
+### Propuestas registradas, no implementadas
+
+Esperan la decisión del dueño (`.architect-team/appearance-proposals/cb3form-20261203063303.json`): mostrar la fecha elegida en formato largo («mié 10 mar 2027»); desactivar las fechas pasadas en el calendario público; un botón de texto «Elegir fechas» junto a los campos; el tono tenue del texto guía también en los campos de una línea.
+
+### Verificación
+
+Sobre el árbol final, después de la corrección de la columna estrecha del calendario y de la revisión final (2026-12-03, detalle en `.architect-team/checks/master-fix-r1/`): `npm run lint` y `npx tsc --noEmit` sin errores; `npm test`: 660 pruebas de vitest aprobadas y 3 omitidas en 41 archivos (las 3 de traducción real con Claude), más la revisión del README; `npx playwright test` con todos los proyectos: 472 de 472 aprobadas en 53 archivos (`e2e` 422, `visual` 18 sin regenerar referencias, `calendario-global` 14, `estado-publico` 12, `webkit` 5, `visual-reset` 1), en dos corridas completas seguidas; `openspec validate --all --strict` sin errores. La primera corrida completa sobre este árbol falló en dos pruebas y llevó a dos correcciones: el foco del teclado en el calendario podía quedarse en el día anterior cuando llegaban las noches ocupadas justo entre dos teclas (ahora el calendario recuerda qué día debe enfocar), y la prueba de los campos de texto de las reseñas pasó a `panel-resenas.spec.ts`, porque crear una reseña desde otra prueba en paralelo hacía que el servidor rechazara, con razón, el «Bajar» de esa otra. Antes, durante la tarea 4.6, se corrigió la altura del campo de fecha (47 px en el primer borrador; el control nativo mide 48.8 px y la paridad visual lo detectó) y dos choques entre pruebas que compartían datos. Nada de esto corrió en un Worker publicado.
+
 ## [Sin publicar] — casa-blackaller-admin-panel (2026-12-01)
 
 Cambio de OpenSpec: `openspec/changes/casa-blackaller-admin-panel/` (propuesta, diseño D-1 a D-18 y AD-1 a AD-33, 41 tareas en 8 grupos, 6 especificaciones y `coverage-map.json` con 47 entradas). Cubre R09 a R12 (`requirements-admin/`, fuera de este árbol). Parte de `casa-blackaller-v2-nextjs` y se construyó en el árbol de trabajo sobre `0e85b67`. **No está publicado**: no existe todavía la cuenta de Cloudflare del cliente, así que nada de esto corrió en un Worker desplegado, ni contra Cloudflare Access real, ni contra un calendario real de Airbnb.

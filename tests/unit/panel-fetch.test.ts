@@ -28,14 +28,14 @@ describe("clasificarRespuesta", () => {
   });
 });
 
-type Visto = { method: string; contentType: string | undefined; body: string; path: string };
+type Visto = { method: string; contentType: string | undefined; accept: string | undefined; body: string; path: string };
 const vistos: Visto[] = [];
 let server: Server;
 let base = "";
 
 function responder(req: IncomingMessage, res: ServerResponse, body: string) {
   const path = req.url ?? "/";
-  vistos.push({ method: req.method ?? "", contentType: req.headers["content-type"], body, path });
+  vistos.push({ method: req.method ?? "", contentType: req.headers["content-type"], accept: req.headers["accept"], body, path });
   const send = (status: number, payload: string, headers: Record<string, string> = { "Content-Type": "application/json" }) => {
     res.writeHead(status, headers).end(payload);
   };
@@ -67,7 +67,13 @@ describe("enviarPanel (real local HTTP server)", () => {
     const r = await enviarPanel(`${base}/ok`, { body: { llegada: "2031-03-10", salida: "2031-03-14" } });
     expect(r).toEqual({ ok: true, data: { id: 7, empalme: false } });
     expect(vistos).toEqual([
-      { method: "POST", contentType: "application/json", body: JSON.stringify({ llegada: "2031-03-10", salida: "2031-03-14" }), path: "/ok" },
+      {
+        method: "POST",
+        contentType: "application/json",
+        accept: "application/json",
+        body: JSON.stringify({ llegada: "2031-03-10", salida: "2031-03-14" }),
+        path: "/ok",
+      },
     ]);
   });
 
@@ -75,7 +81,24 @@ describe("enviarPanel (real local HTTP server)", () => {
     vistos.length = 0;
     await enviarPanel(`${base}/ok`, { method: "DELETE" });
     expect(vistos).toHaveLength(1);
-    expect(vistos[0]).toMatchObject({ method: "DELETE", body: "" });
+    expect(vistos[0]).toMatchObject({ method: "DELETE", body: "", accept: "application/json" });
+  });
+
+  it("formulario is sent form-urlencoded with Accept: application/json (change ajustes-formularios-fechas D-8)", async () => {
+    vistos.length = 0;
+    const r = await enviarPanel(`${base}/ok`, { formulario: new URLSearchParams({ estado: "respondida" }) });
+    expect(r).toEqual({ ok: true, data: { id: 7, empalme: false } });
+    expect(vistos).toHaveLength(1);
+    expect(vistos[0]?.method).toBe("POST");
+    expect(vistos[0]?.contentType).toMatch(/^application\/x-www-form-urlencoded/);
+    expect(vistos[0]?.accept).toBe("application/json");
+    expect(vistos[0]?.body).toBe("estado=respondida");
+  });
+
+  it("a POST without body or formulario sends no body and still asks for JSON", async () => {
+    vistos.length = 0;
+    await enviarPanel(`${base}/ok`);
+    expect(vistos[0]).toMatchObject({ method: "POST", body: "", accept: "application/json", contentType: undefined });
   });
 
   it("a 400 with field errors → rechazo with the body", async () => {

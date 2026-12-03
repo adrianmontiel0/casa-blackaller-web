@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { fmt } from "@/i18n/config";
 import panel from "@/i18n/panel.json";
+import { mesMas } from "@/lib/fechas";
 import { nochesDelMes, type OrigenBloqueo } from "@/lib/validation/bloqueo";
 
 const t = panel.calendario;
@@ -18,12 +19,8 @@ const TRATO: Record<OrigenBloqueo, { background: string; color: string }> = {
 };
 const RULE = "1px solid rgba(42,40,41,.18)";
 
-/** `YYYY-MM` plus `n` months (negative allowed), on UTC parts — never `new Date(local)` (design D-2). */
-export function mesMas(mes: string, n: number): string {
-  const [y, m] = mes.split("-").map(Number) as [number, number];
-  const d = new Date(Date.UTC(y, m - 1 + n, 1));
-  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
-}
+/** mesMas moved to src/lib/fechas.ts (design D-3); re-exported so no import site changes. */
+export { mesMas };
 
 /** The range the page reads for its three months: [first day of `mes`, first day of `mes` + 3). */
 export function rangoDeMeses(mes: string): { desde: string; hasta: string } {

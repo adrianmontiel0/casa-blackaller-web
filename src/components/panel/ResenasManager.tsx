@@ -2,6 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
+import { AreaTexto } from "@/components/forms/AreaTexto";
+import { AvisoFormulario, MensajeCampo, propsCampo, ResumenErrores, useEnfocarPrimerError, type CampoError } from "@/components/forms/ErroresFormulario";
 import { fmt } from "@/i18n/config";
 import panel from "@/i18n/panel.json";
 import { IDIOMAS_RESENA, MAX_VISIBLES, RESENA_LIMITS, type EstadoTraduccion, type IdiomaResena } from "@/lib/validation/resena";
@@ -47,14 +49,14 @@ const cuerpoDe = (v: Valores) => ({
 /** "octubre 2026" from `2026-10`. */
 export const fechaLegible = (fecha: string) => fmt(t.fecha, { mes: t.meses[Number(fecha.slice(5, 7)) - 1] ?? fecha, anio: fecha.slice(0, 4) });
 
-/** Field errors of a refused save, or one alert (session, network, unknown refusal). */
+/** Field error codes of a refused save, and/or one warning (session, network, unknown refusal). */
 function fallo(r: Extract<RespuestaPanel, { ok: false }>): { campos: Record<string, string>; alerta: string | null } {
   if (r.motivo !== "rechazo") return { campos: {}, alerta: textoFallo(r.motivo) };
   if (r.status === 404) return { campos: {}, alerta: t.errors.not_found };
   const campos: Record<string, string> = {};
   let sinCampo = false;
   for (const [k, code] of Object.entries(camposDe(r.data))) {
-    if ((CAMPOS as readonly string[]).includes(k)) campos[k] ??= mensaje(code);
+    if ((CAMPOS as readonly string[]).includes(k)) campos[k] ??= code;
     else sinCampo = true;
   }
   return { campos, alerta: sinCampo || Object.keys(campos).length === 0 ? textoFallo("rechazo") : null };
@@ -75,15 +77,6 @@ function useEnvio() {
     }
   }
   return { ocupado, enviar };
-}
-
-function Alerta({ texto }: { texto: string | null }) {
-  if (!texto) return null;
-  return (
-    <p className="mono" role="alert">
-      {texto}
-    </p>
-  );
 }
 
 /**
@@ -112,18 +105,28 @@ function FormResena({
 }) {
   const { ocupado, enviar } = useEnvio();
   const [v, setV] = useState<Valores>(inicial);
+  /** Server field key → error code. */
   const [errores, setErrores] = useState<Record<string, string>>({});
   const [alerta, setAlerta] = useState<string | null>(null);
   const [guardada, setGuardada] = useState(false);
+  const [intento, setIntento] = useState(0);
   const set = <K extends keyof Valores>(k: K, value: Valores[K]) => setV((s) => ({ ...s, [k]: value }));
   const anios = Array.from({ length: Math.max(anioActual - PRIMER_ANIO + 1, 1) }, (_, i) => String(anioActual - i));
-  const err = (k: string) => (errores[k] ? { "aria-invalid": true as const, "aria-describedby": `${prefijo}-${k}-error` } : {});
-  const textoError = (k: string) =>
-    errores[k] && (
-      <p id={`${prefijo}-${k}-error`} className="mono" role="alert">
-        {errores[k]}
-      </p>
-    );
+  // The control (id suffix) and label of each server field; `fecha` is the month + year pair, its
+  // message sits under the year and the summary links to the month.
+  const control: Record<(typeof CAMPOS)[number], { id: string; etiqueta: string }> = {
+    nombre: { id: `${prefijo}-nombre`, etiqueta: t.nombre },
+    idioma_original: { id: `${prefijo}-idioma`, etiqueta: t.idioma },
+    fecha: { id: `${prefijo}-mes`, etiqueta: t.mes },
+    texto: { id: `${prefijo}-texto`, etiqueta: t.texto },
+    visible: { id: `${prefijo}-visible`, etiqueta: t.visible },
+  };
+  const error = (k: (typeof CAMPOS)[number]) => (errores[k] ? mensaje(errores[k]) : null);
+  const resumen: CampoError[] = CAMPOS.filter((k) => errores[k]).map((k) => ({ ...control[k], codigo: errores[k] as string }));
+  useEnfocarPrimerError(resumen, intento);
+  const idAnio = `${prefijo}-anio`;
+  const errFecha = error("fecha");
+  const propsFecha = errFecha ? { "aria-invalid": true as const, "aria-describedby": `${idAnio}-error` } : {};
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -141,6 +144,7 @@ function FormResena({
     setErrores(f.campos);
     setAlerta(f.alerta);
     setGuardada(false);
+    setIntento((n) => n + 1);
   }
 
   return (
@@ -148,23 +152,35 @@ function FormResena({
       <div className="fgrid">
         <div className="fld">
           <label htmlFor={`${prefijo}-nombre`}>{t.nombre}</label>
-          <input id={`${prefijo}-nombre`} type="text" maxLength={RESENA_LIMITS.nombre} value={v.nombre} onChange={(e) => set("nombre", e.target.value)} {...err("nombre")} />
-          {textoError("nombre")}
+          <input
+            id={`${prefijo}-nombre`}
+            type="text"
+            maxLength={RESENA_LIMITS.nombre}
+            value={v.nombre}
+            onChange={(e) => set("nombre", e.target.value)}
+            {...propsCampo(`${prefijo}-nombre`, error("nombre"))}
+          />
+          <MensajeCampo id={`${prefijo}-nombre`} mensaje={error("nombre")} />
         </div>
         <div className="fld">
           <label htmlFor={`${prefijo}-idioma`}>{t.idioma}</label>
-          <select id={`${prefijo}-idioma`} value={v.idioma_original} onChange={(e) => set("idioma_original", e.target.value as IdiomaResena)} {...err("idioma_original")}>
+          <select
+            id={`${prefijo}-idioma`}
+            value={v.idioma_original}
+            onChange={(e) => set("idioma_original", e.target.value as IdiomaResena)}
+            {...propsCampo(`${prefijo}-idioma`, error("idioma_original"))}
+          >
             {IDIOMAS_RESENA.map((l) => (
               <option key={l} value={l}>
                 {t.idiomas[l]}
               </option>
             ))}
           </select>
-          {textoError("idioma_original")}
+          <MensajeCampo id={`${prefijo}-idioma`} mensaje={error("idioma_original")} />
         </div>
         <div className="fld">
           <label htmlFor={`${prefijo}-mes`}>{t.mes}</label>
-          <select id={`${prefijo}-mes`} value={v.mes} onChange={(e) => set("mes", e.target.value)} {...err("fecha")}>
+          <select id={`${prefijo}-mes`} value={v.mes} onChange={(e) => set("mes", e.target.value)} {...propsFecha}>
             <option value="">{t.elegir}</option>
             {t.meses.map((nombre, i) => (
               <option key={nombre} value={String(i + 1).padStart(2, "0")}>
@@ -175,7 +191,7 @@ function FormResena({
         </div>
         <div className="fld">
           <label htmlFor={`${prefijo}-anio`}>{t.anio}</label>
-          <select id={`${prefijo}-anio`} value={v.anio} onChange={(e) => set("anio", e.target.value)} {...err("fecha")}>
+          <select id={idAnio} value={v.anio} onChange={(e) => set("anio", e.target.value)} {...propsCampo(idAnio, errFecha)}>
             <option value="">{t.elegir}</option>
             {anios.map((a) => (
               <option key={a} value={a}>
@@ -183,21 +199,29 @@ function FormResena({
               </option>
             ))}
           </select>
-          {textoError("fecha")}
+          <MensajeCampo id={idAnio} mensaje={errFecha} />
         </div>
         <div className="fld full">
           <label htmlFor={`${prefijo}-texto`}>{t.texto}</label>
-          <textarea id={`${prefijo}-texto`} maxLength={RESENA_LIMITS.texto} value={v.texto} onChange={(e) => set("texto", e.target.value)} {...err("texto")} />
-          {textoError("texto")}
+          <AreaTexto
+            id={`${prefijo}-texto`}
+            maxLength={RESENA_LIMITS.texto}
+            placeholder={t.guiaTexto}
+            value={v.texto}
+            error={error("texto")}
+            onChange={(e) => set("texto", e.target.value)}
+          />
+          <MensajeCampo id={`${prefijo}-texto`} mensaje={error("texto")} />
         </div>
         <div className="full" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
           <label className="mono" style={{ display: "inline-flex", alignItems: "center", gap: 10 }}>
             <input
+              id={`${prefijo}-visible`}
               type="checkbox"
               checked={v.visible}
               disabled={visibleBloqueado && !v.visible}
               onChange={(e) => set("visible", e.target.checked)}
-              {...err("visible")}
+              {...propsCampo(`${prefijo}-visible`, error("visible"))}
             />
             {t.visible}
           </label>
@@ -206,10 +230,10 @@ function FormResena({
               {t.visibleLleno}
             </p>
           )}
-          {textoError("visible")}
+          <MensajeCampo id={`${prefijo}-visible`} mensaje={error("visible")} />
         </div>
       </div>
-      <Alerta texto={alerta} />
+      <ResumenErrores campos={resumen} aviso={alerta} textos={panel.comun.resumen} />
       <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 20 }}>
         <button className="btn btn-ink" type="submit" disabled={ocupado !== null}>
           {ocupado ? t.guardando : t.guardar}
@@ -234,24 +258,29 @@ function Traduccion({ resenaId, tr }: { resenaId: number; tr: TraduccionPanel })
   const router = useRouter();
   const { ocupado, enviar } = useEnvio();
   const [texto, setTexto] = useState(tr.texto ?? "");
-  const [errores, setErrores] = useState<Record<string, string>>({});
+  /** The text's error code, if the save was refused for it. */
+  const [codigo, setCodigo] = useState<string | null>(null);
   const [alerta, setAlerta] = useState<string | null>(null);
+  const [intento, setIntento] = useState(0);
   const id = `tr-${resenaId}-${tr.idioma}`;
   const etiqueta = fmt(t.traduccion, { idioma: t.idiomas[tr.idioma] });
+  const resumen: CampoError[] = codigo ? [{ id, etiqueta, codigo }] : [];
+  useEnfocarPrimerError(resumen, intento);
 
   async function accion(nombre: "guardar" | "retraducir") {
     const base = `/panel/resenas/${resenaId}/traducciones/${tr.idioma}`;
     const r = nombre === "guardar" ? await enviar(nombre, base, { body: { texto } }) : await enviar(nombre, `${base}/retraducir`);
     if (!r) return;
     if (r.ok) {
-      setErrores({});
+      setCodigo(null);
       setAlerta(null);
       router.refresh();
       return;
     }
     const f = fallo(r);
-    setErrores(f.campos["texto"] ? { texto: f.campos["texto"] } : {});
+    setCodigo(f.campos["texto"] ?? null);
     setAlerta(f.campos["texto"] ? null : (f.alerta ?? textoFallo("rechazo")));
+    setIntento((n) => n + 1);
   }
 
   return (
@@ -261,21 +290,18 @@ function Traduccion({ resenaId, tr }: { resenaId: number; tr: TraduccionPanel })
         <p className="mono" data-estado-texto="" style={{ color: "#5D4A50" }}>
           {fmt(t.estado, { estado: t.estados[tr.estado] })}
         </p>
-        <textarea
+        <AreaTexto
           id={id}
           lang={tr.idioma}
           maxLength={RESENA_LIMITS.traduccion}
+          placeholder={t.guiaTraduccion}
           value={texto}
+          error={codigo ? mensaje(codigo) : null}
           onChange={(e) => setTexto(e.target.value)}
-          {...(errores["texto"] ? { "aria-invalid": true, "aria-describedby": `${id}-error` } : {})}
         />
-        {errores["texto"] && (
-          <p id={`${id}-error`} className="mono" role="alert">
-            {errores["texto"]}
-          </p>
-        )}
+        <MensajeCampo id={id} mensaje={codigo ? mensaje(codigo) : null} />
       </div>
-      <Alerta texto={alerta} />
+      <ResumenErrores campos={resumen} aviso={alerta} textos={panel.comun.resumen} />
       <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 18 }}>
         <button type="button" className="lnk" style={LINK_BUTTON} disabled={ocupado !== null} onClick={() => accion("guardar")}>
           {ocupado === "guardar" ? panel.comun.guardando : t.guardarTraduccion}
@@ -316,7 +342,8 @@ function FilaResena({
       return;
     }
     const f = fallo(res);
-    setAlerta(f.campos["visible"] ?? f.alerta ?? textoFallo("rechazo"));
+    const visible = f.campos["visible"];
+    setAlerta(visible ? mensaje(visible) : (f.alerta ?? textoFallo("rechazo")));
   }
 
   const mover = (delta: -1 | 1) => {
@@ -409,7 +436,7 @@ function FilaResena({
               </>
             )}
           </div>
-          <Alerta texto={alerta} />
+          <AvisoFormulario texto={alerta} />
           {r.traducciones.length > 0 && (
             <details data-traducciones="">
               <summary className="mono" style={{ cursor: "pointer" }}>

@@ -266,6 +266,14 @@ test("Guardar with an empty grupo and salida before llegada shows the inline err
   await expect(page.locator("#p-grupo-error")).toHaveText("Este dato es necesario.");
   await expect(page.locator("#p-salida-error")).toHaveText("La salida debe ser posterior a la llegada.");
   await expect(page.getByLabel("grupo")).toHaveAttribute("aria-invalid", "true");
+  // Shared error mechanism (change ajustes-formularios-fechas D-7): field messages are not alerts; the
+  // one alert is the summary, mixed codes read "Revisa …", the first link and the focus are grupo.
+  await expect(page.locator("#p-grupo-error")).not.toHaveAttribute("role", /.*/);
+  await expect(page.locator("#p-grupo-error")).toHaveCSS("color", "rgb(154, 59, 38)");
+  await expect(page.locator('form [role="alert"]')).toHaveCount(1);
+  await expect(page.locator("form [data-form-errors] [data-resumen]")).toHaveText(/^Revisa \d+ datos:$/);
+  await expect(page.locator("form [data-form-errors] a[data-error-link]").first()).toHaveText("grupo");
+  await expect(page.getByLabel("grupo")).toBeFocused();
   await expect(page.locator("[data-propuesta-url]")).toHaveCount(0);
 });
 
@@ -325,6 +333,8 @@ test("more days than the limit shows the generic save error and no URL", async (
   }
   expect(await (await guardar(page, 400)).json()).toEqual({ error: "validation", fields: { itinerario: "too_long" } });
   await expect(page.locator("[data-form-error]")).toHaveText("No se pudo guardar la propuesta. Revisa los datos e inténtalo de nuevo.");
+  await expect(page.locator("[data-form-errors]")).toHaveAttribute("role", "alert");
+  await expect(page.locator("[data-form-error]")).toHaveCSS("color", "rgb(154, 59, 38)");
   await expect(page.locator("[data-propuesta-url]")).toHaveCount(0);
 });
 

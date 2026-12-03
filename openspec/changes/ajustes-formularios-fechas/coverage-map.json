@@ -1,0 +1,370 @@
+[
+ {
+  "source_requirement_id": "PEND-1",
+  "spec_requirement_id": "selector-fechas/Every date field uses the site's own picker",
+  "scenarios": [
+   "No native date input anywhere",
+   "Same submit payload as the native control",
+   "Typed ISO dates still work"
+  ],
+  "acceptance_criteria": [
+   "input[type=date] count 0 on /es/, /es/reservar, /es/experiencias/agua, /es/experiencias/tierra, /panel/calendario?mes=2032-05, /panel/propuestas/nueva",
+   "h-lle/h-sal, r-lle/r-sal, x-lle/x-sal, nb-llegada/nb-salida, b<id>-llegada/salida, p-llegada/p-salida/p-vigente_hasta keep id + label, type=text, role=combobox, inputmode=none",
+   "POST /api/solicitud body carries llegada 2032-04-03 / salida 2032-04-06 picked in the calendar; solicitudes row stores them",
+   "existing fill('YYYY-MM-DD') steps in form-states, email-language, panel-calendario, propuesta-create pass unedited"
+  ],
+  "layer": "frontend"
+ },
+ {
+  "source_requirement_id": "PEND-1.a",
+  "spec_requirement_id": "selector-fechas/Range calendar layout and look",
+  "scenarios": [
+   "Two months on desktop, one on mobile",
+   "Site look, no forbidden effects",
+   "Dark section variant"
+  ],
+  "acceptance_criteria": [
+   "1440x900: 2 visible [role=grid] in [data-calendario]; 390x844: exactly 1",
+   "one range component serves arrival -> departure (RangoFechas) in InquiryForm, BloqueosManager, PropuestaForm"
+  ],
+  "layer": "frontend"
+ },
+ {
+  "source_requirement_id": "PEND-1.b",
+  "spec_requirement_id": "selector-fechas/Range calendar layout and look",
+  "scenarios": [
+   "Site look, no forbidden effects",
+   "Dark section variant"
+  ],
+  "acceptance_criteria": [
+   "computed box-shadow none, background-image none, backdrop-filter none, border-top 1px solid",
+   "month titles Josefin Sans weight 300; day buttons Courier Prime; no img/svg in the region",
+   "dark agua: endpoint rgb(246,241,235) bg / rgb(42,40,41) text; border rgba(246,241,235,0.4)"
+  ],
+  "layer": "frontend"
+ },
+ {
+  "source_requirement_id": "PEND-1.a",
+  "spec_requirement_id": "selector-fechas/Range selection semantics",
+  "scenarios": [
+   "Pick a range with the mouse",
+   "Earlier day restarts the range",
+   "Clear"
+  ],
+  "acceptance_criteria": [
+   "mouse: 2032-04-03 then 2032-04-06 -> h-lle/h-sal set, region hidden, h-sal focused; status 'Elige la fecha de salida' after first pick",
+   "earlier day in departure step restarts arrival; 'Borrar fechas' empties both fields"
+  ],
+  "layer": "frontend"
+ },
+ {
+  "source_requirement_id": "PEND-1.c",
+  "spec_requirement_id": "selector-fechas/Keyboard and screen-reader operation",
+  "scenarios": [
+   "Keyboard-only range in English",
+   "Escape returns focus",
+   "Month and year steps clamp the day"
+  ],
+  "acceptance_criteria": [
+   "keyboard-only on /en/reservar: ArrowDown opens, Shift+PageDown/PageDown to April 2032, Enter x2 -> 2032-04-03..2032-04-06, focus on r-sal",
+   "focused day accessible name 'Saturday, April 3, 2032'; one tabindex=0 day per region; aria-selected/aria-current/aria-disabled set",
+   "Escape closes, aria-expanded=false, focus returns to opener",
+   "unit moverFoco: 2032-01-31 PageDown -> 2032-02-29; 2031-01-31 -> 2031-02-28; Shift+PageDown 2032-02-29 -> 2033-02-28; Home/End 2032-04-07 -> 04-05/04-11"
+  ],
+  "layer": "frontend"
+ },
+ {
+  "source_requirement_id": "PEND-1.d",
+  "spec_requirement_id": "selector-fechas/Occupied nights are struck through and not selectable",
+  "scenarios": [
+   "Public form strikes blocked nights",
+   "Departure may be the first occupied night, not beyond",
+   "Own proposal's nights are free when confirming it",
+   "Availability unavailable"
+  ],
+  "acceptance_criteria": [
+   "public: seeded manual 2032-04-10..14 + airbnb no_disponible 20..22 -> days 10-13, 20-21 aria-disabled, line-through, name contains 'ocupada'; 9, 14, 22 enabled; clicking 11 leaves r-lle empty",
+   "arrival 2032-04-07: 2032-04-10 selectable as departure ('solo como salida'), 11+ disabled",
+   "/es/reservar?propuesta=e2eFechas2032abr: own nights 24-26 enabled (struck without the param)",
+   "availability abort: nothing struck, sinDisponibilidad note visible, range still selectable"
+  ],
+  "layer": "frontend"
+ },
+ {
+  "source_requirement_id": "PEND-1.g",
+  "spec_requirement_id": "selector-fechas/Occupied nights are struck through and not selectable",
+  "scenarios": [
+   "Panel block form excludes only the block being edited",
+   "Panel proposal edit excludes its own block"
+  ],
+  "acceptance_criteria": [
+   "panel block edit of A (2032-05-04..07): A's nights enabled, B's (12-14) struck; Nuevo bloqueo strikes both",
+   "panel proposal edit (2032-05-20..23 confirmed): own nights enabled; /panel/propuestas/nueva strikes them"
+  ],
+  "layer": "frontend"
+ },
+ {
+  "source_requirement_id": "PEND-1.d",
+  "spec_requirement_id": "selector-fechas/Occupied-nights source shared by the public site and the panel",
+  "scenarios": [
+   "Nights mode on the real Worker",
+   "Validation and unchanged legacy mode",
+   "Pure expansion matches the SQL predicate"
+  ],
+  "acceptance_criteria": [
+   "GET /api/disponibilidad?desde=2031-11-01&hasta=2031-12-01 -> 200 exact {ocupadas:[10..13,20..23,26..28]}, no-store",
+   "&propuesta=e2eDisponibilidad2031nov removes 20..23",
+   "400: span>400d hasta=out_of_range; 2031-11-31 desde=invalid; desde=hasta hasta=after_llegada; legacy ?llegada&salida still {disponible:false}",
+   "unit: nochesOcupadas equals hayEmpalme(n, n+1) for every night, with no / bloqueo / propuesta exclusion incl. echo"
+  ],
+  "layer": "backend"
+ },
+ {
+  "source_requirement_id": "PEND-1.e",
+  "spec_requirement_id": "selector-fechas/Single-date picker for the proposal validity",
+  "scenarios": [
+   "Choose a validity date",
+   "Saved value round-trips"
+  ],
+  "acceptance_criteria": [
+   "p-vigente_hasta: pick 2032-05-31 -> value set, region hidden, field focused, no aria-disabled day",
+   "saved proposal stores vigente_hasta 2032-05-31 and fechas 2032-05-24..27; edit page shows them"
+  ],
+  "layer": "frontend"
+ },
+ {
+  "source_requirement_id": "PEND-1.f",
+  "spec_requirement_id": "selector-fechas/Every date field uses the site's own picker",
+  "scenarios": [
+   "Same submit payload as the native control",
+   "Typed ISO dates still work"
+  ],
+  "acceptance_criteria": [
+   "field value is exactly YYYY-MM-DD or empty; payloads to /api/solicitud, /panel/calendario/bloqueos[/id], /panel/propuestas/crear|id unchanged; no server submit contract edited"
+  ],
+  "layer": "frontend"
+ },
+ {
+  "source_requirement_id": "PEND-2",
+  "spec_requirement_id": "selector-fechas/Date fields start empty with guide text",
+  "scenarios": [
+   "Empty with guide text in Chromium"
+  ],
+  "acceptance_criteria": [
+   "every date field inputValue()=='' with placeholders 'Elige la fecha de llegada' / 'Elige la fecha de salida' / 'Elige hasta qué día vale'; en r-lle 'Choose your arrival date'",
+   "no default value except stored record or proposal prefill"
+  ],
+  "layer": "frontend"
+ },
+ {
+  "source_requirement_id": "PEND-2.a",
+  "spec_requirement_id": "selector-fechas/Date fields start empty with guide text",
+  "scenarios": [
+   "WebKit shows no phantom date"
+  ],
+  "acceptance_criteria": [
+   "webkit project (Desktop Safari): r-lle and nb-llegada type=text, value '', guide placeholders, no input[type=date]; empty bloqueo submit -> 'Este dato es necesario.' on llegada",
+   "if WebKit cannot be installed the check is reported NOT executed, never passed"
+  ],
+  "layer": "frontend"
+ },
+ {
+  "source_requirement_id": "PEND-3",
+  "spec_requirement_id": "errores-formulario/Failed submit scrolls to and focuses the first invalid field",
+  "scenarios": [
+   "Proposal missing two dates (the reported case)",
+   "Reduced motion scrolls instantly",
+   "First in document order, not first reported"
+  ],
+  "acceptance_criteria": [
+   "nueva proposal without salida and vigente_hasta: 400, p-salida focused and in viewport, no row written",
+   "reduced motion: final scrollY on the first frame; unit: scrollIntoView {block:center, behavior:instant} vs smooth",
+   "tierra form X empty: x-lle focused (document order), no POST"
+  ],
+  "layer": "frontend"
+ },
+ {
+  "source_requirement_id": "PEND-3.a",
+  "spec_requirement_id": "errores-formulario/Error colour on the field line and the message only",
+  "scenarios": [
+   "Light section colours",
+   "Dark section colours",
+   "Stylesheet untouched"
+  ],
+  "acceptance_criteria": [
+   "light: invalid border-bottom-color and message color rgb(154,59,38), message background transparent, label rgb(42,40,41)",
+   "dark agua: rgb(227,154,127)",
+   "styles.css SHA-256 equals 6ae98cd file (RD-1)"
+  ],
+  "layer": "frontend"
+ },
+ {
+  "source_requirement_id": "PEND-3.e",
+  "spec_requirement_id": "errores-formulario/Error colour on the field line and the message only",
+  "scenarios": [
+   "Light section colours",
+   "Dark section colours"
+  ],
+  "acceptance_criteria": [
+   "tokens --cb-error #9A3B26 (light) / #E39A7F (.dark) in src/styles/forms.css; contrast >= 4.5:1 on #F6F1EB 6.18, #E7D2C3 4.76, #2A2829 6.41, #22393F 5.33, #4A3328 5.12"
+  ],
+  "layer": "frontend"
+ },
+ {
+  "source_requirement_id": "PEND-3.b",
+  "spec_requirement_id": "errores-formulario/Error summary with links, the form's single alert",
+  "scenarios": [
+   "\"Faltan 2 datos\" with links",
+   "Mixed codes use \"Revisa\"",
+   "Summary in English",
+   "Summary cleared on success"
+  ],
+  "acceptance_criteria": [
+   "[data-form-errors] role=alert is the form's only alert; 'Faltan 2 datos:' with links 'salida' (#p-salida), 'válida hasta' (#p-vigente_hasta) in order; link focuses field in viewport",
+   "mixed codes -> 'Revisa 3 datos:' correo, llegada, salida; en text from form.resumen; summary gone after success"
+  ],
+  "layer": "frontend"
+ },
+ {
+  "source_requirement_id": "PEND-3.d",
+  "spec_requirement_id": "errores-formulario/ARIA wiring of invalid fields",
+  "scenarios": [
+   "Wiring on the public and panel forms"
+  ],
+  "acceptance_criteria": [
+   "r-lle aria-invalid=true, aria-describedby contains r-lle-error with required text; optional r-tel has no aria-invalid",
+   "panel airbnb rating 5,3: aria-invalid, describedby, out_of_range text in rgb(154,59,38), summary 'Revisa 1 dato:'",
+   "field messages carry no role=alert; summary role=alert"
+  ],
+  "layer": "frontend"
+ },
+ {
+  "source_requirement_id": "PEND-3.c",
+  "spec_requirement_id": "errores-formulario/One shared form-error mechanism",
+  "scenarios": [
+   "Shared module is the only error renderer"
+  ],
+  "acceptance_criteria": [
+   "InquiryForm H/R/X, PropuestaForm, BloqueosManager, ResenasManager (+translations), AirbnbForm, CalendarioAirbnb, EstadoForm, PropuestaActions import ErroresFormulario; none renders its own role=alert; InquiryForm ErrorsContext/useInvalid removed"
+  ],
+  "layer": "frontend"
+ },
+ {
+  "source_requirement_id": "PEND-3.f",
+  "spec_requirement_id": "errores-formulario/Non-field warnings use the same treatment",
+  "scenarios": [
+   "Expired session on a panel save",
+   "Network failure on a proposal save",
+   "Public generic failure keeps its selector and text"
+  ],
+  "acceptance_criteria": [
+   "airbnb save re-routed to :8788 -> real 401 -> comun.sesionCaducada in rgb(154,59,38) inside the only role=alert, values kept, ajustes unchanged",
+   "aborted proposal save -> propuestas.form.errors.generic in error colour, no field invalid",
+   "public forced 429/500/503 -> form [data-form-error] generic text in rgb(154,59,38), values kept"
+  ],
+  "layer": "frontend"
+ },
+ {
+  "source_requirement_id": "PEND-3.c",
+  "spec_requirement_id": "errores-formulario/Request-status form reports failures in place",
+  "scenarios": [
+   "Save the status with JavaScript",
+   "JSON answer only when asked",
+   "Status refused in place"
+  ],
+  "acceptance_criteria": [
+   "panel-flow: respondida saved in place, status text detail.estadoGuardado, [data-estado-actual] respondida, D1 updated",
+   "unit: Accept application/json -> 200 {id, estado}; without -> 303 same Location; bad estado 400 both",
+   "aborted status POST -> comun.errorRed in place, no navigation, estado unchanged"
+  ],
+  "layer": "both"
+ },
+ {
+  "source_requirement_id": "PEND-5",
+  "spec_requirement_id": "campos-texto-largo/Starts at three lines, grows to a maximum, then scrolls",
+  "scenarios": [
+   "Grows and then scrolls in the itinerary",
+   "Opens at content height when editing",
+   "Public message at rest is unchanged"
+  ],
+  "acceptance_criteria": [
+   "p-itinerario-0-texto empty 96±1 px; 6 lines grows without scrollbar; 20 lines 309±2 px with data-al-maximo and scrolling; delete -> 96±1 px",
+   "edit page incluye with 5 lines opens taller than 96 px without scrollbar",
+   "r-msg rests at 96±1 px, resize none; reservar parity shot passes with documented mask"
+  ],
+  "layer": "frontend"
+ },
+ {
+  "source_requirement_id": "PEND-5.a",
+  "spec_requirement_id": "campos-texto-largo/Looks like a field, with a clear focus state",
+  "scenarios": [
+   "Focus on a light section",
+   "Focus on a dark section"
+  ],
+  "acceptance_criteria": [
+   "focus light: border-bottom-color rgb(42,40,41) + inset -1px box-shadow on r-msg and r-nom",
+   "focus dark tierra x-msg: rgb(246,241,235) (rest rgba(246,241,235,0.4)) + inset"
+  ],
+  "layer": "frontend"
+ },
+ {
+  "source_requirement_id": "PEND-5.b",
+  "spec_requirement_id": "campos-texto-largo/Faint guide text inside every textarea",
+  "scenarios": [
+   "Panel guide texts present and faint",
+   "Review and translation guides",
+   "Public guides in four languages"
+  ],
+  "acceptance_criteria": [
+   "p-itinerario-0-texto placeholder 'Llegada, check-in y cena en la terraza…'; p-incluye, p-no_incluye, nb-nota, review text and translation non-empty panel.json placeholders",
+   "::placeholder colour rgba(42,40,41,0.45) on light; public placeholders unchanged per locale (fr r-msg)"
+  ],
+  "layer": "frontend"
+ },
+ {
+  "source_requirement_id": "PEND-5.c",
+  "spec_requirement_id": "campos-texto-largo/Every textarea is the shared auto-growing field",
+  "scenarios": [
+   "Only shared textareas"
+  ],
+  "acceptance_criteria": [
+   "only src/components/forms/AreaTexto.tsx contains <textarea; h-msg, r-msg, x-msg, p-incluye, p-no_incluye, p-itinerario-<k>-texto, review texto, tr-<id>-<idioma>, nb-nota, b<id>-nota render data-area-texto",
+   "review and translation textareas grow with 8 lines (panel-resenas.spec, on its own review)"
+  ],
+  "layer": "frontend"
+ },
+ {
+  "source_requirement_id": "PEND-5.c",
+  "spec_requirement_id": "campos-texto-largo/Faint guide text inside every textarea",
+  "scenarios": [
+   "Review and translation guides",
+   "Public guides in four languages"
+  ],
+  "acceptance_criteria": [
+   "review and translation guides present; panel-resenas.spec uses its own review Prueba panel Ana, deleted afterAll"
+  ],
+  "layer": "frontend"
+ },
+ {
+  "source_requirement_id": "PEND-5.d",
+  "spec_requirement_id": "campos-texto-largo/Looks like a field, with a clear focus state",
+  "scenarios": [
+   "Error state matches other fields"
+  ],
+  "acceptance_criteria": [
+   "incluye saved empty: aria-invalid, rgb(154,59,38) line before and while focused, summary link 'incluye'"
+  ],
+  "layer": "frontend"
+ },
+ {
+  "source_requirement_id": "PEND-X.i18n",
+  "spec_requirement_id": "errores-formulario/Error summary with links, the form's single alert",
+  "scenarios": [
+   "Summary in English"
+  ],
+  "acceptance_criteria": [
+   "all new strings in es/en/fr/de.json (form.fechas, form.resumen) and panel.json; i18n-keys.test green; no-hardcoded-text.spec on /en/ pages incl. open calendar and summary passes; ESLint jsx-no-literals green"
+  ],
+  "layer": "frontend"
+ }
+]

@@ -4,7 +4,9 @@
 // blocks 2031-08-10..14 in /panel/calendario (dev Access bypass) → the block shows in the grid and in
 // its own list row → the shown Airbnb export URL serves it as "No disponible" without the private note
 // → a guest asking for 2031-08-12 is refused in the public form with no row stored → the departure
-// day 2031-08-14 is accepted and reaches gracias.
+// day 2031-08-14 is accepted and reaches gracias. Change ajustes-formularios-fechas (task 4.4): the
+// date fields are the site's own picker (text combobox, design D-1), and the public picker strikes the
+// block's nights from the real GET /api/disponibilidad?desde&hasta (design D-5) before the refusal.
 // Window 2031-08 only (design D-15 item 1). /panel/calendario?mes=2031-08 also renders September and
 // October (other files' windows), so the note and every row assertion are scoped to the block's own
 // row li[data-llegada="2031-08-10"] and every night assertion to [data-mes="2031-08"].
@@ -37,10 +39,13 @@ const solicitudesDe = (c: string) => queryLocal(`SELECT id, llegada, salida, ori
 
 /** Code-path witness (v0.9.32): every request the journey's pages send to the implementing handlers. */
 const observadas: string[] = [];
+const modos: ("noches" | "rango")[] = [];
 function observar(page: Page) {
   page.on("request", (r) => {
     const u = new URL(r.url());
     if (/^\/(panel\/calendario\/bloqueos|api\/disponibilidad|api\/solicitud)$/.test(u.pathname)) observadas.push(`${r.method()} ${u.pathname}`);
+    // The two modes of /api/disponibilidad: the submit pre-check (llegada/salida) and the picker's nights (desde/hasta).
+    if (u.pathname === "/api/disponibilidad") modos.push(u.searchParams.has("desde") ? "noches" : "rango");
   });
 }
 
@@ -52,11 +57,15 @@ test("journey (e): a panel block reaches the grid, the Airbnb export and the pub
     await page.goto("/panel/calendario?mes=2031-08");
     await expect(page.locator("[data-mes]").first()).toHaveAttribute("data-mes", "2031-08");
     const form = page.locator("form[data-nuevo-bloqueo]");
+    await expect(form.locator('input[type="date"]')).toHaveCount(0);
     const llegada = form.getByLabel("llegada");
-    await witness(llegada, "input", ["type", "date"]);
+    await witness(llegada, "input", ["role", "combobox"]);
+    await expect(llegada).toHaveAttribute("type", "text");
+    await expect(llegada).toHaveAttribute("data-campo-fecha", "");
     await llegada.fill("2031-08-10");
     const salida = form.getByLabel("salida");
-    await witness(salida, "input", ["type", "date"]);
+    await witness(salida, "input", ["role", "combobox"]);
+    await expect(salida).toHaveAttribute("type", "text");
     await salida.fill("2031-08-14");
     const nota = form.getByLabel("nota (solo la ves tú)");
     await witness(nota, "textarea");
@@ -112,14 +121,38 @@ test("journey (e): a panel block reaches the grid, the Airbnb export and the pub
     for (const [sel, value, tipo] of [
       ["#r-nom", "Ana Prueba", undefined],
       ["#r-cor", correo, undefined],
-      // R09-D8: the availability check adds no picker; llegada/salida stay native date inputs.
-      ["#r-lle", "2031-08-12", "date"],
-      ["#r-sal", "2031-08-16", "date"],
+      // The site's own picker (change ajustes-formularios-fechas D-1): text comboboxes that accept a typed ISO date.
+      ["#r-lle", "2031-08-12", "combobox"],
+      ["#r-sal", "2031-08-16", "combobox"],
     ] as const) {
       const input = page.locator(sel);
-      await witness(input, "input", tipo ? ["type", tipo] : undefined);
+      await witness(input, "input", tipo ? ["role", tipo] : undefined);
       await input.fill(value);
     }
+    // The picker opened from llegada shows August 2031 with the block's nights 10–13 struck and not
+    // selectable, read from the real nights endpoint; the departure morning 14 stays free.
+    const [noches] = await Promise.all([
+      page.waitForResponse((r) => new URL(r.url()).pathname === "/api/disponibilidad" && new URL(r.url()).searchParams.has("desde")),
+      page.locator("#r-lle").click(),
+    ]);
+    expect(noches.status()).toBe(200);
+    expect(((await noches.json()) as { ocupadas: string[] }).ocupadas).toEqual(
+      expect.arrayContaining(["2031-08-10", "2031-08-11", "2031-08-12", "2031-08-13"]),
+    );
+    const cal = page.locator("#r-lle-calendario");
+    await expect(cal).toBeVisible();
+    for (const d of [10, 11, 12, 13]) {
+      const b = cal.locator(`[data-fecha="2031-08-${d}"]`);
+      await expect(b).toHaveAttribute("aria-disabled", "true");
+      await expect(b).toHaveAttribute("data-ocupada", "");
+      await expect(b).toHaveCSS("text-decoration-line", "line-through");
+    }
+    await expect(cal.locator('[data-fecha="2031-08-14"]')).not.toHaveAttribute("data-ocupada", /.*/);
+    await expect(cal.locator('[data-fecha="2031-08-14"]')).not.toHaveAttribute("aria-disabled", /.*/);
+    await page.keyboard.press("Escape");
+    await expect(cal).toBeHidden();
+    await expect(page.locator("#r-lle")).toHaveValue("2031-08-12");
+    await expect(page.locator("#r-sal")).toHaveValue("2031-08-16");
     const enviar = page.getByRole("button", { name: "Enviar solicitud" });
     await witness(enviar, "button", ["type", "submit"]);
     const posts: string[] = [];
@@ -127,7 +160,7 @@ test("journey (e): a panel block reaches the grid, the Airbnb export and the pub
       if (new URL(r.url()).pathname === "/api/solicitud" && r.method() === "POST") posts.push(r.url());
     };
     page.on("request", onReq);
-    const [check] = await Promise.all([page.waitForResponse((r) => new URL(r.url()).pathname === "/api/disponibilidad"), enviar.click()]);
+    const [check] = await Promise.all([page.waitForResponse((r) => new URL(r.url()).pathname === "/api/disponibilidad" && new URL(r.url()).searchParams.has("llegada")), enviar.click()]);
     expect(await check.json()).toEqual({ disponible: false });
     await expect(page.locator("#r-lle-error")).toHaveText(NO_DISPONIBLE);
     await expect(page.locator("#r-lle")).toHaveAttribute("aria-invalid", "true");
@@ -142,7 +175,7 @@ test("journey (e): a panel block reaches the grid, the Airbnb export and the pub
 
   await test.step("the block's departure day 2031-08-14 is accepted and reaches gracias", async () => {
     const llegada = page.locator("#r-lle");
-    await witness(llegada, "input");
+    await witness(llegada, "input", ["role", "combobox"]);
     await llegada.fill("2031-08-14");
     const enviar = page.getByRole("button", { name: "Enviar solicitud" });
     await witness(enviar, "button", ["type", "submit"]);
@@ -160,5 +193,7 @@ test("journey (e): a panel block reaches the grid, the Airbnb export and the pub
   expect(observadas).toEqual(
     expect.arrayContaining(["POST /panel/calendario/bloqueos", "GET /api/disponibilidad", "POST /api/solicitud"]),
   );
-  expect(observadas.filter((o) => o === "GET /api/disponibilidad")).toHaveLength(2);
+  // One pre-check per submit (two submits); the picker's nights read at least once.
+  expect(modos.filter((m) => m === "rango")).toHaveLength(2);
+  expect(modos.filter((m) => m === "noches").length).toBeGreaterThanOrEqual(1);
 });
