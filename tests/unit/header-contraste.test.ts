@@ -1,9 +1,9 @@
 // @prod-safe — reads two stylesheets; no I/O beyond that.
-// Change header-fijo-contraste-nombres, task 3.1 (capability header-contraste-hero "Guarantee
-// independent of the hero frame", design D-10 / D-17, owner choice D-33 / D-34). The applied
-// treatments are flat colours composited over whatever frame the hero shows (today the poster, later
-// the client video): wide widths (links shown) get option A, the dark band over the hero veil; narrow
-// widths (menu icon) get option B, the denser veil. Over a pure-white and a pure-black frame, the
+// Change header-fijo-contraste-nombres, task 3.1 / 5.2 (capability header-contraste-hero "Guarantee
+// independent of the hero frame", design D-10 / D-17, owner choice D-33 / D-34 amended in run cb6trans,
+// "alternative 2"). The applied treatment is one flat colour composited over whatever frame the hero
+// shows (today the poster, later the client video): option B, the denser hero veil, at every width and
+// in both header states; option A (the dark band) is gone. Over a pure-white and a pure-black frame the
 // ivory header text must stay at or above WCAG AA 4.5:1. Colours are read from the CSS itself, so a
 // change of any value is re-checked here.
 import { readFileSync } from "node:fs";
@@ -35,32 +35,26 @@ const NEGRO: Rgb = [0, 0, 0];
 
 // Values as written in the stylesheets.
 const veloBase = rgba(estilos.match(/\.hero \.veil\{[^}]*background:([^;}]+)/)![1]!);
-const banda = rgba(header.match(/\.hero > \.hdr-dock\[data-variante="hero"\]\[data-estado="arriba"\]::before\{[^}]*background-color:([^;}]+)/)![1]!);
-const veloB = rgba(header.match(/@container \(max-width:980px\)\s*\{[^@]*?\.veil\{background-color:([^;}]+)\}/)![1]!);
+// The one item-11 rule: the veil of the hero that holds the hero header dock, with no state and no
+// container query around it (it applies at every width, at the top and after scrolling).
+const reglaVelo = header.match(/(^|\})\s*\.hero:has\(> \.hdr-dock\[data-variante="hero"\]\) \.veil\{background-color:([^;}]+)\}/);
+const veloB = rgba(reglaVelo![2]!);
 const texto = hex(header.match(/\.hdr-dock\[data-variante="hero"\] \.hdr\{color:(#[0-9A-Fa-f]{6})\}/)![1]!);
 
 describe("item 11 values read from the CSS", () => {
   it("are the approved ones", () => {
     expect(veloBase).toEqual([[42, 30, 28], 0.26]);
-    expect(banda).toEqual([[42, 30, 28], 0.56]);
     expect(veloB).toEqual([[42, 30, 28], 0.68]);
     expect(texto).toEqual([246, 241, 235]);
   });
-});
-
-describe("option A (container > 980 px): band over the hero veil", () => {
-  const fondo = (marco: Rgb) => sobre(sobre(marco, veloBase), banda);
-  it("ivory text >= 4.5 over a pure-white frame", () => {
-    const r = contraste(texto, fondo(BLANCO));
-    expect(r).toBeGreaterThanOrEqual(4.5);
-    expect(r).toBeCloseTo(4.89, 1);
-  });
-  it("ivory text >= 4.5 over a pure-black frame", () => {
-    expect(contraste(texto, fondo(NEGRO))).toBeGreaterThanOrEqual(4.5);
+  it("option A (the band) and the width split are gone", () => {
+    expect(header).not.toMatch(/::before/);
+    expect(header).not.toMatch(/@container/);
+    expect(header).not.toMatch(/rgba\(42,30,28,\.56\)/);
   });
 });
 
-describe("option B (container <= 980 px): the denser veil replaces the .26 one", () => {
+describe("option B at every width: the denser veil replaces the .26 one", () => {
   const fondo = (marco: Rgb) => sobre(marco, veloB);
   it("ivory text >= 4.5 over a pure-white frame", () => {
     const r = contraste(texto, fondo(BLANCO));

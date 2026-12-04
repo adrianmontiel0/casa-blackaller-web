@@ -1,5 +1,5 @@
 ---
-last_routed: 2026-12-04T09:30:00Z  # task 4.1 of run cb5hdr-20261204061949: section A.8 added (fixed header on every public page, hamburger, item-11 treatment, rooms inside #casa); previous value 2026-12-04T06:00:00Z
+last_routed: 2026-12-04T15:30:00Z  # task 5.4 of run cb6trans-20261204144631: A.8 hero item-11 line updated (the .68 veil at every width and after scrolling, no band, 0.45 s fade); previous value 2026-12-04T09:30:00Z (task 4.1 of run cb5hdr-20261204061949: section A.8 added (fixed header on every public page, hamburger, item-11 treatment, rooms inside #casa; previous value 2026-12-04T06:00:00Z)
 previous_last_routed: 2026-12-04T06:00:00Z
 codebase: /Users/adrianmontiel/codigo200ai/.casa-blackaller-web-worktrees/casa-blackaller-v2-nextjs
 framework: nextjs-16-app-router (src/app, [lang] segment, edge middleware on "/") on Cloudflare Workers via @opennextjs/cloudflare
@@ -175,7 +175,7 @@ Mapped 2026-12-04 by task 4.1 of run `cb5hdr-20261204061949` (uncommitted workin
 - **Menu button.** At ≤ 980 px the header shows a hamburger icon (inline SVG, three lines, no text) named "Abrir menú" (`chrome.menuOpen`), `[data-menu-open]`, 44 × 44 px; it opens `.mnav` as before. Escape, "Cerrar" (text) and every menu link close the menu; focus returns to the icon without scrolling.
 - **Nav (§2.2) and menu (§2.1).** Desktop nav: La casa (`#casa`) · Experiencias (`/experiencias/agua`) · Cómo llegar (`#llegar`). Menu: La casa · Galería · Experiencias · Agua · Experiencias · Tierra · Cómo llegar · Reservar. No Habitaciones link (owner choice D-37).
 - **Home sections (§3.2–3.3).** `#casa` "02 — la casa" holds the house text, photo, floor plan AND the rooms block `div#habitaciones` (RoomsTabs, heading "Dormir con la ventana abierta.") on the casa colour. Tabs: 01 huéspedes, 02 la casa, 03 galería, 04 experiencias, 05 la mesa, 06 cómo llegar, 07 bitácora, 08 postales, 09 reservar. `/<lang>#casa` and `/<lang>#habitaciones` keep working; every `[id]` inside `.cb` has `scroll-margin-top: --hdr-h + 36px`, so anchors land below the bar with the section tab visible.
-- **Hero top (item 11).** At the top of `/<lang>/` only: container > 980 px a flat `rgba(42,30,28,.56)` band behind the header (96 px); ≤ 980 px the hero veil at `rgba(42,30,28,.68)` instead of `.26`. Hero inactive language codes at opacity 1.
+- **Hero (item 11, owner amendment of run cb6trans).** On `/<lang>/` only: the hero veil is `rgba(42,30,28,.68)` instead of `.26` at every width, at the top and after scrolling; no band behind the header. The header's colour switch fades in 0.45 s. Hero inactive language codes at opacity 1 at the top.
 
 > Part B sections 11 (Entry Conditions) and 13 (API Endpoint Catalog) describe the retired static site; for the current app they are superseded by A.1, A.3 and A.5.
 

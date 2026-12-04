@@ -1,9 +1,12 @@
 // @prod-safe — read-only: GET navigations, scrolling, opening the menu, screenshots.
 // Change header-fijo-contraste-nombres (task 3.3, design D-13 step 3, D-16, D-17): the header as the
-// owner approved it at gate 2.2 (.architect-team/approvals/cb5hdr-header.json: item 11 A on the
-// computer and B on the phone, the hamburger icon, item 12 alternative 2). Captured ONCE from this app
-// with `npx playwright test --project=visual-header --update-snapshots` into tests/visual/aprobadas/,
-// then compared on every run (maxDiffPixelRatio 0.02). Reduced motion, clock pinned, fonts ready.
+// owner approved it at gate 2.2 (.architect-team/approvals/cb5hdr-header.json: the hamburger icon,
+// item 12 alternative 2) and amended in run cb6trans (item 11 "alternative 2": the .68 hero veil at
+// every width and after scrolling, no band). Captured from this app with
+// `npx playwright test --project=visual-header --update-snapshots` into tests/visual/aprobadas/, then
+// compared on every run (maxDiffPixelRatio 0.02). Reduced motion, clock pinned, fonts ready. Run
+// cb6trans re-captured only header-inicio-1440x900 (band -> veil) and header-solido-inicio-1440x900
+// (the hero strip below the bar stays .68); every other shot is pixel-identical and was kept.
 // Shots: the three home shots that left the static parity matrix (full page, top state); the solid
 // bar of home and reservar at 1440 and 390 after scrollTo(0, 600); the menu open over a scrolled home
 // at 390; the hamburger at 390 over the hero (top) and on the solid bar.

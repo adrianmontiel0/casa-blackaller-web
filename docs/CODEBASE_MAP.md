@@ -1,5 +1,5 @@
 ---
-last_mapped: 2026-12-04T09:30:00Z  # task 4.1 of run cb5hdr-20261204061949: section A0000 added for the fixed-header / hero-contrast / section-names change (openspec header-fijo-contraste-nombres), UNCOMMITTED on top of HEAD d380a95; previous value 2026-12-04T06:00:00Z
+last_mapped: 2026-12-04T15:30:00Z  # task 5.4 of run cb6trans-20261204144631: A0000 header.css line refs and item-11 notes refreshed (band A and the 980 px split removed; one .68 veil rule for both states; 0.45 s transitions); previous value 2026-12-04T09:30:00Z (task 4.1 of run cb5hdr-20261204061949: section A0000 added for the fixed-header / hero-contrast / section-names change (openspec header-fijo-contraste-nombres), UNCOMMITTED on top of HEAD d380a95; previous value 2026-12-04T06:00:00Z)
 previous_last_mapped: 2026-12-04T06:00:00Z
 source: native
 codebase: /Users/adrianmontiel/codigo200ai/.casa-blackaller-web-worktrees/casa-blackaller-v2-nextjs
@@ -22,14 +22,14 @@ Mapped 2026-12-04 by task 4.1 of run `cb5hdr-20261204061949` against the working
 
 ```
 src/styles/header.css (NEW)     imported by src/app/[lang]/layout.tsx after forms.css (public layout only, not the panel). Every
-                                selector under .hdr-dock except :where(.cb) [id] (:84) and the two item-11 hero rules (:67-73).
-                                :18 wrappers display:contents (state arriba) | :33-38 solido: dock block (inline height), bar
+                                selector under .hdr-dock except :where(.cb) [id] (:82) and the item-11 hero veil rule (:70).
+                                :18 wrappers display:contents (state arriba) | :29-31 transitions .45s ease | :34-39 solido: dock block (inline height), bar
                                 position:fixed top 0 left/right var(--hdr-izq/--hdr-der) z-index 40 #F6F1EB, 1px rgba(42,40,41,.15)
-                                line, #2A2829 text; hero bar flex column | :42 solid-bar inactive language codes opacity .7 |
-                                :45 @starting-style from transparent | :50-53 hero solid: isotipo.png shown, Reservar btn-ink look |
-                                :58-59 hamburger button 44x44, no pill / border | :67-75 item 11: band A (container > 980 px),
-                                veil B (<= 980 px), hero inactive codes opacity 1 at the top | :77 reduced motion | :84 anchors
-                                scroll-margin-top calc(var(--hdr-h,97px) + 36px) | :87 print: .hdr-dock display:none
+                                line, #2A2829 text; hero bar flex column | :43 solid-bar inactive language codes opacity .7 |
+                                :46 @starting-style from transparent | :51-54 hero solid: isotipo.png shown, Reservar btn-ink look |
+                                :59-60 hamburger button 44x44, no pill / border | :70 item 11 (cb6trans): hero veil .68 at
+                                every width, both states, no band, no transition | :73 hero inactive codes opacity 1 at the top |
+                                :75-77 reduced motion | :82 anchors scroll-margin-top calc(var(--hdr-h,97px) + 36px) | :85-87 print
 src/components/site/MobileMenu.tsx  MenuButton (:25) now an inline-SVG hamburger (3 lines 1.5 px x 22 px, currentColor), aria-label
                                 chrome.menuOpen, no visible text; MenuText.nav without habitaciones (:36); MobileMenu: Escape closes
                                 (document keydown while open, :58-67), links without #habitaciones; estadoHeader (:99, top < 0 ->
@@ -53,7 +53,7 @@ tests/visual/header-aprobado.spec.ts (NEW) project visual-header (playwright.con
                                 tests/visual/aprobadas/header-*.png (10); tests/visual/parity.spec.ts skips the 3 inicio shots
 ```
 
-Gotchas: the wrappers have no box at the top, so a `.hdr-dock`-scoped rule disappears if a test removes the dock (header-fijo.spec moves the dock class to `<html>` for its "without wrappers" comparison). `--hdr-h` is the height the bar covers (96 + 1 px line); the item-11 band uses `calc(var(--hdr-h) - 1px)`. `.cb` (container-type inline-size, overflow hidden) is NOT the containing block of the fixed bar in Chromium or WebKit (pinned by the WebKit spec).
+Gotchas: the wrappers have no box at the top, so a `.hdr-dock`-scoped rule disappears if a test removes the dock (header-fijo.spec moves the dock class to `<html>` for its "without wrappers" comparison). `--hdr-h` is the height the bar covers (96 + 1 px line). Item 11 (run cb6trans) is a single CSS rule on `.hero:has(> .hdr-dock[data-variante="hero"]) .veil`: no band pseudo-element, no container query, no dependency on `data-estado`. `.cb` (container-type inline-size, overflow hidden) is NOT the containing block of the fixed bar in Chromium or WebKit (pinned by the WebKit spec).
 
 ## A000. Proposal document and deposit change (`propuesta-documento-anticipo`), as built in the working tree
 

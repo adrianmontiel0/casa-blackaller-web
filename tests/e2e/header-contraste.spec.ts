@@ -1,12 +1,13 @@
 // @prod-safe — read-only: GET navigations and screenshots of /es/.
-// Change header-fijo-contraste-nombres, task 3.1 (capability header-contraste-hero "Measured on the
-// real render", PEND-11, design D-9 / D-17, owner choice D-33 / D-34: option A where the nav links
-// show, option B where the menu icon shows). The method of measure-contrast.mjs as a test: the poster
-// is decoded, the box of every visible hero header text item is read (the text range for links and
-// language codes, the whole 44 px button and the icon for the menu), the item texts / icon are made
-// transparent (layout unchanged), the viewport is screenshotted, the pixels inside each box are
-// decoded through a canvas, and the WCAG ratio is computed per pixel against the item's EFFECTIVE
-// colour (its opacity composited over that pixel). The gate is the worst pixel. Real Worker (P-07).
+// Change header-fijo-contraste-nombres, task 3.1 / 5.2 (capability header-contraste-hero "Measured on
+// the real render", PEND-11, design D-9 / D-17, owner choice D-33 / D-34 amended in run cb6trans,
+// "alternative 2": option B, the .68 hero veil, at every width and in both states; no band). The method
+// of measure-contrast.mjs as a test: the poster is decoded, the box of every visible hero header text
+// item is read (the text range for links and language codes, the whole 44 px button and the icon for
+// the menu), the item texts / icon are made transparent (layout unchanged), the viewport is
+// screenshotted, the pixels inside each box are decoded through a canvas, and the WCAG ratio is computed
+// per pixel against the item's EFFECTIVE colour (its opacity composited over that pixel). The gate is
+// the worst pixel. Real Worker (P-07).
 import { expect, test, type Page } from "@playwright/test";
 
 test.use({ deviceScaleFactor: 1, reducedMotion: "reduce" });
@@ -87,17 +88,56 @@ async function medir(page: Page) {
   return ratios;
 }
 
-for (const [vp, opcion, esperados] of [
-  [{ width: 1440, height: 900 }, "A (band)", ["La casa", "Experiencias", "Cómo llegar", "lang es", "lang en", "lang fr", "lang de"]],
-  [{ width: 834, height: 1194 }, "B (veil)", ["menu button (44 px box)", "menu icon (3 lines)", "lang es", "lang en", "lang fr", "lang de"]],
-  [{ width: 390, height: 844 }, "B (veil)", ["menu button (44 px box)", "menu icon (3 lines)"]],
+const VELO = "rgba(42, 30, 28, 0.68)";
+const veloYBanda = (page: Page) =>
+  page.evaluate(() => {
+    const veil = getComputedStyle(document.querySelector(".hero .veil")!);
+    const dock = getComputedStyle(document.querySelector(".hdr-dock")!, "::before");
+    const hero = getComputedStyle(document.querySelector(".hero")!, "::before");
+    return { velo: veil.backgroundColor, imagen: veil.backgroundImage, banda: dock.content, heroAntes: hero.content };
+  });
+
+const ENLACES = ["La casa", "Experiencias", "Cómo llegar"];
+const IDIOMAS = ["lang es", "lang en", "lang fr", "lang de"];
+const MENU = ["menu button (44 px box)", "menu icon (3 lines)"];
+
+for (const [vp, esperados] of [
+  [{ width: 1440, height: 900 }, [...ENLACES, ...IDIOMAS]],
+  [{ width: 1280, height: 800 }, [...ENLACES, ...IDIOMAS]],
+  [{ width: 834, height: 1112 }, [...MENU, ...IDIOMAS]],
+  [{ width: 390, height: 844 }, MENU],
 ] as const) {
-  test(`hero header at the top, ${vp.width}x${vp.height}, option ${opcion}: every text item >= 4.5 on its worst pixel`, async ({ page }) => {
+  test(`hero header at the top, ${vp.width}x${vp.height}, option B (veil .68, no band): every text item >= 4.5 on its worst pixel`, async ({ page }) => {
     await page.setViewportSize(vp);
     const ratios = await medir(page);
     test.info().annotations.push({ type: "ratios", description: JSON.stringify(ratios) });
+    // The treatment measured is the approved one: the flat .68 veil, no band behind the header.
+    expect(await veloYBanda(page)).toEqual({ velo: VELO, imagen: "none", banda: "none", heroAntes: "none" });
     // Exactly the items visible at this width are measured (no item silently missing).
     expect(ratios.map((r) => r.label).sort()).toEqual([...esperados].sort());
     for (const r of ratios) expect(r.peor, r.label).toBeGreaterThanOrEqual(4.5);
+  });
+}
+
+for (const vp of [
+  { width: 1440, height: 900 },
+  { width: 390, height: 844 },
+]) {
+  test(`${vp.width}x${vp.height}: the veil is .68 at the top and stays .68 after scrolling; no band in either state`, async ({ page }) => {
+    await page.setViewportSize(vp);
+    // Motion allowed, so a veil transition (if one were declared) would show in the computed style.
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    expect((await page.goto("/es/"))?.status()).toBe(200);
+    await page.waitForFunction(() => document.documentElement.style.getPropertyValue("--hdr-h") !== "");
+    await expect(page.locator(".hdr-dock")).toHaveAttribute("data-estado", "arriba");
+    expect(await veloYBanda(page)).toEqual({ velo: VELO, imagen: "none", banda: "none", heroAntes: "none" });
+    await page.evaluate(() => window.scrollTo({ top: 600, behavior: "instant" }));
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(600);
+    await expect(page.locator(".hdr-dock")).toHaveAttribute("data-estado", "solido");
+    // The bar has finished its 0.45 s fade (its background is the solid ivory) before reading.
+    await expect.poll(() => page.locator(".hdr-bar").evaluate((e) => getComputedStyle(e).backgroundColor)).toBe("rgb(246, 241, 235)");
+    expect(await veloYBanda(page)).toEqual({ velo: VELO, imagen: "none", banda: "none", heroAntes: "none" });
+    // The veil never transitions: there is no change to animate.
+    expect(await page.locator(".hero .veil").evaluate((e) => getComputedStyle(e).transitionDuration)).toBe("0s");
   });
 }

@@ -81,13 +81,10 @@ describe("src/styles/header.css (design D-1, D-3)", () => {
     expect(sinComentarios).not.toMatch(/(^|[;{\s])filter\s*:/i);
   });
 
-  it("scopes every selector under .hdr-dock except the anchor offset and the item-11 hero band / veil", () => {
-    // The two item-11 rules that must reach the hero around the dock (design D-17), named exactly.
-    const hero = new Set([
-      '.hero > .hdr-dock[data-variante="hero"][data-estado="arriba"]::before',
-      '.hero:has(> .hdr-dock[data-variante="hero"]) .veil',
-      '.hero:has(> .hdr-dock[data-variante="hero"][data-estado="arriba"]) .veil',
-    ]);
+  it("scopes every selector under .hdr-dock except the anchor offset and the item-11 hero veil", () => {
+    // The one item-11 rule that must reach the hero around the dock (design D-17, owner amendment
+    // cb6trans), named exactly.
+    const hero = new Set(['.hero:has(> .hdr-dock[data-variante="hero"]) .veil']);
     const selectores = [...sinComentarios.matchAll(/([^{}@]+)\{[^{}]*\}/g)]
       .map((m) => m[1]!.trim())
       .flatMap((s) => s.split(","))
@@ -111,8 +108,15 @@ describe("src/styles/header.css (design D-1, D-3)", () => {
     expect(sinComentarios).toMatch(/\[data-variante="hero"\]\[data-estado="solido"\] \.btn-sand:hover\s*\{\s*background:#5D4A50\s*\}/);
   });
 
-  it("transitions in 0.3 s, starts from transparent, and stops under reduced motion", () => {
-    expect(sinComentarios).toMatch(/\.hdr-dock \.hdr-bar\s*\{[^}]*transition:background-color \.3s ease,border-bottom-color \.3s ease,color \.3s ease/);
+  it("transitions in 0.45 s, starts from transparent, and stops under reduced motion", () => {
+    // Owner amendment cb6trans (design D-5): a softer 0.45 s fade for the bar, the header text and the
+    // isotipo cross-fade; no other duration is left in the sheet.
+    expect(sinComentarios).toMatch(/\.hdr-dock \.hdr-bar\s*\{[^}]*transition:background-color \.45s ease,border-bottom-color \.45s ease,color \.45s ease\}/);
+    expect(sinComentarios).toMatch(/\.hdr-dock \.hdr\s*\{\s*transition:color \.45s ease\s*\}/);
+    expect(sinComentarios).toMatch(/\.hdr-dock \[data-iso\]\s*\{\s*transition:opacity \.45s ease\s*\}/);
+    const duraciones = [...sinComentarios.matchAll(/transition:([^;}]+)/g)].map((m) => m[1]!.trim()).filter((t) => t !== "none");
+    expect(duraciones).toHaveLength(3);
+    for (const t of duraciones) for (const parte of t.split(",")) expect(parte, t).toMatch(/ \.45s ease$/);
     expect(sinComentarios).toMatch(/@starting-style\s*\{[^@]*background-color:transparent/);
     expect(sinComentarios).toMatch(/@media \(prefers-reduced-motion:reduce\)\s*\{[^@]*transition:none/);
   });
@@ -121,13 +125,14 @@ describe("src/styles/header.css (design D-1, D-3)", () => {
     expect(sinComentarios).toMatch(/\.hdr-dock \[data-menu-open\]\s*\{width:44px;height:44px;padding:0;border:0;border-radius:0;background:none;color:inherit;/);
   });
 
-  it("item 11: band A above 980 px, veil B at or below, top state only, hero codes at full opacity", () => {
-    expect(sinComentarios).toMatch(
-      /\.hero > \.hdr-dock\[data-variante="hero"\]\[data-estado="arriba"\]::before\{content:"";position:absolute;left:0;right:0;top:0;height:calc\(var\(--hdr-h,97px\) - 1px\);background-color:rgba\(42,30,28,\.56\)\}/,
-    );
-    const estrecho = sinComentarios.match(/@container \(max-width:980px\)\s*\{([^@]*?\})\s*\}/)?.[1] ?? "";
-    expect(estrecho).toMatch(/::before\{content:none\}/);
-    expect(estrecho).toMatch(/\.hero:has\(> \.hdr-dock\[data-variante="hero"\]\[data-estado="arriba"\]\) \.veil\{background-color:rgba\(42,30,28,\.68\)\}/);
+  it("item 11: veil B at every width and in both states, no band, no width split, hero codes at full opacity", () => {
+    // Owner amendment cb6trans ("alternative 2", resolves D-38): the band (option A) is gone, the
+    // denser veil is not limited to the top state nor to a container width, and it does not transition.
+    expect(sinComentarios).toMatch(/(^|\})\s*\.hero:has\(> \.hdr-dock\[data-variante="hero"\]\) \.veil\{background-color:rgba\(42,30,28,\.68\)\}/);
+    expect(sinComentarios).not.toMatch(/::before/);
+    expect(sinComentarios).not.toMatch(/@container/);
+    expect(sinComentarios).not.toMatch(/\.veil\{[^}]*transition/);
+    expect(sinComentarios.match(/\.veil\{/g)).toHaveLength(1);
     expect(sinComentarios).toMatch(/\.hdr-dock\[data-variante="hero"\]\[data-estado="arriba"\] \.lang button:not\(\.on\)\{opacity:1\}/);
   });
 

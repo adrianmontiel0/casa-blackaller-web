@@ -65,7 +65,7 @@ The hero variant renders BOTH `isotipo-blanco.png` and its existing dark twin `i
 
 ### D-5. Motion (item 10, P-05)
 
-`background-color`, `border-bottom-color`, `color` of the bar and `opacity` of the two isotipos transition in `0.3s ease`; the bar's first solid frame starts from transparent through `@starting-style` (the bar's box is created at the switch). Under `prefers-reduced-motion: reduce` nothing transitions (the `styles.css` global rule already forces it; `header.css` repeats it for its own selectors). `html{scroll-behavior:smooth}` is untouched.
+`background-color`, `border-bottom-color`, `color` of the bar, the header text `color` and `opacity` of the two isotipos transition in `0.45s ease` (owner amendment, run cb6trans: the first `0.3s` felt abrupt; see D-18); the bar's first solid frame starts from transparent through `@starting-style` (the bar's box is created at the switch). Under `prefers-reduced-motion: reduce` nothing transitions (the `styles.css` global rule already forces it; `header.css` repeats it for its own selectors). `html{scroll-behavior:smooth}` is untouched.
 
 ### D-6. The minimal (proposal) header is fixed too; print removes the dock (item 10)
 
@@ -186,7 +186,9 @@ G1 (item 10) first. G2 (previews) needs G1's build. The owner gate blocks G3 (ap
 
 At the widths where the nav links collapse (`.only-m`, container ≤ 980 px) the header's "Menú" text pill becomes a hamburger icon: an inline SVG of three horizontal lines, 1.5 px stroke, 22 px wide (14 px tall, lines at y 0.75 / 7 / 13.25), stroked in `currentColor`, so it is ivory over the hero and charcoal on the solid bar. The button loses `btn btn-line` (no pill, no border, transparent background) and keeps a 44 × 44 px target (`header.css`, `.hdr-dock [data-menu-open]`). It keeps `data-menu-open`, its accessible name `chrome.menuOpen` ("Abrir menú" / "Open menu" …), the menu's focus return and Escape. The visible-label key `chrome.menu` is read nowhere else and is removed from the four dictionaries. "Cerrar" inside the menu stays as text. No icon library, no emoji, no image file. Alternatives recorded by the Lead (D-36): the icon inside the current pill; "Cerrar" as an ×. Revert: `MenuButton` back to its text label and `btn btn-line`, restore `chrome.menu`.
 
-### D-17. Item 11 applied by width: A wide, B narrow (owner choice, gate 2.2; decisions D-33 / D-34)
+### D-17. Item 11 applied by width: A wide, B narrow (owner choice, gate 2.2; decisions D-33 / D-34) — superseded by D-18
+
+*Historical: this was the state after run cb5hdr. D-18 (run cb6trans) replaced A by B at every width and kept the veil after scrolling; the A / split rules below no longer exist in `header.css`.*
 
 The owner chose option A on the computer and option B on the phone. The cut is the existing 980 px container query where `.hdr .links` hide and the menu icon shows (tablet included, D-34). Both apply only while the hero header is at the top (`arriba`); the solid bar is D-3 at every width.
 
@@ -200,9 +202,22 @@ Item 12 is alternative 2 of D-11 (owner choice D-37): the rooms block moves into
 
 Visual baselines (D-13 step 2) grow accordingly: besides every `inicio-*` shot and the 1440 shots of the light pages (nav labels), the 834 and 390 shots of the light pages change too (the menu icon replaces the "Menú" pill); the `visual-header` project also pins the hamburger at 390 over the hero (top) and on the solid bar.
 
+### D-18. Owner amendment (run cb6trans, "alternative 2"): option B everywhere, the veil persists, a 0.45 s fade
+
+The owner saw the result of D-17 on video: on the computer the dark band vanished at the first scrolled pixel while the ivory bar appeared over the photo, which felt aggressive. Approved alternative 2 (approval by video, recorded by the Lead in `.architect-team/decisions-log/cb6trans-20261204144631.md`):
+
+- **No band at any width.** The `.hero > .hdr-dock[data-variante="hero"][data-estado="arriba"]::before` band (option A) and the `@container (max-width:980px)` split are removed. Desktop gets the same treatment as tablet and phone: option B.
+- **The veil persists.** One rule, `.hero:has(> .hdr-dock[data-variante="hero"]) .veil { background-color: rgba(42,30,28,.68) }`, with no state and no width condition: the hero veil is `.68` at the top AND after scrolling (under and below the ivory bar), at every width. It never returns to the `.26` of `styles.css` on the home hero. This resolves D-38 (which had sent the veil back to `.26` when solid with a 0.3 s transition): since the veil no longer changes, its transition is removed (and from the reduced-motion list). Scope is unchanged: only a hero that holds the hero header dock (today only `/<lang>/`); the light and minimal pages have no `.hero .veil` and are untouched.
+- **Softer fade.** The switch point is unchanged (`estadoHeader`, the first scrolled pixel), but the bar's `background-color`, `border-bottom-color` and `color`, the `.hdr` text `color` and the isotipo `opacity` cross-fade use `0.45s ease` instead of `0.3s`. `@starting-style` (from transparent) and `prefers-reduced-motion: reduce` → `transition: none` are kept.
+- Unchanged: ivory `#F6F1EB`, charcoal `#2A2829`, the 1 px line, the hamburger, `scroll-margin-top`, item 12, the hero inactive language codes at opacity 1 at the top and every inactive code at 0.7 on the bar. Flat colour only.
+
+Measured worst pixel on the real render (`tests/e2e/header-contraste.spec.ts`, header at the top, poster frame): 1440×900 4.98 (La casa, Experiencias) … 5.67; 1280×800 4.98 (La casa, Experiencias) … 7.44; 834×1112 4.98 (menu button and icon) … 8.62; 390×844 5.05 (menu button) / 5.14 (icon). Frame-independent bound (`tests/unit/header-contraste.test.ts`): 4.98 over a pure-white frame, ≥ 16 over a pure-black frame. Approved baselines: only `header-inicio-1440x900.png` (band → veil) and `header-solido-inicio-1440x900.png` (the hero strip below the bar stays `.68`) were re-captured; every other `header-*.png` is pixel-identical and kept.
+
+Revert: restore the D-17 rules (band `::before`, the `@container` split, `[data-estado="arriba"]` on the veil rule, the veil transition) and `.3s` in the three transitions of `header.css`.
+
 ## Risks / Trade-offs
 
-- [The client video replaces the poster] → the AA guarantee of A / B holds over a pure-white frame (4.89 / 4.98), C over a pure-black frame (4.57); `header-contraste.spec.ts` re-measures the real render whenever the suite runs.
+- [The client video replaces the poster] → the AA guarantee of the applied option B (D-18) holds over a pure-white frame (4.98) and a pure-black frame (≥ 16); during the option gate A was bounded at 4.89 and C at 4.57 over a pure-black frame; `header-contraste.spec.ts` re-measures the real render whenever the suite runs.
 - [A future engine makes `container-type` add layout containment, so `.cb` traps fixed elements] → the Chromium and WebKit tests fail (bar `top` ≠ 0 after scrolling); remedy then: render the bar through a React portal into a fixed container outside `.cb` (with its own `container-type: inline-size`) — documented here, not built.
 - [`display: contents` on wrappers] → on `div`s it has no accessibility cost; the `<header>` landmark is untouched.
 - [Header height changes while solid (proposal chip wrapping at 390)] → `ResizeObserver` updates the dock height and `--hdr-h`.

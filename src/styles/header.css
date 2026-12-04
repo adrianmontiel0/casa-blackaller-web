@@ -2,8 +2,8 @@
  * Fixed header (change header-fijo-contraste-nombres, item 10; design D-1, D-3 .. D-7). styles.css
  * stays byte-identical to the static site (RD-1); this sheet is imported by src/app/[lang]/layout.tsx
  * after forms.css. Every rule is scoped under .hdr-dock (the public header only; the panel has its
- * own header), except the anchor offset, which applies to every [id] inside .cb, and the two item-11
- * rules that reach the hero around the dock (.hero > .hdr-dock::before, .hero:has(> .hdr-dock) .veil).
+ * own header), except the anchor offset, which applies to every [id] inside .cb, and the item-11
+ * rule that reaches the hero around the dock (.hero:has(> .hdr-dock[data-variante="hero"]) .veil).
  *
  * Markup (Header.tsx + HeaderDock in MobileMenu.tsx):
  *   .hdr-dock[data-variante="hero|light|minimal"][data-estado="arriba|solido"] > .hdr-bar > header.hdr
@@ -24,10 +24,11 @@
 /* Hero home link: the white isotipo, and its existing dark twin stacked on it (hidden at the top). */
 .hdr-dock [data-iso="oscuro"]{position:absolute;inset:0;opacity:0}
 
-/* Transitions of the switch (design D-5): colours and the isotipo cross-fade, 0.3 s. */
-.hdr-dock .hdr-bar{background-color:transparent;border-bottom:1px solid transparent;transition:background-color .3s ease,border-bottom-color .3s ease,color .3s ease}
-.hdr-dock .hdr{transition:color .3s ease}
-.hdr-dock [data-iso]{transition:opacity .3s ease}
+/* Transitions of the switch (design D-5, owner amendment cb6trans): colours and the isotipo
+   cross-fade, 0.45 s, a softer fade than the first 0.3 s. */
+.hdr-dock .hdr-bar{background-color:transparent;border-bottom:1px solid transparent;transition:background-color .45s ease,border-bottom-color .45s ease,color .45s ease}
+.hdr-dock .hdr{transition:color .45s ease}
+.hdr-dock [data-iso]{transition:opacity .45s ease}
 
 /* solido: the dock keeps the header's slot (height set inline by HeaderDock), the bar is fixed. */
 .hdr-dock[data-estado="solido"]{display:block;flex-shrink:0}
@@ -58,24 +59,21 @@
 .hdr-dock [data-menu-open]{width:44px;height:44px;padding:0;border:0;border-radius:0;background:none;color:inherit;align-items:center;justify-content:center;cursor:pointer}
 .hdr-dock [data-menu-open] svg{display:block}
 
-/* Item 11 (design D-10 / D-17, owner choice D-33 / D-34): AA contrast of the hero header at the top.
-   Wide (nav links shown, container > 980 px): option A, a flat dark band as tall as the header
-   (--hdr-h minus the bar's 1 px line), behind the header only. Narrow (links collapsed, the menu icon
-   shown, <= 980 px, the same cut as styles.css): option B, the hero veil from .26 to .68, no band.
-   Both only while the hero header is at the top (arriba); the solid bar is D-3 for every width.
-   Measured worst pixel: A 4.90 at 1440; B 4.98 at 834, 5.05 at 390 (tests/e2e/header-contraste.spec.ts). */
-.hero > .hdr-dock[data-variante="hero"][data-estado="arriba"]::before{content:"";position:absolute;left:0;right:0;top:0;height:calc(var(--hdr-h,97px) - 1px);background-color:rgba(42,30,28,.56)}
-.hero:has(> .hdr-dock[data-variante="hero"]) .veil{transition:background-color .3s ease}
-@container (max-width:980px){
-  .hero > .hdr-dock[data-variante="hero"][data-estado="arriba"]::before{content:none}
-  .hero:has(> .hdr-dock[data-variante="hero"][data-estado="arriba"]) .veil{background-color:rgba(42,30,28,.68)}
-}
+/* Item 11 (design D-10 / D-17, owner choice D-33 / D-34, amended by the owner in run cb6trans,
+   "alternative 2", which resolves D-38): option B at every width. The hero veil goes from the .26 of
+   styles.css to .68 on every hero that holds the hero header dock, in BOTH states: at the top it gives
+   the ivory header AA contrast over the photo, and after scrolling it stays .68 under and below the
+   ivory bar, so the photo never lightens again and nothing but the bar fades at the switch. There is no
+   band behind the header (option A, the 980 px split and the veil transition are gone). Flat colour
+   only. Measured worst pixel (tests/e2e/header-contraste.spec.ts): see docs/DESIGN_MAP.md; the
+   frame-independent bound over a pure-white frame is 4.98 (tests/unit/header-contraste.test.ts). */
+.hero:has(> .hdr-dock[data-variante="hero"]) .veil{background-color:rgba(42,30,28,.68)}
 /* Hero inactive language codes at full opacity at the top (60 % cannot reach AA over a bright frame);
    the current language keeps its underline. */
 .hdr-dock[data-variante="hero"][data-estado="arriba"] .lang button:not(.on){opacity:1}
 
 @media (prefers-reduced-motion:reduce){
-  .hdr-dock .hdr-bar,.hdr-dock .hdr,.hdr-dock [data-iso],.hero:has(> .hdr-dock[data-variante="hero"]) .veil{transition:none}
+  .hdr-dock .hdr-bar,.hdr-dock .hdr,.hdr-dock [data-iso]{transition:none}
 }
 
 /* Anchor targets land below the bar, with room for the section tab above the section (design D-7).

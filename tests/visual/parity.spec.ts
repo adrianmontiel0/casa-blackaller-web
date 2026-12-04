@@ -17,8 +17,8 @@ for (const vp of VIEWPORTS) {
         // tests/e2e/propuesta-documento.spec.ts and, once approved, against its own baseline.
         test.skip(id === "propuesta", "item 7: the proposal page is now a document (propuesta-documento-anticipo D-9)");
         // Change header-fijo-contraste-nombres (task 3.3, design D-13 / D-17, owner approval
-        // .architect-team/approvals/cb5hdr-header.json): the home page's top header band (item 11: band
-        // A at 1440, veil B at 834 / 390; the menu icon) and its sections (item 12, alternative 2: the
+        // .architect-team/approvals/cb5hdr-header.json, item 11 amended in run cb6trans): the home page's
+        // hero (item 11: the .68 veil at every width; the menu icon) and its sections (item 12, alternative 2: the
         // rooms inside "La casa", tabs renumbered) were changed by the owner. Each of these three shots
         // was checked against its diff to differ only there; they leave the static comparison and are
         // pinned as approved in tests/visual/header-aprobado.spec.ts (project visual-header). Every

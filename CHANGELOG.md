@@ -2,6 +2,17 @@
 
 Registro de cambios del sitio de Casa Blackaller. El proyecto no lleva número de versión en `package.json`; cada entrada se identifica por el cambio de OpenSpec que la define.
 
+## [Sin publicar] — header-fijo-contraste-nombres, ajuste del dueño: transición más suave (2026-12-04, run cb6trans)
+
+Cambio de OpenSpec: `openspec/changes/header-fijo-contraste-nombres/` (diseño D-18, tareas del grupo 5). El dueño vio el video y aprobó la «alternativa 2».
+
+### Cambia
+
+- **Contraste del header sobre la foto (punto 11):** ya no hay franja oscura detrás del header en computadora. En todos los tamaños la foto del inicio lleva el mismo velo más oscuro que ya tenía el teléfono (`rgba(42,30,28,.68)`), y ese velo se queda igual al bajar: la foto ya no se aclara de golpe cuando aparece la barra marfil. Contraste medido en el peor pixel, con el header arriba: 4.98 a 1440 y a 1280 («La casa», «Experiencias»), 4.98 a 834 (menú) y 5.05 a 390 (menú); todos pasan AA (4.5).
+- **Transición del header:** el cambio a la barra marfil sigue ocurriendo al primer pixel de scroll, pero el fundido dura 0.45 s en vez de 0.3 s (fondo, línea, color del texto y el isotipo). Con «reducir movimiento» no se anima.
+- Capturas aprobadas: solo se volvieron a tomar `header-inicio-1440x900.png` y `header-solido-inicio-1440x900.png` (la diferencia es únicamente el velo de la foto); las demás no cambiaron.
+- Sin cambios: marfil `#F6F1EB`, texto carbón, línea de 1 px, hamburguesa, anclas, punto 12 y opacidades de los idiomas. `public/assets/css/styles.css` sigue idéntico.
+
 ## [Sin publicar] — header-fijo-contraste-nombres (2026-12-04)
 
 Cambio de OpenSpec: `openspec/changes/header-fijo-contraste-nombres/` (propuesta, diseño D-1 a D-17, 4 grupos de tareas, 3 especificaciones: `header-fijo`, `header-contraste-hero`, `nombres-secciones`). Puntos 10, 11 y 12 de la lista de pendientes; elecciones del dueño del 2026-12-04.

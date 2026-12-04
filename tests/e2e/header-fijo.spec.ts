@@ -248,15 +248,20 @@ test.describe("hero assets switch with the state (PEND-10.c)", () => {
 test.describe("motion (PEND-10.f)", () => {
   test.use({ viewport: DESKTOP });
 
-  test("the switch transitions in 0.3 s without reduced motion", async ({ page }) => {
+  test("the switch transitions in 0.45 s without reduced motion (owner amendment cb6trans)", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await abrir(page, "/es/");
     await irA(page, 600);
     await expect.poll(() => estado(page)).toBe("solido");
-    const duraciones = await page.locator(".hdr-bar").evaluate((e) => getComputedStyle(e).transitionDuration);
-    expect(duraciones.split(", ")).toContain("0.3s");
+    // Background, 1 px line and text colour of the bar, the header text colour, and the isotipo
+    // cross-fade: every one 0.45 s ease.
+    const barra = await page.locator(".hdr-bar").evaluate((e) => [getComputedStyle(e).transitionProperty, getComputedStyle(e).transitionDuration, getComputedStyle(e).transitionTimingFunction]);
+    expect(barra).toEqual(["background-color, border-bottom-color, color", "0.45s, 0.45s, 0.45s", "ease, ease, ease"]);
+    const hdr = await page.locator("header.hdr").evaluate((e) => [getComputedStyle(e).transitionProperty, getComputedStyle(e).transitionDuration]);
+    expect(hdr).toEqual(["color", "0.45s"]);
     for (const iso of ['img[data-iso="blanco"]', 'img[data-iso="oscuro"]']) {
-      expect(await page.locator(iso).evaluate((e) => getComputedStyle(e).transitionDuration), iso).toBe("0.3s");
+      const t = await page.locator(iso).evaluate((e) => [getComputedStyle(e).transitionProperty, getComputedStyle(e).transitionDuration]);
+      expect(t, iso).toEqual(["opacity", "0.45s"]);
     }
   });
 
@@ -265,7 +270,7 @@ test.describe("motion (PEND-10.f)", () => {
     await abrir(page, "/es/");
     await irA(page, 600);
     await expect.poll(() => estado(page)).toBe("solido");
-    for (const sel of [".hdr-bar", 'img[data-iso="blanco"]', 'img[data-iso="oscuro"]']) {
+    for (const sel of [".hdr-bar", "header.hdr", 'img[data-iso="blanco"]', 'img[data-iso="oscuro"]']) {
       const d = await page.locator(sel).evaluate((e) => getComputedStyle(e).transitionDuration);
       for (const v of d.split(", ")) expect(v, sel).toBe("0s");
     }
@@ -387,39 +392,37 @@ test.describe("print (PEND-10.g)", () => {
   });
 });
 
-test.describe("item 11 affects only the hero top state (header-contraste-hero)", () => {
+test.describe("item 11: the .68 hero veil in both states, no band (header-contraste-hero, owner amendment cb6trans)", () => {
   test.use({ reducedMotion: "reduce" });
   const banda = (page: Page) => page.locator(".hdr-dock").evaluate((el) => getComputedStyle(el, "::before").content);
   const velo = (page: Page) => page.locator(".hero .veil").evaluate((el) => getComputedStyle(el).backgroundColor);
 
-  test("1440: band at the top (option A), gone when solid; veil unchanged", async ({ page }) => {
-    await page.setViewportSize(DESKTOP);
-    await abrir(page, "/es/");
-    expect(await banda(page)).toBe('""');
-    const caja = await page.locator(".hdr-dock").evaluate((el) => {
-      const cs = getComputedStyle(el, "::before");
-      return [cs.position, cs.top, cs.height, cs.backgroundColor, cs.backgroundImage, cs.boxShadow];
-    });
-    expect(caja).toEqual(["absolute", "0px", "96px", "rgba(42, 30, 28, 0.56)", "none", "none"]);
-    expect(await velo(page)).toBe("rgba(42, 30, 28, 0.26)");
-    for (const b of await page.locator("header.hdr .lang button:not(.on)").all()) expect(await b.evaluate((e) => getComputedStyle(e).opacity)).toBe("1");
-    await irA(page, 600);
-    esperarSolida(await barraSolida(page));
-    expect(await banda(page)).toBe("none");
-    expect(await velo(page)).toBe("rgba(42, 30, 28, 0.26)");
-    for (const b of await page.locator("header.hdr .lang button:not(.on)").all()) expect(await b.evaluate((e) => getComputedStyle(e).opacity)).toBe("0.7");
-  });
-
-  for (const vp of [{ width: 834, height: 1194 }, PHONE]) {
-    test(`${vp.width}: denser veil at the top (option B), no band; back to .26 when solid`, async ({ page }) => {
+  for (const vp of [DESKTOP, { width: 1280, height: 800 }, { width: 834, height: 1194 }, PHONE]) {
+    test(`${vp.width}: veil .68 and no band at the top; still .68 and no band when solid`, async ({ page }) => {
       await page.setViewportSize(vp);
       await abrir(page, "/es/");
       expect(await velo(page)).toBe("rgba(42, 30, 28, 0.68)");
       expect(await banda(page)).toBe("none");
+      let visibles = 0;
+      for (const b of await page.locator("header.hdr .lang button:not(.on)").all()) {
+        if (!(await b.isVisible())) continue;
+        visibles++;
+        expect(await b.evaluate((e) => getComputedStyle(e).opacity)).toBe("1");
+      }
+      // The language group shows from 834 up (the three inactive codes); it is hidden on the phone.
+      expect(visibles).toBe(vp.width >= 834 ? 3 : 0);
       await irA(page, 600);
       esperarSolida(await barraSolida(page));
-      expect(await velo(page)).toBe("rgba(42, 30, 28, 0.26)");
+      expect(await velo(page)).toBe("rgba(42, 30, 28, 0.68)");
       expect(await banda(page)).toBe("none");
+      visibles = 0;
+      for (const b of await page.locator("header.hdr .lang button:not(.on)").all()) {
+        if (!(await b.isVisible())) continue;
+        visibles++;
+        expect(await b.evaluate((e) => getComputedStyle(e).opacity)).toBe("0.7");
+      }
+      // The language group shows from 834 up (the three inactive codes); it is hidden on the phone.
+      expect(visibles).toBe(vp.width >= 834 ? 3 : 0);
     });
   }
 
@@ -427,6 +430,7 @@ test.describe("item 11 affects only the hero top state (header-contraste-hero)",
     await page.setViewportSize(DESKTOP);
     await abrir(page, "/es/reservar");
     expect(await banda(page)).toBe("none");
+    await expect(page.locator(".hero .veil")).toHaveCount(0);
     expect(await page.locator("header.hdr").evaluate((e) => getComputedStyle(e).color)).toBe(INK);
   });
 });

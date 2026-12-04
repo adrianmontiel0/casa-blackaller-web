@@ -54,13 +54,13 @@ In `solido` the hero variant SHALL show `/assets/img/isotipo.png` (the existing 
 - **THEN** it lists no file
 
 ### Requirement: The switch is a subtle colour transition that respects reduced motion
-The bar's background colour, border colour and text colour and the isotipo opacity SHALL transition over 0.3 s; under `prefers-reduced-motion: reduce` their computed `transition-duration` SHALL be `0s`. The controller SHALL use a passive scroll listener and SHALL never call `preventDefault` or scroll the page.
+The bar's background colour, border colour and text colour, the header text colour and the isotipo opacity SHALL transition over 0.45 s with `ease` (owner amendment, run cb6trans, design D-18); under `prefers-reduced-motion: reduce` their computed `transition-duration` SHALL be `0s`. The controller SHALL use a passive scroll listener and SHALL never call `preventDefault` or scroll the page.
 
 #### Scenario: Transition on and off
 - **WHEN** `/es/` is scrolled to `y = 600` with `reducedMotion: "no-preference"`
-- **THEN** the `.hdr-bar` computed `transition-duration` includes `0.3s`
+- **THEN** the `.hdr-bar` computed `transition-duration` is `0.45s` for `background-color`, `border-bottom-color` and `color`, and the `header.hdr` and both isotipo images have `0.45s`, in Chromium and in WebKit
 - **WHEN** the same is done with `reducedMotion: "reduce"`
-- **THEN** every `transition-duration` of `.hdr-bar` and of the two isotipo images is `0s`
+- **THEN** every `transition-duration` of `.hdr-bar`, of `header.hdr` and of the two isotipo images is `0s`
 
 ### Requirement: Anchor targets are never hidden under the bar
 Every element with an `id` inside `.cb` SHALL have `scroll-margin-top` equal to the header height plus 36 px (fallback 96 px + 36 px before hydration), so a section and its tab land below the bar.
