@@ -1,0 +1,20 @@
+{
+  "test_id": "como-llegar-e2e",
+  "spec": "tests/e2e/estado-publico/como-llegar.spec.ts",
+  "task": "cb8llegar Run 5 part A (change como-llegar)",
+  "requirement": "Mapa propio OSM con zona (no pin), atribución y enlace de zona; tiempos de traslado opcionales sin placeholder; ubicación exacta solo en propuesta confirmada (página y PDF), nunca en HTML/RSC del inicio ni de propuestas no confirmadas o vencidas",
+  "harness": "real Worker :8787 (estado-publico serial project); ajustes cómo-llegar columns reset WHERE set and three own proposals (e2ellegar*) deleted in beforeAll/afterAll via queryLocal; google.com answered locally by context.route for the popups",
+  "steps": [
+    { "input": "/es/ → #llegar (no data)", "expected": "3 airports with names and codes, no [data-traslado], no '[...]' token in the section, no 'tiempo de traslado' in the document; svg[role=img] 'Mapa de la bahía de La Paz' with a description naming the approximate zone, one zone ellipse, no img; costa and carretera paths inline; '© OpenStreetMap contributors' → openstreetmap.org/copyright; 'Abrir en Google Maps' href = zone search, target _blank, rel noopener; click opens popup google.com/maps/search/ with query 'Pedregal, Carretera a Pichilingue, La Paz, B.C.S.'; axe clean on #llegar" },
+    { "input": "390x844 /es/#llegar", "expected": "map inside the viewport width (>300 px), zone label >= 8 px tall, no horizontal scroll, button visible" },
+    { "input": "/panel/ajustes: typing 45 chars in LAP; then mapa https://example.com/maps/prueba + 601-char directions → Guardar", "expected": "LAP keeps 40 chars (maxLength); counter '601 de 600 caracteres'; 400; Google Maps and length messages; mapa and directions aria-invalid; alert 'Revisa 2 datos:'; mapa focused; axe clean; D1 columns all NULL", "corrected": "2026-12-04T10:25Z test-author-error: the first version typed 41 chars into LAP expecting a server too_long, but the input's maxLength=40 truncates it in the browser (RCA expectations/rca/como-llegar-e2e-20261204T1025Z.json)" },
+    { "input": "LAP '00 min · prueba', LTO '00 h · prueba', mapa test URL, indicaciones two lines → double click Guardar", "expected": "counter '<n> de 600 caracteres'; exactly 1 POST, 200, 'Datos guardados.'; D1 holds the normalised values, SJD NULL" },
+    { "input": "/es/ and /en/", "expected": "LAP and LTO times shown, SJD airport without time; the raw document (HTML + inline RSC, self.__next_f present) contains neither the link nor the directions" },
+    { "input": "/es/p/<confirmada>", "expected": "last section 'ubicacion' after 'forma-pago'; link 'Abrir la ubicación en Google Maps' href = stored URL, target _blank, rel noopener, popup opens it; directions with 2 lines; url text hidden on screen; axe clean; print: section and url text visible; page.pdf() is a PDF" },
+    { "input": "/es/p/<pendiente> and /es/p/<vencida confirmada>", "expected": "no ubicacion section; raw documents contain neither the link nor the directions; the expired one shows [data-propuesta-no-disponible]" },
+    { "input": "clear LAP and LTO → Guardar; /es/", "expected": "200; no [data-traslado]; 3 airports; no 'tiempo de traslado'" }
+  ],
+  "side_effects": "ajustes traslado_* / ubicacion_* columns and three proposal rows in the :8787 D1 (reset in afterAll)",
+  "audit_log": "n/a",
+  "expected_before": "against the previous build: '[tiempo de traslado]' and the map placeholder on the home, 404 on POST /panel/ajustes/llegada"
+}

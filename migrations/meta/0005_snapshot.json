@@ -1,0 +1,917 @@
+{
+  "version": "6",
+  "dialect": "sqlite",
+  "id": "efe62d84-ee6a-4c96-8996-c1bcf8fafe44",
+  "prevId": "688aed7c-0c07-4d45-9f4b-36a8f7921270",
+  "tables": {
+    "ajustes": {
+      "name": "ajustes",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "ical_import_url": {
+          "name": "ical_import_url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "ical_export_token": {
+          "name": "ical_export_token",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "sync_ultima_en": {
+          "name": "sync_ultima_en",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "sync_ultimo_resultado": {
+          "name": "sync_ultimo_resultado",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "sync_ultimo_detalle": {
+          "name": "sync_ultimo_detalle",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "sync_ultimos_eventos": {
+          "name": "sync_ultimos_eventos",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "airbnb_calificacion": {
+          "name": "airbnb_calificacion",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "airbnb_resenas": {
+          "name": "airbnb_resenas",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "airbnb_url": {
+          "name": "airbnb_url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "sello_superanfitrion": {
+          "name": "sello_superanfitrion",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": false
+        },
+        "sello_luxe": {
+          "name": "sello_luxe",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": false
+        },
+        "actualizado_en": {
+          "name": "actualizado_en",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "pago_banco": {
+          "name": "pago_banco",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "pago_beneficiario": {
+          "name": "pago_beneficiario",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "pago_clabe": {
+          "name": "pago_clabe",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "pago_whatsapp": {
+          "name": "pago_whatsapp",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "traslado_lap": {
+          "name": "traslado_lap",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "traslado_sjd": {
+          "name": "traslado_sjd",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "traslado_lto": {
+          "name": "traslado_lto",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "ubicacion_url": {
+          "name": "ubicacion_url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "ubicacion_indicaciones": {
+          "name": "ubicacion_indicaciones",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "ajustes_singleton_check": {
+          "name": "ajustes_singleton_check",
+          "value": "id = 1"
+        },
+        "ajustes_sync_resultado_check": {
+          "name": "ajustes_sync_resultado_check",
+          "value": "sync_ultimo_resultado IN ('ok', 'error')"
+        },
+        "ajustes_calificacion_check": {
+          "name": "ajustes_calificacion_check",
+          "value": "airbnb_calificacion BETWEEN 0 AND 500"
+        },
+        "ajustes_resenas_check": {
+          "name": "ajustes_resenas_check",
+          "value": "airbnb_resenas >= 0"
+        }
+      }
+    },
+    "bloqueos": {
+      "name": "bloqueos",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "origen": {
+          "name": "origen",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "llegada": {
+          "name": "llegada",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "salida": {
+          "name": "salida",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "nota": {
+          "name": "nota",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "uid": {
+          "name": "uid",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "propuesta_id": {
+          "name": "propuesta_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "tipo_airbnb": {
+          "name": "tipo_airbnb",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "creado_en": {
+          "name": "creado_en",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "actualizado_en": {
+          "name": "actualizado_en",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "bloqueos_propuesta_id_unique": {
+          "name": "bloqueos_propuesta_id_unique",
+          "columns": [
+            "propuesta_id"
+          ],
+          "isUnique": true
+        },
+        "bloqueos_llegada_salida_idx": {
+          "name": "bloqueos_llegada_salida_idx",
+          "columns": [
+            "llegada",
+            "salida"
+          ],
+          "isUnique": false
+        },
+        "bloqueos_origen_idx": {
+          "name": "bloqueos_origen_idx",
+          "columns": [
+            "origen"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "bloqueos_origen_check": {
+          "name": "bloqueos_origen_check",
+          "value": "origen IN ('manual', 'airbnb', 'propuesta')"
+        },
+        "bloqueos_rango_check": {
+          "name": "bloqueos_rango_check",
+          "value": "salida > llegada"
+        },
+        "bloqueos_propuesta_check": {
+          "name": "bloqueos_propuesta_check",
+          "value": "(origen = 'propuesta') = (propuesta_id IS NOT NULL)"
+        },
+        "bloqueos_tipo_airbnb_check": {
+          "name": "bloqueos_tipo_airbnb_check",
+          "value": "tipo_airbnb IN ('reserva', 'no_disponible')"
+        },
+        "bloqueos_airbnb_check": {
+          "name": "bloqueos_airbnb_check",
+          "value": "(origen = 'airbnb') = (tipo_airbnb IS NOT NULL)"
+        }
+      }
+    },
+    "liberaciones": {
+      "name": "liberaciones",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "llegada": {
+          "name": "llegada",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "salida": {
+          "name": "salida",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "creado_en": {
+          "name": "creado_en",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "liberaciones_salida_idx": {
+          "name": "liberaciones_salida_idx",
+          "columns": [
+            "salida"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "liberaciones_rango_check": {
+          "name": "liberaciones_rango_check",
+          "value": "salida > llegada"
+        }
+      }
+    },
+    "pagos_stripe": {
+      "name": "pagos_stripe",
+      "columns": {
+        "event_id": {
+          "name": "event_id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "session_id": {
+          "name": "session_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "propuesta_id": {
+          "name": "propuesta_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "monto": {
+          "name": "monto",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "moneda": {
+          "name": "moneda",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "resultado": {
+          "name": "resultado",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "creado_en": {
+          "name": "creado_en",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "pagos_stripe_session_id_unique": {
+          "name": "pagos_stripe_session_id_unique",
+          "columns": [
+            "session_id"
+          ],
+          "isUnique": true
+        },
+        "pagos_stripe_propuesta_idx": {
+          "name": "pagos_stripe_propuesta_idx",
+          "columns": [
+            "propuesta_id"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "pagos_stripe_resultado_check": {
+          "name": "pagos_stripe_resultado_check",
+          "value": "resultado IN ('confirmada', 'ya_confirmada', 'monto_distinto', 'moneda_distinta', 'ocupada', 'sin_fechas', 'sin_propuesta')"
+        }
+      }
+    },
+    "propuestas": {
+      "name": "propuestas",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "slug": {
+          "name": "slug",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "idioma": {
+          "name": "idioma",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "grupo": {
+          "name": "grupo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "fechas": {
+          "name": "fechas",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "personas": {
+          "name": "personas",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "noches": {
+          "name": "noches",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "itinerario": {
+          "name": "itinerario",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "conceptos": {
+          "name": "conceptos",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "total": {
+          "name": "total",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "incluye": {
+          "name": "incluye",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "no_incluye": {
+          "name": "no_incluye",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "vigente_hasta": {
+          "name": "vigente_hasta",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "creado_en": {
+          "name": "creado_en",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "actualizado_en": {
+          "name": "actualizado_en",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "activa": {
+          "name": "activa",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": true
+        },
+        "confirmada": {
+          "name": "confirmada",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": false
+        },
+        "anticipo_pct": {
+          "name": "anticipo_pct",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 50
+        },
+        "saldo_fecha": {
+          "name": "saldo_fecha",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "propuestas_slug_unique": {
+          "name": "propuestas_slug_unique",
+          "columns": [
+            "slug"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "propuestas_idioma_check": {
+          "name": "propuestas_idioma_check",
+          "value": "idioma IN ('es', 'en', 'fr', 'de')"
+        }
+      }
+    },
+    "resena_traducciones": {
+      "name": "resena_traducciones",
+      "columns": {
+        "resena_id": {
+          "name": "resena_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "idioma": {
+          "name": "idioma",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "texto": {
+          "name": "texto",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "estado": {
+          "name": "estado",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "actualizado_en": {
+          "name": "actualizado_en",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {
+        "resena_traducciones_resena_id_idioma_pk": {
+          "columns": [
+            "resena_id",
+            "idioma"
+          ],
+          "name": "resena_traducciones_resena_id_idioma_pk"
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "resena_traducciones_idioma_check": {
+          "name": "resena_traducciones_idioma_check",
+          "value": "idioma IN ('es', 'en', 'fr', 'de')"
+        },
+        "resena_traducciones_estado_check": {
+          "name": "resena_traducciones_estado_check",
+          "value": "estado IN ('automatica', 'revisada', 'pendiente', 'desactualizada')"
+        }
+      }
+    },
+    "resenas": {
+      "name": "resenas",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "nombre": {
+          "name": "nombre",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "fecha": {
+          "name": "fecha",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "texto": {
+          "name": "texto",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "idioma_original": {
+          "name": "idioma_original",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "visible": {
+          "name": "visible",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": true
+        },
+        "orden": {
+          "name": "orden",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "creado_en": {
+          "name": "creado_en",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "actualizado_en": {
+          "name": "actualizado_en",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "resenas_visible_orden_idx": {
+          "name": "resenas_visible_orden_idx",
+          "columns": [
+            "visible",
+            "orden"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "resenas_idioma_original_check": {
+          "name": "resenas_idioma_original_check",
+          "value": "idioma_original IN ('es', 'en', 'fr', 'de', 'otro')"
+        }
+      }
+    },
+    "solicitudes": {
+      "name": "solicitudes",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "creado_en": {
+          "name": "creado_en",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "origen": {
+          "name": "origen",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "idioma": {
+          "name": "idioma",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "nombre": {
+          "name": "nombre",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "correo": {
+          "name": "correo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "telefono": {
+          "name": "telefono",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "llegada": {
+          "name": "llegada",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "salida": {
+          "name": "salida",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "huespedes": {
+          "name": "huespedes",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "paquete": {
+          "name": "paquete",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "propuesta_slug": {
+          "name": "propuesta_slug",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "mensaje": {
+          "name": "mensaje",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "estado": {
+          "name": "estado",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'nueva'"
+        },
+        "correo_error": {
+          "name": "correo_error",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "solicitudes_creado_en_idx": {
+          "name": "solicitudes_creado_en_idx",
+          "columns": [
+            "creado_en"
+          ],
+          "isUnique": false
+        },
+        "solicitudes_estado_creado_en_idx": {
+          "name": "solicitudes_estado_creado_en_idx",
+          "columns": [
+            "estado",
+            "creado_en"
+          ],
+          "isUnique": false
+        },
+        "solicitudes_origen_creado_en_idx": {
+          "name": "solicitudes_origen_creado_en_idx",
+          "columns": [
+            "origen",
+            "creado_en"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "solicitudes_origen_check": {
+          "name": "solicitudes_origen_check",
+          "value": "origen IN ('inicio', 'reservar', 'experiencias-agua', 'experiencias-tierra', 'propuesta')"
+        },
+        "solicitudes_idioma_check": {
+          "name": "solicitudes_idioma_check",
+          "value": "idioma IN ('es', 'en', 'fr', 'de')"
+        },
+        "solicitudes_estado_check": {
+          "name": "solicitudes_estado_check",
+          "value": "estado IN ('nueva', 'respondida', 'confirmada', 'descartada')"
+        }
+      }
+    }
+  },
+  "views": {},
+  "enums": {},
+  "_meta": {
+    "schemas": {},
+    "tables": {},
+    "columns": {}
+  },
+  "internal": {
+    "indexes": {}
+  }
+}

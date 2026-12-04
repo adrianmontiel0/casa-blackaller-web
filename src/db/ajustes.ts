@@ -1,6 +1,7 @@
 import { and, eq } from "drizzle-orm";
 import type { AirbnbInput } from "@/lib/validation/airbnb";
 import type { SyncDetalle } from "@/lib/validation/calendario";
+import type { DatosLlegada } from "@/lib/validation/llegada";
 import type { DatosPago } from "@/lib/validation/pago";
 import { cambios, ejecutarLote, type Sentencia } from "./bloqueos";
 import type { Db } from "./client";
@@ -8,7 +9,7 @@ import { ajustes, bloqueos, type Ajustes } from "./schema";
 
 // The settings singleton (design D-1): row id = 1, seeded by migration 0001 with a random export
 // token. Every setter writes ONLY its own column group (import URL; export token; sync_*; Airbnb
-// columns; payment columns) plus actualizado_en, never a whole-row rewrite, so writers of disjoint groups cannot
+// columns; payment columns; "cómo llegar" columns) plus actualizado_en, never a whole-row rewrite, so writers of disjoint groups cannot
 // clobber each other (relied on by the test isolation of design D-15).
 
 const UNO = eq(ajustes.id, 1);
@@ -108,6 +109,24 @@ export async function setDatosPago(db: Db, datos: DatosPago, ahora: Date): Promi
       pago_beneficiario: datos.beneficiario,
       pago_clabe: datos.clabe,
       pago_whatsapp: datos.whatsapp,
+      actualizado_en: ahora.toISOString(),
+    })
+    .where(UNO);
+}
+
+/**
+ * The "cómo llegar" columns (change como-llegar, design D-4, D-5): the three transfer times and the
+ * house's private location (Google Maps link + access directions); empty values are NULL.
+ */
+export async function setDatosLlegada(db: Db, datos: DatosLlegada, ahora: Date): Promise<void> {
+  await db
+    .update(ajustes)
+    .set({
+      traslado_lap: datos.lap,
+      traslado_sjd: datos.sjd,
+      traslado_lto: datos.lto,
+      ubicacion_url: datos.mapa,
+      ubicacion_indicaciones: datos.indicaciones,
       actualizado_en: ahora.toISOString(),
     })
     .where(UNO);

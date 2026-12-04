@@ -249,10 +249,19 @@
         "Los Cabos International Airport",
         "Loreto Airport"
       ],
-      "transfer": "[tiempo de traslado]",
-      "mapHouse": "casa blackaller",
       "mapSea": "sea of cortez",
-      "mapNote": "map · placeholder (sand style over Google Maps / Mapbox)"
+      "mapTitle": "Map of the bay of La Paz",
+      "mapDesc": "The city of La Paz, La Paz International Airport, the road to Pichilingue and the approximate area of Pedregal, where the house is. The exact location is sent when you confirm.",
+      "mapLaPaz": "la paz",
+      "mapAeropuerto": "airport · lap",
+      "mapCarretera": "road to pichilingue",
+      "mapPichilingue": "pichilingue",
+      "mapZona": "pedregal",
+      "mapZonaNota": "approximate area",
+      "mapBahia": "bay of la paz",
+      "mapEscala": "5 km",
+      "mapAtribucion": "© OpenStreetMap contributors",
+      "abrirMaps": "Open in Google Maps"
     },
     "bitacora": {
       "tab": "07 — logbook",
@@ -607,6 +616,12 @@
       "avisoOk": "Your card payment is being processed. The booking will be confirmed once Stripe notifies us of the payment; reload this page later to see it.",
       "avisoCancelado": "You cancelled the card payment; nothing was charged. You can try again.",
       "avisoError": "We could not start the card payment and nothing was charged. Please try again later or write to us."
+    },
+    "ubicacion": {
+      "titulo": "Location and access",
+      "mapa": "exact location",
+      "abrir": "Open the location in Google Maps",
+      "indicaciones": "access directions"
     }
   },
   "email": {

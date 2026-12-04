@@ -5,6 +5,7 @@ import { DescargarPdf } from "@/components/site/DescargarPdf";
 import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
 import { PropuestaFormaPago } from "@/components/site/PropuestaFormaPago";
+import { PropuestaUbicacion } from "@/components/site/PropuestaUbicacion";
 import { Section } from "@/components/site/Section";
 import { getAjustes } from "@/db/ajustes";
 import { getDb } from "@/db/client";
@@ -13,6 +14,7 @@ import type { Propuesta } from "@/db/schema";
 import { fmt, formatoMonto, isLocale, pad2, type Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionary";
 import { avisoPago, stripeConfigurado, type DatosPagoPublicos } from "@/lib/pago";
+import { ubicacionDePropuesta } from "@/lib/server/ubicacion";
 import { openGraph } from "@/lib/seo";
 import { isPropuestaPublic, montosAnticipo } from "@/lib/validation/propuesta";
 import "@/styles/propuesta-documento.css";
@@ -92,7 +94,8 @@ export default async function PropuestaPage({ params, searchParams }: PageProps)
   const col = (gap: number) => ({ display: "flex", flexDirection: "column", gap }) as const;
 
   // An expired or inactive proposal never reaches the document (R07-3), so no payment data either.
-  const vigente = isPropuestaPublic(propuesta, new Date());
+  const ahora = new Date();
+  const vigente = isPropuestaPublic(propuesta, ahora);
   if (!vigente) {
     // Only these strings reach the HTML: no concepto, total or currency (R07-3).
     const u = t.unavailable;
@@ -155,6 +158,9 @@ export default async function PropuestaPage({ params, searchParams }: PageProps)
   const noIncluye = propuesta.no_incluye?.trim() ? propuesta.no_incluye : null;
   const montos = propuesta.total ? montosAnticipo(propuesta.total, propuesta.anticipo_pct) : null;
   const pct = propuesta.anticipo_pct;
+  // Change como-llegar (design D-5, D-6): the exact location is read only for a confirmada proposal
+  // (null otherwise, without touching D1), so a non-confirmed page never holds it.
+  const ubicacion = await ubicacionDePropuesta(cargada.db, propuesta, ahora);
 
   return (
     <>
@@ -291,6 +297,8 @@ export default async function PropuestaPage({ params, searchParams }: PageProps)
               t={t.formaPago}
               aviso={aviso}
             />
+
+            <PropuestaUbicacion ubicacion={ubicacion} t={t.ubicacion} />
           </article>
 
           <div data-doc-acciones="">

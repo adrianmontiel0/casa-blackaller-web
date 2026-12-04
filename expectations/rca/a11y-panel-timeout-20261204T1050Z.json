@@ -1,0 +1,14 @@
+{
+  "test_id": "a11y.spec.ts:179 axe: no violation on the panel list, a detail, the proposal list and the proposal form",
+  "observed": "run pw2 (cb8llegar): Test timeout of 30000ms exceeded inside AxeBuilder.analyze on a panel page; 7 runs later in this session: pass (pw1), pass 24.5 s (--repeat-each), pass (single re-run, 15/15 a11y)",
+  "pass_1_forward": "the test runs axe four times on panel pages whose lists grow with the rows every e2e run leaves in the persistent local D1; it uses the default 30 s test timeout and finished in 24.5 s when it passed",
+  "pass_2_backward": "no file of change como-llegar is rendered by /panel, a request detail, /panel/propuestas or the proposal form (the change touches /panel/ajustes, the home and the proposal document only)",
+  "pass_3_alternatives": [
+    { "hypothesis": "an a11y violation introduced by this change", "falsified_by": "the failure is a timeout, not a violation list; the re-run reports zero violations on the same pages" },
+    { "hypothesis": "the new ajustes columns slow the panel", "falsified_by": "the panel list and proposal pages do not read ajustes.traslado_* / ubicacion_*" }
+  ],
+  "category": "environment",
+  "trigger": "machine load (Next build + two wrangler workers + axe) with the test running close to its 30 s budget",
+  "fix": "none in product code; re-run green. Not modified (outside this change's files).",
+  "prevention": "suggested to the Lead (not done here, out of scope): give this one test test.setTimeout(60_000) like the estado-publico specs"
+}

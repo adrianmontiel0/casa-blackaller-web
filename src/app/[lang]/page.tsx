@@ -6,6 +6,7 @@ import { FloorPlan } from "@/components/site/FloorPlan";
 import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
 import { InquiryForm } from "@/components/site/InquiryForm";
+import { MapaLlegar } from "@/components/site/MapaLlegar";
 import { Postcard } from "@/components/site/Postcard";
 import { ReviewsCarousel } from "@/components/site/ReviewsCarousel";
 import { RoomsTabs } from "@/components/site/RoomsTabs";
@@ -15,6 +16,7 @@ import { fmt, formatMesAnio, NUMERO_LOCALE, pad2, type Locale } from "@/i18n/con
 import { getDictionary, type Dictionary } from "@/i18n/dictionary";
 import { cargarDatosPublicos, type DatosPublicos } from "@/lib/server/datos-publicos";
 import { localizedUrl, openGraph, pageAlternates } from "@/lib/seo";
+import "@/styles/llegar.css";
 
 // The reviews, rating, listing URL and badges are read from D1 on every request (design D-10); the
 // read must never run during `next build` (INTEGRATION_MAP 0.15).
@@ -54,8 +56,13 @@ const POSTCARDS = [
   { photo: "/assets/img/silla-tejida.jpg", download: "postal-detalle.jpg", rotate: "1.1deg" },
 ];
 
-// IATA codes are not language.
-const AIRPORT_CODES = ["lap", "sjd", "lto"];
+// IATA codes are not language; they key the transfer times captured in /panel/ajustes.
+const AIRPORT_CODES = ["lap", "sjd", "lto"] as const;
+
+// Change como-llegar (design D-3): "Abrir en Google Maps" searches the ZONE, never the house's point.
+// A place query, not UI text: the same in every language.
+const ZONA_MAPS = `https://www.google.com/maps/search/?${new URLSearchParams({ api: "1", query: "Pedregal, Carretera a Pichilingue, La Paz, B.C.S." })}`;
+const OSM_COPYRIGHT = "https://www.openstreetmap.org/copyright";
 
 /** Carousel items from the visible reviews (design D-10/D-11); empty → the placeholder slides. */
 function carrusel(lang: Locale, t: Dictionary["home"]["reviews"], resenas: DatosPublicos["resenas"]) {
@@ -72,7 +79,7 @@ export default async function HomePage({ params }: Props) {
   const lang = (await params).lang as Locale;
   const dict = getDictionary(lang);
   const t = dict.home;
-  const { resenas, airbnb } = await cargarDatosPublicos(lang);
+  const { resenas, airbnb, traslados } = await cargarDatosPublicos(lang);
   // R01-9: the hero poster is the LCP element; fetch it first. Below-the-fold photos load lazily
   // (loading behaviour only; the rendered result is unchanged).
   preload("/assets/img/terraza-atardecer.jpg", { as: "image", fetchPriority: "high" });
@@ -222,52 +229,47 @@ export default async function HomePage({ params }: Props) {
             <h2 className="disp h2">{t.llegar.title}</h2>
             <p className="lead">{t.llegar.lead}</p>
             <div>
-              {t.llegar.airports.map((name, k) => (
-                <div
-                  key={AIRPORT_CODES[k]}
-                  className="air"
-                  style={k === AIRPORT_CODES.length - 1 ? { borderBottom: "1px solid rgba(42,40,41,.18)" } : undefined}
-                >
-                  <div>
-                    <p className="disp h3" style={{ fontSize: 21 }}>
-                      {name}
-                    </p>
-                    <p className="mono" style={mono}>
-                      {AIRPORT_CODES[k]}
-                    </p>
+              {t.llegar.airports.map((name, k) => {
+                const code = AIRPORT_CODES[k]!;
+                // Change como-llegar (design D-4): the time only when the owner captured it; no placeholder.
+                const tiempo = traslados[code];
+                return (
+                  <div
+                    key={code}
+                    className="air"
+                    data-aeropuerto={code}
+                    style={k === AIRPORT_CODES.length - 1 ? { borderBottom: "1px solid rgba(42,40,41,.18)" } : undefined}
+                  >
+                    <div>
+                      <p className="disp h3" style={{ fontSize: 21 }}>
+                        {name}
+                      </p>
+                      <p className="mono" style={mono}>
+                        {code}
+                      </p>
+                    </div>
+                    {tiempo ? (
+                      <p className="mono" data-traslado="">
+                        {tiempo}
+                      </p>
+                    ) : null}
                   </div>
-                  <p className="mono">{t.llegar.transfer}</p>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
-          <div className="map">
-            <svg
-              viewBox="0 0 500 400"
-              fill="none"
-              aria-hidden="true"
-              style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }}
-            >
-              <path d="M0 60 Q120 90 190 170 T300 300 Q340 350 420 400" stroke="#A98C79" strokeWidth="1.2" />
-              <path d="M500 0 Q420 80 400 150 T330 260" stroke="#A98C79" strokeWidth="1" strokeDasharray="2 6" />
-              <circle cx="300" cy="190" r="70" stroke="#5D4A50" strokeOpacity=".18" />
-              <circle cx="300" cy="190" r="130" stroke="#5D4A50" strokeOpacity=".1" />
-            </svg>
-            <img
-              src="/assets/img/isotipo.png"
-              alt=""
-              style={{ position: "absolute", left: "60%", top: "47.5%", width: 44, transform: "translate(-50%,-50%)" }}
-              loading="lazy"
-            />
-            <p className="mono" style={{ position: "absolute", left: "calc(60% + 34px)", top: "45%", color: "#2A2829" }}>
-              {t.llegar.mapHouse}
-            </p>
-            <p className="mono" style={{ position: "absolute", right: 28, top: 26, color: "#5D4A50" }}>
-              {t.llegar.mapSea}
-            </p>
-            <p className="mono" style={{ position: "absolute", left: 28, bottom: 24, color: "#5D4A50", fontSize: 12 }}>
-              {t.llegar.mapNote}
-            </p>
+          <div className="llegar-mapa">
+            <div className="map">
+              <MapaLlegar t={t.llegar} />
+            </div>
+            <div className="llegar-pie">
+              <a className="btn btn-line" href={ZONA_MAPS} target="_blank" rel="noopener noreferrer" data-abrir-maps="">
+                {t.llegar.abrirMaps}
+              </a>
+              <a className="mono llegar-osm" href={OSM_COPYRIGHT} target="_blank" rel="noopener noreferrer" data-atribucion-osm="">
+                {t.llegar.mapAtribucion}
+              </a>
+            </div>
           </div>
         </div>
       </Section>

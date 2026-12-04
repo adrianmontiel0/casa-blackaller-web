@@ -2,6 +2,22 @@
 
 Registro de cambios del sitio de Casa Blackaller. El proyecto no lleva número de versión en `package.json`; cada entrada se identifica por el cambio de OpenSpec que la define.
 
+## [Sin publicar] — como-llegar: mapa propio, tiempos de traslado y ubicación exacta para propuestas confirmadas (2026-12-04, run cb8llegar)
+
+Cambio de OpenSpec: `openspec/changes/como-llegar/` (propuesta, diseño, 3 especificaciones: `como-llegar-mapa`, `como-llegar-traslados`, `ubicacion-privada`). Run 5, parte A. Capturas aprobadas por el dueño.
+
+### Agrega
+
+- **Mapa propio en «Cómo llegar»:** dibujo en línea de la bahía de La Paz hecho con datos de OpenStreetMap (costa, carretera a Pichilingue, carretera del aeropuerto, pista del aeropuerto, ciudad), con la zona de Pedregal como área aproximada (nunca un punto), escala de 5 km, atribución «© OpenStreetMap contributors» y el botón «Abrir en Google Maps» que busca la zona. Sin servicios de mapas ni llaves. Script reproducible `scripts/generar-mapa-llegar.ts`.
+- **Tiempos de traslado:** se capturan en `/panel/ajustes` («Cómo llegar») para La Paz, Los Cabos y Loreto; el inicio muestra cada aeropuerto siempre y su tiempo solo si existe.
+- **Ubicación exacta:** enlace de Google Maps de la casa e indicaciones de acceso en `/panel/ajustes`; aparecen solo en las propuestas confirmadas y vigentes («Ubicación y acceso», también en el PDF). Nunca en el inicio ni en una propuesta sin confirmar o vencida, ni siquiera en el código de la página.
+- Migración `0005`.
+
+### Cambia
+
+- `/panel/ajustes` se titula «Ajustes» y tiene dos secciones: «Datos de pago» y «Cómo llegar».
+- Se quitan del inicio el mapa provisional, el isotipo como marcador y «[tiempo de traslado]» en los cuatro idiomas.
+
 ## [Sin publicar] — pago-propuesta: pago del anticipo con tarjeta y por transferencia (2026-12-04, run cb7pago)
 
 Cambio de OpenSpec: `openspec/changes/pago-propuesta/` (propuesta, diseño, 3 especificaciones: `pago-datos-transferencia`, `pago-tarjeta-stripe`, `pago-webhook-stripe`). Punto 8 de la lista de pendientes. El dueño aprobó las capturas de la etapa 1 antes de construir el cobro.

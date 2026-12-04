@@ -179,6 +179,21 @@ export const ajustes = sqliteTable(
     pago_clabe: text("pago_clabe"),
     /** Digits only, country code included (10–15). */
     pago_whatsapp: text("pago_whatsapp"),
+    /**
+     * "Cómo llegar" (change como-llegar, design D-4): the transfer time from each airport, short free
+     * text the owner captures ("25 min"). NULL = not captured: the home shows the airport without a time.
+     */
+    traslado_lap: text("traslado_lap"),
+    traslado_sjd: text("traslado_sjd"),
+    traslado_lto: text("traslado_lto"),
+    /**
+     * The house's exact location (change como-llegar, design D-5): a Google Maps link (https,
+     * google.com/maps · maps.app.goo.gl · goo.gl/maps) and the access directions (multiline). PRIVATE:
+     * read only for a confirmada proposal (src/lib/server/ubicacion.ts); never by the public loaders.
+     * Validated by parseDatosLlegada (src/lib/validation/llegada.ts), the only writer.
+     */
+    ubicacion_url: text("ubicacion_url"),
+    ubicacion_indicaciones: text("ubicacion_indicaciones"),
   },
   () => [
     check("ajustes_singleton_check", sql`id = 1`),

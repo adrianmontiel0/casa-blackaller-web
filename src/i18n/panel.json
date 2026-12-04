@@ -412,6 +412,7 @@
     }
   },
   "ajustes": {
+    "pagina": "Ajustes",
     "titulo": "Datos de pago",
     "intro": "Lo que tus propuestas muestran en «Forma de pago». Los datos de transferencia aparecen solo cuando banco, beneficiario y CLABE están completos; el botón de WhatsApp, solo cuando hay número. Deja un campo vacío para ocultarlo.",
     "transferencia": "Transferencia bancaria",
@@ -433,6 +434,32 @@
       "clabe": "La CLABE debe tener 18 dígitos.",
       "control": "Esta CLABE no es válida: revisa los dígitos (el último no coincide).",
       "whatsapp": "Escribe el número con lada del país, solo dígitos: de 10 a 15 (en México, 52 y los 10 dígitos)."
+    }
+  },
+  "llegada": {
+    "titulo": "Cómo llegar",
+    "intro": "Lo que muestra la sección «Cómo llegar» de la página de inicio y, solo en las propuestas confirmadas, la ubicación exacta de la casa. Deja un campo vacío para ocultarlo.",
+    "traslados": "Tiempos de traslado (página de inicio)",
+    "trasladosNota": "Cada aeropuerto aparece siempre; el tiempo, solo si lo escribes.",
+    "lap": "desde el Aeropuerto Internacional de La Paz",
+    "sjd": "desde el Aeropuerto Internacional de Los Cabos",
+    "lto": "desde el Aeropuerto de Loreto",
+    "guiaTraslado": "Por ejemplo: 25 min",
+    "ubicacion": "Ubicación exacta (solo propuestas confirmadas)",
+    "ubicacionNota": "Nunca aparece en la página de inicio ni en una propuesta sin confirmar.",
+    "mapa": "enlace de Google Maps de la casa",
+    "guiaMapa": "https://maps.app.goo.gl/…",
+    "indicaciones": "indicaciones de acceso",
+    "guiaIndicaciones": "Cómo encontrar la entrada, portón, estacionamiento…",
+    "contador": "{n} de {max} caracteres",
+    "guardar": "Guardar",
+    "guardado": "Datos guardados.",
+    "errors": {
+      "invalid": "Revisa este dato.",
+      "too_long": "Es demasiado largo.",
+      "traslado": "Escribe un texto corto en una sola línea (máximo {max} caracteres).",
+      "mapa": "Pega un enlace de Google Maps que empiece con https:// (google.com/maps, maps.app.goo.gl o goo.gl/maps).",
+      "indicaciones": "Escribe como máximo {max} caracteres."
     }
   }
 }

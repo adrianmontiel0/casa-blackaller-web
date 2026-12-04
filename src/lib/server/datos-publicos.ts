@@ -5,6 +5,7 @@ import { getDb } from "@/db/client";
 import { elegirTexto, type ResenaPublica } from "@/db/resenas";
 import { formatCalificacion, type Locale } from "@/i18n/config";
 import { parseUrlAnuncio } from "@/lib/validation/airbnb";
+import { parseTraslado, type Traslados } from "@/lib/validation/llegada";
 import type { EstadoTraduccion, IdiomaResena } from "@/lib/validation/resena";
 import { safeErrorSummary } from "./log";
 
@@ -14,6 +15,9 @@ import { safeErrorSummary } from "./log";
 //   leerDatosPublicos(d1, lang) — the core: ONE batch of two reads, any throw → VACIO plus one log
 //     line carrying only safeErrorSummary (never the error object, RD-53);
 //   cargarDatosPublicos(lang)  — the page entry: no OpenNext context, a throw or no DB → VACIO.
+// Change como-llegar (design D-4, D-6): also the three airport transfer times of "cómo llegar". The
+// house's exact location (ubicacion_* columns) is NEVER selected here: it is private to confirmed
+// proposals (./ubicacion.ts), so no public page can carry it, not even in its RSC payload.
 // Nothing is invented (P-02): a value that is not stored is null / off, and the pages then render
 // today's [placeholder] text exactly as before.
 
@@ -32,12 +36,13 @@ export type AirbnbPublico = {
   luxe: boolean;
 };
 
-export type DatosPublicos = { resenas: ResenaPublica[]; airbnb: AirbnbPublico };
+export type DatosPublicos = { resenas: ResenaPublica[]; airbnb: AirbnbPublico; traslados: Traslados };
 
 /** No reviews, every Airbnb value null, both switches off: renders exactly today's placeholders. */
 export const VACIO: DatosPublicos = Object.freeze({
   resenas: Object.freeze([]) as unknown as ResenaPublica[],
   airbnb: Object.freeze({ calificacion: null, calificacionTexto: null, resenas: null, url: null, superanfitrion: false, luxe: false }),
+  traslados: Object.freeze({ lap: null, sjd: null, lto: null }),
 }) as DatosPublicos;
 
 type FilaAjustes = {
@@ -46,6 +51,9 @@ type FilaAjustes = {
   airbnb_url: string | null;
   sello_superanfitrion: number;
   sello_luxe: number;
+  traslado_lap: string | null;
+  traslado_sjd: string | null;
+  traslado_lto: string | null;
 };
 type FilaResena = {
   id: number;
@@ -72,12 +80,22 @@ function airbnbDe(fila: FilaAjustes | undefined, lang: Locale): AirbnbPublico {
   };
 }
 
+/** Transfer times re-checked on read (a row written outside the panel never shows an invalid value). */
+function trasladosDe(fila: FilaAjustes | undefined): Traslados {
+  if (!fila) return VACIO.traslados;
+  const leer = (v: string | null) => {
+    const r = parseTraslado(v);
+    return r.ok ? r.value : null;
+  };
+  return { lap: leer(fila.traslado_lap), sjd: leer(fila.traslado_sjd), lto: leer(fila.traslado_lto) };
+}
+
 /** The core: the `ajustes` row and the visible reviews (by `orden`) in one D1 batch. */
 export async function leerDatosPublicos(d1: D1Database, lang: Locale): Promise<DatosPublicos> {
   try {
     const db = getDb(d1);
     const [ajustes, resenas] = await ejecutarLote(db, [
-      db.run(sql`SELECT airbnb_calificacion, airbnb_resenas, airbnb_url, sello_superanfitrion, sello_luxe FROM ajustes WHERE id = 1`),
+      db.run(sql`SELECT airbnb_calificacion, airbnb_resenas, airbnb_url, sello_superanfitrion, sello_luxe, traslado_lap, traslado_sjd, traslado_lto FROM ajustes WHERE id = 1`),
       db.run(sql`SELECT r.id, r.nombre, r.fecha, r.texto, r.idioma_original, t.texto AS t_texto, t.estado AS t_estado
         FROM resenas r
         LEFT JOIN resena_traducciones t ON t.resena_id = r.id AND t.idioma = ${lang}
@@ -87,6 +105,7 @@ export async function leerDatosPublicos(d1: D1Database, lang: Locale): Promise<D
     return {
       resenas: filasDe<FilaResena>(resenas).map((r) => elegirTexto(r, r.t_estado === null ? null : { texto: r.t_texto, estado: r.t_estado }, lang)),
       airbnb: airbnbDe(filasDe<FilaAjustes>(ajustes)[0], lang),
+      traslados: trasladosDe(filasDe<FilaAjustes>(ajustes)[0]),
     };
   } catch (err) {
     // A D1 failure must not break a public page: show the placeholders and log only the summary.

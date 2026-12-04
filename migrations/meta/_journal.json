@@ -36,6 +36,13 @@
       "when": 1796399532398,
       "tag": "0004_pagos_stripe",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1796402839628,
+      "tag": "0005_como_llegar",
+      "breakpoints": true
     }
   ]
 }

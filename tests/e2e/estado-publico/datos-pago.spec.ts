@@ -62,7 +62,8 @@ test("the panel header links to Ajustes and the empty form shows no proposal sec
   await page.goto("/panel");
   await page.locator("nav[aria-label='Panel']").getByRole("link", { name: "Ajustes", exact: true }).click();
   await expect(page).toHaveURL(/\/panel\/ajustes$/);
-  await expect(page.getByRole("heading", { level: 1, name: "Datos de pago" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Ajustes" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: "Datos de pago" })).toBeVisible();
   for (const label of Object.values(L)) await expect(campo(page, label)).toHaveValue("");
   expect(await axe(page), "/panel/ajustes empty").toEqual([]);
 

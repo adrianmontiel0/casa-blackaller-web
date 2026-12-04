@@ -1,0 +1,13 @@
+{
+  "test_id": "como-llegar-e2e",
+  "failing_step": "panel validation: alert expected 'Revisa 2 datos:'",
+  "observed": "'Revisa 1 dato: enlace de Google Maps de la casa'",
+  "pass_1_forward": "page.fill of 41 characters into #llegada-lap; the input carries maxLength=40, so the browser keeps 40 characters and the body sends a valid 40-char time",
+  "pass_2_backward": "the server answered fields {mapa:'invalid'} only; parseTraslado accepts 40 characters (unit test llegada-validacion covers 41 → too_long)",
+  "pass_3_alternatives": [
+    { "hypothesis": "server ignores the time field", "falsified_by": "unit test panel-ajustes-llegada: a 41-char lap answers fields.lap = too_long" },
+    { "hypothesis": "summary drops the first error", "falsified_by": "the summary lists every field in `errores`; the response held one field" }
+  ],
+  "category": "test-author-error",
+  "fix": "the spec asserts the 40-char browser limit, and drives the two server errors with the link and 601-char directions (textarea has no maxLength; the counter shows 601 de 600)"
+}

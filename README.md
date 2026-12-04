@@ -107,6 +107,8 @@ Todo se hace en la cuenta de Cloudflare del cliente. Hay dos entornos, definidos
 
    **Migraciones `0003` y `0004` (pago de la propuesta): aplícalas en el D1 remoto antes de publicar esta versión.** La `0003` agrega a la fila de ajustes los datos de pago que se capturan en `/panel/ajustes` (banco, beneficiario, CLABE y WhatsApp; vacíos al migrar). La `0004` crea la tabla `pagos_stripe`, donde el webhook de Stripe registra cada pago con tarjeta. Ninguna toca las propuestas ni las solicitudes existentes. Mismo orden: migrar con `--remote --env preview` y luego `npm run deploy:preview`; igual en `production`.
 
+   **Migración `0005` (cómo llegar): aplícala en el D1 remoto antes de publicar esta versión.** Agrega a la fila de ajustes los tiempos de traslado desde los aeropuertos de La Paz, Los Cabos y Loreto, el enlace de Google Maps de la casa y las indicaciones de acceso (vacíos al migrar). La página de inicio lee los tiempos: publicar antes de migrar deja el inicio sin reseñas ni datos de Airbnb hasta migrar. Mismo orden: migrar con `--remote --env preview` y luego `npm run deploy:preview`; igual en `production`.
+
    Crea también los buckets de R2 del binding `MEDIA` (preparado para el video y las fotos; el código aún no lo usa): `npx wrangler r2 bucket create casa-blackaller-media-preview` y `npx wrangler r2 bucket create casa-blackaller-media`.
 
 2. **Widget de Turnstile en modo Invisible.** En el panel de Cloudflare: Turnstile → Add widget. Nombre: Casa Blackaller; hostname: el dominio del sitio; Widget Mode: **Invisible**. Copia la **Site Key** en `.env.production` como `NEXT_PUBLIC_TURNSTILE_SITE_KEY` (primero `cp .env.production.example .env.production`); se incrusta al construir. Guarda la **Secret Key** para el paso 5 (`TURNSTILE_SECRET`). El entorno `preview` puede seguir con las llaves de prueba de `.env.preview`.
@@ -197,7 +199,7 @@ Todo lo pendiente aparece marcado en el sitio, entre `[corchetes]` o con la nota
 6. **Datos de contacto:** correo, WhatsApp e Instagram. (El enlace del anuncio de Airbnb ya no es un pendiente de código: se captura en `/panel/airbnb`, punto 2.)
 7. **Instagram:** reemplazar las 6 fotos fijas de la bitácora por el feed real de la cuenta del cliente (embed o API).
 8. **La mesa:** menú y horario del desayuno, y condiciones de las cenas del chef.
-9. **Cómo llegar:** tiempos de traslado desde LAP, SJD y LTO, y el mapa real (Google Maps o Mapbox con estilo arena).
+9. **Cómo llegar:** en `/panel/ajustes`, sección «Cómo llegar»: los tiempos de traslado desde los aeropuertos (opcionales; sin tiempo, el aeropuerto aparece solo con su nombre), el enlace de Google Maps de la casa y las indicaciones de acceso, que solo ven las propuestas confirmadas. El mapa de la página de inicio ya es propio (datos de OpenStreetMap, ver «Mapa de Cómo llegar»).
 10. **Experiencias:** contenido final de los paquetes (duración, nivel, qué incluye) y las fotos de los paquetes Sierra de la Laguna y Volcán de las Tres Vírgenes, que hoy muestran «foto · pendiente». También los detalles marcados como pendientes o por confirmar: en agua, el número de plazas por salida y el equipo, guías y certificaciones; en tierra, el acceso a los sitios con guía autorizado y la logística de traslado y horarios de salida.
 11. **Aviso de privacidad:** datos legales (razón social, domicilio, RFC, correo de privacidad, plazo de respuesta a las solicitudes de derechos ARCO, fecha de última actualización y el detalle de las cookies técnicas) y revisión legal (ver abajo).
 12. **Traducciones:** revisión nativa de los textos en inglés, francés y alemán (EN/FR/DE).
@@ -208,6 +210,10 @@ Todo lo pendiente aparece marcado en el sitio, entre `[corchetes]` o con la nota
 17. **Pago con tarjeta:** las llaves de Stripe (`STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`), el webhook y el paso de `/api/stripe/webhook` por Access (sección «Pago con tarjeta (Stripe)»). Los datos bancarios y el WhatsApp de la transferencia se capturan en `/panel/ajustes`.
 
 No son pendientes del cliente los `[corchetes]` de la postal de gracias (`[Nombre]`, `[fecha]`, `[correo]`…), que solo aparecen cuando falta la solicitud, ni los de la plantilla de propuesta (`[nombre del grupo]`, `[monto]`, `[sitio]`…), que se llenan desde el panel en cada propuesta. La nota «montos e impuestos · por definir con el cliente» forma parte del texto fijo de toda propuesta.
+
+## Mapa de Cómo llegar
+
+El mapa de la sección «Cómo llegar» es un dibujo propio hecho con datos de OpenStreetMap (© OpenStreetMap contributors, licencia ODbL; la atribución aparece bajo el mapa). No usa mosaicos ni servicios de mapas ni llaves: la página dibuja las líneas guardadas en `src/components/site/mapa-llegar.geo.ts`. Ese archivo lo genera `node scripts/generar-mapa-llegar.ts` a partir del extracto guardado en `scripts/mapa-llegar/osm-extract.json` (siempre el mismo resultado, sin red). Para actualizar los datos de OpenStreetMap: `node scripts/generar-mapa-llegar.ts --descargar` (consulta `scripts/mapa-llegar/consulta.overpassql` en la API de Overpass, reintenta si está ocupada) y revisa el mapa antes de publicar. La casa nunca se marca: el mapa muestra la ZONA de Pedregal como un área aproximada, y «Abrir en Google Maps» busca esa zona, no la casa. La ubicación exacta (enlace e indicaciones de `/panel/ajustes`) solo aparece en las propuestas confirmadas y vigentes, en la página y en el PDF.
 
 ## Traducciones
 

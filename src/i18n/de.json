@@ -249,10 +249,19 @@
         "Internationaler Flughafen Los Cabos",
         "Flughafen Loreto"
       ],
-      "transfer": "[tiempo de traslado]",
-      "mapHouse": "casa blackaller",
       "mapSea": "golf von kalifornien",
-      "mapNote": "Karte · Platzhalter (Sand-Stil auf Google Maps / Mapbox)"
+      "mapTitle": "Karte der Bucht von La Paz",
+      "mapDesc": "Die Stadt La Paz, der Internationale Flughafen La Paz, die Straße nach Pichilingue und das ungefähre Gebiet von Pedregal, wo das Haus liegt. Der genaue Standort wird bei der Bestätigung gesendet.",
+      "mapLaPaz": "la paz",
+      "mapAeropuerto": "Flughafen · lap",
+      "mapCarretera": "Straße nach Pichilingue",
+      "mapPichilingue": "pichilingue",
+      "mapZona": "pedregal",
+      "mapZonaNota": "ungefähres Gebiet",
+      "mapBahia": "Bucht von La Paz",
+      "mapEscala": "5 km",
+      "mapAtribucion": "© OpenStreetMap contributors",
+      "abrirMaps": "In Google Maps öffnen"
     },
     "bitacora": {
       "tab": "07 — Logbuch",
@@ -607,6 +616,12 @@
       "avisoOk": "Ihre Kartenzahlung wird verarbeitet. Die Buchung wird bestätigt, sobald Stripe uns die Zahlung meldet; laden Sie diese Seite später neu, um es zu sehen.",
       "avisoCancelado": "Sie haben die Kartenzahlung abgebrochen; es wurde nichts belastet. Sie können es erneut versuchen.",
       "avisoError": "Die Kartenzahlung konnte nicht gestartet werden, und es wurde nichts belastet. Bitte versuchen Sie es später erneut oder schreiben Sie uns."
+    },
+    "ubicacion": {
+      "titulo": "Standort und Zufahrt",
+      "mapa": "genauer Standort",
+      "abrir": "Standort in Google Maps öffnen",
+      "indicaciones": "Anfahrtsbeschreibung"
     }
   },
   "email": {

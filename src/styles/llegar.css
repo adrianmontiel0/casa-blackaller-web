@@ -1,0 +1,21 @@
+/*
+ * "Cómo llegar" on the home (change como-llegar, design D-1 .. D-3). Imported by
+ * src/app/[lang]/page.tsx after styles.css, which stays byte-identical (RD-1): styles.css keeps the
+ * `.llegar` grid, the `.air` rows and the `.map` sand box with its grain; this file only places the
+ * OpenStreetMap line drawing inside `.map` and lays out the row under it ("Abrir en Google Maps" and
+ * the © OpenStreetMap contributors attribution). 1 px lines; no shadow, gradient, blur or backdrop
+ * filter (P-04).
+ */
+.llegar-mapa{display:flex;flex-direction:column;gap:20px;min-width:0}
+.mapa-llegar{position:absolute;inset:0;width:100%;height:100%;display:block}
+/* SVG text sizes are drawing units: 9.5 reads as the site's 13 px mono on a desktop-sized map. */
+.mapa-llegar-rotulos{font-family:'Courier Prime',var(--font-courier),ui-monospace,monospace;font-size:9.5px;letter-spacing:.04em}
+/* On a phone the map is ~340 px wide: larger units keep the labels near 9-10 px. */
+@container (max-width:640px){.mapa-llegar-rotulos{font-size:13.5px;letter-spacing:0}.mapa-llegar-rotulos .mapa-llegar-mar{font-size:11.5px}}
+.llegar-pie{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px 24px}
+.llegar-pie .btn{text-align:center;line-height:1.5;padding-top:8px;padding-bottom:8px}
+.llegar-osm{color:#5D4A50;font-size:12px;text-decoration:none;border-bottom:1px solid rgba(93,74,80,.45)}
+.llegar-osm:hover,.llegar-osm:focus-visible{color:#2A2829;border-bottom-color:currentColor}
+/* The airport rows (styles.css `.air`): the transfer time stays on one line at the right; the name wraps. */
+.air > div{min-width:0}
+.air [data-traslado]{white-space:nowrap;text-align:right;flex-shrink:0}

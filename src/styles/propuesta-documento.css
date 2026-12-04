@@ -72,6 +72,13 @@
 /* A long label wraps on a phone: centred lines with room between them instead of the 1.0 line box. */
 [data-pago-tarjeta] .btn,[data-pago-whatsapp]{text-align:center;line-height:1.5;padding-top:8px;padding-bottom:8px}
 
+/* Ubicación y acceso (change como-llegar, design D-7): confirmed proposals only. Label / value rows
+   with the same 1 px lines; the link's address is written out only on paper. */
+[data-ubicacion-dato]{display:flex;flex-direction:column;gap:8px;padding:16px 0;border-top:1px solid rgba(42,40,41,.2)}
+[data-ubicacion-dato]:last-child{border-bottom:1px solid rgba(42,40,41,.2)}
+[data-ubicacion-dato] .small{margin:0;overflow-wrap:anywhere}
+[data-ubicacion-url]{display:none}
+
 /* Closing row (screen only): Confirmar, WhatsApp and the private note. Not part of the document. */
 [data-doc-acciones]{max-width:860px;margin:clamp(64px,7cqw,104px) auto 0;padding-top:32px;border-top:1px solid rgba(42,40,41,.2);display:flex;flex-direction:column;gap:20px}
 [data-doc-acciones] > div{display:flex;flex-wrap:wrap;gap:14px}
@@ -87,10 +94,11 @@
   /* D-8: no payment button on paper; the transfer data and its folio stay. */
   [data-pago-tarjeta],[data-pago-whatsapp],[data-pago-aviso],[data-pago-imprimible="no"]{display:none!important}
   [data-propuesta-doc] [data-doc-logo]{display:block;margin-bottom:10mm}
+  [data-ubicacion-url]{display:block;margin-top:2mm;font-size:10pt}
   [data-propuesta-doc]{max-width:none;padding-top:0;color:#2A2829}
   [data-propuesta-doc] [data-doc-etiqueta]{margin-top:0}
   [data-doc-seccion] + [data-doc-seccion]{margin-top:10mm}
-  [data-doc-seccion],[data-propuesta-doc] .day,[data-propuesta-doc] .price,[data-doc-monto],[data-pago-dato]{break-inside:avoid}
+  [data-doc-seccion],[data-propuesta-doc] .day,[data-propuesta-doc] .price,[data-doc-monto],[data-pago-dato],[data-ubicacion-dato]{break-inside:avoid}
   [data-propuesta-doc] h2{break-after:avoid}
   /* The site's entrance fade (.reveal, opacity 0 until scrolled into view) must not hide a heading
      the reader never scrolled to before printing. */

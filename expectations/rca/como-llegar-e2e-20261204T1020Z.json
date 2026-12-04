@@ -1,0 +1,16 @@
+{
+  "test_id": "como-llegar-e2e",
+  "failing_step": "home without times: toHaveAccessibleDescription(/zona aproximada de Pedregal/) on svg[role=img]",
+  "observed": "accessible description \"\"; the accessible name was the title AND the description text concatenated",
+  "pass_1_forward": "MapaLlegar rendered aria-labelledby=\"mapa-llegar-titulo mapa-llegar-desc\": both ids feed the accessible NAME (accname 1.2 step 2B), nothing feeds the description",
+  "pass_2_backward": "Chromium's accessibility tree (Playwright toHaveAccessibleDescription) reads aria-describedby, then title; the svg had neither pointing at <desc>",
+  "pass_3_alternatives": [
+    { "hypothesis": "build stale (old component served)", "falsified_by": "the call log resolves the svg with the new attributes role=img data-mapa-llegar aria-labelledby=… from this change" },
+    { "hypothesis": "<desc> unsupported by Chromium for description", "falsified_by": "the description is empty because no relation points to it; after aria-describedby the same build reports the <desc> text" },
+    { "hypothesis": "test expectation wrong (description not intended)", "falsified_by": "design D-3 / spec como-llegar-mapa require a localized title AND description; a 40-word name is worse for screen readers" }
+  ],
+  "category": "product-bug",
+  "inside_slice": true,
+  "fix": "src/components/site/MapaLlegar.tsx: aria-labelledby=\"mapa-llegar-titulo\" + aria-describedby=\"mapa-llegar-desc\"",
+  "prevention": "the e2e asserts the name (exact title) and the description separately"
+}

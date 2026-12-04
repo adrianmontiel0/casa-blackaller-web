@@ -25,7 +25,7 @@ beforeEach(async () => {
     fresh.db.prepare("DELETE FROM resena_traducciones"),
     fresh.db.prepare("DELETE FROM resenas"),
     fresh.db.prepare(
-      "UPDATE ajustes SET ical_import_url = NULL, sync_ultima_en = NULL, sync_ultimo_resultado = NULL, sync_ultimo_detalle = NULL, sync_ultimos_eventos = NULL, airbnb_calificacion = NULL, airbnb_resenas = NULL, airbnb_url = NULL, sello_superanfitrion = 0, sello_luxe = 0 WHERE id = 1",
+      "UPDATE ajustes SET ical_import_url = NULL, sync_ultima_en = NULL, sync_ultimo_resultado = NULL, sync_ultimo_detalle = NULL, sync_ultimos_eventos = NULL, airbnb_calificacion = NULL, airbnb_resenas = NULL, airbnb_url = NULL, sello_superanfitrion = 0, sello_luxe = 0, traslado_lap = NULL, traslado_sjd = NULL, traslado_lto = NULL WHERE id = 1",
     ),
   ]);
 });
@@ -42,6 +42,7 @@ describe("empty database", () => {
     expect(VACIO).toEqual({
       resenas: [],
       airbnb: { calificacion: null, calificacionTexto: null, resenas: null, url: null, superanfitrion: false, luxe: false },
+      traslados: { lap: null, sjd: null, lto: null },
     });
     for (const lang of ["es", "en", "fr", "de"] as const) expect(await leerDatosPublicos(fresh.db, lang), lang).toEqual(VACIO);
   });
