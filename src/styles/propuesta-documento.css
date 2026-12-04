@@ -52,6 +52,26 @@
 [data-doc-seccion="incluye"] > div{display:flex;flex-direction:column;gap:10px;padding-top:18px;border-top:1px solid rgba(42,40,41,.2)}
 @container (max-width:760px){[data-doc-seccion="incluye"]{grid-template-columns:minmax(0,1fr)}}
 
+/* Forma de pago (Run 4 item 8, design D-4 .. D-8): the card button or the confirmation note, the
+   transfer data as label / value rows with the conceptos' 1 px lines, and the WhatsApp button. The
+   CLABE groups are spans with a gap and no text between them, so a copy gives the 18 digits. */
+[data-pago-tarjeta]{display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px}
+/* The ?pago= notice after Stripe Checkout (change pago-propuesta, design D-10): a ruled line like the transfer rows. */
+[data-pago-aviso]{margin:0;padding:16px 0;border-top:1px solid rgba(42,40,41,.2);border-bottom:1px solid rgba(42,40,41,.2)}
+[data-pago-aviso] + [data-pago-tarjeta],[data-pago-aviso] + [data-pago-transferencia],[data-pago-aviso] + [data-pago-whatsapp]{margin-top:clamp(28px,3cqw,40px)}
+[data-pago-tarjeta] + [data-pago-transferencia],[data-pago-confirmada] + [data-pago-transferencia]{margin-top:clamp(36px,4cqw,52px)}
+[data-pago-transferencia] dl{margin:14px 0 0}
+[data-pago-dato]{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 24px;padding:16px 0;border-top:1px solid rgba(42,40,41,.2)}
+[data-pago-dato]:last-child{border-bottom:1px solid rgba(42,40,41,.2)}
+[data-pago-dato] dd{margin:0;text-align:right;overflow-wrap:anywhere}
+[data-pago-dato] .disp{font-size:clamp(20px,1.8cqw,24px);line-height:1.25}
+[data-pago-clabe]{font-variant-numeric:tabular-nums;white-space:nowrap;user-select:all;-webkit-user-select:all}
+[data-pago-clabe] span + span{margin-left:.4em}
+[data-pago-nota-referencia]{margin-top:16px}
+[data-pago-whatsapp]{margin-top:clamp(28px,3cqw,40px)}
+/* A long label wraps on a phone: centred lines with room between them instead of the 1.0 line box. */
+[data-pago-tarjeta] .btn,[data-pago-whatsapp]{text-align:center;line-height:1.5;padding-top:8px;padding-bottom:8px}
+
 /* Closing row (screen only): Confirmar, WhatsApp and the private note. Not part of the document. */
 [data-doc-acciones]{max-width:860px;margin:clamp(64px,7cqw,104px) auto 0;padding-top:32px;border-top:1px solid rgba(42,40,41,.2);display:flex;flex-direction:column;gap:20px}
 [data-doc-acciones] > div{display:flex;flex-wrap:wrap;gap:14px}
@@ -64,11 +84,13 @@
   [data-doc-fondo]{padding:0!important}
   [data-doc-fondo] > .pad{padding:0}
   [data-descargar-pdf],[data-doc-acciones],[data-doc-casa]{display:none!important}
+  /* D-8: no payment button on paper; the transfer data and its folio stay. */
+  [data-pago-tarjeta],[data-pago-whatsapp],[data-pago-aviso],[data-pago-imprimible="no"]{display:none!important}
   [data-propuesta-doc] [data-doc-logo]{display:block;margin-bottom:10mm}
   [data-propuesta-doc]{max-width:none;padding-top:0;color:#2A2829}
   [data-propuesta-doc] [data-doc-etiqueta]{margin-top:0}
   [data-doc-seccion] + [data-doc-seccion]{margin-top:10mm}
-  [data-doc-seccion],[data-propuesta-doc] .day,[data-propuesta-doc] .price,[data-doc-monto]{break-inside:avoid}
+  [data-doc-seccion],[data-propuesta-doc] .day,[data-propuesta-doc] .price,[data-doc-monto],[data-pago-dato]{break-inside:avoid}
   [data-propuesta-doc] h2{break-after:avoid}
   /* The site's entrance fade (.reveal, opacity 0 until scrolled into view) must not hide a heading
      the reader never scrolled to before printing. */

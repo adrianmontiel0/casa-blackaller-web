@@ -1,0 +1,18 @@
+{
+  "test_id": "datos-pago-e2e",
+  "spec": "tests/e2e/estado-publico/datos-pago.spec.ts",
+  "task": "cb7pago Stage 1 (Run 4 item 8)",
+  "requirement": "Julián captura datos bancarios y WhatsApp en panel Ajustes; si faltan, la sección no se muestra (design D-2 .. D-8)",
+  "harness": "real Worker :8787 (estado-publico serial project); ajustes payment columns reset WHERE set and the own proposal (slug e2epagopropuesta00000001) deleted in beforeAll/afterAll via queryLocal",
+  "steps": [
+    { "input": "/panel → click Ajustes", "expected": "URL /panel/ajustes, h1 'Datos de pago', four empty fields; the proposal page has no [data-doc-seccion=forma-pago]" },
+    { "input": "CLABE 012345678901234567 + WhatsApp 12345 → Guardar", "expected": "400; CLABE control message and WhatsApp message shown, CLABE aria-invalid + focused, alert 'Revisa 2 datos:'; D1 pago_* all NULL; then CLABE '0123' → length message" },
+    { "input": "valid data (CLABE with spaces, +52 number) → double click Guardar", "expected": "exactly 1 POST, 200, status 'Datos guardados.', normalised values in the form and in D1" },
+    { "input": "open /es/p/<slug>", "expected": "forma-pago is the last section after anticipo; no card button; banco, beneficiario, folio CB-#### as referencia, '$ 5,000 MXN', reference note; one click on the CLABE selects '012345678901234568'; WhatsApp link opens wa.me/523312345678 with 'Hola, envío comprobante de la propuesta CB-####' (wa.me answered locally); print media keeps transfer + folio, hides WhatsApp" },
+    { "input": "proposal idioma en, /en/p/<slug>", "expected": "'Payment', 'Bank transfer', English WhatsApp message" },
+    { "input": "clear banco → Guardar; then clear all → Guardar", "expected": "panel notice about the incomplete transfer; proposal without transfer but with WhatsApp, section hidden in print; after clearing all, no forma-pago section" }
+  ],
+  "side_effects": "ajustes pago_* columns and one proposal row in the :8787 D1 (reset in afterAll)",
+  "audit_log": "n/a",
+  "expected_before": "404 on /panel/ajustes and no Ajustes header link against a build without this change"
+}

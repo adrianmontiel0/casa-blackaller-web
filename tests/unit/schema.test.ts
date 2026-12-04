@@ -244,10 +244,14 @@ describe("ajustes", () => {
       "sello_superanfitrion",
       "sello_luxe",
       "actualizado_en",
+      "pago_banco",
+      "pago_beneficiario",
+      "pago_clabe",
+      "pago_whatsapp",
     ]);
     const by = Object.fromEntries(cols.map((c) => [c.name, c]));
     for (const n of ["ical_export_token", "sello_superanfitrion", "sello_luxe", "actualizado_en"]) expect(by[n]?.notnull, n).toBe(1);
-    for (const n of ["ical_import_url", "sync_ultima_en", "sync_ultimo_resultado", "sync_ultimo_detalle", "sync_ultimos_eventos", "airbnb_calificacion", "airbnb_resenas", "airbnb_url"])
+    for (const n of ["ical_import_url", "sync_ultima_en", "sync_ultimo_resultado", "sync_ultimo_detalle", "sync_ultimos_eventos", "airbnb_calificacion", "airbnb_resenas", "airbnb_url", "pago_banco", "pago_beneficiario", "pago_clabe", "pago_whatsapp"])
       expect(by[n]?.notnull, n).toBe(0);
   });
 

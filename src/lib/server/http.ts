@@ -10,7 +10,12 @@ export const MAX_BODY_BYTES = 16 * 1024;
  * `{ id }` of a created inquiry; `{ disponible }` of GET /api/disponibilidad (design D-8, AD-15) and
  * `{ ocupadas }` of its nights mode (`?desde&hasta`, change ajustes-formularios-fechas design D-5).
  */
-export type ApiSuccess = { id: string } | { disponible: boolean } | { ocupadas: string[] };
+export type ApiSuccess =
+  | { id: string }
+  | { disponible: boolean }
+  | { ocupadas: string[] }
+  /** 200 of POST /api/stripe/webhook (change pago-propuesta, design D-9): Stripe stops retrying. */
+  | { recibido: true };
 /**
  * Every error body. `read_only`, `no_url`, `sync_superseded` and `sync_failed` are the calendar
  * cores' (design D-7 "Shared response types"; owned by task 1.5 so no later task edits this union).
@@ -37,7 +42,9 @@ export type ApiError =
         | "not_found"
         | "read_only"
         | "no_url"
-        | "sync_superseded";
+        | "sync_superseded"
+        /** 400 of POST /api/stripe/webhook: missing, malformed, stale or wrong Stripe-Signature. */
+        | "signature";
     };
 
 export function json(status: number, body: ApiSuccess | ApiError): Response {

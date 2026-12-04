@@ -6,6 +6,10 @@
 // Pure constants: safe in next.config.ts, the edge middleware and tests.
 
 const TURNSTILE = "https://challenges.cloudflare.com";
+// The card button's form POST is answered with a 303 to Stripe Checkout; CSP3 `form-action` also
+// governs that redirect (Chromium enforces it), so Checkout's origin is allowed (change
+// pago-propuesta, design D-10). Nothing else of Stripe loads on the site.
+const STRIPE_CHECKOUT = "https://checkout.stripe.com";
 
 // `next dev` only: React's dev build needs eval() to rebuild call stacks. Production builds
 // (NODE_ENV=production) and tests never get 'unsafe-eval'.
@@ -22,7 +26,7 @@ export const CONTENT_SECURITY_POLICY = [
   "media-src 'self'",
   "object-src 'none'",
   "base-uri 'self'",
-  "form-action 'self'",
+  `form-action 'self' ${STRIPE_CHECKOUT}`,
   "frame-ancestors 'none'",
 ].join("; ");
 

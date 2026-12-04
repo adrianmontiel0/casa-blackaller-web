@@ -2,6 +2,7 @@ import { sql } from "drizzle-orm";
 import { check, index, integer, primaryKey, sqliteTable, text } from "drizzle-orm/sqlite-core";
 import { ORIGENES_BLOQUEO, TIPOS_AIRBNB } from "@/lib/validation/bloqueo";
 import { ESTADOS_TRADUCCION, IDIOMAS_RESENA } from "@/lib/validation/resena";
+import { RESULTADOS_PAGO_STRIPE } from "@/lib/pago";
 import { ESTADOS, IDIOMAS, ORIGENES } from "@/lib/validation/solicitud";
 
 // D1 schema (RD-24, design "Data model"). Migrations are generated from this file by
@@ -167,6 +168,17 @@ export const ajustes = sqliteTable(
     sello_superanfitrion: integer("sello_superanfitrion", { mode: "boolean" }).notNull().default(false),
     sello_luxe: integer("sello_luxe", { mode: "boolean" }).notNull().default(false),
     actualizado_en: text("actualizado_en").notNull(),
+    /**
+     * Payment data the owner captures in /panel/ajustes (Run 4 item 8, design D-3). NULL = not
+     * captured: the proposal's transfer block needs banco + beneficiario + CLABE, its WhatsApp button
+     * the number (D-4). Validated by parseDatosPago (src/lib/validation/pago.ts), the only writer.
+     */
+    pago_banco: text("pago_banco"),
+    pago_beneficiario: text("pago_beneficiario"),
+    /** 18 digits with a valid control digit. */
+    pago_clabe: text("pago_clabe"),
+    /** Digits only, country code included (10–15). */
+    pago_whatsapp: text("pago_whatsapp"),
   },
   () => [
     check("ajustes_singleton_check", sql`id = 1`),
@@ -174,6 +186,30 @@ export const ajustes = sqliteTable(
     check("ajustes_calificacion_check", sql`airbnb_calificacion BETWEEN 0 AND 500`),
     check("ajustes_resenas_check", sql`airbnb_resenas >= 0`),
   ],
+);
+
+/**
+ * Stripe payments received by the webhook (Run 4 item 8, design D-9; change pago-propuesta). One row
+ * per paid Checkout Session: `event_id` and `session_id` make a repeated delivery a no-op, and the
+ * row is inserted in the SAME D1 batch as the proposal's confirmation (src/lib/server/pago-stripe.ts),
+ * so a payment is never recorded without its confirmation or confirmed twice. `resultado` says what
+ * the webhook did: `confirmada` (it confirmed the proposal), `ya_confirmada` (it was confirmed
+ * already), or a refusal kept for the owner: `monto_distinto`, `moneda_distinta`, `ocupada`,
+ * `sin_fechas`, `sin_propuesta`. `monto` is integer centavos as Stripe charged it.
+ */
+export const pagos_stripe = sqliteTable(
+  "pagos_stripe",
+  {
+    event_id: text("event_id").primaryKey(),
+    session_id: text("session_id").notNull().unique(),
+    propuesta_id: integer("propuesta_id"),
+    monto: integer("monto").notNull(),
+    /** ISO 4217 in upper case, as Stripe reported it (MXN). */
+    moneda: text("moneda").notNull(),
+    resultado: text("resultado", { enum: RESULTADOS_PAGO_STRIPE }).notNull(),
+    creado_en: text("creado_en").notNull(),
+  },
+  (t) => [check("pagos_stripe_resultado_check", inList("resultado", RESULTADOS_PAGO_STRIPE)), index("pagos_stripe_propuesta_idx").on(t.propuesta_id)],
 );
 
 /** Guest reviews entered by hand (design D-1, R10). */
@@ -224,3 +260,4 @@ export type LiberacionRow = typeof liberaciones.$inferSelect;
 export type Ajustes = typeof ajustes.$inferSelect;
 export type Resena = typeof resenas.$inferSelect;
 export type ResenaTraduccion = typeof resena_traducciones.$inferSelect;
+export type PagoStripe = typeof pagos_stripe.$inferSelect;

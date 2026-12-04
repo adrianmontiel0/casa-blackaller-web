@@ -589,6 +589,24 @@
       "aPagarAhora": "à régler maintenant",
       "saldo": "solde",
       "saldoFechaLimite": "à régler au plus tard le {fecha}"
+    },
+    "formaPago": {
+      "titulo": "Mode de paiement",
+      "tarjeta": "Payer l'acompte par carte",
+      "tarjetaNota": "Paiement par carte traité par Stripe.",
+      "confirmada": "Réservation confirmée.",
+      "transferencia": "Virement bancaire",
+      "banco": "banque",
+      "beneficiario": "bénéficiaire",
+      "clabe": "CLABE",
+      "referencia": "référence",
+      "monto": "montant de l'acompte",
+      "referenciaNota": "Indiquez {folio} comme référence du virement.",
+      "whatsapp": "Envoyer le justificatif par WhatsApp",
+      "mensajeWhatsapp": "Bonjour, j'envoie le justificatif de paiement de la proposition {folio}",
+      "avisoOk": "Votre paiement par carte est en cours de traitement. La réservation sera confirmée dès que Stripe nous aura notifié le paiement ; rechargez cette page plus tard pour le voir.",
+      "avisoCancelado": "Vous avez annulé le paiement par carte ; aucun montant n'a été débité. Vous pouvez réessayer.",
+      "avisoError": "Nous n'avons pas pu lancer le paiement par carte et aucun montant n'a été débité. Réessayez plus tard ou écrivez-nous."
     }
   },
   "email": {

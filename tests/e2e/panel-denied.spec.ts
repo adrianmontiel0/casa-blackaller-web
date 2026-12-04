@@ -16,6 +16,8 @@ const PAGES = [
   "/panel/calendario",
   "/panel/resenas",
   "/panel/airbnb",
+  // Run 4 item 8 (design D-2): payment data.
+  "/panel/ajustes",
 ];
 
 async function expectDenied(page: Page, path: string, status: number, title: string) {

@@ -181,7 +181,8 @@ test.describe("proposal mutations in simulated production (8.2)", () => {
 // new route file. The targets are this file's own rows, so a guard that let a request through would
 // change a row the snapshot covers.
 test.describe("admin panel sections in simulated production (adm-7.1)", () => {
-  const PAGES = ["/panel/calendario", "/panel/calendario?mes=2032-01", "/panel/resenas", "/panel/airbnb"];
+  // + /panel/ajustes and its save route (Run 4 item 8, design D-2).
+  const PAGES = ["/panel/calendario", "/panel/calendario?mes=2032-01", "/panel/resenas", "/panel/airbnb", "/panel/ajustes"];
   /** [method, path, JSON body] — one entry per exported method of each route file (design D-7). */
   const probes = (): [string, string, unknown][] => [
     ["POST", "/panel/calendario/bloqueos", { llegada: "2032-01-20", salida: "2032-01-24", nota: `${OWN} intruso` }],
@@ -198,6 +199,7 @@ test.describe("admin panel sections in simulated production (adm-7.1)", () => {
     ["POST", `/panel/resenas/${resenaId}/traducciones/fr`, { texto: "cambio" }],
     ["POST", `/panel/resenas/${resenaId}/traducciones/fr/retraducir`, {}],
     ["POST", "/panel/airbnb/guardar", { calificacion: "4.98", resenas: "120", url: "https://www.airbnb.mx/rooms/1", superanfitrion: true, luxe: true }],
+    ["POST", "/panel/ajustes/guardar", { banco: "Banco intruso", beneficiario: "Intruso", clabe: "012345678901234568", whatsapp: "523312345678" }],
   ];
 
   for (const [label, headers, status] of [

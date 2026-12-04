@@ -10,6 +10,7 @@
     "calendario": "Calendario",
     "resenas": "Reseñas",
     "airbnb": "Airbnb",
+    "ajustes": "Ajustes",
     "kicker": "panel · casa blackaller"
   },
   "denied": {
@@ -408,6 +409,30 @@
       "invalid": "Revisa este dato.",
       "out_of_range": "La calificación va de 0 a 5, con dos decimales como máximo.",
       "url": "La URL debe empezar con https:// y ser de un dominio de Airbnb."
+    }
+  },
+  "ajustes": {
+    "titulo": "Datos de pago",
+    "intro": "Lo que tus propuestas muestran en «Forma de pago». Los datos de transferencia aparecen solo cuando banco, beneficiario y CLABE están completos; el botón de WhatsApp, solo cuando hay número. Deja un campo vacío para ocultarlo.",
+    "transferencia": "Transferencia bancaria",
+    "banco": "banco",
+    "beneficiario": "beneficiario (nombre del titular de la cuenta)",
+    "clabe": "CLABE (18 dígitos)",
+    "whatsappTitulo": "Comprobantes",
+    "whatsapp": "WhatsApp para recibir comprobantes (con lada del país: en México, 52 y los 10 dígitos)",
+    "guiaBanco": "Nombre del banco",
+    "guiaBeneficiario": "Nombre del titular",
+    "guiaClabe": "18 dígitos",
+    "guiaWhatsapp": "Lada del país y número",
+    "incompleta": "La transferencia no se muestra en las propuestas hasta que banco, beneficiario y CLABE estén completos.",
+    "guardar": "Guardar",
+    "guardado": "Datos guardados.",
+    "errors": {
+      "invalid": "Revisa este dato.",
+      "too_long": "Es demasiado largo.",
+      "clabe": "La CLABE debe tener 18 dígitos.",
+      "control": "Esta CLABE no es válida: revisa los dígitos (el último no coincide).",
+      "whatsapp": "Escribe el número con lada del país, solo dígitos: de 10 a 15 (en México, 52 y los 10 dígitos)."
     }
   }
 }

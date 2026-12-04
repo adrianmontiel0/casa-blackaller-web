@@ -22,6 +22,20 @@
       "when": 1796356400964,
       "tag": "0002_propuesta_anticipo",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1796397631378,
+      "tag": "0003_ajustes_pago",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1796399532398,
+      "tag": "0004_pagos_stripe",
+      "breakpoints": true
     }
   ]
 }

@@ -1,7 +1,7 @@
 import { desc, eq, sql } from "drizzle-orm";
 import { newSlug, PROPUESTA_SLUG_RE } from "@/lib/server/ids";
 import type { PropuestaData } from "@/lib/validation/propuesta";
-import { cambios, ejecutarLote, liberarStatements } from "./bloqueos";
+import { cambios, ejecutarLote, liberarStatements, type Sentencia } from "./bloqueos";
 import type { Db } from "./client";
 import { propuestas, type Propuesta } from "./schema";
 
@@ -122,8 +122,18 @@ export async function setActiva(db: Db, id: number, activa: boolean, now: Date):
  * nothing written. Confirm is ONE batch: the flag (`… WHERE id AND fechas IS NOT NULL`) and an upsert
  * of the block (`INSERT … SELECT … ON CONFLICT(propuesta_id) DO UPDATE`), so a double click re-asserts
  * the same row. Unconfirm is the flag, the D-17 release of the block's range, then the block DELETE.
+ *
+ * Sets `confirmada` and keeps the proposal's one `bloqueos` row in step, in ONE batch. `extra`
+ * statements (confirm only) run at the end of the same batch: the Stripe webhook passes its
+ * `pagos_stripe` insert, so a payment row exists iff its confirmation was written (design D-9).
  */
-export async function setConfirmada(db: Db, id: number, confirmada: boolean, now: Date): Promise<"ok" | "not_found" | "sin_fechas"> {
+export async function setConfirmada(
+  db: Db,
+  id: number,
+  confirmada: boolean,
+  now: Date,
+  extra: readonly Sentencia[] = [],
+): Promise<"ok" | "not_found" | "sin_fechas"> {
   if (!Number.isSafeInteger(id) || id < 1) return "not_found";
   const rows = await db.select({ fechas: propuestas.fechas }).from(propuestas).where(eq(propuestas.id, id)).limit(1);
   const row = rows[0];
@@ -137,6 +147,7 @@ export async function setConfirmada(db: Db, id: number, confirmada: boolean, now
         SELECT 'propuesta', json_extract(fechas, '$.llegada'), json_extract(fechas, '$.salida'), id, ${stamp}, ${stamp}
         FROM propuestas WHERE id = ${id} AND fechas IS NOT NULL
         ON CONFLICT(propuesta_id) DO UPDATE SET llegada = excluded.llegada, salida = excluded.salida, actualizado_en = excluded.actualizado_en`),
+      ...extra,
     ]);
   } else {
     await ejecutarLote(db, [

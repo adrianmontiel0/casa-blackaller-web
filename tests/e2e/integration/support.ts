@@ -55,6 +55,9 @@ function d1(base: string, sql: string): Record<string, unknown>[] {
 export const LOCAL = "http://localhost:8787";
 export const queryLocal = (sql: string) => d1(LOCAL, sql);
 export const queryProdSim = (sql: string) => d1(PROD, sql);
+/** The Stripe-enabled :8790 Worker of the `pago-stripe` project (change pago-propuesta), its own D1. */
+export const PAGO = "http://localhost:8790";
+export const queryPago = (sql: string) => d1(PAGO, sql);
 
 /** A date offset from today in La Paz (America/Mazatlan), the zone isPropuestaPublic compares in. */
 export const inDays = (n: number) =>

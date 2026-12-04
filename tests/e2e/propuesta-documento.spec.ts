@@ -197,7 +197,7 @@ test("body in the proposal's language, chrome in the route's", async ({ page, re
   await expect(page.locator("footer").getByText("aviso de privacidad")).toBeVisible();
 });
 
-test("the payment slot renders nothing after the anticipo section", async ({ page }) => {
+test("without payment data (visual-reset) the forma de pago section renders nothing after the anticipo section", async ({ page }) => {
   await page.goto(`/es/p/${completa.slug}`);
   expect((await secciones(page)).at(-1)).toBe("anticipo");
   await expect(page.locator("[data-forma-pago]")).toHaveCount(0);

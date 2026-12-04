@@ -588,6 +588,24 @@
       "aPagarAhora": "a pagar ahora",
       "saldo": "saldo",
       "saldoFechaLimite": "fecha límite {fecha}"
+    },
+    "formaPago": {
+      "titulo": "Forma de pago",
+      "tarjeta": "Pagar anticipo con tarjeta",
+      "tarjetaNota": "Pago con tarjeta procesado por Stripe.",
+      "confirmada": "Reserva confirmada.",
+      "transferencia": "Transferencia bancaria",
+      "banco": "banco",
+      "beneficiario": "beneficiario",
+      "clabe": "CLABE",
+      "referencia": "referencia",
+      "monto": "monto del anticipo",
+      "referenciaNota": "Escribe {folio} como referencia o concepto de la transferencia.",
+      "whatsapp": "Enviar comprobante por WhatsApp",
+      "mensajeWhatsapp": "Hola, envío comprobante de la propuesta {folio}",
+      "avisoOk": "Tu pago con tarjeta se está procesando. La reserva quedará confirmada cuando Stripe nos notifique el pago; recarga esta página más tarde para verlo.",
+      "avisoCancelado": "Cancelaste el pago con tarjeta; no se hizo ningún cargo. Puedes intentarlo de nuevo.",
+      "avisoError": "No pudimos iniciar el pago con tarjeta y no se hizo ningún cargo. Inténtalo más tarde o escríbenos."
     }
   },
   "email": {

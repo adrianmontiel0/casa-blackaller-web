@@ -2,6 +2,27 @@
 
 Registro de cambios del sitio de Casa Blackaller. El proyecto no lleva número de versión en `package.json`; cada entrada se identifica por el cambio de OpenSpec que la define.
 
+## [Sin publicar] — pago-propuesta: pago del anticipo con tarjeta y por transferencia (2026-12-04, run cb7pago)
+
+Cambio de OpenSpec: `openspec/changes/pago-propuesta/` (propuesta, diseño, 3 especificaciones: `pago-datos-transferencia`, `pago-tarjeta-stripe`, `pago-webhook-stripe`). Punto 8 de la lista de pendientes. El dueño aprobó las capturas de la etapa 1 antes de construir el cobro.
+
+### Agrega
+
+- **Datos de pago en el panel:** nueva página `/panel/ajustes` («Ajustes», sexto enlace del panel) para capturar banco, beneficiario, CLABE (se revisa el dígito de control) y el WhatsApp que recibe comprobantes. Migración `0003`.
+- **Forma de pago en la propuesta:** después del anticipo, la transferencia (banco, beneficiario, CLABE en grupos, referencia = folio `CB-0042`, monto del anticipo) y el botón «Enviar comprobante por WhatsApp» con el mensaje «Hola, envío comprobante de la propuesta CB-0042». Cada parte aparece solo si hay datos; nada se inventa. Los botones no salen en el PDF.
+- **Pago con tarjeta (Stripe Checkout):** «Pagar anticipo con tarjeta» aparece solo con las llaves de Stripe cargadas, la propuesta vigente, sin confirmar y con anticipo en pesos. El servidor vuelve a revisar todo y calcula el monto; nunca lo toma del navegador. Al volver de Stripe la propuesta muestra «tu pago se está procesando»; ese regreso no confirma nada.
+- **Confirmación por webhook:** `POST /api/stripe/webhook` revisa la firma de Stripe y confirma la propuesta solo si el pago está hecho y el monto y la moneda coinciden con el anticipo actual. Bloquea las noches igual que «Confirmar reserva» del panel (la misma función) y una sola vez aunque Stripe repita el aviso. Nueva tabla `pagos_stripe` (migración `0004`) con cada pago y lo que se hizo con él.
+- **Pruebas:** firma válida, inválida, vencida y ausente; aviso repetido y simultáneo; sesión no pagada; monto y moneda distintos; propuesta vencida o confirmada sin sesión. Playwright con un Worker propio (`:8790`) y un doble local de `api.stripe.com`; la prueba con Stripe real en modo de prueba espera a que se carguen las llaves.
+
+### Cambia
+
+- **Política de seguridad (CSP):** `form-action` permite también `https://checkout.stripe.com`, para que el navegador pueda ir a la página de pago después de pulsar el botón.
+- **«Confirmar reserva» del panel:** misma respuesta que antes; su escritura ahora vive en `confirmarPropuesta`, compartida con el webhook.
+
+### Pendiente del dueño
+
+- Llaves de prueba de Stripe (`STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`), el webhook con el evento `checkout.session.completed` y dejar pasar `/api/stripe/webhook` por Cloudflare Access (README, «Pago con tarjeta (Stripe)»). Aplicar las migraciones `0003` y `0004` en el D1 remoto antes de publicar.
+
 ## [Sin publicar] — header-fijo-contraste-nombres, ajuste del dueño: transición más suave (2026-12-04, run cb6trans)
 
 Cambio de OpenSpec: `openspec/changes/header-fijo-contraste-nombres/` (diseño D-18, tareas del grupo 5). El dueño vio el video y aprobó la «alternativa 2».

@@ -6,11 +6,13 @@ import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
 import { PropuestaFormaPago } from "@/components/site/PropuestaFormaPago";
 import { Section } from "@/components/site/Section";
+import { getAjustes } from "@/db/ajustes";
 import { getDb } from "@/db/client";
 import { getPropuestaBySlug } from "@/db/propuestas";
 import type { Propuesta } from "@/db/schema";
 import { fmt, formatoMonto, isLocale, pad2, type Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionary";
+import { avisoPago, stripeConfigurado, type DatosPagoPublicos } from "@/lib/pago";
 import { openGraph } from "@/lib/seo";
 import { isPropuestaPublic, montosAnticipo } from "@/lib/validation/propuesta";
 import "@/styles/propuesta-documento.css";
@@ -24,6 +26,8 @@ export const dynamicParams = true;
 const PRE_LINE = { whiteSpace: "pre-line" } as const;
 
 type Props = { params: Promise<{ lang: string; slug: string }> };
+/** `?pago=ok|cancelado|error` after Stripe Checkout (change pago-propuesta, design D-10): a notice only. */
+type PageProps = Props & { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const lang = (await params).lang as Locale;
@@ -42,7 +46,9 @@ const date = (iso: string) => new Date(`${iso}T12:00:00Z`);
 const fechaText = (iso: string, idioma: Locale) =>
   date(iso).toLocaleDateString(INTL[idioma], { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
-async function loadPropuesta(slug: string): Promise<Propuesta | null> {
+type Cargada = { propuesta: Propuesta; env: CloudflareEnv; db: ReturnType<typeof getDb> };
+
+async function loadPropuesta(slug: string): Promise<Cargada | null> {
   let env: CloudflareEnv;
   try {
     env = (await getCloudflareContext({ async: true })).env;
@@ -50,7 +56,15 @@ async function loadPropuesta(slug: string): Promise<Propuesta | null> {
     return null;
   }
   if (!env.DB) return null;
-  return getPropuestaBySlug(getDb(env.DB), slug);
+  const db = getDb(env.DB);
+  const propuesta = await getPropuestaBySlug(db, slug);
+  return propuesta ? { propuesta, env, db } : null;
+}
+
+/** The payment columns of /panel/ajustes (Run 4 item 8, design D-3); read only for a public proposal. */
+async function datosPago(db: Cargada["db"]): Promise<DatosPagoPublicos> {
+  const a = await getAjustes(db);
+  return { banco: a.pago_banco, beneficiario: a.pago_beneficiario, clabe: a.pago_clabe, whatsapp: a.pago_whatsapp };
 }
 
 /**
@@ -63,11 +77,13 @@ async function loadPropuesta(slug: string): Promise<Propuesta | null> {
  * (America/Mazatlan) or inactive → a friendly message, contact [placeholders], a reservar link and
  * no amount anywhere. No Reservar CTA in the header.
  */
-export default async function PropuestaPage({ params }: Props) {
+export default async function PropuestaPage({ params, searchParams }: PageProps) {
   const { lang: rawLang, slug } = await params;
+  const aviso = avisoPago((await searchParams)["pago"]);
   const lang = rawLang as Locale;
-  const propuesta = await loadPropuesta(slug);
-  if (!propuesta) notFound();
+  const cargada = await loadPropuesta(slug);
+  if (!cargada) notFound();
+  const { propuesta } = cargada;
   const dict = getDictionary(lang);
   const idioma: Locale = isLocale(propuesta.idioma) ? propuesta.idioma : lang;
   const content = getDictionary(idioma);
@@ -75,7 +91,9 @@ export default async function PropuestaPage({ params }: Props) {
   const mono = { color: "#5D4A50" } as const;
   const col = (gap: number) => ({ display: "flex", flexDirection: "column", gap }) as const;
 
-  if (!isPropuestaPublic(propuesta, new Date())) {
+  // An expired or inactive proposal never reaches the document (R07-3), so no payment data either.
+  const vigente = isPropuestaPublic(propuesta, new Date());
+  if (!vigente) {
     // Only these strings reach the HTML: no concepto, total or currency (R07-3).
     const u = t.unavailable;
     return (
@@ -262,7 +280,17 @@ export default async function PropuestaPage({ params }: Props) {
               </section>
             )}
 
-            <PropuestaFormaPago propuesta={propuesta} anticipo={montos ? montos.anticipo : null} />
+            <PropuestaFormaPago
+              propuesta={propuesta}
+              anticipo={montos ? montos.anticipo : null}
+              datos={await datosPago(cargada.db)}
+              stripe={stripeConfigurado(cargada.env)}
+              vigente={vigente}
+              idioma={idioma}
+              lang={lang}
+              t={t.formaPago}
+              aviso={aviso}
+            />
           </article>
 
           <div data-doc-acciones="">

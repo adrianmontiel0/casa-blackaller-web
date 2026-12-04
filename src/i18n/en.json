@@ -589,6 +589,24 @@
       "aPagarAhora": "to pay now",
       "saldo": "balance",
       "saldoFechaLimite": "due by {fecha}"
+    },
+    "formaPago": {
+      "titulo": "Payment",
+      "tarjeta": "Pay deposit by card",
+      "tarjetaNota": "Card payment processed by Stripe.",
+      "confirmada": "Booking confirmed.",
+      "transferencia": "Bank transfer",
+      "banco": "bank",
+      "beneficiario": "beneficiary",
+      "clabe": "CLABE",
+      "referencia": "reference",
+      "monto": "deposit amount",
+      "referenciaNota": "Use {folio} as the transfer reference.",
+      "whatsapp": "Send receipt via WhatsApp",
+      "mensajeWhatsapp": "Hello, I'm sending the payment receipt for proposal {folio}",
+      "avisoOk": "Your card payment is being processed. The booking will be confirmed once Stripe notifies us of the payment; reload this page later to see it.",
+      "avisoCancelado": "You cancelled the card payment; nothing was charged. You can try again.",
+      "avisoError": "We could not start the card payment and nothing was charged. Please try again later or write to us."
     }
   },
   "email": {

@@ -1,4 +1,6 @@
+import path from "node:path";
 import { defineConfig, devices } from "@playwright/test";
+import { PAGO_BASE, PERSIST, STUB_BASE, secretosE2E } from "./tests/e2e/pago-stripe/secretos.ts";
 
 // Playwright against the real Worker: the OpenNext build served by `opennextjs-cloudflare preview`
 // (wrangler dev under the hood) on :8787 (RD-17, pattern T/playwright.worker.config.ts).
@@ -10,9 +12,13 @@ import { defineConfig, devices } from "@playwright/test";
 //   visual-reset — setup: clears leftover public reviews / Airbnb values before e2e and visual (D-15)
 //   calendario-global, estado-publico — serial projects for whole-set / public state (D-15)
 //   webkit — the empty-date-field check in Safari's engine (change ajustes-formularios-fechas D-12)
-// webServers: the preview on :8787 and the production simulation on :8788 (task 7.5, R06-1).
+//   pago-stripe — card payment end to end on the Stripe-enabled :8790 Worker (change pago-propuesta)
+// webServers: the preview on :8787, the production simulation on :8788 (task 7.5, R06-1), and for
+// pago-stripe a local stand-in of api.stripe.com on :8791 plus the same build on :8790 with
+// test-only Stripe values (tests/e2e/pago-stripe/secretos.ts, generated, git-ignored, never printed).
 const PORT = 8787;
 const baseURL = `http://localhost:${PORT}`;
+const STRIPE_E2E = secretosE2E(path.resolve(import.meta.dirname));
 
 export default defineConfig({
   outputDir: "test-results/artifacts",
@@ -30,7 +36,7 @@ export default defineConfig({
       testDir: "tests/e2e",
       // Admin panel (design D-15 item 2): specs that mutate whole-set / singleton state live in their
       // own serial project that starts after e2e has finished.
-      testIgnore: ["calendario-global/**", "estado-publico/**", "webkit/**"],
+      testIgnore: ["calendario-global/**", "estado-publico/**", "webkit/**", "pago-stripe/**"],
       // Task adm-6.5 (design D-15): home.spec, no-hardcoded-text and a11y assert EMPTY public data.
       dependencies: ["visual-reset"],
       use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } },
@@ -71,6 +77,18 @@ export default defineConfig({
       testDir: "tests/e2e/webkit",
       dependencies: ["visual-reset"],
       use: { ...devices["Desktop Safari"] },
+    },
+    {
+      // Change pago-propuesta (design D-9, D-10): the card button → POST /api/propuestas/<slug>/pago →
+      // 303 to Checkout (api.stripe.com answered by the :8791 stand-in, checkout.stripe.com by the
+      // browser route), then signed webhooks that confirm the proposal and block its dates. Its own
+      // Worker on :8790 and its own D1 (.wrangler/state-pago): Stripe is switched on only there, so the
+      // proposal documents of every other project (and their approved baselines) keep no card button.
+      // pago-real.spec.ts runs only when .dev.vars holds a Stripe TEST key (sk_test_…), against :8787.
+      name: "pago-stripe",
+      testDir: "tests/e2e/pago-stripe",
+      workers: 1,
+      use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 }, baseURL: PAGO_BASE },
     },
     {
       name: "visual",
@@ -135,6 +153,34 @@ export default defineConfig({
         "--var SITE_ENV:production --var ACCESS_DEV_BYPASS:1 " +
         "--var 'ACCESS_TEAM_DOMAIN:[placeholder]' --var 'ACCESS_AUD:[placeholder]'",
       url: "http://localhost:8788/es/",
+      reuseExistingServer: !process.env["CI"],
+      timeout: 600_000,
+      stdout: "ignore",
+      stderr: "pipe",
+    },
+    {
+      // Change pago-propuesta: the api.stripe.com stand-in. Only the generated test key passes.
+      command: "node tests/e2e/pago-stripe/stripe-stub.ts",
+      url: `${STUB_BASE}/__salud`,
+      env: { STRIPE_E2E_KEY: STRIPE_E2E.clave },
+      reuseExistingServer: !process.env["CI"],
+      timeout: 60_000,
+      stdout: "ignore",
+      stderr: "pipe",
+    },
+    {
+      // Change pago-propuesta: the same OpenNext build as :8787 (waits for it), SITE_ENV=development
+      // (from wrangler.jsonc), Stripe switched on with the generated test-only values, and its API base
+      // pointed at the stand-in. The values reach wrangler through this process's environment, never
+      // through a file in the repo.
+      command:
+        `until curl -sf ${baseURL}/es/ >/dev/null; do sleep 2; done && ` +
+        `CI=1 npx wrangler d1 migrations apply DB --local --persist-to ${PERSIST} && ` +
+        `npx wrangler dev --port 8790 --inspector-port 9240 --persist-to ${PERSIST} ` +
+        '--var "STRIPE_SECRET_KEY:$STRIPE_E2E_KEY" --var "STRIPE_WEBHOOK_SECRET:$STRIPE_E2E_WEBHOOK_SECRET" ' +
+        `--var STRIPE_API_BASE:${STUB_BASE}`,
+      url: `${PAGO_BASE}/es/`,
+      env: { STRIPE_E2E_KEY: STRIPE_E2E.clave, STRIPE_E2E_WEBHOOK_SECRET: STRIPE_E2E.webhook },
       reuseExistingServer: !process.env["CI"],
       timeout: 600_000,
       stdout: "ignore",

@@ -84,7 +84,10 @@ src/app/[lang]/p/[slug]/page.tsx  the active branch is one ivory article [data-p
                            itinerario, conceptos, incluye, anticipo (:147-262), then PropuestaFormaPago (:265) and the screen-only
                            [data-doc-acciones] row; no hero photo; empty sections absent
 src/components/site/DescargarPdf.tsx  NEW, client: <button data-descargar-pdf> that calls window.print()
-src/components/site/PropuestaFormaPago.tsx  NEW: renders null; typed slot for Run 4 (item 8: payment link / transfer)
+src/components/site/PropuestaFormaPago.tsx  Run 4 item 8: "forma de pago" (card button, confirmation note, transfer block, WhatsApp link);
+                                             pure rules in src/lib/pago.ts (folioPropuesta, gruposClabe, urlWhatsapp, stripeConfigurado,
+                                             puedePagarConTarjeta, hayTransferencia); validation src/lib/validation/pago.ts; migration 0003 adds
+                                             ajustes.pago_banco / pago_beneficiario / pago_clabe / pago_whatsapp (nullable), setter setDatosPago
 src/styles/propuesta-documento.css  NEW, imported by the page only: screen document rules and @media print (@page 16mm 14mm, logo shown,
                            Descargar PDF and the closing row hidden, break-inside: avoid)
 src/styles/forms.css       + [data-anticipo] rules (text buttons, pressed = charcoal + 1 px underline, no box or shadow)
@@ -165,6 +168,14 @@ src/app/calendario/[token]/route.ts         GET /calendario/<token>.ics (public,
 src/app/panel/calendario/                   page.tsx + bloqueos/route.ts (POST), bloqueos/[id]/route.ts (POST, DELETE), importar/, sincronizar/, token/ (POST)
 src/app/panel/resenas/                      page.tsx + crear/, orden/, [id]/route.ts (POST, DELETE), [id]/traducciones/[idioma]/route.ts, .../retraducir/route.ts (POST)
 src/app/panel/airbnb/                       page.tsx + guardar/route.ts (POST)
+src/app/panel/ajustes/                      page.tsx + guardar/route.ts (POST) — Run 4 item 8: payment data (core src/lib/server/panel-ajustes.ts)
+src/app/api/propuestas/[slug]/pago/         route.ts: POST card checkout (change pago-propuesta) -> handlePagoCheckout (src/lib/server/pago-stripe.ts)
+src/app/api/stripe/webhook/                 route.ts: POST Stripe webhook -> handleStripeWebhook (src/lib/server/pago-stripe.ts)
+src/lib/server/stripe.ts                    Stripe over fetch + Web Crypto: parametrosCheckout, crearSesionCheckout, stripeApiBase
+                                             (STRIPE_API_BASE only with SITE_ENV=development), verificarFirmaStripe, firmarStripe (tests)
+src/lib/server/confirmacion.ts              confirmarPropuesta(db, id, now, extra): the ONE confirmation write (exists, dates, choques,
+                                             setConfirmada batch + extra statements), shared by the panel's confirm and the webhook
+migrations/0004_pagos_stripe.sql            pagos_stripe (event_id PK, session_id UNIQUE, propuesta_id, monto, moneda, resultado, creado_en)
 src/app/panel/propuestas/[id]/confirmada/   route.ts (POST {confirmada})
 src/components/panel/      15 files: + CalendarioMeses (server), BloqueosManager, CalendarioAirbnb, ResenasManager, AirbnbForm (client), panelFetch.ts (enviarPanel, clasificarRespuesta)
 src/components/site/       19 files: + AirbnbSellos.tsx (server; badges, airbnbHref)
@@ -307,7 +318,8 @@ Tests that pin assumptions the calendario / resenas / airbnb work changes (read 
 | `src/app/[lang]/gracias/page.tsx` | Postcard read on the server by `?id=` (noindex). `force-dynamic` (:17); same direct D1 pattern (:30); the read is conditional: `if (!id) return EMPTY;` (:27) precedes any context call, so `/<lang>/gracias` without `?id=` touches no D1 |
 | `src/app/[lang]/aviso-de-privacidad/page.tsx` | LFPDPPP privacy notice (R03), legal data `[placeholder]`. STATIC (prerendered per language, no D1) |
 | `src/app/[lang]/p/[slug]/page.tsx` | Public unlisted proposal (noindex). `force-dynamic` + `dynamicParams = true` (:17-18); `loadPropuesta` (:65-73) uses the direct D1 pattern |
-| `src/app/api/solicitud/route.ts` | The only public write endpoint; thin wrapper over `lib/server/solicitud.ts` |
+| `src/app/api/solicitud/route.ts` | Public inquiry write; thin wrapper over `lib/server/solicitud.ts` |
+| `src/app/api/propuestas/[slug]/pago/route.ts`, `src/app/api/stripe/webhook/route.ts` | Change `pago-propuesta`: thin wrappers (same pattern, all methods routed for the JSON 405) over `lib/server/pago-stripe.ts`. Checkout writes nothing; the webhook writes `propuestas.confirmada` + `bloqueos` (via `confirmarPropuesta`) + `pagos_stripe` in one batch. Tests: `tests/unit/stripe.test.ts`, `pago-stripe.test.ts`, `migracion-0004.test.ts`; Playwright project `pago-stripe` (Worker :8790 with Stripe on, own D1 `.wrangler/state-pago`, api.stripe.com stand-in `tests/e2e/pago-stripe/stripe-stub.ts` on :8791, generated test secrets `secretos.ts`; `pago-real.spec.ts` skipped until `.dev.vars` has `sk_test_`) |
 | `src/app/panel/**` | Panel: solicitudes list/detail/status, propuestas list/new/edit/duplicate/activate (A4) |
 | `src/app/{manifest,robots,sitemap}.ts` | Web manifest, robots (allow all + sitemap), sitemap of the 5 public paths × 4 languages |
 

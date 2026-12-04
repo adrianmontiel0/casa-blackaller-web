@@ -589,6 +589,24 @@
       "aPagarAhora": "jetzt zu zahlen",
       "saldo": "Restbetrag",
       "saldoFechaLimite": "fällig bis {fecha}"
+    },
+    "formaPago": {
+      "titulo": "Zahlungsweise",
+      "tarjeta": "Anzahlung mit Karte bezahlen",
+      "tarjetaNota": "Kartenzahlung über Stripe.",
+      "confirmada": "Buchung bestätigt.",
+      "transferencia": "Banküberweisung",
+      "banco": "Bank",
+      "beneficiario": "Empfänger",
+      "clabe": "CLABE",
+      "referencia": "Verwendungszweck",
+      "monto": "Betrag der Anzahlung",
+      "referenciaNota": "Geben Sie {folio} als Verwendungszweck an.",
+      "whatsapp": "Beleg per WhatsApp senden",
+      "mensajeWhatsapp": "Hallo, ich sende den Zahlungsbeleg für das Angebot {folio}",
+      "avisoOk": "Ihre Kartenzahlung wird verarbeitet. Die Buchung wird bestätigt, sobald Stripe uns die Zahlung meldet; laden Sie diese Seite später neu, um es zu sehen.",
+      "avisoCancelado": "Sie haben die Kartenzahlung abgebrochen; es wurde nichts belastet. Sie können es erneut versuchen.",
+      "avisoError": "Die Kartenzahlung konnte nicht gestartet werden, und es wurde nichts belastet. Bitte versuchen Sie es später erneut oder schreiben Sie uns."
     }
   },
   "email": {

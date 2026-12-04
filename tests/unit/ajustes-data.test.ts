@@ -8,6 +8,7 @@ import {
   getAjustes,
   registrarSync,
   setAirbnb,
+  setDatosPago,
   setTokenExportacion,
   setUrlImportacion,
 } from "@/db/ajustes";
@@ -92,6 +93,32 @@ describe("column-scoped setters (design D-1)", () => {
     await setTokenExportacion(db, token, T2);
     expect(await getAjustes(db)).toMatchObject({ ical_export_token: token, ical_import_url: URL_A, airbnb_calificacion: 498, actualizado_en: T2.toISOString() });
     await setTokenExportacion(db, tokenSemilla, T2);
+  });
+});
+
+describe("setDatosPago (Run 4 item 8, design D-3)", () => {
+  const PAGO = { banco: "Banco de prueba", beneficiario: "Beneficiario de prueba", clabe: "012345678901234568", whatsapp: "523312345678" };
+  it("writes only the payment columns plus actualizado_en", async () => {
+    await setUrlImportacion(db, URL_A, T1);
+    await setAirbnb(db, AIRBNB, T1);
+    await setDatosPago(db, PAGO, T2);
+    expect(await getAjustes(db)).toMatchObject({
+      pago_banco: PAGO.banco,
+      pago_beneficiario: PAGO.beneficiario,
+      pago_clabe: PAGO.clabe,
+      pago_whatsapp: PAGO.whatsapp,
+      ical_import_url: URL_A,
+      airbnb_calificacion: 498,
+      actualizado_en: T2.toISOString(),
+    });
+    // And the other groups' setters leave it alone.
+    await setAirbnb(db, { calificacion: null, resenas: null, url: null, superanfitrion: false, luxe: false }, T1);
+    expect(await getAjustes(db)).toMatchObject({ pago_clabe: PAGO.clabe, pago_whatsapp: PAGO.whatsapp });
+  });
+  it("stores NULLs for empty values", async () => {
+    await setDatosPago(db, PAGO, T1);
+    await setDatosPago(db, { banco: null, beneficiario: null, clabe: null, whatsapp: null }, T2);
+    expect(await getAjustes(db)).toMatchObject({ pago_banco: null, pago_beneficiario: null, pago_clabe: null, pago_whatsapp: null });
   });
 });
 

@@ -3,6 +3,7 @@ import { createPropuesta, duplicatePropuesta, getPropuestaById, setActiva, setCo
 import type { Exclusiones } from "@/db/bloqueos";
 import { PROPUESTA_LIMITS, parsePropuesta } from "@/lib/validation/propuesta";
 import type { AccessDeps } from "./access";
+import { confirmarPropuesta } from "./confirmacion";
 import { choquesDePropuesta } from "./disponibilidad";
 import { siteUrlOf } from "./env";
 import { json } from "./http";
@@ -140,14 +141,17 @@ export async function handlePropuestaConfirmada(req: Request, rawId: string, env
   const id = parseId(rawId);
   if (id === null) return json(404, { error: "not_found" });
   return withDb(env, async (db) => {
+    const now = (deps.now ?? (() => new Date()))();
     if (confirmada) {
-      const p = await getPropuestaById(db, id);
-      if (!p) return json(404, { error: "not_found" });
-      if (p.fechas === null) return json(400, { error: "validation", fields: { fechas: "required" } });
-      const refusal = await ocupada(db, p.fechas, "fechas", { excluirPropuestaId: id });
-      if (refusal) return refusal;
+      // The shared confirmation write (change pago-propuesta, design D-9): the Stripe webhook runs the
+      // same checks and the same batch.
+      const c = await confirmarPropuesta(db, id, now);
+      if (c.resultado === "not_found") return json(404, { error: "not_found" });
+      if (c.resultado === "sin_fechas") return json(400, { error: "validation", fields: { fechas: "required" } });
+      if (c.resultado === "ocupada") return json(409, { error: "ocupada", fields: { fechas: "ocupada" }, choques: c.choques });
+      return ok({ id, confirmada });
     }
-    const r = await setConfirmada(db, id, confirmada, (deps.now ?? (() => new Date()))());
+    const r = await setConfirmada(db, id, confirmada, now);
     if (r === "not_found") return json(404, { error: "not_found" });
     if (r === "sin_fechas") return json(400, { error: "validation", fields: { fechas: "required" } });
     return ok({ id, confirmada });

@@ -1,0 +1,20 @@
+{
+  "test_id": "pago-stripe-e2e",
+  "specs": ["tests/e2e/pago-stripe/pago-tarjeta.spec.ts", "tests/e2e/pago-stripe/pago-real.spec.ts"],
+  "task": "cb7pago Stage 2 backend (Run 4 item 8; change pago-propuesta)",
+  "requirement": "Playwright Stripe test + transferencia con/sin datos; confirmación solo por webhook firmado e idempotente; botón oculto si vencida o confirmada",
+  "harness": "Real OpenNext Worker on :8790 (same build as :8787, own D1 .wrangler/state-pago, SITE_ENV=development, Stripe on with generated test-only values). api.stripe.com = node stand-in on :8791 (STRIPE_API_BASE); checkout.stripe.com answered in the browser by page.route. Webhooks signed with real HMAC over the generated test secret. pago-real.spec.ts: skipped unless .dev.vars STRIPE_SECRET_KEY starts with sk_test_.",
+  "steps": [
+    { "input": "open /en/p/<slug> (vigente, MXN 10 000.00, 30 %), no payment data", "expected": "forma-pago shows the card button only (no transfer, no WhatsApp)" },
+    { "input": "save payment data in ajustes, reload", "expected": "card button AND transfer block with folio CB-#### and the anticipo" },
+    { "input": "click 'Pay deposit by card'", "expected": "browser lands on https://checkout.stripe.com/c/pay/cs_test_stub_N (CSP form-action allows it); stand-in got exactly one authorised POST /v1/checkout/sessions with unit_amount 300000, mxn, card, locale en, metadata propuesta_id/folio, success/cancel URLs on :8790/en/p/<slug>, an Idempotency-Key; D1: confirmada 0, no bloqueo, no pagos_stripe" },
+    { "input": "open success_url (?pago=ok)", "expected": "status notice 'being processed' visible; no card button; not confirmed" },
+    { "input": "open cancel_url (?pago=cancelado)", "expected": "cancel notice + card button" },
+    { "input": "POST /api/stripe/webhook with a bad signature", "expected": "400 {error:signature}; nothing written" },
+    { "input": "POST a correctly signed checkout.session.completed (paid, 300000 mxn)", "expected": "200 {recibido:true}; propuestas.confirmada 1; exactly one bloqueos row origen 'propuesta' with the proposal's dates; pagos_stripe one row resultado confirmada; /api/disponibilidad for those nights disponible:false; page shows 'Booking confirmed.' and no card button" },
+    { "input": "repeat the same signed event", "expected": "200; still one bloqueo and one pagos_stripe row" },
+    { "input": "POST /api/propuestas/<expired slug>/pago and <confirmada slug>/pago with same Origin", "expected": "303 to ?pago=error; stand-in receives no new call" },
+    { "input": "(real keys only) card 4242 4242 4242 4242 on real Stripe test Checkout", "expected": "returns to ?pago=ok with the processing notice; with STRIPE_E2E_ESPERAR_WEBHOOK=1 and stripe listen forwarding, the proposal becomes confirmada" }
+  ],
+  "side_effects": ["propuestas.confirmada", "bloqueos origen propuesta", "pagos_stripe"]
+}

@@ -105,6 +105,8 @@ Todo se hace en la cuenta de Cloudflare del cliente. Hay dos entornos, definidos
 
    **Migración `0002` (anticipo de las propuestas): aplícala en el D1 remoto antes de publicar esta versión.** Agrega a las propuestas el porcentaje de anticipo (`anticipo_pct`, 50 por omisión) y la fecha límite del saldo (`saldo_fecha`); las propuestas existentes quedan en 50 % y sin fecha. El código nuevo lee esas columnas, así que publicar antes de migrar rompe las propuestas; el código anterior las ignora, así que migrar primero es seguro. Orden: `npx wrangler d1 migrations apply DB --remote --env preview` y luego `npm run deploy:preview`; lo mismo con `--env production` y `npm run deploy`.
 
+   **Migraciones `0003` y `0004` (pago de la propuesta): aplícalas en el D1 remoto antes de publicar esta versión.** La `0003` agrega a la fila de ajustes los datos de pago que se capturan en `/panel/ajustes` (banco, beneficiario, CLABE y WhatsApp; vacíos al migrar). La `0004` crea la tabla `pagos_stripe`, donde el webhook de Stripe registra cada pago con tarjeta. Ninguna toca las propuestas ni las solicitudes existentes. Mismo orden: migrar con `--remote --env preview` y luego `npm run deploy:preview`; igual en `production`.
+
    Crea también los buckets de R2 del binding `MEDIA` (preparado para el video y las fotos; el código aún no lo usa): `npx wrangler r2 bucket create casa-blackaller-media-preview` y `npx wrangler r2 bucket create casa-blackaller-media`.
 
 2. **Widget de Turnstile en modo Invisible.** En el panel de Cloudflare: Turnstile → Add widget. Nombre: Casa Blackaller; hostname: el dominio del sitio; Widget Mode: **Invisible**. Copia la **Site Key** en `.env.production` como `NEXT_PUBLIC_TURNSTILE_SITE_KEY` (primero `cp .env.production.example .env.production`); se incrusta al construir. Guarda la **Secret Key** para el paso 5 (`TURNSTILE_SECRET`). El entorno `preview` puede seguir con las llaves de prueba de `.env.preview`.
@@ -127,6 +129,7 @@ Todo se hace en la cuenta de Cloudflare del cliente. Hay dos entornos, definidos
    - `TURNSTILE_SECRET` en `production`: la **Secret Key** real del widget que creaste en el paso 2.
    - `RESEND_API_KEY` en `production`: la API key de Resend del paso 4.
    - `ANTHROPIC_API_KEY` en `production` (y, si quieres probar las traducciones en el preview, también con `--env preview`): una API key de Claude. Se crea en https://console.anthropic.com → API Keys → Create Key, en una cuenta con saldo o método de pago; Anthropic cobra por uso, según la cantidad de texto traducido. Es opcional: sin ella las reseñas se guardan igual y sus traducciones quedan «pendiente», con el texto original visible, hasta que se cargue la llave y se pulse «Volver a traducir». El modelo es la variable `ANTHROPIC_MODEL` de `wrangler.jsonc` (hoy `claude-sonnet-5-5`).
+   - `STRIPE_SECRET_KEY` y `STRIPE_WEBHOOK_SECRET` (opcionales): activan el botón «Pagar anticipo con tarjeta» de las propuestas. Se explican en «Pago con tarjeta (Stripe)»; sin los dos, el botón no aparece y la transferencia sigue igual.
    - `TURNSTILE_SECRET` en `preview`: la llave secreta de PRUEBA de Cloudflare que siempre aprueba, `1x0000000000000000000000000000000AA` (la misma de `.dev.vars.example`). El preview se construye con la llave de sitio de prueba de `.env.preview`, y esa llave solo funciona con este secreto de prueba; con la Secret Key real, todas las solicitudes del preview responderían 403. Sin `RESEND_API_KEY`, el preview no manda correos: los registra en el log (`mock_testing_authorized`).
 
    Las variables no secretas viven en `wrangler.jsonc`, por entorno: `SITE_ENV`, `OWNER_EMAIL`, `FROM_EMAIL`, `FROM_NAME`, `NEXT_PUBLIC_SITE_URL`, `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD` y `ANTHROPIC_MODEL`. Regla de seguridad: `SITE_ENV` debe valer `preview` o `production` en cada entorno desplegado; si falta, el Worker se comporta como producción. En producción, sin el secreto `RESEND_API_KEY`, `POST /api/solicitud` responde 503 y no guarda nada (falla cerrado), así que carga la llave antes de abrir el sitio. Publica con `npm run deploy` (producción) o `npm run deploy:preview`.
@@ -158,6 +161,30 @@ Lo que hay que saber al operar:
 - **Hasta dos días después de liberar noches en el panel**, una noche «no disponible» que se agregue en Airbnb sobre esas mismas noches (un bloqueo hecho solo en Airbnb, una venta de otro canal conectado a Airbnb o una noche cerrada por los ajustes de disponibilidad) no llega al formulario del sitio, que aceptará solicitudes para ellas. Las reservas de Airbnb sí llegan siempre.
 - **Quitar la URL de importación** borra del sitio las fechas importadas de Airbnb; vuelven al guardar la URL y sincronizar.
 
+## Pago con tarjeta (Stripe)
+
+La propuesta muestra «Pagar anticipo con tarjeta» solo si el Worker tiene `STRIPE_SECRET_KEY` y `STRIPE_WEBHOOK_SECRET`, la propuesta sigue vigente, no está confirmada y su anticipo es mayor que cero y en pesos (MXN). Una propuesta en dólares no muestra el botón: no se inventa un tipo de cambio. Solo tarjeta; la comisión de Stripe la absorbe la casa (el huésped paga exactamente el anticipo). No hace falta la llave publicable: el sitio crea la sesión de pago en el servidor y lleva al huésped a la página de pago de Stripe.
+
+Cómo funciona: el botón envía la propuesta al Worker (`POST /api/propuestas/<enlace>/pago`), que vuelve a revisar las condiciones, calcula el anticipo con el total y el porcentaje guardados (nunca con lo que mande el navegador) y crea una sesión de Stripe Checkout por 1 concepto, «Anticipo propuesta CB-0042». Al terminar, Stripe regresa al huésped a la propuesta con un aviso: «tu pago se está procesando». Ese regreso **no confirma nada**. La reserva se confirma solo cuando Stripe avisa al sitio con un mensaje firmado (el webhook): entonces la propuesta queda confirmada y sus noches se bloquean igual que con «Confirmar reserva» del panel, una sola vez aunque Stripe repita el aviso. Si el monto pagado ya no coincide con el anticipo (porque la propuesta se editó después), si la moneda no es MXN o si las noches ya están ocupadas, el pago queda registrado en `pagos_stripe` con ese motivo y la propuesta **no** se confirma: revísalo en Stripe y confirma o reembolsa a mano.
+
+1. **Llaves de prueba.** En https://dashboard.stripe.com activa el **modo de prueba** (interruptor «Test mode»), ve a Developers → API keys y copia la **Secret key**, que empieza con `sk_test_`. Usa siempre llaves de prueba hasta que el dueño decida cobrar de verdad; entonces se repiten estos pasos con la llave real (`sk_live_`) y un webhook creado en modo real.
+2. **Webhook.** En Developers → Webhooks → Add endpoint (en modo de prueba):
+   - URL del endpoint, en el preview: `https://casa-blackaller-preview.casablackaller-admin.workers.dev/api/stripe/webhook` (en producción, `https://<dominio>/api/stripe/webhook`).
+   - Evento: **`checkout.session.completed`** (solo ese; los demás se aceptan y se ignoran).
+   - Al guardarlo, abre el endpoint y copia el **Signing secret**, que empieza con `whsec_`.
+3. **Secretos en Cloudflare.** Con la llave del paso 1 y el secreto del paso 2:
+
+   ```
+   npx wrangler secret put STRIPE_SECRET_KEY --env preview
+   npx wrangler secret put STRIPE_WEBHOOK_SECRET --env preview
+   ```
+
+   (y lo mismo con `--env production` cuando toque). No hace falta volver a publicar: los secretos se aplican al Worker en cuanto se guardan.
+4. **Dejar pasar a Stripe por Cloudflare Access.** Si el preview está protegido por Access en todo el dominio, Stripe no puede iniciar sesión y su aviso nunca llega. En Zero Trust → Access → Applications, agrega una aplicación **Self-hosted** para el mismo dominio con la ruta `/api/stripe/webhook` y una política con acción **Bypass** e «Include: Everyone». La ruta se protege sola: el Worker rechaza (400) todo mensaje sin la firma de Stripe. Igual, si las propuestas `/es/p/...` del preview están detrás de Access, el huésped tendría que iniciar sesión para verlas y pagar. El código no necesita cambios para esto: el único middleware del sitio atiende solo `/`.
+5. **Comprobarlo.** Abre una propuesta vigente en pesos, pulsa «Pagar anticipo con tarjeta» y paga con la tarjeta de prueba `4242 4242 4242 4242`, cualquier fecha futura y cualquier CVC. De vuelta en la propuesta verás el aviso de pago en proceso; al recargar unos segundos después debe decir «Reserva confirmada.» y las noches aparecen bloqueadas en `/panel/calendario`. En Stripe, Developers → Webhooks → el endpoint, cada entrega debe mostrar 200.
+
+En local: pon `STRIPE_SECRET_KEY=sk_test_…` en `.dev.vars` y corre `stripe listen --forward-to localhost:8787/api/stripe/webhook` (Stripe CLI), que imprime su propio `whsec_…` para `STRIPE_WEBHOOK_SECRET` en `.dev.vars`; reinicia `npm run preview`. Con esas llaves corre también la prueba real de Playwright: `npx playwright test --project=pago-stripe pago-real` (con `STRIPE_E2E_ESPERAR_WEBHOOK=1` además espera la confirmación). Sin llaves esa prueba se salta; el resto del proyecto `pago-stripe` corre siempre contra un Worker propio en `:8790` y un doble local de `api.stripe.com` (`STRIPE_API_BASE`, que el código solo respeta con `SITE_ENV=development`), con secretos de prueba generados en `.wrangler/state-pago/`.
+
 ## Pendiente del cliente
 
 Todo lo pendiente aparece marcado en el sitio, entre `[corchetes]` o con la nota «· pendiente»; no se inventa nada.
@@ -178,6 +205,7 @@ Todo lo pendiente aparece marcado en el sitio, entre `[corchetes]` o con la nota
 14. **Cloudflare:** la cuenta, los `database_id`, el dominio del equipo de Access y el AUD (pasos 1 a 3).
 15. **Claude:** la API key de Anthropic para las traducciones (paso 5).
 16. **Calendario de Airbnb:** conectar los dos calendarios con los enlaces iCal (sección «Conectar el calendario con Airbnb»).
+17. **Pago con tarjeta:** las llaves de Stripe (`STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`), el webhook y el paso de `/api/stripe/webhook` por Access (sección «Pago con tarjeta (Stripe)»). Los datos bancarios y el WhatsApp de la transferencia se capturan en `/panel/ajustes`.
 
 No son pendientes del cliente los `[corchetes]` de la postal de gracias (`[Nombre]`, `[fecha]`, `[correo]`…), que solo aparecen cuando falta la solicitud, ni los de la plantilla de propuesta (`[nombre del grupo]`, `[monto]`, `[sitio]`…), que se llenan desde el panel en cada propuesta. La nota «montos e impuestos · por definir con el cliente» forma parte del texto fijo de toda propuesta.
 

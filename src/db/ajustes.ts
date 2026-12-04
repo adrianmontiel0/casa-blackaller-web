@@ -1,13 +1,14 @@
 import { and, eq } from "drizzle-orm";
 import type { AirbnbInput } from "@/lib/validation/airbnb";
 import type { SyncDetalle } from "@/lib/validation/calendario";
+import type { DatosPago } from "@/lib/validation/pago";
 import { cambios, ejecutarLote, type Sentencia } from "./bloqueos";
 import type { Db } from "./client";
 import { ajustes, bloqueos, type Ajustes } from "./schema";
 
 // The settings singleton (design D-1): row id = 1, seeded by migration 0001 with a random export
 // token. Every setter writes ONLY its own column group (import URL; export token; sync_*; Airbnb
-// columns) plus actualizado_en, never a whole-row rewrite, so writers of disjoint groups cannot
+// columns; payment columns) plus actualizado_en, never a whole-row rewrite, so writers of disjoint groups cannot
 // clobber each other (relied on by the test isolation of design D-15).
 
 const UNO = eq(ajustes.id, 1);
@@ -93,6 +94,20 @@ export async function setAirbnb(db: Db, datos: AirbnbInput, ahora: Date): Promis
       airbnb_url: datos.url,
       sello_superanfitrion: datos.superanfitrion,
       sello_luxe: datos.luxe,
+      actualizado_en: ahora.toISOString(),
+    })
+    .where(UNO);
+}
+
+/** The payment columns (Run 4 item 8, design D-3); empty values are NULL (that part of the proposal's section is hidden). */
+export async function setDatosPago(db: Db, datos: DatosPago, ahora: Date): Promise<void> {
+  await db
+    .update(ajustes)
+    .set({
+      pago_banco: datos.banco,
+      pago_beneficiario: datos.beneficiario,
+      pago_clabe: datos.clabe,
+      pago_whatsapp: datos.whatsapp,
       actualizado_en: ahora.toISOString(),
     })
     .where(UNO);

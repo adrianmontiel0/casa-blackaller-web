@@ -1,0 +1,24 @@
+{
+  "test_id": "pago-stripe-unit",
+  "specs": ["tests/unit/stripe.test.ts", "tests/unit/pago-stripe.test.ts", "tests/unit/migracion-0004.test.ts"],
+  "task": "cb7pago Stage 2 backend (Run 4 item 8; change pago-propuesta)",
+  "requirement": "Stripe Checkout del anticipo; confirmación SOLO por webhook firmado e idempotente reutilizando el flujo de confirmación; botón oculto si vencida o confirmada (design D-9, D-10)",
+  "harness": "stripe.test.ts pure (Node HMAC as independent oracle). pago-stripe.test.ts: real local D1 migrated from scratch (getFreshMigratedD1); api.stripe.com answered by an in-memory fetch double that records each request; webhook signatures are real HMAC-SHA256 with a per-run random test secret.",
+  "steps": [
+    { "input": "Stripe-Signature valid / other secret / tampered body / changed t / 301 s old / 301 s future / missing / malformed / multiple v1 / v0 only", "expected": "true only for the valid, the 300 s-old and the multi-v1 header" },
+    { "input": "parametrosCheckout CB-0042 500000 fr", "expected": "exact form body: mode payment, card, mxn, unit_amount 500000, name 'Anticipo propuesta CB-0042', metadata propuesta_id/folio, client_reference_id, locale fr, success ?pago=ok, cancel ?pago=cancelado" },
+    { "input": "POST /api/propuestas/<slug>/pago lang=en on a vigente MXN proposal (total 1 000 000, 30 %)", "expected": "303 Location = session url; exactly one Stripe request with unit_amount 300000 (server-computed, a forged amount field ignored), Bearer key, Idempotency-Key, success_url <origin>/en/p/<slug>?pago=ok" },
+    { "input": "same POST on expired / inactive / confirmada / USD / no-total proposal, or Stripe not configured", "expected": "303 to /<lang>/p/<slug>?pago=error and ZERO Stripe requests" },
+    { "input": "unknown slug / cross-origin / GET / Stripe 400 / Stripe network error", "expected": "404 / 403 / 405 with zero Stripe requests; 303 ?pago=error for the Stripe failures" },
+    { "input": "signed checkout.session.completed paid, amount = anticipo, mxn", "expected": "200; propuestas.confirmada 1; one bloqueos row origen 'propuesta' with the proposal's dates; one pagos_stripe row resultado 'confirmada'" },
+    { "input": "the same event again, and a new event id for the same session", "expected": "200; still one bloqueos row and one pagos_stripe row; actualizado_en unchanged" },
+    { "input": "payment_status unpaid", "expected": "200; nothing written" },
+    { "input": "amount 1 centavo off / currency usd", "expected": "200; proposal not confirmed, no bloqueo; pagos_stripe resultado monto_distinto / moneda_distinta" },
+    { "input": "dates taken by a manual block", "expected": "200; not confirmed; pagos_stripe resultado 'ocupada'" },
+    { "input": "already confirmada", "expected": "200; one bloqueo; pagos_stripe resultado 'ya_confirmada'" },
+    { "input": "invalid / stale / missing signature; other event type; no secret", "expected": "400 signature (nothing written); 200 ignored (nothing written); 503" },
+    { "input": "migration 0004 on 0000..0003 rows", "expected": "previous rows kept; pagos_stripe empty with the designed columns, PK, UNIQUE session_id and resultado CHECK" }
+  ],
+  "side_effects": ["propuestas.confirmada", "bloqueos (origen propuesta)", "pagos_stripe"],
+  "audit_log": "console lines carry event id, type, proposal id and outcome only (asserted: no secret, no signature, no email in captured logs)"
+}

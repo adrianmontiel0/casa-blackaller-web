@@ -29,3 +29,11 @@ SITE_ENV=development
 # ACCESS_TEAM_DOMAIN=[placeholder]
 # ACCESS_AUD=[placeholder]
 ACCESS_DEV_BYPASS=1
+#
+# Stripe (change pago-propuesta): leave both empty unless you test card payments. TEST keys only
+# (sk_test_…); STRIPE_WEBHOOK_SECRET is the whsec_… printed by
+# `stripe listen --forward-to localhost:8787/api/stripe/webhook`. With both set, the proposal shows
+# "Pagar anticipo con tarjeta" (README "Pago con tarjeta (Stripe)"). STRIPE_API_BASE is never set
+# here: only the Playwright pago-stripe project uses it.
+STRIPE_SECRET_KEY=
+STRIPE_WEBHOOK_SECRET=

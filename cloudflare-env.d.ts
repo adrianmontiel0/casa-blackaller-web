@@ -63,6 +63,22 @@ declare global {
     ANTHROPIC_API_KEY?: string;
     /** Claude model for review translation (var; default `claude-sonnet-5-5`, design D-9/D-14). */
     ANTHROPIC_MODEL?: string;
+    /**
+     * Stripe secret key, test mode until the owner says otherwise (secret, Run 4 item 8, design D-10).
+     * With STRIPE_WEBHOOK_SECRET it turns on the proposal's card button (`stripeConfigurado`).
+     */
+    STRIPE_SECRET_KEY?: string;
+    /**
+     * Signing secret (`whsec_…`) of the Stripe webhook endpoint /api/stripe/webhook (secret,
+     * `wrangler secret put STRIPE_WEBHOOK_SECRET --env <env>`, design D-9). No publishable key is
+     * needed: Checkout is a server-created session and a redirect.
+     */
+    STRIPE_WEBHOOK_SECRET?: string;
+    /**
+     * Stripe API origin override for the Playwright stand-in of api.stripe.com (change pago-propuesta).
+     * Honoured only with SITE_ENV=development (src/lib/server/stripe.ts); never set it in wrangler.jsonc.
+     */
+    STRIPE_API_BASE?: string;
   }
 
   // Minimal Workers types for the custom entry's `scheduled` handler (src/worker.ts, design D-4):
