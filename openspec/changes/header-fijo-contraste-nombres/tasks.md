@@ -35,4 +35,4 @@ Order: G1 (fixed header, item 10) → G2 (option previews) → **owner gate** �
 - [x] 4.2 Appearance proposals: record the item-11 and item-12 approvals (status `approved`, owner's words) in `.architect-team/appearance-proposals/cb5hdr-20261204061949.json`. Owns: that file (run artifact).
 - [x] 4.3 Record decisions of G4 per task 0.1.
 - [x] 4.4 Final gate: `npm run lint`, `npx tsc --noEmit`, `npm test`, `npx playwright test` (all projects), `npx openspec validate header-fijo-contraste-nombres --strict`, and `git diff --stat d380a95 -- public/assets` empty; record outputs. Owns: no source file.
-- [ ] 4.5 (Lead) Deploy to preview: `npm run deploy:preview`; open the preview home and a light page at desktop and phone width, scroll, and confirm the solid bar and the chosen item-11 / item-12 result. Owns: no source file.
+- [x] 4.5 (Lead) Deploy to preview: `npm run deploy:preview`; open the preview home and a light page at desktop and phone width, scroll, and confirm the solid bar and the chosen item-11 / item-12 result. Owns: no source file.
