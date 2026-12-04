@@ -1,0 +1,354 @@
+[
+ {
+  "source_requirement_id": "PEND-10",
+  "spec_requirement_id": "header-fijo/The header becomes a fixed solid bar once it would leave the viewport",
+  "scenarios": [
+   "Home and a light page after scrolling, desktop and phone",
+   "Every public page has the fixed bar",
+   "Reservar keeps its column and its phone order",
+   "Fixed bar in WebKit"
+  ],
+  "acceptance_criteria": [
+   "bar fixed at top 0 after scroll on all seven public pages",
+   "reservar column / phone order kept"
+  ],
+  "layer": "frontend",
+  "tasks": [
+   "1.1",
+   "1.2",
+   "1.3",
+   "1.5"
+  ],
+  "tests": [
+   "tests/e2e/header-fijo.spec.ts",
+   "tests/e2e/webkit/header-fijo-webkit.spec.ts",
+   "tests/unit/header-fijo.test.ts"
+  ]
+ },
+ {
+  "source_requirement_id": "PEND-10.a",
+  "spec_requirement_id": "header-fijo/The top of every public page renders exactly as before",
+  "scenarios": [
+   "Static parity matrix unchanged after the fixed header",
+   "Wrappers have no box at the top"
+  ],
+  "acceptance_criteria": [
+   "15 static parity + 4 proposal shots green with no baseline change before items 11/12",
+   "styles.css byte-identical"
+  ],
+  "layer": "frontend",
+  "tasks": [
+   "1.1",
+   "1.3",
+   "1.6"
+  ],
+  "tests": [
+   "tests/visual/parity.spec.ts",
+   "tests/visual/propuesta-documento.spec.ts",
+   "tests/unit/estilos.test.ts"
+  ]
+ },
+ {
+  "source_requirement_id": "PEND-10.b",
+  "spec_requirement_id": "header-fijo/The header becomes a fixed solid bar once it would leave the viewport",
+  "scenarios": [
+   "Home and a light page after scrolling, desktop and phone",
+   "No jump at the switch"
+  ],
+  "acceptance_criteria": [
+   "ivory #F6F1EB, ink #2A2829, 1px bottom line",
+   "no box-shadow / backdrop-filter / background-image",
+   "no horizontal or vertical jump"
+  ],
+  "layer": "frontend",
+  "tasks": [
+   "1.1",
+   "1.2",
+   "1.5"
+  ],
+  "tests": [
+   "tests/e2e/header-fijo.spec.ts",
+   "tests/unit/estilos.test.ts"
+  ]
+ },
+ {
+  "source_requirement_id": "PEND-10.c",
+  "spec_requirement_id": "header-fijo/The hero header uses its existing dark assets when solid",
+  "scenarios": [
+   "Assets switch with the state",
+   "Logo files untouched"
+  ],
+  "acceptance_criteria": [
+   "isotipo.png visible when solid, isotipo-blanco at top",
+   "Reservar ink when solid",
+   "no image file changed"
+  ],
+  "layer": "frontend",
+  "tasks": [
+   "1.1",
+   "1.3",
+   "1.5"
+  ],
+  "tests": [
+   "tests/e2e/header-fijo.spec.ts"
+  ]
+ },
+ {
+  "source_requirement_id": "PEND-10.d",
+  "spec_requirement_id": "header-fijo/The mobile menu stays accessible from the fixed bar",
+  "scenarios": [
+   "Open, Escape, focus return after scrolling",
+   "Close button still works"
+  ],
+  "acceptance_criteria": [
+   "focus to Cerrar on open, back to Menú on close",
+   "scroll lock and scrollY kept",
+   "Escape closes"
+  ],
+  "layer": "frontend",
+  "tasks": [
+   "1.4",
+   "1.5"
+  ],
+  "tests": [
+   "tests/e2e/header-fijo.spec.ts"
+  ]
+ },
+ {
+  "source_requirement_id": "PEND-10.e",
+  "spec_requirement_id": "header-fijo/Anchor targets are never hidden under the bar",
+  "scenarios": [
+   "Nav link to a section on desktop",
+   "Menu link to a section on the phone and arrival from another page"
+  ],
+  "acceptance_criteria": [
+   "tab top >= bar bottom after anchor navigation"
+  ],
+  "layer": "frontend",
+  "tasks": [
+   "1.1",
+   "1.5"
+  ],
+  "tests": [
+   "tests/e2e/header-fijo.spec.ts"
+  ]
+ },
+ {
+  "source_requirement_id": "PEND-10.f",
+  "spec_requirement_id": "header-fijo/The switch is a subtle colour transition that respects reduced motion",
+  "scenarios": [
+   "Transition on and off"
+  ],
+  "acceptance_criteria": [
+   "0.3s transitions",
+   "0s under reduced motion",
+   "passive listener, no scroll hijack"
+  ],
+  "layer": "frontend",
+  "tasks": [
+   "1.1",
+   "1.2",
+   "1.5"
+  ],
+  "tests": [
+   "tests/e2e/header-fijo.spec.ts"
+  ]
+ },
+ {
+  "source_requirement_id": "PEND-10.g",
+  "spec_requirement_id": "header-fijo/Print output keeps no header and no reserved space",
+  "scenarios": [
+   "Printing a scrolled proposal"
+  ],
+  "acceptance_criteria": [
+   "dock display none in print",
+   "proposal print baseline unchanged"
+  ],
+  "layer": "frontend",
+  "tasks": [
+   "1.1",
+   "1.5",
+   "1.6"
+  ],
+  "tests": [
+   "tests/e2e/header-fijo.spec.ts",
+   "tests/visual/propuesta-documento.spec.ts"
+  ]
+ },
+ {
+  "source_requirement_id": "PEND-11",
+  "spec_requirement_id": "header-contraste-hero/The hero header text reaches WCAG AA at the top state",
+  "scenarios": [
+   "Measured on the real render",
+   "Guarantee independent of the hero frame",
+   "Only the hero top state is affected",
+   "Flat colour only"
+  ],
+  "acceptance_criteria": [
+   "worst pixel >= 4.5 for every header text item at 1440/834/390",
+   "white/black frame bound >= 4.5",
+   "flat colours only"
+  ],
+  "layer": "frontend",
+  "tasks": [
+   "3.1"
+  ],
+  "tests": [
+   "tests/e2e/header-contraste.spec.ts",
+   "tests/unit/header-contraste.test.ts",
+   "tests/unit/estilos.test.ts"
+  ]
+ },
+ {
+  "source_requirement_id": "PEND-11.a",
+  "spec_requirement_id": "header-contraste-hero/Contrast options are measured and shown before anything is applied",
+  "scenarios": [
+   "Approval artifact content",
+   "Nothing preview-related ships"
+  ],
+  "acceptance_criteria": [
+   "hoy/A/B/C at 1440 and 390, top and scrolled, with ratios",
+   "owner choice recorded before 3.1",
+   "no preview switch in src"
+  ],
+  "layer": "frontend",
+  "tasks": [
+   "2.1",
+   "2.2",
+   "3.1"
+  ],
+  "tests": [
+   "tests/e2e/header-contraste.spec.ts"
+  ]
+ },
+ {
+  "source_requirement_id": "PEND-12",
+  "spec_requirement_id": "nombres-secciones/Naming alternatives are shown to the owner and never decided without the owner",
+  "scenarios": [
+   "Artifact content",
+   "Gate blocks application"
+  ],
+  "acceptance_criteria": [
+   "three alternatives with es/en/fr/de strings, shown in nav, menu and section",
+   "owner choice recorded before 3.2"
+  ],
+  "layer": "frontend",
+  "tasks": [
+   "2.1",
+   "2.2"
+  ],
+  "tests": [
+   "tests/e2e/home.spec.ts"
+  ]
+ },
+ {
+  "source_requirement_id": "PEND-12.a",
+  "spec_requirement_id": "nombres-secciones/The chosen names are applied consistently in four languages",
+  "scenarios": [
+   "Labels in the four languages (alternative 1 shown; the team substitutes the chosen alternative's table)",
+   "Mobile menu matches the nav",
+   "Old anchors keep working",
+   "No stale label",
+   "Footer needs no change"
+  ],
+  "acceptance_criteria": [
+   "nav, menu, tabs and repeated in-section word in es/en/fr/de",
+   "#casa / #habitaciones anchors work",
+   "same key set in four dictionaries"
+  ],
+  "layer": "frontend",
+  "tasks": [
+   "3.2",
+   "3.3"
+  ],
+  "tests": [
+   "tests/e2e/home.spec.ts",
+   "tests/e2e/shell.spec.ts",
+   "tests/unit/i18n-keys.test.ts",
+   "tests/visual/header-aprobado.spec.ts"
+  ]
+ },
+ {
+  "source_requirement_id": "PEND-X.decisiones",
+  "spec_requirement_id": "header-fijo/The top of every public page renders exactly as before",
+  "scenarios": [],
+  "acceptance_criteria": [
+   "every choice with alternatives appended to .architect-team/decisions-log/cb5hdr-20261204061949.md"
+  ],
+  "layer": "process",
+  "tasks": [
+   "0.1",
+   "1.7",
+   "3.4",
+   "4.3"
+  ],
+  "tests": []
+ },
+ {
+  "source_requirement_id": "PEND-11",
+  "spec_requirement_id": "header-contraste-hero/The owner's item-11 choice is applied by width",
+  "scenarios": [
+   "Band on desktop, veil on tablet and phone",
+   "Back to the plain veil when solid"
+  ],
+  "acceptance_criteria": [
+   "option A above the 980 px container cut, option B at or below",
+   "neither in the solid state"
+  ],
+  "layer": "frontend",
+  "tasks": [
+   "3.1",
+   "3.6"
+  ],
+  "tests": [
+   "tests/e2e/header-fijo.spec.ts",
+   "tests/e2e/header-contraste.spec.ts",
+   "tests/unit/header-contraste.test.ts",
+   "tests/unit/estilos.test.ts"
+  ]
+ },
+ {
+  "source_requirement_id": "PEND-10.d",
+  "spec_requirement_id": "header-fijo/The phone menu button is a hamburger icon",
+  "scenarios": [
+   "Icon look and target",
+   "Opens the menu and gets focus back"
+  ],
+  "acceptance_criteria": [
+   "three 1.5 px lines 22 px wide in currentColor, 44 px target, no pill",
+   "accessible name, Escape and focus return kept"
+  ],
+  "layer": "frontend",
+  "tasks": [
+   "3.6",
+   "3.3"
+  ],
+  "tests": [
+   "tests/e2e/header-fijo.spec.ts",
+   "tests/e2e/shell.spec.ts",
+   "tests/visual/header-aprobado.spec.ts"
+  ]
+ },
+ {
+  "source_requirement_id": "PEND-12.a",
+  "spec_requirement_id": "nombres-secciones/Alternative 2 is the applied structure",
+  "scenarios": [
+   "Structure and labels in four languages",
+   "Menu order follows the page"
+  ],
+  "acceptance_criteria": [
+   "rooms inside #casa with id habitaciones",
+   "no Habitaciones nav/menu link, tabs 01-09 in four languages"
+  ],
+  "layer": "frontend",
+  "tasks": [
+   "3.2",
+   "3.6"
+  ],
+  "tests": [
+   "tests/e2e/home.spec.ts",
+   "tests/e2e/shell.spec.ts",
+   "tests/unit/i18n-keys.test.ts"
+  ]
+ }
+]

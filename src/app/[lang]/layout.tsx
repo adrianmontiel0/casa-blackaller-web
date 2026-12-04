@@ -9,6 +9,8 @@ import { fontVariables } from "@/styles/fonts";
 import "@/styles/font-map.css";
 // Form states, textareas and the date picker (change ajustes-formularios-fechas, design D-9), after styles.css.
 import "@/styles/forms.css";
+// The fixed public header: dock / bar states, transitions, anchor offset, print (change header-fijo-contraste-nombres, design D-1).
+import "@/styles/header.css";
 
 // es, en, fr and de are prerendered; any other first segment is a 404 (R02, OQ-23).
 export const dynamicParams = false;

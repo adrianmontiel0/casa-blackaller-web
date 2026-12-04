@@ -1,0 +1,89 @@
+/*
+ * Fixed header (change header-fijo-contraste-nombres, item 10; design D-1, D-3 .. D-7). styles.css
+ * stays byte-identical to the static site (RD-1); this sheet is imported by src/app/[lang]/layout.tsx
+ * after forms.css. Every rule is scoped under .hdr-dock (the public header only; the panel has its
+ * own header), except the anchor offset, which applies to every [id] inside .cb, and the two item-11
+ * rules that reach the hero around the dock (.hero > .hdr-dock::before, .hero:has(> .hdr-dock) .veil).
+ *
+ * Markup (Header.tsx + HeaderDock in MobileMenu.tsx):
+ *   .hdr-dock[data-variante="hero|light|minimal"][data-estado="arriba|solido"] > .hdr-bar > header.hdr
+ *
+ * arriba (server default): neither wrapper generates a box, so the .hdr lays out exactly as before.
+ * solido (the header's top edge went above the viewport): the dock is a block holding the header's
+ * measured height (inline style), and the bar is fixed at the top over the dock parent's horizontal
+ * extent (--hdr-izq / --hdr-der), ivory with a 1 px line and charcoal text. Flat colours only: no
+ * shadow, no backdrop filter, no blur, no gradient (P-04).
+ */
+
+.hdr-dock,.hdr-bar{display:contents}
+
+/* Header text colour per variant (was an inline style on <header> and on the Menú button). */
+.hdr-dock[data-variante="hero"] .hdr{color:#F6F1EB}
+.hdr-dock[data-variante="light"] .hdr,.hdr-dock[data-variante="minimal"] .hdr{color:#2A2829}
+
+/* Hero home link: the white isotipo, and its existing dark twin stacked on it (hidden at the top). */
+.hdr-dock [data-iso="oscuro"]{position:absolute;inset:0;opacity:0}
+
+/* Transitions of the switch (design D-5): colours and the isotipo cross-fade, 0.3 s. */
+.hdr-dock .hdr-bar{background-color:transparent;border-bottom:1px solid transparent;transition:background-color .3s ease,border-bottom-color .3s ease,color .3s ease}
+.hdr-dock .hdr{transition:color .3s ease}
+.hdr-dock [data-iso]{transition:opacity .3s ease}
+
+/* solido: the dock keeps the header's slot (height set inline by HeaderDock), the bar is fixed. */
+.hdr-dock[data-estado="solido"]{display:block;flex-shrink:0}
+.hdr-dock[data-estado="solido"] > .hdr-bar{display:block;position:fixed;top:0;left:var(--hdr-izq,0px);right:var(--hdr-der,0px);z-index:40;background-color:#F6F1EB;border-bottom:1px solid rgba(42,40,41,.15);color:#2A2829}
+/* The hero .hdr is a flex item of the hero column (shrink-to-fit, centred by .wrap's auto margins);
+   the bar repeats that formatting context so the header keeps its x and width. */
+.hdr-dock[data-variante="hero"][data-estado="solido"] > .hdr-bar{display:flex;flex-direction:column}
+.hdr-dock[data-estado="solido"] .hdr{color:#2A2829}
+/* Inactive language codes on the flat ivory bar: ink at 70 % is 5.20:1 (WCAG AA); the 60 % of
+   styles.css would be 3.88:1. The current language keeps opacity 1 and its underline. The top state
+   is unchanged (its light-header value is a pre-existing finding left to the owner). */
+.hdr-dock[data-estado="solido"] .lang button:not(.on){opacity:.7}
+
+/* The bar's box is created at the switch: its first solid frame starts from transparent. */
+@starting-style{
+  .hdr-dock[data-estado="solido"] > .hdr-bar{background-color:transparent;border-bottom-color:transparent}
+}
+
+/* Hero in solido: the existing dark assets (design D-4); no image file is modified. */
+.hdr-dock[data-variante="hero"][data-estado="solido"] [data-iso="oscuro"]{opacity:1}
+.hdr-dock[data-variante="hero"][data-estado="solido"] [data-iso="blanco"]{opacity:0}
+.hdr-dock[data-variante="hero"][data-estado="solido"] .btn-sand{background:#2A2829;color:#F6F1EB}
+.hdr-dock[data-variante="hero"][data-estado="solido"] .btn-sand:hover{background:#5D4A50}
+
+/* Phone / tablet "Menú" (design D-16, owner D-35 / D-36): a hamburger icon, three 1.5 px lines 22 px
+   wide drawn by an inline SVG in currentColor (ivory over the hero, charcoal on the bar), no pill and
+   no border, a 44 x 44 px tap target. .only-m (styles.css) still decides when it shows. */
+.hdr-dock [data-menu-open]{width:44px;height:44px;padding:0;border:0;border-radius:0;background:none;color:inherit;align-items:center;justify-content:center;cursor:pointer}
+.hdr-dock [data-menu-open] svg{display:block}
+
+/* Item 11 (design D-10 / D-17, owner choice D-33 / D-34): AA contrast of the hero header at the top.
+   Wide (nav links shown, container > 980 px): option A, a flat dark band as tall as the header
+   (--hdr-h minus the bar's 1 px line), behind the header only. Narrow (links collapsed, the menu icon
+   shown, <= 980 px, the same cut as styles.css): option B, the hero veil from .26 to .68, no band.
+   Both only while the hero header is at the top (arriba); the solid bar is D-3 for every width.
+   Measured worst pixel: A 4.90 at 1440; B 4.98 at 834, 5.05 at 390 (tests/e2e/header-contraste.spec.ts). */
+.hero > .hdr-dock[data-variante="hero"][data-estado="arriba"]::before{content:"";position:absolute;left:0;right:0;top:0;height:calc(var(--hdr-h,97px) - 1px);background-color:rgba(42,30,28,.56)}
+.hero:has(> .hdr-dock[data-variante="hero"]) .veil{transition:background-color .3s ease}
+@container (max-width:980px){
+  .hero > .hdr-dock[data-variante="hero"][data-estado="arriba"]::before{content:none}
+  .hero:has(> .hdr-dock[data-variante="hero"][data-estado="arriba"]) .veil{background-color:rgba(42,30,28,.68)}
+}
+/* Hero inactive language codes at full opacity at the top (60 % cannot reach AA over a bright frame);
+   the current language keeps its underline. */
+.hdr-dock[data-variante="hero"][data-estado="arriba"] .lang button:not(.on){opacity:1}
+
+@media (prefers-reduced-motion:reduce){
+  .hdr-dock .hdr-bar,.hdr-dock .hdr,.hdr-dock [data-iso],.hero:has(> .hdr-dock[data-variante="hero"]) .veil{transition:none}
+}
+
+/* Anchor targets land below the bar, with room for the section tab above the section (design D-7).
+   --hdr-h is the height the bar covers (header + its 1 px line, set by HeaderDock); the fallback
+   before hydration is the measured 96 px header plus that line. */
+:where(.cb) [id]{scroll-margin-top:calc(var(--hdr-h,97px) + 36px)}
+
+/* Print: no header, no bar, no reserved height, whatever the scroll state (design D-6). */
+@media print{
+  .hdr-dock{display:none!important}
+}

@@ -1,6 +1,6 @@
 ---
-last_mapped: 2026-12-04T06:00:00Z  # task 5.4 of run cb4prop-20261204033625: section A000 added for the proposal-document change (openspec propuesta-documento-anticipo), built UNCOMMITTED on top of HEAD d65409d; previous value 2026-12-03T12:00:00Z, task fx-4.5 of run cb3form-20261203063303: section A00 added for the forms-and-dates change (openspec ajustes-formularios-fechas), built UNCOMMITTED on top of HEAD c986f7b; the admin-panel change described in A0 is now committed (017f0e4), so A0 working-tree lines are its lines at 017f0e4; previous value 2026-12-01T15:03:41Z (doc-updater fix pass of run cb2adm-20261130151525)
-previous_last_mapped: 2026-12-03T12:00:00Z
+last_mapped: 2026-12-04T09:30:00Z  # task 4.1 of run cb5hdr-20261204061949: section A0000 added for the fixed-header / hero-contrast / section-names change (openspec header-fijo-contraste-nombres), UNCOMMITTED on top of HEAD d380a95; previous value 2026-12-04T06:00:00Z
+previous_last_mapped: 2026-12-04T06:00:00Z
 source: native
 codebase: /Users/adrianmontiel/codigo200ai/.casa-blackaller-web-worktrees/casa-blackaller-v2-nextjs
 commit: d65409dd7472d457fd67576d66c27ee06ea46ce8  # HEAD d65409d; the proposal-document change (A000) is NOT committed and A000 cites WORKING-TREE lines. Previously c986f7b: HEAD c986f7b on branch architect-team/casa-blackaller-v2-nextjs (admin panel committed at 017f0e4, preview fixes e4a1458, c986f7b); the forms-and-dates change (openspec ajustes-formularios-fechas) is NOT committed: A00 cites WORKING-TREE lines; update mode diffs the working tree from this commit
@@ -15,6 +15,45 @@ baseline_last_mapped: 2026-11-27T05:46:00Z
 This file has two parts. **Part A** maps the shipped Next.js app (openspec change `casa-blackaller-v2-nextjs`; re-derived 2026-11-30T15:25:00Z against HEAD 0e85b67; the R01-R08 work is committed; the admin-panel change (R09-R12) is NOT: it sits uncommitted on top of HEAD (69 tracked files modified against `0e85b67`, 13 of them in `tests/unit`, plus new untracked files), section A0 cites its working-tree lines, and where A1-A5 describe HEAD and disagree with A0, A0 is right. Of the modified `tests/unit` files, 8 gained only one line-1 `// @prod-safe ...` comment, so citations into those 8 files, including i18n-keys.test.ts and icons.test.ts, are WORKING-TREE line numbers, one more than HEAD; HEAD lines are i18n-keys :40/:45/:57 and icons :38). **Part B** is the original map of the static site at `6ae98cd`, kept verbatim. Those files are no longer in the tree, but Part B is still the visual-parity source: `tests/visual/capture-baseline.ts` rebuilds the site from `git archive 6ae98cd`. Its `file:line` citations point at `6ae98cd`. Companion maps: `docs/ROUTE_MAP.md`, `docs/DESIGN_MAP.md`, `docs/INTEGRATION_MAP.md`, `docs/INTERACTION_INTUITION_MAP.md` (R01-R08 only; for the R09-R12 panel interactions see its "Scope (R09-R12)" note). **Location of `requirements-admin/`:** every bare `requirements-admin/...` citation in this map is OUT OF TREE: the directory does not exist under the `codebase:` root; it lives at `/Users/adrianmontiel/codigo200ai/casa-blackaller-web/requirements-admin/` (untracked in the main checkout; R09-calendario.md, R10-resenas.md, R11-airbnb-sellos.md, R12-despliegue-docs.md, README.md, sellos.html). `requirements/` (e.g. `requirements/00-contexto.md`) is in tree.
 
 # Part A — Current app (Next.js 16 on Cloudflare Workers)
+
+## A0000. Fixed header, hero contrast and section names (`header-fijo-contraste-nombres`), as built in the working tree
+
+Mapped 2026-12-04 by task 4.1 of run `cb5hdr-20261204061949` against the working tree on top of HEAD `d380a95` (openspec change `header-fijo-contraste-nombres`: design D-1..D-17; items 10, 11 and 12 of `requirements-ajustes/PENDIENTES.md`, out of tree; owner choices in `.architect-team/approvals/cb5hdr-header.json`). Uncommitted, so every `file:line` is a WORKING-TREE line.
+
+```
+src/styles/header.css (NEW)     imported by src/app/[lang]/layout.tsx after forms.css (public layout only, not the panel). Every
+                                selector under .hdr-dock except :where(.cb) [id] (:84) and the two item-11 hero rules (:67-73).
+                                :18 wrappers display:contents (state arriba) | :33-38 solido: dock block (inline height), bar
+                                position:fixed top 0 left/right var(--hdr-izq/--hdr-der) z-index 40 #F6F1EB, 1px rgba(42,40,41,.15)
+                                line, #2A2829 text; hero bar flex column | :42 solid-bar inactive language codes opacity .7 |
+                                :45 @starting-style from transparent | :50-53 hero solid: isotipo.png shown, Reservar btn-ink look |
+                                :58-59 hamburger button 44x44, no pill / border | :67-75 item 11: band A (container > 980 px),
+                                veil B (<= 980 px), hero inactive codes opacity 1 at the top | :77 reduced motion | :84 anchors
+                                scroll-margin-top calc(var(--hdr-h,97px) + 36px) | :87 print: .hdr-dock display:none
+src/components/site/MobileMenu.tsx  MenuButton (:25) now an inline-SVG hamburger (3 lines 1.5 px x 22 px, currentColor), aria-label
+                                chrome.menuOpen, no visible text; MenuText.nav without habitaciones (:36); MobileMenu: Escape closes
+                                (document keydown while open, :58-67), links without #habitaciones; estadoHeader (:99, top < 0 ->
+                                solido), extensionBarra (:109, insets clamped >= 0, rounded), HeaderDock (:123): client controller,
+                                passive scroll + resize coalesced in rAF, ResizeObserver on .hdr and the dock parent, writes
+                                data-estado / dock height / --hdr-izq / --hdr-der on the dock and --hdr-h (header + 1 px line) on <html>
+src/components/site/Header.tsx  every variant wrapped in HeaderDock (:35, :50); inline colours removed (header.css owns them); nav
+                                without Habitaciones; hero home link position:relative with isotipo-blanco.png (data-iso=blanco) and
+                                isotipo.png (data-iso=oscuro, alt "", aria-hidden, loading=lazy) stacked (:66-69)
+src/app/[lang]/page.tsx         rooms (RoomsTabs) inside #casa after the floor plan, in <div id="habitaciones"> (:173); the
+                                section#habitaciones is gone
+src/i18n/{es,en,fr,de}.json     removed chrome.menu, chrome.nav.habitaciones, home.rooms.tab; tabs gallery..book renumbered 03..09
+tests/unit/header-fijo.test.ts (NEW)       estadoHeader, extensionBarra, HeaderDock server markup
+tests/unit/header-contraste.test.ts (NEW)  A / B white- and black-frame bounds from the CSS values
+tests/unit/estilos.test.ts                 header.css block (no gradient / shadow / backdrop / blur; scoping; values)
+tests/e2e/header-fijo.spec.ts (NEW)        header-fijo capability + item-11 split + hamburger
+tests/e2e/header-contraste.spec.ts (NEW)   worst-pixel WCAG >= 4.5 at 1440 (A), 834 and 390 (B)
+tests/e2e/webkit/header-fijo-webkit.spec.ts (NEW)  bar at top 0 after scrolling /es/reservar in WebKit
+tests/e2e/shell.spec.ts, home.spec.ts      menu without Habitaciones; nombres-secciones scenarios (4 languages, menu, anchors)
+tests/visual/header-aprobado.spec.ts (NEW) project visual-header (playwright.config.ts): owner-approved shots in
+                                tests/visual/aprobadas/header-*.png (10); tests/visual/parity.spec.ts skips the 3 inicio shots
+```
+
+Gotchas: the wrappers have no box at the top, so a `.hdr-dock`-scoped rule disappears if a test removes the dock (header-fijo.spec moves the dock class to `<html>` for its "without wrappers" comparison). `--hdr-h` is the height the bar covers (96 + 1 px line); the item-11 band uses `calc(var(--hdr-h) - 1px)`. `.cb` (container-type inline-size, overflow hidden) is NOT the containing block of the fixed bar in Chromium or WebKit (pinned by the WebKit spec).
 
 ## A000. Proposal document and deposit change (`propuesta-documento-anticipo`), as built in the working tree
 

@@ -43,10 +43,19 @@ test.describe("mobile menu at 390 px (R01-6)", () => {
     await expect(page.locator("[data-menu]")).toBeHidden();
   });
 
+  // Change header-fijo-contraste-nombres (owner choice D-37, design D-11 alternative 2): the rooms
+  // live inside "La casa", so the menu has no Habitaciones link; its links follow the page order.
+  test("the menu lists the section links in page order, without Habitaciones", async ({ page }) => {
+    await page.goto("/es/");
+    await page.getByRole("button", { name: "Menú" }).click();
+    const menu = page.locator("[data-menu]");
+    await expect(menu.getByRole("link")).toHaveText(["La casa", "Galería", "Experiencias · Agua", "Experiencias · Tierra", "Cómo llegar", "Reservar"]);
+    await expect(menu.getByRole("link", { name: "Habitaciones" })).toHaveCount(0);
+  });
+
   // Interaction gate round 1: every other menu link, each with its own destination.
   for (const [name, url, section] of [
     ["La casa", /\/es#casa$/, "#casa"],
-    ["Habitaciones", /\/es#habitaciones$/, "#habitaciones"],
     ["Galería", /\/es#galeria$/, "#galeria"],
     ["Experiencias · Tierra", /\/es\/experiencias\/tierra$/, null],
     ["Cómo llegar", /\/es#llegar$/, "#llegar"],
@@ -200,7 +209,8 @@ test("header links keep the current language", async ({ page }) => {
   await expect(page).toHaveURL(/\/es\/experiencias\/agua$/);
   await page.locator("header nav").getByRole("link", { name: "La casa" }).click();
   await expect(page).toHaveURL(/\/es#casa$/);
-  await expect(page.locator("#casa h2")).toBeInViewport();
+  // #casa now also holds the rooms block and its heading (owner choice D-37); the house title is the first h2.
+  await expect(page.locator("#casa h2").first()).toBeInViewport();
 });
 
 test.describe("without JavaScript", () => {

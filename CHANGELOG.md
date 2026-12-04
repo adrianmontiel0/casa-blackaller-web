@@ -2,6 +2,30 @@
 
 Registro de cambios del sitio de Casa Blackaller. El proyecto no lleva número de versión en `package.json`; cada entrada se identifica por el cambio de OpenSpec que la define.
 
+## [Sin publicar] — header-fijo-contraste-nombres (2026-12-04)
+
+Cambio de OpenSpec: `openspec/changes/header-fijo-contraste-nombres/` (propuesta, diseño D-1 a D-17, 4 grupos de tareas, 3 especificaciones: `header-fijo`, `header-contraste-hero`, `nombres-secciones`). Puntos 10, 11 y 12 de la lista de pendientes; elecciones del dueño del 2026-12-04.
+
+### Agrega
+
+- **Header fijo (punto 10):** en todas las páginas públicas el header ya no se pierde al bajar. Arriba se ve igual que antes; en cuanto se haría a un lado, pasa a una barra fija marfil con texto carbón y una línea de 1 px, sin sombras, desenfoque ni degradados. En el inicio usa el isotipo oscuro y el botón Reservar oscuro que ya existían (ningún archivo de logo cambió). El cambio de color dura 0.3 s y no se anima con «reducir movimiento». En reservar de computadora la barra ocupa solo la columna del formulario; en teléfono aparece cuando el header llega arriba, debajo de la foto. Al imprimir (por ejemplo la propuesta en PDF) no sale el header ni un espacio vacío.
+- **Escape cierra el menú del teléfono** y el foco vuelve al botón del menú sin mover la página.
+- **Pruebas:** nuevas pruebas del header fijo (Chromium y WebKit), del contraste medido sobre la foto real y de los nombres de las secciones; un juego nuevo de capturas aprobadas (proyecto `visual-header`).
+
+### Cambia
+
+- **Contraste del header sobre la foto (punto 11):** en computadora, una franja oscura tenue detrás del header (opción A); en tableta y teléfono, la foto un poco más oscura (opción B). Los textos del header ahora pasan AA (antes «La casa» 1.53:1; ahora al menos 4.90:1). Los idiomas no seleccionados del inicio se ven al 100 % arriba.
+- **Botón de menú en teléfono:** el botón «Menú» es ahora un ícono de hamburguesa (tres líneas), sin óvalo ni borde, del mismo tamaño táctil; su nombre para lectores de pantalla sigue siendo «Abrir menú». «Cerrar» dentro del menú sigue siendo texto.
+- **Secciones (punto 12):** «La casa» es una sola sección y las habitaciones están dentro, después del plano. El menú y el header ya no tienen «Habitaciones»; las pestañas se recorren (03 galería … 09 reservar) en los cuatro idiomas. Los enlaces viejos a `#habitaciones` siguen llevando a las habitaciones.
+- Las anclas (por ejemplo «Cómo llegar») quedan debajo de la barra, con la pestaña de la sección visible.
+- En la barra fija, los idiomas no seleccionados se ven al 70 % (antes 60 %) para pasar AA sobre el fondo marfil.
+- La comparación visual con el sitio estático ya no incluye las tres capturas del inicio (cambiaron a pedido del dueño); sus referencias no se tocaron.
+- `public/assets/css/styles.css` sigue idéntico; los estilos nuevos están en `src/styles/header.css`.
+
+### Cambios de apariencia aprobados (2026-12-04)
+
+El dueño vio las capturas y eligió: «Para teléfono me gusta la opción B, se ve más limpia. En teléfono prefiero que en vez de menú, sea la hamburguesa, creo se ve mejor. El punto 12 me gusta La casa como una sola sección.» (opción A en computadora, B en teléfono; hamburguesa; alternativa 2).
+
 ## [Sin publicar] — propuesta-documento-anticipo (2026-12-04)
 
 Cambio de OpenSpec: `openspec/changes/propuesta-documento-anticipo/` (propuesta, diseño D-1 a D-13, 6 grupos de tareas, 4 especificaciones: `propuesta-documento`, `propuesta-anticipo`, `propuesta-contenido-opcional`, `propuesta-fechas-ocupadas`). Cubre los puntos 4, 6, 7 y 9 de `requirements-ajustes/PENDIENTES.md` (fuera de este árbol). Construido sin commit sobre `d65409d`. **No está publicado.** Antes de publicar hay que aplicar la migración `0002` en el D1 remoto (ver README).

@@ -33,7 +33,6 @@
   "chrome": {
     "nav": {
       "casa": "Das Haus",
-      "habitaciones": "Zimmer",
       "galeria": "Galerie",
       "experiencias": "Erlebnisse",
       "experienciasAgua": "Erlebnisse · Wasser",
@@ -42,7 +41,6 @@
       "reservar": "Buchen"
     },
     "mainNav": "Hauptnavigation",
-    "menu": "Menü",
     "menuOpen": "Menü öffnen",
     "menuDialog": "Menü",
     "close": "Schließen",
@@ -142,7 +140,6 @@
       ]
     },
     "rooms": {
-      "tab": "03 — Zimmer",
       "title": "Schlafen bei offenem Fenster.",
       "listLabel": "Zimmer",
       "names": [
@@ -161,7 +158,7 @@
       "features": "[cama] · [baño] · [vista] · [terraza]"
     },
     "gallery": {
-      "tab": "04 — Galerie",
+      "tab": "03 — Galerie",
       "title": "Das Haus im Lauf des Tages.",
       "tabsLabel": "Tageszeit",
       "moments": [
@@ -208,7 +205,7 @@
       ]
     },
     "experiences": {
-      "tab": "05 — Erlebnisse",
+      "tab": "04 — Erlebnisse",
       "title": "Das Meer und die Wüste, von derselben Tür aus.",
       "lead": "Zwei Arten, das Haus zu verlassen. Jede mit ihrer eigenen Farbe, ihrem eigenen Rhythmus und Guides, die den Ort kennen.",
       "agua": {
@@ -235,7 +232,7 @@
       }
     },
     "mesa": {
-      "tab": "06 — der Tisch",
+      "tab": "05 — der Tisch",
       "title": "Der Morgen beginnt am Tisch.",
       "lead": "Frühstück im Haus, ohne Eile, mit seitlich einfallendem Licht. Abends die Küche des Chefkochs auf Anfrage.",
       "note1": "Frühstücksmenü und -zeiten · folgen",
@@ -244,7 +241,7 @@
       "smallPhotoAlt": "Holztisch und Stühle in der Dämmerung"
     },
     "llegar": {
-      "tab": "07 — Anreise",
+      "tab": "06 — Anreise",
       "title": "Auch der Weg zählt.",
       "lead": "Pedregal, an der Straße nach Pichilingue. Den genauen Standort und die Anfahrtsbeschreibung senden wir Ihnen bei der Bestätigung.",
       "airports": [
@@ -258,7 +255,7 @@
       "mapNote": "Karte · Platzhalter (Sand-Stil auf Google Maps / Mapbox)"
     },
     "bitacora": {
-      "tab": "08 — Logbuch",
+      "tab": "07 — Logbuch",
       "title": "Was draußen passiert.",
       "instagram": "@[cuenta de instagram]",
       "alts": [
@@ -272,7 +269,7 @@
       "note": "Instagram-Feed · wird mit dem Konto des Kunden verbunden"
     },
     "postales": {
-      "tab": "09 — Postkarten",
+      "tab": "08 — Postkarten",
       "title": "Nehmen Sie eine Postkarte mit.",
       "lead": "Dieselben Karten, die wir in Ihrem Zimmer hinterlassen. Laden Sie sie herunter oder schicken Sie sie jemandem, der hier sein sollte.",
       "script": "aus La Paz",
@@ -304,7 +301,7 @@
       ]
     },
     "book": {
-      "tab": "10 — buchen",
+      "tab": "09 — buchen",
       "title": "Schreiben Sie uns.",
       "lead": "Wir bestätigen die Verfügbarkeit persönlich. Nennen Sie uns Ihre Daten, und wir antworten mit allem, was Sie brauchen.",
       "whatsapp": "WhatsApp",

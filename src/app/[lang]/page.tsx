@@ -167,10 +167,12 @@ export default async function HomePage({ params }: Props) {
           </div>
           <FloorPlan t={t.casa} />
         </div>
-      </Section>
-
-      <Section id="habitaciones" c="#F6F1EB" tab={t.rooms.tab}>
-        <RoomsTabs t={t.rooms} />
+        {/* Owner choice (change header-fijo-contraste-nombres, design D-11 alternative 2, D-37): one
+            section "La casa" with the rooms inside, after the floor plan, on the casa colour. The
+            wrapper keeps id="habitaciones" so shared links to the rooms still land here. */}
+        <div id="habitaciones" style={{ paddingTop: "clamp(80px,9cqw,148px)" }}>
+          <RoomsTabs t={t.rooms} />
+        </div>
       </Section>
 
       <TimeOfDayGallery t={t.gallery} />

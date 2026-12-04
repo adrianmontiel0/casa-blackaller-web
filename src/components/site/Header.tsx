@@ -1,7 +1,7 @@
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionary";
 import { LanguageSwitcher } from "./LanguageSwitcher";
-import { MenuButton } from "./MobileMenu";
+import { HeaderDock, MenuButton } from "./MobileMenu";
 
 /**
  * `.hdr` in its three static variants (docs/ROUTE_MAP.md §2.2):
@@ -10,6 +10,9 @@ import { MenuButton } from "./MobileMenu";
  * - `minimal`: logo and the private-proposal chip only (no nav, no Reservar CTA).
  * `activeExperiencias` underlines the Experiencias link as on the experience pages (its target is
  * the agua page on both, as in the static site).
+ * Every variant sits in a `HeaderDock` (change header-fijo-contraste-nombres, design D-1): exactly
+ * today's header at the top of the page, a fixed solid bar once it would scroll out of view. The text
+ * colours of each variant and state live in src/styles/header.css.
  */
 export function Header({
   lang,
@@ -29,50 +32,57 @@ export function Header({
 
   if (variant === "minimal") {
     return (
-      <header className="hdr pad wrap" style={{ color: "#2A2829" }}>
-        <a href={home} aria-label={t.homeLabel}>
-          {logo}
-        </a>
-        <span className="mono chip" style={{ color: "#5D4A50" }}>
-          {t.privateChip}
-        </span>
-      </header>
+      <HeaderDock variante="minimal">
+        <header className="hdr pad wrap">
+          <a href={home} aria-label={t.homeLabel}>
+            {logo}
+          </a>
+          <span className="mono chip" style={{ color: "#5D4A50" }}>
+            {t.privateChip}
+          </span>
+        </header>
+      </HeaderDock>
     );
   }
 
   const hero = variant === "hero";
-  const ink = hero ? "#F6F1EB" : "#2A2829";
   return (
-    <header className="hdr pad wrap" style={{ color: ink }}>
-      <nav className="links" aria-label={t.mainNav}>
-        <a href={`${home}#casa`}>{t.nav.casa}</a>
-        <a href={`${home}#habitaciones`}>{t.nav.habitaciones}</a>
-        <a
-          href={`${home}/experiencias/agua`}
-          style={activeExperiencias ? { borderBottom: "1px solid currentColor", paddingBottom: 6 } : undefined}
-        >
-          {t.nav.experiencias}
+    <HeaderDock variante={variant}>
+      <header className="hdr pad wrap">
+        <nav className="links" aria-label={t.mainNav}>
+          <a href={`${home}#casa`}>{t.nav.casa}</a>
+          <a
+            href={`${home}/experiencias/agua`}
+            style={activeExperiencias ? { borderBottom: "1px solid currentColor", paddingBottom: 6 } : undefined}
+          >
+            {t.nav.experiencias}
+          </a>
+          <a href={`${home}#llegar`}>{t.nav.llegar}</a>
+        </nav>
+        <MenuButton ariaLabel={t.menuOpen} />
+        <a href={home} aria-label={t.homeLabel} style={{ display: "flex", justifyContent: "center", ...(hero ? { position: "relative" } : {}) }}>
+          {hero ? (
+            <>
+              <img src="/assets/img/isotipo-blanco.png" alt={t.logoAlt} data-iso="blanco" style={{ width: 44, height: "auto" }} />
+              {/* The existing dark twin (same 600x581 file size, same 44 px), stacked on the white one by
+                  header.css and shown only in the solid bar (design D-4). */}
+              <img src="/assets/img/isotipo.png" alt="" aria-hidden="true" data-iso="oscuro" loading="lazy" style={{ width: 44, height: "auto" }} />
+            </>
+          ) : (
+            logo
+          )}
         </a>
-        <a href={`${home}#llegar`}>{t.nav.llegar}</a>
-      </nav>
-      <MenuButton label={t.menu} ariaLabel={t.menuOpen} style={{ minHeight: 44, padding: "0 18px", color: ink }} />
-      <a href={home} aria-label={t.homeLabel} style={{ display: "flex", justifyContent: "center" }}>
-        {hero ? (
-          <img src="/assets/img/isotipo-blanco.png" alt={t.logoAlt} style={{ width: 44, height: "auto" }} />
-        ) : (
-          logo
-        )}
-      </a>
-      <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
-        <LanguageSwitcher lang={lang} groupLabel={t.langGroup} names={t.langNames} extraClass="hide-m" />
-        <a
-          className={hero ? "btn btn-sand" : "btn btn-ink"}
-          href={`${home}/reservar`}
-          style={{ minHeight: 44, padding: "0 22px" }}
-        >
-          {t.nav.reservar}
-        </a>
-      </div>
-    </header>
+        <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
+          <LanguageSwitcher lang={lang} groupLabel={t.langGroup} names={t.langNames} extraClass="hide-m" />
+          <a
+            className={hero ? "btn btn-sand" : "btn btn-ink"}
+            href={`${home}/reservar`}
+            style={{ minHeight: 44, padding: "0 22px" }}
+          >
+            {t.nav.reservar}
+          </a>
+        </div>
+      </header>
+    </HeaderDock>
   );
 }

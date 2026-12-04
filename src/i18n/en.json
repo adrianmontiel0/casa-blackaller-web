@@ -33,7 +33,6 @@
   "chrome": {
     "nav": {
       "casa": "The house",
-      "habitaciones": "Rooms",
       "galeria": "Gallery",
       "experiencias": "Experiences",
       "experienciasAgua": "Experiences · Water",
@@ -42,7 +41,6 @@
       "reservar": "Book"
     },
     "mainNav": "Main",
-    "menu": "Menu",
     "menuOpen": "Open menu",
     "menuDialog": "Menu",
     "close": "Close",
@@ -142,7 +140,6 @@
       ]
     },
     "rooms": {
-      "tab": "03 — rooms",
       "title": "Sleeping with the window open.",
       "listLabel": "Rooms",
       "names": [
@@ -161,7 +158,7 @@
       "features": "[cama] · [baño] · [vista] · [terraza]"
     },
     "gallery": {
-      "tab": "04 — gallery",
+      "tab": "03 — gallery",
       "title": "The house throughout the day.",
       "tabsLabel": "Time of day",
       "moments": [
@@ -208,7 +205,7 @@
       ]
     },
     "experiences": {
-      "tab": "05 — experiences",
+      "tab": "04 — experiences",
       "title": "The sea and the desert, from the same door.",
       "lead": "Two ways of heading out. Each with its own colour, its own pace and guides who know the place.",
       "agua": {
@@ -235,7 +232,7 @@
       }
     },
     "mesa": {
-      "tab": "06 — the table",
+      "tab": "05 — the table",
       "title": "The morning starts at the table.",
       "lead": "Breakfast served at home, unhurried, with the light coming in sideways. In the evening, the chef's cooking on request.",
       "note1": "breakfast menu and hours · pending",
@@ -244,7 +241,7 @@
       "smallPhotoAlt": "Wooden table and chairs at dusk"
     },
     "llegar": {
-      "tab": "07 — getting here",
+      "tab": "06 — getting here",
       "title": "The road counts too.",
       "lead": "Pedregal, on the road to Pichilingue. We send you the exact location and access directions when you confirm.",
       "airports": [
@@ -258,7 +255,7 @@
       "mapNote": "map · placeholder (sand style over Google Maps / Mapbox)"
     },
     "bitacora": {
-      "tab": "08 — logbook",
+      "tab": "07 — logbook",
       "title": "What happens out there.",
       "instagram": "@[cuenta de instagram]",
       "alts": [
@@ -272,7 +269,7 @@
       "note": "instagram feed · connects to the client's account"
     },
     "postales": {
-      "tab": "09 — postcards",
+      "tab": "08 — postcards",
       "title": "Take a postcard with you.",
       "lead": "The same cards we leave in your room. Download them or send them to someone who should be here.",
       "script": "from La Paz",
@@ -304,7 +301,7 @@
       ]
     },
     "book": {
-      "tab": "10 — book",
+      "tab": "09 — book",
       "title": "Write to us.",
       "lead": "We confirm availability personally. Tell us your dates and we will reply with everything you need.",
       "whatsapp": "WhatsApp",

@@ -16,6 +16,14 @@ for (const vp of VIEWPORTS) {
         // its baseline files stay untouched. The document is asserted positively in
         // tests/e2e/propuesta-documento.spec.ts and, once approved, against its own baseline.
         test.skip(id === "propuesta", "item 7: the proposal page is now a document (propuesta-documento-anticipo D-9)");
+        // Change header-fijo-contraste-nombres (task 3.3, design D-13 / D-17, owner approval
+        // .architect-team/approvals/cb5hdr-header.json): the home page's top header band (item 11: band
+        // A at 1440, veil B at 834 / 390; the menu icon) and its sections (item 12, alternative 2: the
+        // rooms inside "La casa", tabs renumbered) were changed by the owner. Each of these three shots
+        // was checked against its diff to differ only there; they leave the static comparison and are
+        // pinned as approved in tests/visual/header-aprobado.spec.ts (project visual-header). Every
+        // other shot, light pages included, is still compared with the static site.
+        test.skip(id === "inicio", "owner-approved header / section names (header-fijo-contraste-nombres D-13, cb5hdr-header.json)");
         await page.clock.install({ time: CLOCK });
         const response = await page.goto(PAGES[id][1], { waitUntil: "load" });
         expect(response?.status()).toBe(200);

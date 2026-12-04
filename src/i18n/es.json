@@ -32,7 +32,6 @@
   "chrome": {
     "nav": {
       "casa": "La casa",
-      "habitaciones": "Habitaciones",
       "galeria": "Galería",
       "experiencias": "Experiencias",
       "experienciasAgua": "Experiencias · Agua",
@@ -41,7 +40,6 @@
       "reservar": "Reservar"
     },
     "mainNav": "Principal",
-    "menu": "Menú",
     "menuOpen": "Abrir menú",
     "menuDialog": "Menú",
     "close": "Cerrar",
@@ -141,7 +139,6 @@
       ]
     },
     "rooms": {
-      "tab": "03 — habitaciones",
       "title": "Dormir con la ventana abierta.",
       "listLabel": "Habitaciones",
       "names": [
@@ -160,7 +157,7 @@
       "features": "[cama] · [baño] · [vista] · [terraza]"
     },
     "gallery": {
-      "tab": "04 — galería",
+      "tab": "03 — galería",
       "title": "La casa a lo largo del día.",
       "tabsLabel": "Momento del día",
       "moments": [
@@ -207,7 +204,7 @@
       ]
     },
     "experiences": {
-      "tab": "05 — experiencias",
+      "tab": "04 — experiencias",
       "title": "El mar y el desierto, desde la misma puerta.",
       "lead": "Dos maneras de salir de casa. Cada una con su propio color, su propio ritmo y guías que conocen el lugar.",
       "agua": {
@@ -234,7 +231,7 @@
       }
     },
     "mesa": {
-      "tab": "06 — la mesa",
+      "tab": "05 — la mesa",
       "title": "La mañana empieza en la mesa.",
       "lead": "Desayuno servido en casa, sin prisa, con la luz entrando de lado. Por la noche, la cocina del chef bajo pedido.",
       "note1": "menú y horario del desayuno · pendiente",
@@ -243,7 +240,7 @@
       "smallPhotoAlt": "Mesa de madera y sillas al anochecer"
     },
     "llegar": {
-      "tab": "07 — cómo llegar",
+      "tab": "06 — cómo llegar",
       "title": "El camino también cuenta.",
       "lead": "Pedregal, sobre la carretera a Pichilingue. Te enviamos la ubicación exacta y las indicaciones de acceso al confirmar.",
       "airports": [
@@ -257,7 +254,7 @@
       "mapNote": "mapa · placeholder (estilo arena sobre Google Maps / Mapbox)"
     },
     "bitacora": {
-      "tab": "08 — bitácora",
+      "tab": "07 — bitácora",
       "title": "Lo que pasa allá afuera.",
       "instagram": "@[cuenta de instagram]",
       "alts": [
@@ -271,7 +268,7 @@
       "note": "feed de instagram · se conecta a la cuenta del cliente"
     },
     "postales": {
-      "tab": "09 — postales",
+      "tab": "08 — postales",
       "title": "Llévate una postal.",
       "lead": "Las mismas tarjetas que dejamos en tu habitación. Descárgalas o envíaselas a alguien que debería estar aquí.",
       "script": "desde La Paz",
@@ -303,7 +300,7 @@
       ]
     },
     "book": {
-      "tab": "10 — reservar",
+      "tab": "09 — reservar",
       "title": "Escríbenos.",
       "lead": "Confirmamos disponibilidad personalmente. Cuéntanos tus fechas y te respondemos con todo lo necesario.",
       "whatsapp": "WhatsApp",

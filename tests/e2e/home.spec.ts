@@ -4,6 +4,8 @@
 // postcard Descargar/Compartir actions; SR-IX-01 click-throughs (hero CTA, header anchors, world
 // CTAs, every room carousel's prev and dots) and keyboard tabs (ArrowLeft/Right, Home/End, roving
 // tabindex). Client-side state only; no mutations.
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { expect, test, type Page } from "@playwright/test";
 
 const visibleCaption = (page: Page) => page.locator("#huespedes figure.slide:visible figcaption");
@@ -165,8 +167,10 @@ test("hero Reservar opens the reservar page", async ({ page }) => {
   await expect(page).toHaveURL(/\/es\/reservar$/);
 });
 
+// The header's Habitaciones link left with the owner's item-12 choice (D-37); La casa is the
+// section that now holds the rooms.
 for (const [name, hash] of [
-  ["Habitaciones", "habitaciones"],
+  ["La casa", "casa"],
   ["Cómo llegar", "llegar"],
 ] as const) {
   test(`header ${name} scrolls to #${hash} on the home page`, async ({ page }) => {
@@ -323,4 +327,93 @@ test("postcards: each Compartir shares its own title and image", async ({ page, 
   expect(await page.evaluate(() => (window as unknown as { __shared: ShareData[] }).__shared)).toEqual(
     POSTCARDS.map(([, photo, alt]) => ({ title: `${alt} · Casa Blackaller`, url: `${baseURL}${photo}` })),
   );
+});
+
+// Change header-fijo-contraste-nombres, task 3.2 (capability nombres-secciones, PEND-12 / PEND-12.a,
+// owner choice D-37 = design D-11 alternative 2): one section "La casa" with the rooms inside, after
+// the floor plan, on the casa colour; no Habitaciones link in the nav or the menu; later tabs
+// renumbered 03 .. 09; the anchors #casa and #habitaciones keep working below the fixed bar.
+test.describe("section names: La casa holds the rooms (nombres-secciones)", () => {
+  const dict = (lang: string) => JSON.parse(readFileSync(path.join(process.cwd(), `src/i18n/${lang}.json`), "utf8"));
+  const TABS = ["reviews", "casa", "gallery", "experiences", "mesa", "llegar", "bitacora", "postales", "book"] as const;
+  const IDS = ["huespedes", "casa", "galeria", "experiencias", "mesa", "llegar", "bitacora", "postales", "reservar"] as const;
+
+  test("es strings are the approved ones", () => {
+    const es = dict("es");
+    expect(TABS.map((k) => es.home[k].tab)).toEqual([
+      "01 — huéspedes",
+      "02 — la casa",
+      "03 — galería",
+      "04 — experiencias",
+      "05 — la mesa",
+      "06 — cómo llegar",
+      "07 — bitácora",
+      "08 — postales",
+      "09 — reservar",
+    ]);
+    for (const lang of ["es", "en", "fr", "de"]) {
+      const d = dict(lang);
+      expect(d.chrome.nav.habitaciones, lang).toBeUndefined();
+      expect(d.home.rooms.tab, lang).toBeUndefined();
+    }
+  });
+
+  for (const lang of ["es", "en", "fr", "de"]) {
+    test(`/${lang}/ at 1440: nav without the rooms link, tabs 01-09 in page order, rooms inside #casa`, async ({ page }) => {
+      const d = dict(lang);
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await page.goto(`/${lang}/`);
+      await expect(page.locator("header nav.links a")).toHaveText([d.chrome.nav.casa, d.chrome.nav.experiencias, d.chrome.nav.llegar]);
+      await expect(page.locator("header nav.links a[href$='#habitaciones']")).toHaveCount(0);
+      for (const [k, key] of TABS.entries()) await expect(page.locator(`#${IDS[k]} > .tab .mono`)).toHaveText(d.home[key].tab);
+      // Every section's tab (the footer's own "hasta pronto" tab is not a section tab).
+      await expect(page.locator("section.sec > .tab .mono")).toHaveCount(TABS.length);
+      // Sections in document order; the rooms block (with its heading) inside #casa, on its colour.
+      const orden = await page.evaluate((ids) => ids.map((id) => document.getElementById(id)!.getBoundingClientRect().top + window.scrollY), [...IDS]);
+      expect([...orden].sort((a, b) => a - b)).toEqual(orden);
+      const rooms = page.locator("#casa > #habitaciones");
+      await expect(rooms).toHaveCount(1);
+      await expect(rooms.getByRole("heading", { name: d.home.rooms.title })).toBeVisible();
+      await expect(page.locator("section#habitaciones")).toHaveCount(0);
+      expect(await page.locator("#casa").evaluate((e) => getComputedStyle(e).backgroundColor)).toBe("rgb(239, 228, 218)");
+      expect(await rooms.evaluate((e) => getComputedStyle(e).backgroundColor)).toBe("rgba(0, 0, 0, 0)");
+    });
+
+    test(`/${lang}/ at 390: the menu shows the same labels, in the order of the home sections`, async ({ page }) => {
+      const d = dict(lang);
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.goto(`/${lang}/`);
+      await page.locator("header [data-menu-open]").click();
+      const menu = page.locator("[data-menu]");
+      await expect(menu).toBeVisible();
+      const n = d.chrome.nav;
+      await expect(menu.getByRole("link")).toHaveText([n.casa, n.galeria, n.experienciasAgua, n.experienciasTierra, n.llegar, n.reservar]);
+      const hrefs = await menu.getByRole("link").evaluateAll((as) => as.map((a) => a.getAttribute("href")!).filter((h) => h.includes("#")).map((h) => h.split("#")[1]!));
+      expect(hrefs).toEqual(["casa", "galeria", "llegar"]);
+    });
+  }
+
+  for (const [ancla, objetivo] of [
+    ["casa", "#casa > .tab"],
+    ["habitaciones", "#habitaciones h2"],
+  ] as const) {
+    test(`old anchor /es#${ancla} lands on its block, below the fixed bar`, async ({ page }) => {
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.goto(`/es#${ancla}`);
+      await page.waitForFunction(() => document.documentElement.style.getPropertyValue("--hdr-h") !== "");
+      await expect(page.locator(".hdr-dock")).toHaveAttribute("data-estado", "solido");
+      await expect(page.locator(objetivo)).toBeInViewport();
+      const [barra, top] = await page.evaluate((sel) => [document.querySelector(".hdr-bar")!.getBoundingClientRect().bottom, document.querySelector(sel)!.getBoundingClientRect().top], objetivo);
+      expect(top).toBeGreaterThanOrEqual(barra - 0.5);
+    });
+  }
+
+  test("no stale label: no nav link, menu link or tab reads Habitaciones in es", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/es/");
+    const textos = await page.locator("header nav.links a, [data-menu] a, .sec > .tab .mono").allTextContents();
+    expect(textos.length).toBeGreaterThan(10);
+    for (const t of textos) expect(t.toLowerCase(), t).not.toContain("habitaciones");
+  });
 });

@@ -65,3 +65,83 @@ describe("src/styles/forms.css (design D-9)", () => {
     }
   });
 });
+
+// Change header-fijo-contraste-nombres, task 1.1 (design D-1, D-3, D-5 .. D-7, P-04): the fixed
+// header's own sheet. Flat colours only, every rule scoped to the public header dock (the anchor
+// offset aside), and imported after forms.css by the public layout only.
+describe("src/styles/header.css (design D-1, D-3)", () => {
+  const css = leer("src/styles/header.css");
+  const sinComentarios = css.replace(/\/\*[\s\S]*?\*\//g, "");
+
+  it("has no gradient, shadow, backdrop filter or blur", () => {
+    expect(sinComentarios).not.toMatch(/gradient\(/i);
+    expect(sinComentarios).not.toMatch(/box-shadow/i);
+    expect(sinComentarios).not.toMatch(/backdrop-filter/i);
+    expect(sinComentarios).not.toMatch(/blur\(/i);
+    expect(sinComentarios).not.toMatch(/(^|[;{\s])filter\s*:/i);
+  });
+
+  it("scopes every selector under .hdr-dock except the anchor offset and the item-11 hero band / veil", () => {
+    // The two item-11 rules that must reach the hero around the dock (design D-17), named exactly.
+    const hero = new Set([
+      '.hero > .hdr-dock[data-variante="hero"][data-estado="arriba"]::before',
+      '.hero:has(> .hdr-dock[data-variante="hero"]) .veil',
+      '.hero:has(> .hdr-dock[data-variante="hero"][data-estado="arriba"]) .veil',
+    ]);
+    const selectores = [...sinComentarios.matchAll(/([^{}@]+)\{[^{}]*\}/g)]
+      .map((m) => m[1]!.trim())
+      .flatMap((s) => s.split(","))
+      .map((s) => s.trim())
+      .filter((s) => s.length > 0);
+    expect(selectores.length).toBeGreaterThan(10);
+    for (const s of selectores) {
+      if (s === ":where(.cb) [id]" || hero.has(s)) continue;
+      expect(s, s).toMatch(/^\.hdr-dock\b|^\.hdr-bar$/);
+    }
+  });
+
+  it("declares both states, the solid look and the hero dark assets", () => {
+    expect(sinComentarios).toMatch(/\.hdr-dock,\s*\.hdr-bar\s*\{\s*display:\s*contents\s*\}/);
+    expect(sinComentarios).toMatch(
+      /\.hdr-dock\[data-estado="solido"\] > \.hdr-bar\s*\{[^}]*position:fixed;top:0;left:var\(--hdr-izq,0px\);right:var\(--hdr-der,0px\);z-index:40;background-color:#F6F1EB;border-bottom:1px solid rgba\(42,40,41,\.15\);color:#2A2829/,
+    );
+    expect(sinComentarios).toMatch(/\.hdr-dock\[data-estado="solido"\] \.lang button:not\(\.on\)\s*\{\s*opacity:\.7\s*\}/);
+    expect(sinComentarios).toMatch(/\[data-variante="hero"\]\[data-estado="solido"\] \[data-iso="oscuro"\]\s*\{\s*opacity:1\s*\}/);
+    expect(sinComentarios).toMatch(/\[data-variante="hero"\]\[data-estado="solido"\] \.btn-sand\s*\{\s*background:#2A2829;color:#F6F1EB\s*\}/);
+    expect(sinComentarios).toMatch(/\[data-variante="hero"\]\[data-estado="solido"\] \.btn-sand:hover\s*\{\s*background:#5D4A50\s*\}/);
+  });
+
+  it("transitions in 0.3 s, starts from transparent, and stops under reduced motion", () => {
+    expect(sinComentarios).toMatch(/\.hdr-dock \.hdr-bar\s*\{[^}]*transition:background-color \.3s ease,border-bottom-color \.3s ease,color \.3s ease/);
+    expect(sinComentarios).toMatch(/@starting-style\s*\{[^@]*background-color:transparent/);
+    expect(sinComentarios).toMatch(/@media \(prefers-reduced-motion:reduce\)\s*\{[^@]*transition:none/);
+  });
+
+  it("hamburger: 44 x 44 px, no pill, no border, currentColor", () => {
+    expect(sinComentarios).toMatch(/\.hdr-dock \[data-menu-open\]\s*\{width:44px;height:44px;padding:0;border:0;border-radius:0;background:none;color:inherit;/);
+  });
+
+  it("item 11: band A above 980 px, veil B at or below, top state only, hero codes at full opacity", () => {
+    expect(sinComentarios).toMatch(
+      /\.hero > \.hdr-dock\[data-variante="hero"\]\[data-estado="arriba"\]::before\{content:"";position:absolute;left:0;right:0;top:0;height:calc\(var\(--hdr-h,97px\) - 1px\);background-color:rgba\(42,30,28,\.56\)\}/,
+    );
+    const estrecho = sinComentarios.match(/@container \(max-width:980px\)\s*\{([^@]*?\})\s*\}/)?.[1] ?? "";
+    expect(estrecho).toMatch(/::before\{content:none\}/);
+    expect(estrecho).toMatch(/\.hero:has\(> \.hdr-dock\[data-variante="hero"\]\[data-estado="arriba"\]\) \.veil\{background-color:rgba\(42,30,28,\.68\)\}/);
+    expect(sinComentarios).toMatch(/\.hdr-dock\[data-variante="hero"\]\[data-estado="arriba"\] \.lang button:not\(\.on\)\{opacity:1\}/);
+  });
+
+  it("offsets anchors by the header height plus the tab and removes the dock in print", () => {
+    expect(sinComentarios).toMatch(/:where\(\.cb\) \[id\]\s*\{\s*scroll-margin-top:calc\(var\(--hdr-h,97px\) \+ 36px\)\s*\}/);
+    expect(sinComentarios).toMatch(/@media print\s*\{\s*\.hdr-dock\s*\{\s*display:none!important\s*\}\s*\}/);
+  });
+
+  it("is imported after forms.css by the public layout only", () => {
+    const publico = leer("src/app/[lang]/layout.tsx");
+    const formularios = publico.indexOf('import "@/styles/forms.css";');
+    const header = publico.indexOf('import "@/styles/header.css";');
+    expect(formularios).toBeGreaterThan(-1);
+    expect(header).toBeGreaterThan(formularios);
+    expect(leer("src/app/panel/layout.tsx")).not.toContain("header.css");
+  });
+});

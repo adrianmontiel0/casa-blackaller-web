@@ -1,6 +1,6 @@
 ---
-last_routed: 2026-12-04T06:00:00Z  # task 5.4 of run cb4prop-20261204033625: section A.7 added (proposal document, print, no hero; 409 ocupada on the proposal routes); previous value 2026-12-03T12:00:00Z, task fx-4.5 of run cb3form-20261203063303: section A.6 added (forms-and-dates change); A.3 EstadoForm row (in-place save, 200 JSON with JS, 303 without) and the /api/disponibilidad route row (nights mode) updated; previous value 2026-12-01T15:03:41Z (doc-updater fix pass of run cb2adm-20261130151525)
-previous_last_routed: 2026-12-03T12:00:00Z
+last_routed: 2026-12-04T09:30:00Z  # task 4.1 of run cb5hdr-20261204061949: section A.8 added (fixed header on every public page, hamburger, item-11 treatment, rooms inside #casa); previous value 2026-12-04T06:00:00Z
+previous_last_routed: 2026-12-04T06:00:00Z
 codebase: /Users/adrianmontiel/codigo200ai/.casa-blackaller-web-worktrees/casa-blackaller-v2-nextjs
 framework: nextjs-16-app-router (src/app, [lang] segment, edge middleware on "/") on Cloudflare Workers via @opennextjs/cloudflare
 commit: 0e85b673fb3e9327a8377d4c54d76b0943e741a9  # HEAD 0e85b67 (casa-blackaller-v2-nextjs: Next.js 16 + OpenNext on Cloudflare, R01-R08); the admin-panel change is uncommitted on top of it (A.5 cites working-tree lines); update mode diffs the working tree from here
@@ -166,6 +166,16 @@ Mapped 2026-12-04 by task 5.4 of run `cb4prop-20261204033625` (uncommitted worki
 | `/panel/propuestas/nueva`, `/panel/propuestas/<id>/editar` | Zero days at first ("Agregar día", "Quitar día" on every day); the anticipo fieldset `[data-anticipo]` after the total row; a 409 marks `#p-llegada` with the clash text and the summary link "llegada" | `src/components/panel/PropuestaForm.tsx` |
 | `POST /panel/propuestas/crear`, `POST /panel/propuestas/<id>`, `POST /panel/propuestas/<id>/confirmada` (`true`), `POST /panel/propuestas/<id>/activa` (`true`) | `409 {error:"ocupada", fields, choques}` when a night is occupied (INTEGRATION_MAP 0.20); nothing written | `src/lib/server/panel-propuestas.ts` |
 | `/panel/propuestas` (list) | Reactivar refused on occupied nights shows the clash text in the row alert | `src/components/panel/PropuestaActions.tsx` |
+
+## A.8 Fixed header, hero contrast and section names (`header-fijo-contraste-nombres`), as built
+
+Mapped 2026-12-04 by task 4.1 of run `cb5hdr-20261204061949` (uncommitted working tree on top of HEAD `d380a95`). No route was added; this supersedes the header and home-section parts of §2.1, §2.2 and §3.2–3.3 below for the current app.
+
+- **Header (§2.2) — dock and bar.** Every public page (`/<lang>/`, `experiencias/agua|tierra`, `reservar`, `gracias`, `aviso-de-privacidad`, `p/<slug>`) renders `div.hdr-dock[data-variante="hero|light|minimal"][data-estado]` > `div.hdr-bar` > `header.hdr`, in the same place as before. States: `arriba` (server default; both wrappers `display: contents`, the page top is unchanged) and `solido` (once the header's top edge goes above the viewport: the dock keeps the measured height, the bar is `position: fixed; top: 0; z-index: 40`, spanning the dock parent — full width, or the form column of `/reservar` above 980 px; on `/reservar` at ≤ 980 px the header turns solid only when it reaches the top, below the photo). Solid look: ivory `#F6F1EB`, charcoal text, 1 px `rgba(42,40,41,.15)` bottom line; hero variant shows `isotipo.png` and the Reservar `btn-ink` look. Z-order: bar 40 < mobile menu `.mnav` 50. Print: `.hdr-dock{display:none!important}` (no header, no reserved space).
+- **Menu button.** At ≤ 980 px the header shows a hamburger icon (inline SVG, three lines, no text) named "Abrir menú" (`chrome.menuOpen`), `[data-menu-open]`, 44 × 44 px; it opens `.mnav` as before. Escape, "Cerrar" (text) and every menu link close the menu; focus returns to the icon without scrolling.
+- **Nav (§2.2) and menu (§2.1).** Desktop nav: La casa (`#casa`) · Experiencias (`/experiencias/agua`) · Cómo llegar (`#llegar`). Menu: La casa · Galería · Experiencias · Agua · Experiencias · Tierra · Cómo llegar · Reservar. No Habitaciones link (owner choice D-37).
+- **Home sections (§3.2–3.3).** `#casa` "02 — la casa" holds the house text, photo, floor plan AND the rooms block `div#habitaciones` (RoomsTabs, heading "Dormir con la ventana abierta.") on the casa colour. Tabs: 01 huéspedes, 02 la casa, 03 galería, 04 experiencias, 05 la mesa, 06 cómo llegar, 07 bitácora, 08 postales, 09 reservar. `/<lang>#casa` and `/<lang>#habitaciones` keep working; every `[id]` inside `.cb` has `scroll-margin-top: --hdr-h + 36px`, so anchors land below the bar with the section tab visible.
+- **Hero top (item 11).** At the top of `/<lang>/` only: container > 980 px a flat `rgba(42,30,28,.56)` band behind the header (96 px); ≤ 980 px the hero veil at `rgba(42,30,28,.68)` instead of `.26`. Hero inactive language codes at opacity 1.
 
 > Part B sections 11 (Entry Conditions) and 13 (API Endpoint Catalog) describe the retired static site; for the current app they are superseded by A.1, A.3 and A.5.
 

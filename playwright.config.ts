@@ -6,6 +6,7 @@ import { defineConfig, devices } from "@playwright/test";
 //   e2e    — user-flow tests in tests/e2e
 //   visual — pixel parity against the static-site baselines in tests/visual/baseline (R01-1)
 //   visual-propuesta — the approved proposal document against tests/visual/aprobadas (D-9)
+//   visual-header — the owner-approved header (fixed bar, item 11, hamburger, item 12) against tests/visual/aprobadas
 //   visual-reset — setup: clears leftover public reviews / Airbnb values before e2e and visual (D-15)
 //   calendario-global, estado-publico — serial projects for whole-set / public state (D-15)
 //   webkit — the empty-date-field check in Safari's engine (change ajustes-formularios-fechas D-12)
@@ -88,6 +89,19 @@ export default defineConfig({
       name: "visual-propuesta",
       testDir: "tests/visual",
       testMatch: /propuesta-documento\.spec\.ts$/,
+      dependencies: ["visual-reset"],
+      snapshotPathTemplate: "{testDir}/aprobadas/{arg}{ext}",
+      use: { browserName: "chromium", deviceScaleFactor: 1, reducedMotion: "reduce" },
+    },
+    {
+      // Change header-fijo-contraste-nombres (task 3.3, design D-13 step 3, D-16, D-17): the header as
+      // the owner approved it at gate 2.2 (.architect-team/approvals/cb5hdr-header.json): the home
+      // shots that left the static parity matrix, the solid bar of home and reservar, the menu open
+      // over a scrolled home and the hamburger icon. Baselines come from this app: captured ONCE with
+      // `npx playwright test --project=visual-header --update-snapshots`, then compared.
+      name: "visual-header",
+      testDir: "tests/visual",
+      testMatch: /header-aprobado\.spec\.ts$/,
       dependencies: ["visual-reset"],
       snapshotPathTemplate: "{testDir}/aprobadas/{arg}{ext}",
       use: { browserName: "chromium", deviceScaleFactor: 1, reducedMotion: "reduce" },
