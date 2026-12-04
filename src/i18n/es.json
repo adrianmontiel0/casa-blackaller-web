@@ -539,37 +539,11 @@
         "value": "[fecha]"
       }
     ],
-    "heroAlt": "Buzo junto a la estructura de un pecio",
-    "itineraryTab": "itinerario",
-    "itineraryTitle": "Cuatro días, a buen ritmo.",
     "itinerarioDias": {
       "one": "{n} día.",
       "other": "{n} días."
     },
-    "days": [
-      {
-        "day": "día 01",
-        "title": "Llegada",
-        "text": "Check-in desde las 15:00. Tarde libre en la terraza; cena en casa [opcional]."
-      },
-      {
-        "day": "día 02",
-        "title": "Fosa y primera salida",
-        "text": "Práctica en la fosa de buceo del residencial. Primera inmersión en [sitio]."
-      },
-      {
-        "day": "día 03",
-        "title": "Mar abierto",
-        "text": "Dos inmersiones en [sitio] y [sitio]. Regreso al atardecer."
-      },
-      {
-        "day": "día 04",
-        "title": "Salida",
-        "text": "Desayuno sin prisa. Check-out a las 11:00."
-      }
-    ],
-    "investmentTab": "inversión",
-    "pricesTitle": "Precios de esta propuesta",
+    "pricesTitle": "Inversión",
     "concepts": [
       {
         "concept": "Hospedaje · Casa Blackaller · [n] noches",
@@ -590,11 +564,8 @@
     ],
     "total": "Total del grupo",
     "totalAmount": "$ [monto] MXN",
-    "amountsNote": "montos e impuestos · por definir con el cliente",
     "includes": "incluye",
-    "includesValue": "[lista de lo incluido]",
     "excludes": "no incluye",
-    "excludesValue": "[lista de exclusiones]",
     "confirm": "Confirmar propuesta",
     "whatsapp": "Hablar por WhatsApp",
     "privateNote": "propuesta privada · esta página no aparece en el menú ni en buscadores",
@@ -605,6 +576,21 @@
       "text": "Puede que haya vencido o que la hayamos retirado. Escríbenos y te preparamos una nueva para tus fechas.",
       "contacto": "contacto",
       "cta": "Ir a reservar"
+    },
+    "documento": {
+      "casa": "Casa Blackaller",
+      "propuestaPara": "propuesta para",
+      "idioma": "idioma",
+      "validaHasta": "válida hasta",
+      "llegada": "llegada",
+      "salida": "salida",
+      "noches": "noches",
+      "personas": "personas",
+      "descargarPdf": "Descargar PDF",
+      "anticipo": "anticipo · {pct} %",
+      "aPagarAhora": "a pagar ahora",
+      "saldo": "saldo",
+      "saldoFechaLimite": "fecha límite {fecha}"
     }
   },
   "email": {

@@ -88,3 +88,17 @@
   .cal-meses{grid-template-columns:minmax(0,1fr)}
   .cal-mes + .cal-mes{display:none}
 }
+
+/* The anticipo control of the proposal form (change propuesta-documento-anticipo, design D-4): the
+   quick options are Courier text buttons, the pressed one charcoal with a 1 px underline, the others
+   the label tone; no box, fill, shadow, slider or icon (P-04). Focus is the site :focus-visible line.
+   The free percentage is a narrow .fld field beside them. */
+[data-anticipo] [data-anticipo-fila]{display:flex;flex-wrap:wrap;align-items:flex-start;gap:30px 48px}
+/* The group's visible name reads like the .fld labels beside it (same line height, so the rows align). */
+[data-anticipo] [data-anticipo-fila] p.mono{line-height:normal}
+[data-anticipo] [data-anticipo-rapidas]{display:flex;flex-wrap:wrap;gap:0 26px;min-height:48.8px;align-items:center}
+[data-anticipo] [data-anticipo-rapidas] button{font-family:'Courier Prime',ui-monospace,monospace;font-size:13px;letter-spacing:.05em;line-height:1.5;color:#5D4A50;background:none;border:0;border-radius:0;box-shadow:none;padding:10px 0;cursor:pointer;text-decoration-line:none;text-decoration-thickness:1px;text-underline-offset:6px;transition:color .3s ease}
+[data-anticipo] [data-anticipo-rapidas] button:hover{color:#2A2829}
+[data-anticipo] [data-anticipo-rapidas] button[aria-pressed="true"]{color:#2A2829;text-decoration-line:underline}
+[data-anticipo] #p-anticipo_pct{width:7ch}
+[data-anticipo] [data-anticipo-linea]{color:#2A2829}

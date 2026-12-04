@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { nochesDelMes, sumarDias } from "@/lib/fechas";
+import { fechaLarga, nochesDelMes, sumarDias } from "@/lib/fechas";
 import { fieldErrors, isCalendarDate, type FieldErrors } from "./solicitud";
 
 // Calendar blocks and their date helpers (design D-1, D-2, D-17; composes isCalendarDate and the
@@ -115,23 +115,112 @@ export function aFilaOcupacion(b: {
  * (pinned by tests/unit/noches-ocupadas.test.ts). Pure; the client panel picker uses it too.
  */
 export function nochesOcupadas(filas: readonly FilaOcupacion[], desde: string, hasta: string, ex: ExclusionesNoches = {}): string[] {
+  const ocupantes = ocupantesDe(filas, ex);
+  const ocupadas: string[] = [];
+  for (let n = desde; n < hasta; n = sumarDias(n, 1)) if (ocupantes(n).length > 0) ocupadas.push(n);
+  return ocupadas;
+}
+
+/**
+ * The rule of nochesOcupadas as a function of the night: the counted rows that occupy night `n`
+ * (shared by nochesOcupadas and choquesDeNoches, so the two can never disagree).
+ */
+function ocupantesDe(filas: readonly FilaOcupacion[], ex: ExclusionesNoches): (n: string) => FilaOcupacion[] {
   const esExcluido = (f: FilaOcupacion) =>
     (ex.excluirBloqueoId !== undefined && f.id === ex.excluirBloqueoId) ||
     (ex.excluirPropuestaId !== undefined && f.propuestaId !== null && f.propuestaId === ex.excluirPropuestaId);
   const conExclusion = ex.excluirBloqueoId !== undefined || ex.excluirPropuestaId !== undefined;
   const excluidos = conExclusion ? filas.filter(esExcluido) : [];
   const cuentan = filas.filter((f) => !esExcluido(f));
-  const ocupadas: string[] = [];
-  for (let n = desde; n < hasta; n = sumarDias(n, 1)) {
-    const ocupa = cuentan.some(
+  return (n) =>
+    cuentan.filter(
       (f) =>
         f.llegada <= n &&
         n < f.salida &&
         !(f.origen === "airbnb" && f.tipoAirbnb === "no_disponible" && excluidos.some((s) => s.llegada <= n && n < s.salida)),
     );
-    if (ocupa) ocupadas.push(n);
+}
+
+/**
+ * One clash of a proposal's range with the occupancy model (change propuesta-documento-anticipo,
+ * design D-5): one counted row and one maximal run of consecutive occupied nights. `primera` /
+ * `ultima` are the first / last occupied NIGHT (inclusive).
+ */
+export type ChoqueNoches = {
+  origen: OrigenBloqueo;
+  tipoAirbnb: TipoAirbnb | null;
+  propuestaId: number | null;
+  primera: string;
+  ultima: string;
+  noches: number;
+};
+
+/**
+ * A clash as the 409 `ocupada` body carries it (design D-6): the confirmed proposal is named by id
+ * (its folio) and grupo; no note, uid or guest data.
+ */
+export type Choque = Omit<ChoqueNoches, "propuestaId"> & { propuesta: { id: number; grupo: string | null } | null };
+
+const ORDEN_ORIGEN: Record<OrigenBloqueo, number> = { manual: 0, airbnb: 1, propuesta: 2 };
+
+/**
+ * The occupied nights of [desde, hasta) grouped per counted row and run of consecutive nights
+ * (design D-5): the same per-night rule and exclusions as nochesOcupadas, so the union of the
+ * choques' nights equals nochesOcupadas (unit-tested). Sorted by `primera`, then origin (manual,
+ * airbnb, propuesta), then row id. Pure.
+ */
+export function choquesDeNoches(filas: readonly FilaOcupacion[], desde: string, hasta: string, ex: ExclusionesNoches = {}): ChoqueNoches[] {
+  const ocupantes = ocupantesDe(filas, ex);
+  const abiertos = new Map<number, ChoqueNoches & { id: number }>();
+  const todos: (ChoqueNoches & { id: number })[] = [];
+  for (let n = desde; n < hasta; n = sumarDias(n, 1)) {
+    for (const f of ocupantes(n)) {
+      const run = abiertos.get(f.id);
+      if (run && sumarDias(run.ultima, 1) === n) {
+        run.ultima = n;
+        run.noches += 1;
+      } else {
+        const nuevo = { id: f.id, origen: f.origen, tipoAirbnb: f.tipoAirbnb, propuestaId: f.propuestaId, primera: n, ultima: n, noches: 1 };
+        abiertos.set(f.id, nuevo);
+        todos.push(nuevo);
+      }
+    }
   }
-  return ocupadas;
+  return todos
+    .sort((a, b) => (a.primera < b.primera ? -1 : a.primera > b.primera ? 1 : ORDEN_ORIGEN[a.origen] - ORDEN_ORIGEN[b.origen] || a.id - b.id))
+    .map((c) => ({ origen: c.origen, tipoAirbnb: c.tipoAirbnb, propuestaId: c.propuestaId, primera: c.primera, ultima: c.ultima, noches: c.noches }));
+}
+
+/**
+ * Fills every `{nombre}` of a template in ONE pass with a replacer function: a value is inserted
+ * literally (no `$&` / `$1` patterns) and never re-scanned, so a grupo holding "{noches}" stays as
+ * typed. Unknown placeholders are left as they are.
+ */
+function rellenar(plantilla: string, valores: Record<string, string>): string {
+  return plantilla.replace(/\{(\w+)\}/g, (todo, nombre: string) => (Object.hasOwn(valores, nombre) ? (valores[nombre] ?? todo) : todo));
+}
+
+/** Panel texts of the refusal: panel.json `propuestas.choques` (design D-6). */
+export type TextosChoques = { una: string; varias: string; manual: string; airbnb: string; propuesta: string; sinGrupo: string };
+
+/**
+ * The refusal as panel text (design D-6): one sentence per choque naming the night or nights
+ * (`fechaLarga`, es-MX by default), the source and how to free them, joined by a space. The
+ * templates come in as a parameter (panel.json `propuestas.choques`), so this stays copy-free.
+ */
+export function textoChoques(choques: readonly Choque[], textos: TextosChoques, locale = "es-MX"): string {
+  return choques
+    .map((c) => {
+      const noches =
+        c.noches === 1 && c.primera === c.ultima
+          ? rellenar(textos.una, { fecha: fechaLarga(c.primera, locale) })
+          : rellenar(textos.varias, { primera: fechaLarga(c.primera, locale), ultima: fechaLarga(c.ultima, locale) });
+      if (c.origen === "propuesta") {
+        return rellenar(textos.propuesta, { folio: String(c.propuesta?.id ?? ""), grupo: c.propuesta?.grupo ?? textos.sinGrupo, noches });
+      }
+      return rellenar(c.origen === "manual" ? textos.manual : textos.airbnb, { noches });
+    })
+    .join(" ");
 }
 
 /**

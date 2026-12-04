@@ -1,0 +1,76 @@
+/*
+ * The proposal document /<lang>/p/<slug> (change propuesta-documento-anticipo, item 7, design D-7 /
+ * D-8, RD-P13). Imported by src/app/[lang]/p/[slug]/page.tsx only, after styles.css (which stays
+ * byte-identical, RD-1). A sober quote on ivory: Josefin Sans (.disp) and Courier Prime (.mono),
+ * charcoal text, #5D4A50 labels, 1 px lines, generous whitespace. No shadow, gradient, backdrop
+ * filter, photo or coloured band (P-04). Every rule is scoped to the document, its button, its
+ * closing row or the section that holds them.
+ */
+
+[data-propuesta-doc]{max-width:860px;margin:0 auto;padding-top:clamp(40px,5cqw,72px);color:#2A2829}
+[data-propuesta-doc] .mono{color:#5D4A50}
+[data-doc-seccion] + [data-doc-seccion]{margin-top:clamp(56px,6cqw,88px)}
+
+/* The logo appears only in print; on screen the site header above already shows it. Two attributes
+   to outrank styles.css `.cb img{display:block}`. */
+[data-propuesta-doc] [data-doc-logo]{display:none}
+
+/* Encabezado */
+[data-doc-fila]{display:flex;justify-content:space-between;align-items:baseline;gap:24px}
+[data-propuesta-doc] [data-doc-etiqueta]{margin-top:clamp(40px,4cqw,56px)}
+[data-propuesta-doc] h1{font-size:clamp(36px,4.2cqw,58px);line-height:1.08;margin-top:14px;max-width:14em}
+[data-doc-datos-encabezado]{display:flex;flex-wrap:wrap;gap:12px clamp(32px,4cqw,64px);margin:clamp(24px,2.6cqw,32px) 0 0}
+[data-doc-datos-encabezado] div{display:flex;gap:12px;align-items:baseline}
+[data-doc-datos-encabezado] dd{margin:0}
+
+/* Descargar PDF: a discreet Courier text button, top right; underline on hover and focus. */
+[data-descargar-pdf]{background:none;border:0;padding:0;margin:0;color:#5D4A50;cursor:pointer;text-underline-offset:4px}
+[data-descargar-pdf]:hover,[data-descargar-pdf]:focus-visible{color:#2A2829;text-decoration:underline;text-decoration-thickness:1px}
+
+/* Datos: the site .meta grid without its page-level top margin. */
+[data-doc-seccion="datos"] .meta{margin-top:0}
+[data-doc-seccion="datos"] .disp{font-size:clamp(20px,1.8cqw,24px);line-height:1.25}
+
+/* Section headings: one quiet size for the whole document. */
+[data-propuesta-doc] h2{font-family:'Josefin Sans',sans-serif;font-weight:300;font-size:clamp(26px,2.6cqw,34px);line-height:1.15;margin:0 0 clamp(20px,2.4cqw,32px)}
+
+/* Itinerario */
+[data-propuesta-doc] .day{padding:22px 0}
+[data-propuesta-doc] .day .disp{font-size:clamp(19px,1.6cqw,22px);line-height:1.3}
+
+/* Conceptos: the site .price rule, re-coloured for the ivory ground. The anticipo rows share its
+   look but not its class, so `.price` stays the conceptos and total rows only. */
+[data-propuesta-doc] .price{border-top-color:rgba(42,40,41,.2);padding:18px 0}
+[data-doc-monto]{display:flex;justify-content:space-between;gap:24px;padding:18px 0;border-top:1px solid rgba(42,40,41,.2);align-items:baseline}
+[data-doc-monto] > div{display:flex;flex-direction:column;gap:4px}
+[data-propuesta-doc] .price .disp,[data-doc-monto] .disp{font-size:clamp(20px,1.8cqw,24px);line-height:1.25;white-space:nowrap}
+[data-propuesta-doc] .price .mono{white-space:nowrap}
+[data-doc-total],[data-doc-monto]:last-child{border-bottom:1px solid rgba(42,40,41,.2)}
+
+/* Incluye / no incluye: two columns, one below the other on narrow screens. */
+[data-doc-seccion="incluye"]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px clamp(32px,4cqw,56px)}
+[data-doc-seccion="incluye"] > div{display:flex;flex-direction:column;gap:10px;padding-top:18px;border-top:1px solid rgba(42,40,41,.2)}
+@container (max-width:760px){[data-doc-seccion="incluye"]{grid-template-columns:minmax(0,1fr)}}
+
+/* Closing row (screen only): Confirmar, WhatsApp and the private note. Not part of the document. */
+[data-doc-acciones]{max-width:860px;margin:clamp(64px,7cqw,104px) auto 0;padding-top:32px;border-top:1px solid rgba(42,40,41,.2);display:flex;flex-direction:column;gap:20px}
+[data-doc-acciones] > div{display:flex;flex-wrap:wrap;gap:14px}
+[data-doc-acciones] .mono{color:#5D4A50}
+
+@media print{
+  /* No forced size: A4 and Letter both fit these margins. */
+  @page{margin:16mm 14mm}
+  .cb:has([data-propuesta-doc]),body:has([data-propuesta-doc]){background:#fff!important}
+  [data-doc-fondo]{padding:0!important}
+  [data-doc-fondo] > .pad{padding:0}
+  [data-descargar-pdf],[data-doc-acciones],[data-doc-casa]{display:none!important}
+  [data-propuesta-doc] [data-doc-logo]{display:block;margin-bottom:10mm}
+  [data-propuesta-doc]{max-width:none;padding-top:0;color:#2A2829}
+  [data-propuesta-doc] [data-doc-etiqueta]{margin-top:0}
+  [data-doc-seccion] + [data-doc-seccion]{margin-top:10mm}
+  [data-doc-seccion],[data-propuesta-doc] .day,[data-propuesta-doc] .price,[data-doc-monto]{break-inside:avoid}
+  [data-propuesta-doc] h2{break-after:avoid}
+  /* The site's entrance fade (.reveal, opacity 0 until scrolled into view) must not hide a heading
+     the reader never scrolled to before printing. */
+  [data-propuesta-doc] .reveal{opacity:1!important;translate:none!important;transition:none!important}
+}

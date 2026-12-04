@@ -1,6 +1,9 @@
 // @not-prod-safe — writes propuestas into a freshly migrated test-only local D1.
 // propuestas-privadas (task 8.1): validation (pesos in, centavos stored, noches derived, total
 // prefilled when the monedas match) and the data access against REAL local D1 (P-07).
+// Change propuesta-documento-anticipo (task 1.2, design D-1, D-3): itinerary, incluye and no incluye
+// are optional (stored [] / NULL), a present day still needs its title but not its text, and the
+// deposit (anticipo_pct, saldo_fecha) is stored, updated and duplicated.
 import { inspect } from "node:util";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { getDb, type Db } from "@/db/client";
@@ -93,7 +96,6 @@ describe("parsePropuesta", () => {
     expect(fieldsOf(r071({ conceptos: [{ concepto: "x", monto: 10.555, moneda: "MXN" }] }))).toHaveProperty(["conceptos.0.monto"]);
     expect(fieldsOf(r071({ conceptos: [{ concepto: "x", monto: 10, moneda: "EUR" }] }))).toHaveProperty(["conceptos.0.moneda"]);
     expect(fieldsOf(r071({ itinerario: [{ titulo: "", texto: "t" }] }))).toHaveProperty(["itinerario.0.titulo"]);
-    expect(fieldsOf(r071({ itinerario: [] }))).toHaveProperty("itinerario");
     expect(fieldsOf(r071({ conceptos: [] }))).toHaveProperty("conceptos");
     expect(fieldsOf(r071({ grupo: "  " }))).toHaveProperty("grupo");
     expect(fieldsOf(r071({ idioma: "pt" }))).toHaveProperty("idioma");
@@ -111,6 +113,30 @@ describe("parsePropuesta", () => {
     expect(fieldsOf(r071({ personas: "abc" }))).toEqual({ personas: "invalid" });
     expect(fieldsOf(r071({ personas: "" }))).toEqual({ personas: "required" });
     expect(fieldsOf(r071({ personas: undefined }))).toEqual({ personas: "required" });
+  });
+
+  it("accepts zero days and empty incluye / no incluye (item 4): [] and null", () => {
+    for (const itinerario of [[], null, undefined]) expect(dataOf(r071({ itinerario })).itinerario, String(itinerario)).toEqual([]);
+    const d = dataOf(r071({ itinerario: [], incluye: "", no_incluye: undefined }));
+    expect(d).toMatchObject({ itinerario: [], incluye: null, no_incluye: null });
+    expect(dataOf(r071({ incluye: "   ", no_incluye: null })).incluye).toBeNull();
+    expect(dataOf(r071({ incluye: "  Hospedaje  " })).incluye).toBe("Hospedaje");
+    expect(fieldsOf(r071({ incluye: "x".repeat(4001) }))).toEqual({ incluye: "too_long" });
+    expect(fieldsOf(r071({ itinerario: "no" }))).toEqual({ itinerario: "invalid" });
+    expect(fieldsOf(r071({ itinerario: Array.from({ length: 61 }, (_, i) => ({ titulo: `Día ${i}`, texto: "" })) }))).toEqual({ itinerario: "too_long" });
+  });
+
+  it("a present day still needs its title; its text is optional", () => {
+    expect(fieldsOf(r071({ itinerario: [{ titulo: "", texto: "Tarde libre." }] }))).toEqual({ "itinerario.0.titulo": "required" });
+    expect(dataOf(r071({ itinerario: [{ titulo: "Llegada", texto: "" }] })).itinerario).toEqual([{ titulo: "Llegada", texto: "" }]);
+    expect(dataOf(r071({ itinerario: [{ titulo: " Llegada ", texto: "  " }] })).itinerario).toEqual([{ titulo: "Llegada", texto: "" }]);
+    expect(dataOf(r071({ itinerario: [{ titulo: "Llegada" }] })).itinerario).toEqual([{ titulo: "Llegada", texto: "" }]);
+    expect(fieldsOf(r071({ itinerario: [{ titulo: "Llegada", texto: "x".repeat(4001) }] }))).toEqual({ "itinerario.0.texto": "too_long" });
+  });
+
+  it("reads the deposit: 50 % and no date by default", () => {
+    expect(dataOf(r071())).toMatchObject({ anticipo_pct: 50, saldo_fecha: null });
+    expect(dataOf(r071({ anticipo_pct: "30", saldo_fecha: "2032-07-01" }))).toMatchObject({ anticipo_pct: 30, saldo_fecha: "2032-07-01" });
   });
 
   it("reports an invalid total amount under total.monto", () => {
@@ -146,6 +172,7 @@ describe("propuestas data access", () => {
     expect(cols).toEqual([
       "id", "slug", "idioma", "grupo", "fechas", "personas", "noches", "itinerario", "conceptos", "total",
       "incluye", "no_incluye", "vigente_hasta", "creado_en", "actualizado_en", "activa", "confirmada",
+      "anticipo_pct", "saldo_fecha",
     ]);
   });
 
@@ -159,10 +186,50 @@ describe("propuestas data access", () => {
     expect(copy!.slug).not.toBe(a?.slug);
     const META = ["id", "slug", "creado_en", "actualizado_en", "confirmada"];
     const content = (p: typeof a) => Object.fromEntries(Object.entries(p ?? {}).filter(([k]) => !META.includes(k)));
-    expect(Object.keys(content(a))).toHaveLength(12);
+    expect(Object.keys(content(a))).toHaveLength(14);
     expect(content(b)).toEqual(content(a));
     expect(b?.creado_en).toBe("2026-11-27T10:00:00.000Z");
     expect(await duplicatePropuesta(db, 999999, new Date())).toBeNull();
+  });
+
+  it("stores an empty itinerary as [] and empty incluye / no incluye as NULL (item 4)", async () => {
+    const { id } = await createPropuesta(db, dataOf(r071({ grupo: "Sin contenido", itinerario: [], incluye: "", no_incluye: undefined })), new Date());
+    const raw = await fresh.db.prepare("SELECT itinerario, incluye, no_incluye FROM propuestas WHERE id = ?").bind(id).first();
+    expect(raw).toEqual({ itinerario: "[]", incluye: null, no_incluye: null });
+    const titled = await createPropuesta(db, dataOf(r071({ itinerario: [{ titulo: "Llegada", texto: "" }] })), new Date());
+    const rawDay = await fresh.db.prepare("SELECT itinerario FROM propuestas WHERE id = ?").bind(titled.id).first<{ itinerario: string }>();
+    expect(rawDay?.itinerario).toBe('[{"titulo":"Llegada","texto":""}]');
+  });
+
+  it("round-trips the deposit on create and update; 100 % stores no saldo date (item 9)", async () => {
+    const { id } = await createPropuesta(db, dataOf(r071({ anticipo_pct: 30, saldo_fecha: "2032-07-01" })), new Date());
+    const read = async () => fresh.db.prepare("SELECT anticipo_pct, saldo_fecha FROM propuestas WHERE id = ?").bind(id).first();
+    expect(await read()).toEqual({ anticipo_pct: 30, saldo_fecha: "2032-07-01" });
+    expect(await getPropuestaById(db, id)).toMatchObject({ anticipo_pct: 30, saldo_fecha: "2032-07-01" });
+    expect(await updatePropuesta(db, id, dataOf(r071({ anticipo_pct: "100", saldo_fecha: "2032-07-01" })), new Date())).toBe(true);
+    expect(await read()).toEqual({ anticipo_pct: 100, saldo_fecha: null });
+    expect(await updatePropuesta(db, id, dataOf(r071()), new Date())).toBe(true);
+    expect(await read()).toEqual({ anticipo_pct: 50, saldo_fecha: null });
+  });
+
+  it("a duplicate copies the deposit and empty content exactly as stored", async () => {
+    const { id } = await createPropuesta(
+      db,
+      dataOf(r071({ grupo: "Plantilla vacía", itinerario: [], incluye: "", no_incluye: "", anticipo_pct: 30, saldo_fecha: "2032-07-01" })),
+      new Date(),
+    );
+    const copy = await duplicatePropuesta(db, id, new Date());
+    const raw = await fresh.db.prepare("SELECT itinerario, incluye, no_incluye, anticipo_pct, saldo_fecha FROM propuestas WHERE id = ?").bind(copy!.id).first();
+    expect(raw).toEqual({ itinerario: "[]", incluye: null, no_incluye: null, anticipo_pct: 30, saldo_fecha: "2032-07-01" });
+    // A legacy row (NULL itinerary, no deposit set) copies as NULL / 50.
+    const stamp = new Date().toISOString();
+    const legacy = await fresh.db
+      .prepare("INSERT INTO propuestas (slug, idioma, grupo, creado_en, actualizado_en) VALUES ('legacy-anticipo-000000001', 'es', 'Antigua', ?, ?)")
+      .bind(stamp, stamp)
+      .run();
+    const legacyCopy = await duplicatePropuesta(db, Number(legacy.meta["last_row_id"]), new Date());
+    const rawLegacy = await fresh.db.prepare("SELECT itinerario, incluye, anticipo_pct, saldo_fecha FROM propuestas WHERE id = ?").bind(legacyCopy!.id).first();
+    expect(rawLegacy).toEqual({ itinerario: null, incluye: null, anticipo_pct: 50, saldo_fecha: null });
   });
 
   it("a copy of a confirmed proposal starts unconfirmed, with no block (task adm-1.3)", async () => {
@@ -173,6 +240,9 @@ describe("propuestas data access", () => {
     expect(b?.confirmada).toBe(false);
     expect((await getPropuestaById(db, id))?.confirmada).toBe(true);
     expect(await blocksOf(copy!.id)).toEqual([]);
+    // Free the 2027-05 nights again: the handler tests below create proposals on them, and proposal
+    // writes now refuse occupied nights (change propuesta-documento-anticipo, design D-5).
+    expect(await setConfirmada(db, id, false, new Date())).toBe("ok");
   });
 
   it("updates content in place, keeping slug and creado_en", async () => {

@@ -41,7 +41,9 @@ test("journey (b): panel proposal → copied URL → Confirmar → reservar → 
   await fill("incluye", "Hospedaje y desayunos.", "textarea", true);
   await fill("no incluye", "Vuelos.", "textarea");
   const addDia = page.getByRole("button", { name: "Agregar día" });
-  for (let k = 0; k < 2; k++) {
+  // Change propuesta-documento-anticipo (task 5.1, design D-1): the form starts with zero days, so
+  // "Agregar día" is clicked once per day, day 1 included.
+  for (let k = 0; k < 3; k++) {
     await witness(addDia, "button", ["type", "button"]);
     await addDia.click();
   }

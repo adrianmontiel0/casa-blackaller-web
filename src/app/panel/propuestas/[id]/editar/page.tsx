@@ -59,6 +59,8 @@ export default async function EditarPropuestaPage({ params }: Props) {
             itinerario: p.itinerario,
             conceptos: p.conceptos,
             total: p.total,
+            anticipo_pct: p.anticipo_pct,
+            saldo_fecha: p.saldo_fecha,
           }}
         />
       </div>

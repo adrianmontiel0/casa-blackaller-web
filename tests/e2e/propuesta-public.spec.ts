@@ -64,7 +64,9 @@ test("an active proposal renders its itinerary, conceptos and total; noindex (R0
   expect(response?.headers()["x-robots-tag"]).toContain("noindex");
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
   await expect(page.getByText("propuesta privada · enlace no listado")).toBeVisible();
-  await expect(page.getByText("preparada para · Grupo Prueba")).toBeVisible();
+  // Change propuesta-documento-anticipo (item 7): "propuesta para" above the grupo h1.
+  await expect(page.locator("[data-doc-seccion=encabezado]").getByText("propuesta para", { exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Grupo Prueba");
   for (const titulo of ["Llegada", "Fosa", "Mar abierto", "Salida"]) {
     await expect(page.locator(".day").filter({ hasText: titulo })).toHaveCount(1);
   }
@@ -72,7 +74,7 @@ test("an active proposal renders its itinerary, conceptos and total; noindex (R0
   for (const amount of ["$ 1,000 MXN", "$ 2,000 MXN", "$ 3,000 MXN", "$ 4,000 MXN"]) {
     await expect(page.locator(".price").getByText(amount, { exact: true })).toBeVisible();
   }
-  await expect(page.locator(".price").last().getByText("$ 10,000 MXN", { exact: true })).toBeVisible();
+  await expect(page.locator("[data-doc-total]").getByText("$ 10,000 MXN", { exact: true })).toBeVisible();
   await expect(page.locator("[data-meta=personas]")).toHaveText("6");
   await expect(page.locator("[data-meta=noches]")).toHaveText("3");
 });
@@ -137,18 +139,19 @@ test("OBS-1: line breaks typed in incluye, no incluye and a day's texto are kept
 });
 
 // Group-8 SR (fechas per idioma) + SR-ED-02 (amount grouping per idioma). Literals, so both fail if
-// fechasText or money ignore the proposal's idioma; es and en keep "$ 10,000 MXN".
-for (const [idioma, fechas, total] of [
-  ["es", "1 — 4 may 2027", "$ 10,000 MXN"],
-  ["en", "1 — May 4, 2027", "$ 10,000 MXN"],
-  ["fr", "1 — 4 mai 2027", "$ 10\u202f000 MXN"],
-  ["de", "1 — 4. Mai 2027", "$ 10.000 MXN"],
+// the dates or formatoMonto ignore the proposal's idioma; es and en keep "$ 10,000 MXN". Change
+// propuesta-documento-anticipo: the one `fechas` value became llegada / salida as long dates.
+for (const [idioma, llegada, total] of [
+  ["es", "1 de mayo de 2027", "$ 10,000 MXN"],
+  ["en", "May 1, 2027", "$ 10,000 MXN"],
+  ["fr", "1 mai 2027", "$ 10\u202f000 MXN"],
+  ["de", "1. Mai 2027", "$ 10.000 MXN"],
 ] as const) {
   test(`a ${idioma} proposal formats its fechas and amounts in ${idioma}`, async ({ page, request, baseURL }) => {
     const { slug } = await createPropuesta(request, baseURL!, { idioma });
     await page.goto(`/es/p/${slug}`);
-    await expect(page.locator("[data-meta=fechas]")).toHaveText(fechas);
-    await expect(page.locator(".price").last().getByText(total, { exact: true })).toBeVisible();
+    await expect(page.locator("[data-meta=llegada]")).toHaveText(llegada);
+    await expect(page.locator("[data-doc-total]").getByText(total, { exact: true })).toBeVisible();
   });
 }
 
@@ -210,7 +213,8 @@ test("the footer language changes the chrome only; the proposal stays in its idi
   await expect(page.locator("footer").getByText("privacy notice")).toBeVisible();
   await expect(page.getByText("private proposal · unlisted link")).toBeVisible();
   await expect(page.locator(".day").filter({ hasText: "Tarde libre en la terraza." })).toHaveCount(1);
-  await expect(page.getByText("preparada para · Grupo Prueba")).toBeVisible();
+  await expect(page.locator("[data-propuesta-doc]").getByText("propuesta para", { exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Grupo Prueba");
   // The stored conceptos stay in the proposal's idioma too (not the route's template text).
   await expect(page.locator(".price").getByText("Traslados", { exact: true })).toBeVisible();
 });

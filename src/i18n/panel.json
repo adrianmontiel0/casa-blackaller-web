@@ -120,6 +120,18 @@
       "total": "total",
       "totalMoneda": "moneda del total",
       "totalNota": "se calcula con los conceptos cuando comparten moneda; puedes cambiarlo",
+      "anticipo": {
+        "legend": "anticipo",
+        "grupo": "porcentaje de anticipo",
+        "rapida": "{pct} %",
+        "campo": "anticipo (%)",
+        "saldoFecha": "fecha límite del saldo",
+        "guiaSaldo": "Opcional · hasta cuándo se paga el saldo",
+        "linea": "Anticipo {anticipo} · Saldo {saldo}",
+        "lineaFecha": "Anticipo {anticipo} · Saldo {saldo} · fecha límite del saldo {fecha}",
+        "lineaSinSaldo": "Anticipo {anticipo} · sin saldo",
+        "lineaSinTotal": "Anticipo {pct} % del total"
+      },
       "guardar": "Guardar",
       "guardada": "Guardada · enlace público",
       "errors": {
@@ -129,7 +141,8 @@
         "too_long": "Es demasiado largo.",
         "out_of_range": "Fuera del rango permitido.",
         "after_llegada": "La salida debe ser posterior a la llegada.",
-        "unknown": "Elige una opción de la lista."
+        "unknown": "Elige una opción de la lista.",
+        "ocupada": "Estas fechas ya están ocupadas."
       },
       "guiaTexto": "Llegada, check-in y cena en la terraza…",
       "guiaIncluye": "Lo que la propuesta incluye",
@@ -146,6 +159,14 @@
         "fechas": "La propuesta necesita fechas de llegada y salida para confirmarse.",
         "not_found": "Esta propuesta ya no existe; recarga la página."
       }
+    },
+    "choques": {
+      "una": "la noche del {fecha}",
+      "varias": "las noches del {primera} al {ultima}",
+      "manual": "Hay un bloqueo manual en {noches}. Para usar estas fechas, quita o acorta ese bloqueo en Calendario.",
+      "airbnb": "Hay una reserva o un cierre de Airbnb en {noches}. Para usar estas fechas, libéralas en el calendario de Airbnb y después sincroniza en Calendario.",
+      "propuesta": "La propuesta confirmada #{folio} ({grupo}) ocupa {noches}. Para usar estas fechas, quita su confirmación en esa propuesta.",
+      "sinGrupo": "sin grupo"
     }
   },
   "comun": {

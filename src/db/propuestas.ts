@@ -53,6 +53,8 @@ const contentOf = (d: PropuestaData) => ({
   incluye: d.incluye,
   no_incluye: d.no_incluye,
   vigente_hasta: d.vigente_hasta,
+  anticipo_pct: d.anticipo_pct,
+  saldo_fecha: d.saldo_fecha,
 });
 
 export async function createPropuesta(db: Db, data: PropuestaData, now: Date): Promise<PropuestaRef> {
@@ -96,6 +98,8 @@ export async function duplicatePropuesta(db: Db, id: number, now: Date): Promise
     incluye: source.incluye,
     no_incluye: source.no_incluye,
     vigente_hasta: source.vigente_hasta,
+    anticipo_pct: source.anticipo_pct,
+    saldo_fecha: source.saldo_fecha,
     activa: source.activa,
     confirmada: false,
     creado_en: stamp,

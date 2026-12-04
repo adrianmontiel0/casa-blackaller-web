@@ -2,6 +2,37 @@
 
 Registro de cambios del sitio de Casa Blackaller. El proyecto no lleva número de versión en `package.json`; cada entrada se identifica por el cambio de OpenSpec que la define.
 
+## [Sin publicar] — propuesta-documento-anticipo (2026-12-04)
+
+Cambio de OpenSpec: `openspec/changes/propuesta-documento-anticipo/` (propuesta, diseño D-1 a D-13, 6 grupos de tareas, 4 especificaciones: `propuesta-documento`, `propuesta-anticipo`, `propuesta-contenido-opcional`, `propuesta-fechas-ocupadas`). Cubre los puntos 4, 6, 7 y 9 de `requirements-ajustes/PENDIENTES.md` (fuera de este árbol). Construido sin commit sobre `d65409d`. **No está publicado.** Antes de publicar hay que aplicar la migración `0002` en el D1 remoto (ver README).
+
+### Agrega
+
+- **Anticipo por propuesta (punto 9):** cada propuesta guarda su porcentaje de anticipo (50 % por omisión) y, si se quiere, la fecha límite del saldo. En el panel se elige con tres botones de texto (30 %, 50 %, 100 %) o escribiendo otro porcentaje entre 1 y 100; una línea debajo muestra al momento «Anticipo $ 5,000 MXN · Saldo $ 5,000 MXN» y la fecha límite si hay. Con 100 % no hay saldo ni fecha. Duplicar copia el anticipo.
+- **Fechas ocupadas (punto 6):** el panel ya no deja guardar, confirmar ni reactivar una propuesta en noches que están ocupadas por un bloqueo manual, por Airbnb o por otra propuesta confirmada. El aviso dice qué noches chocan, contra qué y cómo liberarlas, y aparece en el campo de llegada (con el resumen de errores), en la sección de reserva o en la fila de la lista. No se guarda nada. Quitar la confirmación, desactivar y duplicar nunca se rechazan.
+- **Descargar PDF (punto 7):** la página de la propuesta tiene un enlace «Descargar PDF» que abre la impresión del navegador; la versión impresa sale limpia (con el logo, sin menú, pie ni botones) en A4 o carta.
+- **Espacio reservado para la forma de pago:** un componente vacío (`PropuestaFormaPago`) donde irá el enlace de pago o la transferencia (punto 8, en una entrega posterior). Hoy no muestra nada.
+- **Migración `0002`:** dos columnas nuevas en `propuestas` (`anticipo_pct`, `saldo_fecha`). Las propuestas existentes quedan en 50 % y sin fecha.
+- **Pruebas:** nuevas pruebas de punta a punta para el anticipo, las fechas ocupadas, el contenido opcional y el documento, y una comparación visual del documento aprobado (proyecto `visual-propuesta`, referencias en `tests/visual/aprobadas/`).
+
+### Cambia
+
+- **La propuesta es un documento (punto 7):** sin la foto de portada en ninguna propuesta; fondo marfil, letra Josefin y Courier, líneas de 1 px, y este orden: encabezado (para quién, idioma, válida hasta), datos de la estancia, itinerario, inversión, qué incluye y qué no, anticipo y saldo. Debajo siguen «Confirmar propuesta», WhatsApp y la nota privada.
+- **Itinerario, incluye y no incluye son opcionales (punto 4):** el formulario empieza sin días y con un botón «Agregar día»; cualquier día se puede quitar, también el último. Un día agregado sigue pidiendo título; su texto es opcional. En la página pública, lo que está vacío no aparece (ni su título ni su espacio).
+- Los montos se escriben igual en el panel y en la página pública (misma función de formato y el mismo redondeo; el anticipo y el saldo siempre suman el total).
+- La comparación visual con el sitio estático ya no incluye la página de la propuesta (su diseño cambió a pedido del dueño); sus referencias anteriores no se tocaron.
+- Se quitaron de los diccionarios los textos que la página anterior usaba y la nueva ya no (foto, pestañas, días de ejemplo, textos de relleno de incluye / no incluye).
+- `public/assets/css/styles.css` sigue idéntico al del sitio estático; los estilos nuevos están en `src/styles/propuesta-documento.css` y `src/styles/forms.css`.
+
+### Cambios de apariencia aprobados (2026-12-04)
+
+El dueño vio capturas del documento y del control de anticipo y aprobó, con dos cambios:
+
+- El título de la sección de precios dice «Inversión» (en inglés «Your stay», en francés «Votre séjour», en alemán «Ihr Aufenthalt»).
+- Se quitó la línea «montos e impuestos · por definir con el cliente» debajo del total (antes el título decía «Precios de esta propuesta»).
+
+Quedan anotadas, sin hacer: **P1**, una imagen neutra para compartir los enlaces de propuestas en lugar de la foto del buzo; **P2**, la indicación «(opcional)» junto a incluye y no incluye.
+
 ## [Sin publicar] — ajustes-formularios-fechas (2026-12-03)
 
 Cambio de OpenSpec: `openspec/changes/ajustes-formularios-fechas/` (propuesta, diseño D-1 a D-13, 4 grupos de tareas, 3 especificaciones: `selector-fechas`, `errores-formulario`, `campos-texto-largo`). Cubre los puntos 1, 2, 3 y 5 de `requirements-ajustes/PENDIENTES.md` (fuera de este árbol). Construido sin commit sobre `c986f7b`. **No está publicado.**

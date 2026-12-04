@@ -3,6 +3,8 @@
 // wrangler to a fresh local D1, creates exactly the designed solicitudes / propuestas tables.
 // Admin panel (task adm-1.1, design D-1, D-17): migration 0001 adds bloqueos, liberaciones, ajustes
 // (+ singleton seed), resenas, resena_traducciones and propuestas.confirmada, and is additive only.
+// Proposal document / deposit (change propuesta-documento-anticipo, task 1.1, design D-2): migration
+// 0002 adds propuestas.anticipo_pct (NOT NULL DEFAULT 50) and propuestas.saldo_fecha (nullable).
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -119,19 +121,28 @@ describe("propuestas", () => {
       "actualizado_en",
       "activa",
       "confirmada",
+      "anticipo_pct",
+      "saldo_fecha",
     ]);
     const confirmada = cols.find((c) => c.name === "confirmada");
     expect(confirmada?.notnull).toBe(1);
     expect(confirmada?.type.toLowerCase()).toBe("integer");
+    const anticipo = cols.find((c) => c.name === "anticipo_pct");
+    expect(anticipo?.notnull).toBe(1);
+    expect(anticipo?.type.toLowerCase()).toBe("integer");
+    expect(anticipo?.dflt_value).toBe("50");
+    const saldo = cols.find((c) => c.name === "saldo_fecha");
+    expect(saldo?.notnull).toBe(0);
+    expect(saldo?.type.toLowerCase()).toBe("text");
     await d1.db
       .prepare("INSERT INTO propuestas (slug, idioma, creado_en, actualizado_en) VALUES (?, 'es', ?, ?)")
       .bind("schema-activa-default-000001", "2026-11-27T19:00:00.000Z", "2026-11-27T19:00:00.000Z")
       .run();
     const stored = await d1.db
-      .prepare("SELECT activa, confirmada, grupo FROM propuestas WHERE slug = ?")
+      .prepare("SELECT activa, confirmada, grupo, anticipo_pct, saldo_fecha FROM propuestas WHERE slug = ?")
       .bind("schema-activa-default-000001")
-      .first<{ activa: number; confirmada: number; grupo: string | null }>();
-    expect(stored).toEqual({ activa: 1, confirmada: 0, grupo: null });
+      .first<{ activa: number; confirmada: number; grupo: string | null; anticipo_pct: number; saldo_fecha: string | null }>();
+    expect(stored).toEqual({ activa: 1, confirmada: 0, grupo: null, anticipo_pct: 50, saldo_fecha: null });
     const unique = (await d1.db.prepare("PRAGMA index_list(propuestas)").all<{ name: string; unique: number }>()).results.filter(
       (i) => i.unique === 1,
     );

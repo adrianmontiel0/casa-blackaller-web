@@ -540,37 +540,11 @@
         "value": "[fecha]"
       }
     ],
-    "heroAlt": "Diver next to the structure of a wreck",
-    "itineraryTab": "itinerary",
-    "itineraryTitle": "Four days, at a good pace.",
     "itinerarioDias": {
       "one": "{n} day.",
       "other": "{n} days."
     },
-    "days": [
-      {
-        "day": "day 01",
-        "title": "Arrival",
-        "text": "Check-in from 15:00. Free afternoon on the terrace; dinner at home [opcional]."
-      },
-      {
-        "day": "day 02",
-        "title": "Dive pit and first outing",
-        "text": "Practice in the residence's dive pit. First dive at [sitio]."
-      },
-      {
-        "day": "day 03",
-        "title": "Open sea",
-        "text": "Two dives at [sitio] and [sitio]. Back at sunset."
-      },
-      {
-        "day": "day 04",
-        "title": "Departure",
-        "text": "Unhurried breakfast. Check-out at 11:00."
-      }
-    ],
-    "investmentTab": "investment",
-    "pricesTitle": "Prices for this proposal",
+    "pricesTitle": "Your stay",
     "concepts": [
       {
         "concept": "Lodging · Casa Blackaller · [n] nights",
@@ -591,11 +565,8 @@
     ],
     "total": "Group total",
     "totalAmount": "$ [monto] MXN",
-    "amountsNote": "amounts and taxes · to be defined with the client",
     "includes": "includes",
-    "includesValue": "[lista de lo incluido]",
     "excludes": "does not include",
-    "excludesValue": "[lista de exclusiones]",
     "confirm": "Confirm proposal",
     "whatsapp": "Talk on WhatsApp",
     "privateNote": "private proposal · this page does not appear in the menu or in search engines",
@@ -606,6 +577,21 @@
       "text": "It may have expired or been withdrawn. Write to us and we will prepare a new one for your dates.",
       "contacto": "contact",
       "cta": "Go to booking"
+    },
+    "documento": {
+      "casa": "Casa Blackaller",
+      "propuestaPara": "proposal for",
+      "idioma": "language",
+      "validaHasta": "valid until",
+      "llegada": "arrival",
+      "salida": "departure",
+      "noches": "nights",
+      "personas": "guests",
+      "descargarPdf": "Download PDF",
+      "anticipo": "deposit · {pct} %",
+      "aPagarAhora": "to pay now",
+      "saldo": "balance",
+      "saldoFechaLimite": "due by {fecha}"
     }
   },
   "email": {

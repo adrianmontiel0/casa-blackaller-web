@@ -10,6 +10,12 @@ for (const vp of VIEWPORTS) {
     test.use({ viewport: vp, deviceScaleFactor: 1, reducedMotion: "reduce" });
     for (const id of Object.keys(PAGES) as PageId[]) {
       test(`${id} matches the static site`, async ({ page }) => {
+        // Change propuesta-documento-anticipo (requirements-ajustes item 7, design D-9): the owner
+        // asked for the proposal page to become a PDF-like document without the hero photo, so it can
+        // no longer match propuesta-privada.html. It leaves this static-site comparison; pages.ts and
+        // its baseline files stay untouched. The document is asserted positively in
+        // tests/e2e/propuesta-documento.spec.ts and, once approved, against its own baseline.
+        test.skip(id === "propuesta", "item 7: the proposal page is now a document (propuesta-documento-anticipo D-9)");
         await page.clock.install({ time: CLOCK });
         const response = await page.goto(PAGES[id][1], { waitUntil: "load" });
         expect(response?.status()).toBe(200);

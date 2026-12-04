@@ -7,6 +7,10 @@ import { IDIOMAS, isCalendarDate, type ErrorCode, type FieldErrors, type Idioma 
 // derived from the dates. total is prefilled with the sum when every concepto has the same moneda;
 // with mixed monedas the owner must enter it. Field errors use dotted paths for rows
 // ("conceptos.2.monto", "itinerario.0.titulo").
+// Change propuesta-documento-anticipo (design D-1, D-3): the itinerary may have zero days (a present
+// day still needs its title, its text is optional); incluye / no incluye are optional (empty → null);
+// the deposit is anticipo_pct (1..100, default 50) plus an optional saldo due date (null at 100 %),
+// and montosAnticipo is the one amounts rule shared by the panel and the public page.
 
 export const MONEDAS = ["MXN", "USD"] as const;
 export type Moneda = (typeof MONEDAS)[number];
@@ -24,16 +28,33 @@ export type PropuestaData = {
   itinerario: Dia[];
   conceptos: Concepto[];
   total: Monto;
-  incluye: string;
-  no_incluye: string;
+  /** null when empty. */
+  incluye: string | null;
+  /** null when empty. */
+  no_incluye: string | null;
   vigente_hasta: string;
+  /** Deposit percentage, integer 1..100. */
+  anticipo_pct: number;
+  /** ISO date the saldo is due; always null at 100 %. */
+  saldo_fecha: string | null;
 };
 
 export const PROPUESTA_LIMITS = { grupo: 200, titulo: 200, texto: 4000, concepto: 200, incluye: 4000, dias: 60, conceptos: 50, personas: 24 } as const;
 
+/** Deposit percentage of a proposal that does not set one (design D-3). */
+export const ANTICIPO_PCT_DEFAULT = 50;
+
 const trimmed = (v: unknown) => (typeof v === "string" ? v.trim() : v);
 const text = (max: number) => z.preprocess(trimmed, z.string({ message: "required" }).min(1, "required").max(max, "too_long"));
 const date = z.preprocess(trimmed, z.string({ message: "required" }).min(1, "required").refine(isCalendarDate, "invalid"));
+/** Optional text: absent / null / "" / whitespace → null. */
+const optionalText = (max: number) =>
+  z.preprocess((v) => (v === null || v === undefined ? "" : trimmed(v)), z.string({ message: "invalid" }).max(max, "too_long")).transform((v) => (v === "" ? null : v));
+/** Optional calendar date: absent / null / "" → null. */
+const optionalDate = z.preprocess(
+  (v) => (v === undefined || v === null ? null : (trimmed(v) === "" ? null : trimmed(v))),
+  z.string({ message: "invalid" }).refine(isCalendarDate, "invalid").nullable(),
+);
 
 /** Pesos (number or numeric string, >= 0, at most 2 decimals) → integer centavos. */
 export function toCentavos(value: unknown): number | null {
@@ -69,12 +90,27 @@ const schema = z
         .max(PROPUESTA_LIMITS.personas, "out_of_range"),
     ),
     vigente_hasta: date,
-    incluye: text(PROPUESTA_LIMITS.incluye),
-    no_incluye: text(PROPUESTA_LIMITS.incluye),
-    itinerario: z
-      .array(z.object({ titulo: text(PROPUESTA_LIMITS.titulo), texto: text(PROPUESTA_LIMITS.texto) }), { message: "required" })
-      .min(1, "required")
-      .max(PROPUESTA_LIMITS.dias, "too_long"),
+    incluye: optionalText(PROPUESTA_LIMITS.incluye),
+    no_incluye: optionalText(PROPUESTA_LIMITS.incluye),
+    // Zero days allowed (item 4): absent / null → []. A present day still needs its title.
+    itinerario: z.preprocess(
+      (v) => (v === undefined || v === null ? [] : v),
+      z
+        .array(
+          z.object({
+            titulo: text(PROPUESTA_LIMITS.titulo),
+            texto: z.preprocess((v) => (v === undefined || v === null ? "" : trimmed(v)), z.string({ message: "invalid" }).max(PROPUESTA_LIMITS.texto, "too_long")),
+          }),
+          { message: "invalid" },
+        )
+        .max(PROPUESTA_LIMITS.dias, "too_long"),
+    ),
+    // Same shape as personas: a number or numeric string; absent / null / "" → the 50 % default.
+    anticipo_pct: z.preprocess(
+      (v) => (v === undefined || v === null ? ANTICIPO_PCT_DEFAULT : typeof v === "string" ? (v.trim() === "" ? ANTICIPO_PCT_DEFAULT : Number(v.trim())) : v),
+      z.number({ invalid_type_error: "invalid" }).int("invalid").min(1, "out_of_range").max(100, "out_of_range"),
+    ),
+    saldo_fecha: optionalDate,
     conceptos: z
       .array(z.object({ concepto: text(PROPUESTA_LIMITS.concepto), monto: centavos, moneda }), { message: "required" })
       .min(1, "required")
@@ -91,6 +127,16 @@ export function sumConceptos(conceptos: readonly { monto: number; moneda: Moneda
   const first = conceptos[0];
   if (!first || conceptos.some((c) => c.moneda !== first.moneda)) return null;
   return { monto: conceptos.reduce((acc, c) => acc + c.monto, 0), moneda: first.moneda };
+}
+
+/**
+ * The deposit to pay now and the remaining saldo of a total (design D-3), in integer centavos:
+ * anticipo rounded half up, saldo = total − anticipo (the two always add up to the total), same
+ * moneda. The one rule behind the panel's live line and the public document.
+ */
+export function montosAnticipo(total: Monto, pct: number): { anticipo: Monto; saldo: Monto } {
+  const anticipo = Math.floor((total.monto * pct + 50) / 100);
+  return { anticipo: { monto: anticipo, moneda: total.moneda }, saldo: { monto: total.monto - anticipo, moneda: total.moneda } };
 }
 
 /** nochesEntre and todayInMazatlan moved to src/lib/fechas.ts (design D-3); re-exported here. */
@@ -127,6 +173,9 @@ export function parsePropuesta(body: unknown): PropuestaParse {
       incluye: v.incluye,
       no_incluye: v.no_incluye,
       vigente_hasta: v.vigente_hasta,
+      anticipo_pct: v.anticipo_pct,
+      // At 100 % there is no saldo, so no due date (design D-3).
+      saldo_fecha: v.anticipo_pct === 100 ? null : v.saldo_fecha,
     },
   };
 }

@@ -71,6 +71,13 @@ for (const path of PAGES) {
     // A private proposal's body is in its stored idioma on every route (R07-4); only its chrome
     // (menu, header, footer) follows the route language, so only the chrome is scanned there.
     const chromeOnly = path.includes("/p/");
+    // Change propuesta-documento-anticipo (task 5.1, design D-7): the document's encabezado is a
+    // section, not a <header>, so the chrome-only scan never reaches the proposal body.
+    if (chromeOnly) {
+      await expect(page.locator("[data-propuesta-doc]")).toHaveCount(1);
+      await expect(page.locator('[data-doc-seccion="encabezado"]')).not.toHaveJSProperty("tagName", "HEADER");
+      await expect(page.locator("[data-propuesta-doc] header")).toHaveCount(0);
+    }
     const rendered = await page.evaluate((chromeOnly) => {
       const parts: string[] = [document.title];
       const roots = chromeOnly ? Array.from(document.querySelectorAll("header, footer, [data-menu]")) : [document.body];

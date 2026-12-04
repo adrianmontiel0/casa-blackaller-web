@@ -540,37 +540,11 @@
         "value": "[fecha]"
       }
     ],
-    "heroAlt": "Taucher neben der Struktur eines Wracks",
-    "itineraryTab": "Reiseplan",
-    "itineraryTitle": "Vier Tage, in gutem Tempo.",
     "itinerarioDias": {
       "one": "{n} Tag.",
       "other": "{n} Tage."
     },
-    "days": [
-      {
-        "day": "Tag 01",
-        "title": "Anreise",
-        "text": "Check-in ab 15:00. Freier Nachmittag auf der Terrasse; Abendessen im Haus [opcional]."
-      },
-      {
-        "day": "Tag 02",
-        "title": "Tauchbecken und erste Ausfahrt",
-        "text": "Übung im Tauchbecken der Anlage. Erster Tauchgang bei [sitio]."
-      },
-      {
-        "day": "Tag 03",
-        "title": "Offenes Meer",
-        "text": "Zwei Tauchgänge bei [sitio] und [sitio]. Rückkehr bei Sonnenuntergang."
-      },
-      {
-        "day": "Tag 04",
-        "title": "Abreise",
-        "text": "Frühstück ohne Eile. Check-out um 11:00."
-      }
-    ],
-    "investmentTab": "Investition",
-    "pricesTitle": "Preise dieses Angebots",
+    "pricesTitle": "Ihr Aufenthalt",
     "concepts": [
       {
         "concept": "Unterkunft · Casa Blackaller · [n] Nächte",
@@ -591,11 +565,8 @@
     ],
     "total": "Gesamtbetrag der Gruppe",
     "totalAmount": "$ [monto] MXN",
-    "amountsNote": "Beträge und Steuern · werden mit dem Kunden festgelegt",
     "includes": "inklusive",
-    "includesValue": "[lista de lo incluido]",
     "excludes": "nicht inklusive",
-    "excludesValue": "[lista de exclusiones]",
     "confirm": "Angebot bestätigen",
     "whatsapp": "Per WhatsApp sprechen",
     "privateNote": "privates Angebot · diese Seite erscheint weder im Menü noch in Suchmaschinen",
@@ -606,6 +577,21 @@
       "text": "Es ist möglicherweise abgelaufen oder wurde zurückgezogen. Schreiben Sie uns, und wir erstellen ein neues für Ihre Daten.",
       "contacto": "Kontakt",
       "cta": "Zur Buchung"
+    },
+    "documento": {
+      "casa": "Casa Blackaller",
+      "propuestaPara": "Angebot für",
+      "idioma": "Sprache",
+      "validaHasta": "gültig bis",
+      "llegada": "Anreise",
+      "salida": "Abreise",
+      "noches": "Nächte",
+      "personas": "Personen",
+      "descargarPdf": "PDF herunterladen",
+      "anticipo": "Anzahlung · {pct} %",
+      "aPagarAhora": "jetzt zu zahlen",
+      "saldo": "Restbetrag",
+      "saldoFechaLimite": "fällig bis {fecha}"
     }
   },
   "email": {

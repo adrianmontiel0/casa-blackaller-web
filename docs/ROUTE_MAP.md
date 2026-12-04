@@ -1,6 +1,6 @@
 ---
-last_routed: 2026-12-03T12:00:00Z  # task fx-4.5 of run cb3form-20261203063303: section A.6 added (forms-and-dates change); A.3 EstadoForm row (in-place save, 200 JSON with JS, 303 without) and the /api/disponibilidad route row (nights mode) updated; previous value 2026-12-01T15:03:41Z (doc-updater fix pass of run cb2adm-20261130151525)
-previous_last_routed: 2026-12-01T14:15:29Z
+last_routed: 2026-12-04T06:00:00Z  # task 5.4 of run cb4prop-20261204033625: section A.7 added (proposal document, print, no hero; 409 ocupada on the proposal routes); previous value 2026-12-03T12:00:00Z, task fx-4.5 of run cb3form-20261203063303: section A.6 added (forms-and-dates change); A.3 EstadoForm row (in-place save, 200 JSON with JS, 303 without) and the /api/disponibilidad route row (nights mode) updated; previous value 2026-12-01T15:03:41Z (doc-updater fix pass of run cb2adm-20261130151525)
+previous_last_routed: 2026-12-03T12:00:00Z
 codebase: /Users/adrianmontiel/codigo200ai/.casa-blackaller-web-worktrees/casa-blackaller-v2-nextjs
 framework: nextjs-16-app-router (src/app, [lang] segment, edge middleware on "/") on Cloudflare Workers via @opennextjs/cloudflare
 commit: 0e85b673fb3e9327a8377d4c54d76b0943e741a9  # HEAD 0e85b67 (casa-blackaller-v2-nextjs: Next.js 16 + OpenNext on Cloudflare, R01-R08); the admin-panel change is uncommitted on top of it (A.5 cites working-tree lines); update mode diffs the working tree from here
@@ -155,6 +155,17 @@ Mapped 2026-12-03 by task fx-4.5 of run `cb3form-20261203063303` (uncommitted wo
 | `/panel/propuestas/nueva`, `/panel/propuestas/<id>/editar` | `#p-llegada/#p-salida` range picker (own proposal excluded when editing), `#p-vigente_hasta` single-date picker, growing textareas, summary with links for server 400 fields | `src/components/panel/PropuestaForm.tsx`, both pages |
 | `/panel/resenas`, `/panel/airbnb` | review text and translations grow; summary and warnings through the shared components | `ResenasManager.tsx`, `AirbnbForm.tsx` |
 | `/panel/solicitudes/<id>` | `EstadoForm` saves in place (A.3 row); a refusal shows the shared warning instead of a raw JSON page | `src/components/panel/EstadoForm.tsx` |
+
+## A.7 Proposal document and deposit change (`propuesta-documento-anticipo`), as built
+
+Mapped 2026-12-04 by task 5.4 of run `cb4prop-20261204033625` (uncommitted working tree on top of HEAD `d65409d`). No route was added; one page changed its DOM and four routes gained a 409.
+
+| Route | Change | Source |
+|---|---|---|
+| `/<lang>/p/<slug>` (active, valid) | A PDF-like document: site header (minimal), ONE ivory section with `article[data-propuesta-doc][lang=<idioma>]` holding `section[data-doc-seccion]` in this order: `encabezado` (a section, not a `<header>`: print-only logo, "Casa Blackaller", "Descargar PDF" `button[data-descargar-pdf]` → `window.print()`, "propuesta para", `h1` = grupo, idioma, válida hasta), `datos` (`data-meta` llegada, salida, noches, personas), `itinerario` (only with days), `conceptos` (`.price` rows + total), `incluye` (only when not empty), `anticipo` (only with a total); then `PropuestaFormaPago` (renders nothing) and the screen-only `[data-doc-acciones]` row (Confirmar propuesta → `/<lang>/reservar?propuesta=<slug>`, WhatsApp, private note); footer. No hero photo, no coloured section. Print (`@media print`): header, footer, Descargar PDF and the closing row hidden, logo shown. Unknown and unavailable branches unchanged. | `src/app/[lang]/p/[slug]/page.tsx`, `src/styles/propuesta-documento.css` |
+| `/panel/propuestas/nueva`, `/panel/propuestas/<id>/editar` | Zero days at first ("Agregar día", "Quitar día" on every day); the anticipo fieldset `[data-anticipo]` after the total row; a 409 marks `#p-llegada` with the clash text and the summary link "llegada" | `src/components/panel/PropuestaForm.tsx` |
+| `POST /panel/propuestas/crear`, `POST /panel/propuestas/<id>`, `POST /panel/propuestas/<id>/confirmada` (`true`), `POST /panel/propuestas/<id>/activa` (`true`) | `409 {error:"ocupada", fields, choques}` when a night is occupied (INTEGRATION_MAP 0.20); nothing written | `src/lib/server/panel-propuestas.ts` |
+| `/panel/propuestas` (list) | Reactivar refused on occupied nights shows the clash text in the row alert | `src/components/panel/PropuestaActions.tsx` |
 
 > Part B sections 11 (Entry Conditions) and 13 (API Endpoint Catalog) describe the retired static site; for the current app they are superseded by A.1, A.3 and A.5.
 

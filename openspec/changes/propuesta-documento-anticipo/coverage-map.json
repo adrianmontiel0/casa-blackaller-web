@@ -1,0 +1,515 @@
+[
+ {
+  "source_requirement_id": "PEND-4",
+  "spec_requirement_id": "propuesta-contenido-opcional/Itinerary, incluye and no incluye are optional on the server",
+  "scenarios": [
+   "Proposal without itinerary, incluye or no incluye",
+   "A day without title is still refused",
+   "A titled day without text is accepted"
+  ],
+  "acceptance_criteria": [
+   "parsePropuesta accepts itinerario []/null/absent, stores '[]'",
+   "empty incluye/no_incluye stored NULL",
+   "itinerario.0.titulo required; texto optional"
+  ],
+  "layer": "backend",
+  "tasks": [
+   "1.2"
+  ],
+  "tests": [
+   "tests/unit/propuestas-data.test.ts",
+   "tests/e2e/propuesta-opcional.spec.ts"
+  ]
+ },
+ {
+  "source_requirement_id": "PEND-4.c",
+  "spec_requirement_id": "propuesta-contenido-opcional/Itinerary, incluye and no incluye are optional on the server",
+  "scenarios": [
+   "Proposal without itinerary, incluye or no incluye"
+  ],
+  "acceptance_criteria": [
+   "create with incluye '' answers 200 and incluye IS NULL"
+  ],
+  "layer": "backend",
+  "tasks": [
+   "1.2"
+  ],
+  "tests": [
+   "tests/unit/propuestas-data.test.ts",
+   "tests/e2e/propuesta-opcional.spec.ts"
+  ]
+ },
+ {
+  "source_requirement_id": "PEND-4.a",
+  "spec_requirement_id": "propuesta-contenido-opcional/The panel itinerary starts empty and every day can be removed",
+  "scenarios": [
+   "New proposal saved with zero days and empty incluye",
+   "Existing proposal without itinerary opens with zero days"
+  ],
+  "acceptance_criteria": [
+   "no 'título del día 1' on /panel/propuestas/nueva",
+   "save with zero days -> itinerario '[]'"
+  ],
+  "layer": "frontend",
+  "tasks": [
+   "3.1"
+  ],
+  "tests": [
+   "tests/e2e/propuesta-opcional.spec.ts"
+  ]
+ },
+ {
+  "source_requirement_id": "PEND-4.b",
+  "spec_requirement_id": "propuesta-contenido-opcional/The panel itinerary starts empty and every day can be removed",
+  "scenarios": [
+   "Add a day, then remove the last one"
+  ],
+  "acceptance_criteria": [
+   "Agregar día focuses día 1 title; Quitar día 1 removes it and focuses Agregar día"
+  ],
+  "layer": "frontend",
+  "tasks": [
+   "3.1"
+  ],
+  "tests": [
+   "tests/e2e/propuesta-opcional.spec.ts",
+   "tests/e2e/propuesta-create.spec.ts"
+  ]
+ },
+ {
+  "source_requirement_id": "PEND-4.e",
+  "spec_requirement_id": "propuesta-contenido-opcional/Existing proposals and duplication stay compatible",
+  "scenarios": [
+   "Duplicate of a proposal without itinerary"
+  ],
+  "acceptance_criteria": [
+   "duplicate keeps '[]' / NULL",
+   "existing specs updated to click Agregar día",
+   "propuestas-data :95-96 flipped"
+  ],
+  "layer": "both",
+  "tasks": [
+   "1.2",
+   "3.1",
+   "5.1"
+  ],
+  "tests": [
+   "tests/unit/propuestas-data.test.ts",
+   "tests/e2e/propuesta-opcional.spec.ts",
+   "tests/e2e/propuesta-create.spec.ts",
+   "tests/e2e/propuesta-confirmada.spec.ts",
+   "tests/e2e/panel-formularios.spec.ts",
+   "tests/e2e/a11y.spec.ts",
+   "tests/e2e/integration/journey-b-propuesta-to-solicitud.spec.ts",
+   "tests/e2e/integration/journey-c-propuesta-no-amounts.spec.ts"
+  ]
+ },
+ {
+  "source_requirement_id": "PEND-4.d",
+  "spec_requirement_id": "propuesta-contenido-opcional/Empty sections are absent from the public proposal page",
+  "scenarios": [
+   "Proposal without itinerary, incluye or no incluye",
+   "Only incluye present"
+  ],
+  "acceptance_criteria": [
+   "no [data-doc-seccion=itinerario|incluye], no headings, conceptos follows datos",
+   "only incluye block when no_incluye NULL"
+  ],
+  "layer": "frontend",
+  "tasks": [
+   "4.1",
+   "4.3"
+  ],
+  "tests": [
+   "tests/e2e/propuesta-documento.spec.ts"
+  ]
+ },
+ {
+  "source_requirement_id": "PEND-6",
+  "spec_requirement_id": "propuesta-fechas-ocupadas/Proposal writes are refused on occupied nights",
+  "scenarios": [
+   "Create on a manual block is refused",
+   "Confirm is refused when another confirmed proposal holds the nights",
+   "Reactivate is refused; deactivate, unconfirm and duplicate are not",
+   "Validation errors come first"
+  ],
+  "acceptance_criteria": [
+   "409 on create/update/confirm(true)/activa(true), nothing written",
+   "unconfirm/deactivate/duplicate never refused",
+   "400 before 409"
+  ],
+  "layer": "backend",
+  "tasks": [
+   "1.3",
+   "1.4"
+  ],
+  "tests": [
+   "tests/unit/choques.test.ts",
+   "tests/e2e/propuesta-ocupada.spec.ts"
+  ]
+ },
+ {
+  "source_requirement_id": "PEND-6.a",
+  "spec_requirement_id": "propuesta-fechas-ocupadas/Proposal writes are refused on occupied nights",
+  "scenarios": [
+   "Saving a confirmed proposal over its own block is allowed"
+  ],
+  "acceptance_criteria": [
+   "same rule as nochesOcupadas; choquesDePropuesta <=> hayEmpalme; own block + Airbnb echo excluded"
+  ],
+  "layer": "backend",
+  "tasks": [
+   "1.3"
+  ],
+  "tests": [
+   "tests/unit/choques.test.ts",
+   "tests/e2e/propuesta-ocupada.spec.ts"
+  ]
+ },
+ {
+  "source_requirement_id": "PEND-6.b",
+  "spec_requirement_id": "propuesta-fechas-ocupadas/The refusal names the nights, the source and how to free them",
+  "scenarios": [
+   "Payload of a two-source clash",
+   "Text of a confirmed-proposal clash"
+  ],
+  "acceptance_criteria": [
+   "choques[] {origen,tipoAirbnb,primera,ultima,noches,propuesta}",
+   "textoChoques names nights, source, folio/grupo and how to free"
+  ],
+  "layer": "backend",
+  "tasks": [
+   "1.3",
+   "2.2"
+  ],
+  "tests": [
+   "tests/unit/choques.test.ts",
+   "tests/e2e/propuesta-ocupada.spec.ts"
+  ]
+ },
+ {
+  "source_requirement_id": "PEND-6.c",
+  "spec_requirement_id": "propuesta-fechas-ocupadas/The panel shows the refusal through the shared error mechanism",
+  "scenarios": [
+   "Typed dates over a block in the form",
+   "Confirm refused on the edit page"
+  ],
+  "acceptance_criteria": [
+   "#p-llegada focused, aria-invalid, message, summary link 'llegada', no URL",
+   "ConfirmarReserva / Reactivar alert with textoChoques"
+  ],
+  "layer": "frontend",
+  "tasks": [
+   "3.3",
+   "3.4"
+  ],
+  "tests": [
+   "tests/e2e/propuesta-ocupada.spec.ts",
+   "tests/e2e/a11y.spec.ts"
+  ]
+ },
+ {
+  "source_requirement_id": "PEND-7",
+  "spec_requirement_id": "propuesta-documento/The proposal page is a sober document without photo",
+  "scenarios": [
+   "No hero photo, document look"
+  ],
+  "acceptance_criteria": [
+   "no img agua-buzo, no figure, only logo img in article"
+  ],
+  "layer": "frontend",
+  "tasks": [
+   "4.1",
+   "4.2",
+   "4.3"
+  ],
+  "tests": [
+   "tests/e2e/propuesta-documento.spec.ts",
+   "tests/e2e/propuesta-public.spec.ts"
+  ]
+ },
+ {
+  "source_requirement_id": "PEND-7.a",
+  "spec_requirement_id": "propuesta-documento/The proposal page is a sober document without photo",
+  "scenarios": [
+   "No hero photo, document look",
+   "Stylesheet untouched"
+  ],
+  "acceptance_criteria": [
+   "ivory rgb(246,241,235); box-shadow none; background-image none",
+   "styles.css SHA-256 = 6ae98cd"
+  ],
+  "layer": "frontend",
+  "tasks": [
+   "4.2"
+  ],
+  "tests": [
+   "tests/e2e/propuesta-documento.spec.ts",
+   "tests/unit/estilos.test.ts",
+   "tests/visual/propuesta-documento.spec.ts"
+  ]
+ },
+ {
+  "source_requirement_id": "PEND-7.b",
+  "spec_requirement_id": "propuesta-documento/Document sections in a fixed order",
+  "scenarios": [
+   "Order and values",
+   "Body in the proposal's language, chrome in the route's"
+  ],
+  "acceptance_criteria": [
+   "data-doc-seccion order encabezado,datos,itinerario,conceptos,incluye,anticipo",
+   "values bound to the row"
+  ],
+  "layer": "frontend",
+  "tasks": [
+   "4.1",
+   "4.3"
+  ],
+  "tests": [
+   "tests/e2e/propuesta-documento.spec.ts",
+   "tests/e2e/propuesta-public.spec.ts"
+  ]
+ },
+ {
+  "source_requirement_id": "PEND-7.c",
+  "spec_requirement_id": "propuesta-documento/Reserved payment slot renders nothing",
+  "scenarios": [
+   "Empty slot"
+  ],
+  "acceptance_criteria": [
+   "last section anticipo; no forma de pago text; PropuestaFormaPago renders ''"
+  ],
+  "layer": "frontend",
+  "tasks": [
+   "4.1",
+   "4.3"
+  ],
+  "tests": [
+   "tests/e2e/propuesta-documento.spec.ts",
+   "tests/unit/propuesta-forma-pago.test.ts"
+  ]
+ },
+ {
+  "source_requirement_id": "PEND-7.d",
+  "spec_requirement_id": "propuesta-documento/Descargar PDF link and print layout",
+  "scenarios": [
+   "Print emulation"
+  ],
+  "acceptance_criteria": [
+   "print hides header/footer/link/actions, shows logo, break-inside avoid; page.pdf A4 and Letter"
+  ],
+  "layer": "frontend",
+  "tasks": [
+   "4.2",
+   "4.3"
+  ],
+  "tests": [
+   "tests/e2e/propuesta-documento.spec.ts",
+   "tests/visual/propuesta-documento.spec.ts"
+  ]
+ },
+ {
+  "source_requirement_id": "PEND-7.e",
+  "spec_requirement_id": "propuesta-documento/Descargar PDF link and print layout",
+  "scenarios": [
+   "The link prints"
+  ],
+  "acceptance_criteria": [
+   "window.print called once"
+  ],
+  "layer": "frontend",
+  "tasks": [
+   "4.1",
+   "4.3"
+  ],
+  "tests": [
+   "tests/e2e/propuesta-documento.spec.ts"
+  ]
+ },
+ {
+  "source_requirement_id": "PEND-7.f",
+  "spec_requirement_id": "propuesta-documento/Document text in four languages",
+  "scenarios": [
+   "Key parity"
+  ],
+  "acceptance_criteria": [
+   "propuesta.documento in es/en/fr/de; unused keys removed"
+  ],
+  "layer": "frontend",
+  "tasks": [
+   "2.2",
+   "5.3"
+  ],
+  "tests": [
+   "tests/unit/i18n-keys.test.ts",
+   "tests/e2e/no-hardcoded-text.spec.ts"
+  ]
+ },
+ {
+  "source_requirement_id": "PEND-9.c",
+  "spec_requirement_id": "propuesta-anticipo/Deposit stored per proposal with an additive migration",
+  "scenarios": [
+   "Migration on a database holding rows"
+  ],
+  "acceptance_criteria": [
+   "0002 = two ALTER TABLE ADD; existing rows 50 / NULL"
+  ],
+  "layer": "backend",
+  "tasks": [
+   "1.1"
+  ],
+  "tests": [
+   "tests/unit/migracion-0002.test.ts",
+   "tests/unit/schema.test.ts"
+  ]
+ },
+ {
+  "source_requirement_id": "PEND-9.d",
+  "spec_requirement_id": "propuesta-anticipo/Deposit stored per proposal with an additive migration",
+  "scenarios": [
+   "Duplicate copies the deposit"
+  ],
+  "acceptance_criteria": [
+   "default 50; duplicate copies anticipo_pct and saldo_fecha"
+  ],
+  "layer": "backend",
+  "tasks": [
+   "1.2"
+  ],
+  "tests": [
+   "tests/unit/propuestas-data.test.ts"
+  ]
+ },
+ {
+  "source_requirement_id": "PEND-9",
+  "spec_requirement_id": "propuesta-anticipo/Deposit validation and the amounts rule",
+  "scenarios": [
+   "Rounding table",
+   "Parse matrix"
+  ],
+  "acceptance_criteria": [
+   "half-up centavos; saldo = total - anticipo; 1..100; saldo_fecha NULL at 100"
+  ],
+  "layer": "backend",
+  "tasks": [
+   "1.2"
+  ],
+  "tests": [
+   "tests/unit/propuesta-anticipo.test.ts"
+  ]
+ },
+ {
+  "source_requirement_id": "PEND-9",
+  "spec_requirement_id": "propuesta-anticipo/Editorial deposit control with a live line",
+  "scenarios": [
+   "Quick options and free percentage update the line",
+   "Out-of-range percentage",
+   "Editorial look"
+  ],
+  "acceptance_criteria": [
+   "30/50/100 aria-pressed + #p-anticipo_pct; no range/svg/img; out_of_range focused"
+  ],
+  "layer": "frontend",
+  "tasks": [
+   "3.2"
+  ],
+  "tests": [
+   "tests/e2e/propuesta-anticipo.spec.ts"
+  ]
+ },
+ {
+  "source_requirement_id": "PEND-9.a",
+  "spec_requirement_id": "propuesta-anticipo/Editorial deposit control with a live line",
+  "scenarios": [
+   "Quick options and free percentage update the line"
+  ],
+  "acceptance_criteria": [
+   "live line 'Anticipo $X · Saldo $Y' via montosAnticipo + formatoMonto"
+  ],
+  "layer": "frontend",
+  "tasks": [
+   "2.1",
+   "3.2"
+  ],
+  "tests": [
+   "tests/e2e/propuesta-anticipo.spec.ts",
+   "tests/unit/formato.test.ts"
+  ]
+ },
+ {
+  "source_requirement_id": "PEND-9.b",
+  "spec_requirement_id": "propuesta-anticipo/Editorial deposit control with a live line",
+  "scenarios": [
+   "Saldo date and persistence"
+  ],
+  "acceptance_criteria": [
+   "FechaUnica #p-saldo_fecha; stored saldo_fecha; hidden at 100 %"
+  ],
+  "layer": "both",
+  "tasks": [
+   "1.2",
+   "3.2"
+  ],
+  "tests": [
+   "tests/e2e/propuesta-anticipo.spec.ts"
+  ]
+ },
+ {
+  "source_requirement_id": "PEND-9.e",
+  "spec_requirement_id": "propuesta-anticipo/The public document shows the deposit to pay now and the saldo",
+  "scenarios": [
+   "30 % with a due date",
+   "Existing proposal reads 50 % without date",
+   "100 %"
+  ],
+  "acceptance_criteria": [
+   "anticipo section amounts = montosAnticipo; long date in proposal idioma"
+  ],
+  "layer": "both",
+  "tasks": [
+   "4.1",
+   "4.3"
+  ],
+  "tests": [
+   "tests/e2e/propuesta-documento.spec.ts"
+  ]
+ },
+ {
+  "source_requirement_id": "PEND-X.gate",
+  "spec_requirement_id": "propuesta-anticipo/Appearance approval before the item-7 and item-9 groups close",
+  "scenarios": [
+   "Gate recorded"
+  ],
+  "acceptance_criteria": [
+   "captures under .architect-team/visual-fidelity/cb4prop/; Lead approval before G3/G4 close; approved baseline after"
+  ],
+  "layer": "frontend",
+  "tasks": [
+   "3.7",
+   "4.6",
+   "5.2"
+  ],
+  "tests": [
+   "tests/visual/propuesta-documento.spec.ts"
+  ]
+ },
+ {
+  "source_requirement_id": "PEND-X.i18n",
+  "spec_requirement_id": "propuesta-documento/Document text in four languages",
+  "scenarios": [
+   "Key parity"
+  ],
+  "acceptance_criteria": [
+   "every new string in es/en/fr/de.json and panel.json"
+  ],
+  "layer": "frontend",
+  "tasks": [
+   "2.2",
+   "5.3"
+  ],
+  "tests": [
+   "tests/unit/i18n-keys.test.ts",
+   "tests/e2e/no-hardcoded-text.spec.ts"
+  ]
+ }
+]

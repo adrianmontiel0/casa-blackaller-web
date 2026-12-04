@@ -1,5 +1,6 @@
 // HTTP helpers of the public write endpoint (RD-11: extends `json`, `sameOrigin` and
 // `MAX_BODY_BYTES` of T/src/lib/server/reservations.ts). Every response is no-store and noindex.
+import type { Choque } from "@/lib/validation/bloqueo";
 import type { SyncDetalle } from "@/lib/validation/calendario";
 import type { FieldErrors } from "@/lib/validation/solicitud";
 
@@ -17,6 +18,11 @@ export type ApiSuccess = { id: string } | { disponible: boolean } | { ocupadas: 
 export type ApiError =
   | { error: "validation"; fields: FieldErrors }
   | { error: "sync_failed"; detalle: SyncDetalle }
+  /**
+   * 409 of the proposal writes on occupied nights (change propuesta-documento-anticipo, design D-6):
+   * the field is `llegada` for create / save and `fechas` for confirm / reactivate.
+   */
+  | { error: "ocupada"; fields: { llegada: "ocupada" } | { fechas: "ocupada" }; choques: Choque[] }
   | {
       error:
         | "method"

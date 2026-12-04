@@ -1,7 +1,10 @@
-import { bloqueosEntre, hayEmpalme } from "@/db/bloqueos";
+import { inArray } from "drizzle-orm";
+import { bloqueosEntre, hayEmpalme, type Exclusiones } from "@/db/bloqueos";
+import type { Db } from "@/db/client";
 import { propuestaIdPorSlug } from "@/db/propuestas";
+import { propuestas } from "@/db/schema";
 import { isCalendarDate, nochesEntre } from "@/lib/fechas";
-import { aFilaOcupacion, nochesOcupadas } from "@/lib/validation/bloqueo";
+import { aFilaOcupacion, choquesDeNoches, nochesOcupadas, type Choque, type Rango } from "@/lib/validation/bloqueo";
 import type { FieldErrors } from "@/lib/validation/solicitud";
 import { json } from "./http";
 import { withDb } from "./panel-http";
@@ -24,6 +27,25 @@ const SLUG_RE = /^[A-Za-z0-9_-]{1,64}$/;
 
 /** Longest window the nights mode answers (design D-5). */
 export const MAX_NOCHES = 400;
+
+/**
+ * The clashes of a proposal's range [llegada, salida) with the occupancy model (change
+ * propuesta-documento-anticipo, design D-5): bloqueosEntre → aFilaOcupacion → choquesDeNoches, the
+ * same rule and exclusions as nochesOcupadas / hayEmpalme (non-empty exactly when hayEmpalme is
+ * true, unit-tested), then one SELECT names each confirmed proposal (id, grupo). Used by the proposal
+ * writes in ./panel-propuestas (excluirPropuestaId = the proposal itself on save / confirm /
+ * reactivate, so its own block and Airbnb's echo of it never clash).
+ */
+export async function choquesDePropuesta(db: Db, rango: Rango, exclusiones: Exclusiones = {}): Promise<Choque[]> {
+  const filas = (await bloqueosEntre(db, rango.llegada, rango.salida)).map(aFilaOcupacion);
+  const choques = choquesDeNoches(filas, rango.llegada, rango.salida, exclusiones);
+  const ids = [...new Set(choques.flatMap((c) => (c.propuestaId === null ? [] : [c.propuestaId])))];
+  const grupos = new Map<number, string | null>();
+  if (ids.length > 0) {
+    for (const p of await db.select({ id: propuestas.id, grupo: propuestas.grupo }).from(propuestas).where(inArray(propuestas.id, ids))) grupos.set(p.id, p.grupo);
+  }
+  return choques.map(({ propuestaId, ...c }) => ({ ...c, propuesta: propuestaId === null ? null : { id: propuestaId, grupo: grupos.get(propuestaId) ?? null } }));
+}
 
 async function nochesMode(q: URLSearchParams, env: Pick<CloudflareEnv, "DB">): Promise<Response> {
   const desde = q.get("desde") ?? "";

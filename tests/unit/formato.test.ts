@@ -2,9 +2,10 @@
 // Locale formatting of the Airbnb rating and the review month (task adm-4.2; design D-11, D-12, AD-23):
 // the rating is stored as hundredths and shown with exactly two decimals in the page language
 // (4,98 in es/fr/de, 4.98 in en); the review month "YYYY-MM" is shown as a localized month and year
-// with no time-zone shift.
+// with no time-zone shift. Proposal amounts (task cb4prop 2.1; design D-3, RD-P9): integer centavos
+// shown as "$ 10,000 MXN" with each idioma's grouping (SR-ED-02), decimals only with centavos.
 import { describe, expect, it } from "vitest";
-import { NUMERO_LOCALE, formatCalificacion, formatMesAnio } from "@/i18n/config";
+import { MONTO_LOCALE, NUMERO_LOCALE, formatCalificacion, formatMesAnio, formatoMonto } from "@/i18n/config";
 
 describe("NUMERO_LOCALE", () => {
   it("maps each site language to its number/date locale", () => {
@@ -46,5 +47,32 @@ describe("formatMesAnio(lang, 'YYYY-MM')", () => {
     expect(formatMesAnio("es", "2026-13")).toBe("2026-13");
     expect(formatMesAnio("es", "abc")).toBe("abc");
     expect(formatMesAnio("es", "2026-00")).toBe("2026-00");
+  });
+});
+
+describe("formatoMonto({monto, moneda}, idioma)", () => {
+  it("uses es-MX (not es-ES) and the other site locales", () => {
+    expect(MONTO_LOCALE).toEqual({ es: "es-MX", en: "en-US", fr: "fr-FR", de: "de-DE" });
+  });
+
+  it("groups thousands per idioma (SR-ED-02)", () => {
+    const m = { monto: 1_000_000, moneda: "MXN" };
+    expect(formatoMonto(m, "es")).toBe("$ 10,000 MXN");
+    expect(formatoMonto(m, "en")).toBe("$ 10,000 MXN");
+    expect(formatoMonto(m, "de")).toBe("$ 10.000 MXN");
+    expect(formatoMonto(m, "fr")).toBe("$ 10\u202f000 MXN");
+  });
+
+  it("prints two decimals only when there are centavos", () => {
+    expect(formatoMonto({ monto: 1_000_050, moneda: "MXN" }, "es")).toBe("$ 10,000.50 MXN");
+    expect(formatoMonto({ monto: 1_000_050, moneda: "MXN" }, "en")).toBe("$ 10,000.50 MXN");
+    expect(formatoMonto({ monto: 1_000_001, moneda: "MXN" }, "es")).toBe("$ 10,000.01 MXN");
+    expect(formatoMonto({ monto: 1_000_050, moneda: "MXN" }, "de")).toBe("$ 10.000,50 MXN");
+    expect(formatoMonto({ monto: 500, moneda: "MXN" }, "es")).toBe("$ 5 MXN");
+    expect(formatoMonto({ monto: 0, moneda: "MXN" }, "es")).toBe("$ 0 MXN");
+  });
+
+  it("keeps the stored currency code", () => {
+    expect(formatoMonto({ monto: 250_000, moneda: "USD" }, "en")).toBe("$ 2,500 USD");
   });
 });

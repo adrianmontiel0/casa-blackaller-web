@@ -64,7 +64,8 @@ async function fillProposal(page: Page) {
   await page.getByLabel("válida hasta").fill(inDays(30));
   await page.getByLabel("incluye", { exact: true }).fill("Hospedaje, desayunos y buceo.");
   await page.getByLabel("no incluye").fill("Vuelos.");
-  for (let k = 1; k < DAYS.length; k++) await page.getByRole("button", { name: "Agregar día" }).click();
+  // Item 4: the form starts with zero days, so every day is added with "Agregar día".
+  for (let k = 0; k < DAYS.length; k++) await page.getByRole("button", { name: "Agregar día" }).click();
   for (const [k, [titulo, texto]] of DAYS.entries()) {
     await page.getByLabel(`título del día ${k + 1}`).fill(titulo);
     await page.getByLabel(`texto del día ${k + 1}`).fill(texto);
@@ -226,6 +227,7 @@ test("the owner edits the prefilled total; D1 and the public page show the edite
   await page.getByLabel("válida hasta").fill(inDays(30));
   await page.getByLabel("incluye", { exact: true }).fill("Hospedaje.");
   await page.getByLabel("no incluye").fill("Vuelos.");
+  await page.getByRole("button", { name: "Agregar día" }).click();
   await page.getByLabel("título del día 1").fill("Llegada");
   await page.getByLabel("texto del día 1").fill("Tarde libre.");
   await page.getByLabel("concepto 1", { exact: true }).fill("Hospedaje");
@@ -287,6 +289,7 @@ async function fillMinimal(page: Page, prefix: string) {
   await page.getByLabel("válida hasta").fill(inDays(30));
   await page.getByLabel("incluye", { exact: true }).fill("Hospedaje.");
   await page.getByLabel("no incluye").fill("Vuelos.");
+  await page.getByRole("button", { name: "Agregar día" }).click();
   await page.getByLabel("título del día 1").fill("Llegada");
   await page.getByLabel("texto del día 1").fill("Tarde libre.");
   await page.getByLabel("concepto 1", { exact: true }).fill("Hospedaje");
@@ -445,7 +448,9 @@ test("idioma picked in the form (en, then fr on editar) is stored and the public
   const { id, slug: own } = (await created.json()) as { id: number; slug: string };
   expect(queryLocal(`SELECT idioma FROM propuestas WHERE id = ${id}`)).toEqual([{ idioma: "en" }]);
   await page.goto(`/es/p/${own}`);
-  await expect(page.locator("[data-meta=fechas]")).toHaveText("1 — May 4, 2027");
+  // The proposal document (item 7) shows llegada and salida as two long dates in the proposal's idioma.
+  await expect(page.locator("[data-meta=llegada]")).toHaveText("May 1, 2027");
+  await expect(page.locator("[data-meta=salida]")).toHaveText("May 4, 2027");
 
   await page.goto(`/panel/propuestas/${id}/editar`);
   await expect(page.getByLabel("idioma")).toHaveValue("en");
@@ -454,5 +459,6 @@ test("idioma picked in the form (en, then fr on editar) is stored and the public
   expect((updated.request().postDataJSON() as { idioma: unknown }).idioma).toBe("fr");
   expect(queryLocal(`SELECT idioma FROM propuestas WHERE id = ${id}`)).toEqual([{ idioma: "fr" }]);
   await page.goto(`/es/p/${own}`);
-  await expect(page.locator("[data-meta=fechas]")).toHaveText("1 — 4 mai 2027");
+  await expect(page.locator("[data-meta=llegada]")).toHaveText("1 mai 2027");
+  await expect(page.locator("[data-meta=salida]")).toHaveText("4 mai 2027");
 });

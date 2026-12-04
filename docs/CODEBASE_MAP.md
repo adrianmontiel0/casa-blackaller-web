@@ -1,9 +1,9 @@
 ---
-last_mapped: 2026-12-03T12:00:00Z  # task fx-4.5 of run cb3form-20261203063303: section A00 added for the forms-and-dates change (openspec ajustes-formularios-fechas), built UNCOMMITTED on top of HEAD c986f7b; the admin-panel change described in A0 is now committed (017f0e4), so A0 working-tree lines are its lines at 017f0e4; previous value 2026-12-01T15:03:41Z (doc-updater fix pass of run cb2adm-20261130151525)
-previous_last_mapped: 2026-12-01T15:03:41Z
+last_mapped: 2026-12-04T06:00:00Z  # task 5.4 of run cb4prop-20261204033625: section A000 added for the proposal-document change (openspec propuesta-documento-anticipo), built UNCOMMITTED on top of HEAD d65409d; previous value 2026-12-03T12:00:00Z, task fx-4.5 of run cb3form-20261203063303: section A00 added for the forms-and-dates change (openspec ajustes-formularios-fechas), built UNCOMMITTED on top of HEAD c986f7b; the admin-panel change described in A0 is now committed (017f0e4), so A0 working-tree lines are its lines at 017f0e4; previous value 2026-12-01T15:03:41Z (doc-updater fix pass of run cb2adm-20261130151525)
+previous_last_mapped: 2026-12-03T12:00:00Z
 source: native
 codebase: /Users/adrianmontiel/codigo200ai/.casa-blackaller-web-worktrees/casa-blackaller-v2-nextjs
-commit: c986f7bd0b2a80801aed8fbf04aad25013c3b3c6  # HEAD c986f7b on branch architect-team/casa-blackaller-v2-nextjs (admin panel committed at 017f0e4, preview fixes e4a1458, c986f7b); the forms-and-dates change (openspec ajustes-formularios-fechas) is NOT committed: A00 cites WORKING-TREE lines; update mode diffs the working tree from this commit
+commit: d65409dd7472d457fd67576d66c27ee06ea46ce8  # HEAD d65409d; the proposal-document change (A000) is NOT committed and A000 cites WORKING-TREE lines. Previously c986f7b: HEAD c986f7b on branch architect-team/casa-blackaller-v2-nextjs (admin panel committed at 017f0e4, preview fixes e4a1458, c986f7b); the forms-and-dates change (openspec ajustes-formularios-fechas) is NOT committed: A00 cites WORKING-TREE lines; update mode diffs the working tree from this commit
 kind: nextjs-16-app-router on Cloudflare Workers (@opennextjs/cloudflare), D1/Drizzle, Turnstile, Resend, Cloudflare Access
 baseline_commit: 6ae98cdf3ba64227d2269499b448a682e691b486
 baseline_kind: static-site (HTML + CSS + vanilla JS, no build, no dependencies); retired from the tree, kept as the visual-parity source (tests/visual/baseline/, requirements/00-contexto.md, R01)
@@ -15,6 +15,46 @@ baseline_last_mapped: 2026-11-27T05:46:00Z
 This file has two parts. **Part A** maps the shipped Next.js app (openspec change `casa-blackaller-v2-nextjs`; re-derived 2026-11-30T15:25:00Z against HEAD 0e85b67; the R01-R08 work is committed; the admin-panel change (R09-R12) is NOT: it sits uncommitted on top of HEAD (69 tracked files modified against `0e85b67`, 13 of them in `tests/unit`, plus new untracked files), section A0 cites its working-tree lines, and where A1-A5 describe HEAD and disagree with A0, A0 is right. Of the modified `tests/unit` files, 8 gained only one line-1 `// @prod-safe ...` comment, so citations into those 8 files, including i18n-keys.test.ts and icons.test.ts, are WORKING-TREE line numbers, one more than HEAD; HEAD lines are i18n-keys :40/:45/:57 and icons :38). **Part B** is the original map of the static site at `6ae98cd`, kept verbatim. Those files are no longer in the tree, but Part B is still the visual-parity source: `tests/visual/capture-baseline.ts` rebuilds the site from `git archive 6ae98cd`. Its `file:line` citations point at `6ae98cd`. Companion maps: `docs/ROUTE_MAP.md`, `docs/DESIGN_MAP.md`, `docs/INTEGRATION_MAP.md`, `docs/INTERACTION_INTUITION_MAP.md` (R01-R08 only; for the R09-R12 panel interactions see its "Scope (R09-R12)" note). **Location of `requirements-admin/`:** every bare `requirements-admin/...` citation in this map is OUT OF TREE: the directory does not exist under the `codebase:` root; it lives at `/Users/adrianmontiel/codigo200ai/casa-blackaller-web/requirements-admin/` (untracked in the main checkout; R09-calendario.md, R10-resenas.md, R11-airbnb-sellos.md, R12-despliegue-docs.md, README.md, sellos.html). `requirements/` (e.g. `requirements/00-contexto.md`) is in tree.
 
 # Part A — Current app (Next.js 16 on Cloudflare Workers)
+
+## A000. Proposal document and deposit change (`propuesta-documento-anticipo`), as built in the working tree
+
+Mapped 2026-12-04 by task 5.4 of run `cb4prop-20261204033625` against the working tree on top of HEAD `d65409d` (openspec change `propuesta-documento-anticipo`: design D-1..D-13; items 4, 6, 7 and 9 of `requirements-ajustes/PENDIENTES.md`, out of tree). Uncommitted, so every `file:line` is a WORKING-TREE line. Where A00-A5 disagree with this section, A000 is right. Built is not deployed; migration 0002 must be applied to the remote D1 before the deploy (README).
+
+```
+migrations/0002_propuesta_anticipo.sql  NEW: exactly two ALTERs: propuestas.anticipo_pct integer DEFAULT 50 NOT NULL, propuestas.saldo_fecha text
+src/db/schema.ts           propuestas + anticipo_pct (1..100, default 50, no CHECK: drizzle-kit would rebuild the table) + saldo_fecha (ISO date | NULL)
+src/lib/validation/propuesta.ts  parsePropuesta: itinerario optional ([] / null / absent -> []), a day's texto optional (titulo still required),
+                           incluye / no_incluye optional ("" -> NULL), anticipo_pct (absent -> 50; invalid / out_of_range), saldo_fecha
+                           (NULL at 100 %); ANTICIPO_PCT_DEFAULT (:45); montosAnticipo(total, pct) (:137) -> {anticipo, saldo}, integer
+                           centavos, half-up, anticipo + saldo = total (the panel live line and the public page both call it)
+src/db/propuestas.ts       contentOf / duplicatePropuesta carry anticipo_pct and saldo_fecha
+src/lib/validation/bloqueo.ts  choquesDeNoches (:172, same per-night rule and exclusions as nochesOcupadas, grouped per row and run of nights),
+                           types ChoqueNoches / Choque (:149, :162), textoChoques(choques, textos, locale) (:211, one es-MX sentence per clash
+                           from panel.json propuestas.choques, with how to free the nights)
+src/lib/server/disponibilidad.ts  choquesDePropuesta(db, rango, exclusiones) (:39): bloqueosEntre -> aFilaOcupacion -> choquesDeNoches, adds
+                           {id, grupo} for proposal clashes
+src/lib/server/panel-propuestas.ts  409 {error:"ocupada", fields, choques} (:53-57) on create, update, confirm (true only) and reactivate
+                           (true only), after the 400 checks and before the write; unconfirm, deactivate and duplicate are never refused
+src/lib/server/http.ts     the 409 body type
+src/i18n/config.ts         formatoMonto(m, idioma) (:38): the page's old money() (es-MX / en-US / fr-FR / de-DE, decimals only with centavos)
+src/components/panel/PropuestaForm.tsx  zero days at first, "Agregar día" / "Quitar día" on every day; fieldset [data-anticipo] (30 / 50 / 100 %
+                           buttons with aria-pressed, #p-anticipo_pct, FechaUnica #p-saldo_fecha hidden at 100 %, live line
+                           [data-anticipo-linea]); a 409 shows textoChoques under #p-llegada through the run-1 error mechanism
+src/components/panel/PropuestaActions.tsx  ConfirmarReserva and Reactivar show textoChoques on a 409
+src/app/[lang]/p/[slug]/page.tsx  the active branch is one ivory article [data-propuesta-doc] with [data-doc-seccion] encabezado, datos,
+                           itinerario, conceptos, incluye, anticipo (:147-262), then PropuestaFormaPago (:265) and the screen-only
+                           [data-doc-acciones] row; no hero photo; empty sections absent
+src/components/site/DescargarPdf.tsx  NEW, client: <button data-descargar-pdf> that calls window.print()
+src/components/site/PropuestaFormaPago.tsx  NEW: renders null; typed slot for Run 4 (item 8: payment link / transfer)
+src/styles/propuesta-documento.css  NEW, imported by the page only: screen document rules and @media print (@page 16mm 14mm, logo shown,
+                           Descargar PDF and the closing row hidden, break-inside: avoid)
+src/styles/forms.css       + [data-anticipo] rules (text buttons, pressed = charcoal + 1 px underline, no box or shadow)
+src/i18n/{es,en,fr,de}.json  + propuesta.documento.*; removed propuesta.amountsNote (owner, gate 4.6) and the keys the old page read
+                           (heroAlt, itineraryTab, investmentTab, itineraryTitle, days, includesValue, excludesValue); panel.json
+                           + propuestas.form.anticipo.*, propuestas.choques.*, propuestas.form.errors.ocupada
+```
+
+**Test topology.** New Playwright project `visual-propuesta` (`tests/visual/propuesta-documento.spec.ts`, depends on `visual-reset`, `snapshotPathTemplate {testDir}/aprobadas/{arg}{ext}`): the approved document of the seeded fixture `aprobadapropuestafixture` (`tests/visual/fixtures/propuesta-aprobada.sql`, upserted through `queryLocal`) at 1440x900, 834x1194, 390x844 and in print, `maxDiffPixelRatio` 0.02; its baselines come from this app, captured once after the owner's approval. The `visual` parity project skips the `propuesta` page (item 7). New e2e specs and their month windows: `propuesta-ocupada` 2032-06, `propuesta-anticipo` 2032-07, `propuesta-opcional` 2032-08, `propuesta-documento` 2032-09, `a11y` proposal tests 2032-11. New unit files: `migracion-0002`, `propuesta-anticipo`, `choques`, `propuesta-forma-pago`.
 
 ## A00. Forms and dates change (`ajustes-formularios-fechas`), as built in the working tree
 

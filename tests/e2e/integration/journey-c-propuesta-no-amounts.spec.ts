@@ -23,6 +23,10 @@ async function createViaUi(page: Page, grupo: string, vigente: string): Promise<
   await fill("válida hasta", vigente);
   await fill("incluye", "Hospedaje.", "textarea", true);
   await fill("no incluye", "Vuelos.", "textarea");
+  // Change propuesta-documento-anticipo (task 5.1, design D-1): zero days at first; add day 1.
+  const addDia = page.getByRole("button", { name: "Agregar día" });
+  await witness(addDia, "button", ["type", "button"]);
+  await addDia.click();
   await fill("título del día 1", "Llegada C");
   await fill("texto del día 1", "Tarde libre.", "textarea");
   const add = page.getByRole("button", { name: "Agregar concepto" });

@@ -540,37 +540,11 @@
         "value": "[fecha]"
       }
     ],
-    "heroAlt": "Plongeur près de la structure d'une épave",
-    "itineraryTab": "itinéraire",
-    "itineraryTitle": "Quatre jours, à bon rythme.",
     "itinerarioDias": {
       "one": "{n} jour.",
       "other": "{n} jours."
     },
-    "days": [
-      {
-        "day": "jour 01",
-        "title": "Arrivée",
-        "text": "Arrivée à partir de 15:00. Après-midi libre sur la terrasse ; dîner à la maison [opcional]."
-      },
-      {
-        "day": "jour 02",
-        "title": "Fosse et première sortie",
-        "text": "Entraînement dans la fosse de plongée de la résidence. Première immersion à [sitio]."
-      },
-      {
-        "day": "jour 03",
-        "title": "Pleine mer",
-        "text": "Deux immersions à [sitio] et [sitio]. Retour au coucher du soleil."
-      },
-      {
-        "day": "jour 04",
-        "title": "Départ",
-        "text": "Petit-déjeuner sans se presser. Départ à 11:00."
-      }
-    ],
-    "investmentTab": "investissement",
-    "pricesTitle": "Prix de cette proposition",
+    "pricesTitle": "Votre séjour",
     "concepts": [
       {
         "concept": "Hébergement · Casa Blackaller · [n] nuits",
@@ -591,11 +565,8 @@
     ],
     "total": "Total du groupe",
     "totalAmount": "$ [monto] MXN",
-    "amountsNote": "montants et taxes · à définir avec le client",
     "includes": "comprend",
-    "includesValue": "[lista de lo incluido]",
     "excludes": "ne comprend pas",
-    "excludesValue": "[lista de exclusiones]",
     "confirm": "Confirmer la proposition",
     "whatsapp": "Parler sur WhatsApp",
     "privateNote": "proposition privée · cette page n'apparaît ni dans le menu ni dans les moteurs de recherche",
@@ -606,6 +577,21 @@
       "text": "Elle a peut-être expiré ou été retirée. Écrivez-nous et nous vous en préparerons une nouvelle pour vos dates.",
       "contacto": "contact",
       "cta": "Aller à la réservation"
+    },
+    "documento": {
+      "casa": "Casa Blackaller",
+      "propuestaPara": "proposition pour",
+      "idioma": "langue",
+      "validaHasta": "valable jusqu'au",
+      "llegada": "arrivée",
+      "salida": "départ",
+      "noches": "nuits",
+      "personas": "personnes",
+      "descargarPdf": "Télécharger le PDF",
+      "anticipo": "acompte · {pct} %",
+      "aPagarAhora": "à régler maintenant",
+      "saldo": "solde",
+      "saldoFechaLimite": "à régler au plus tard le {fecha}"
     }
   },
   "email": {

@@ -4,10 +4,21 @@ import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { AvisoFormulario } from "@/components/forms/ErroresFormulario";
 import panel from "@/i18n/panel.json";
-import { camposDe, enviarPanel, textoFallo } from "./panelFetch";
+import { textoChoques, type Choque } from "@/lib/validation/bloqueo";
+import { LOCALE_PANEL } from "./BloqueosManager";
+import { camposDe, enviarPanel, textoFallo, type DatosPanel } from "./panelFetch";
 
 const t = panel.propuestas.list;
 const LINK_BUTTON = { background: "none", borderTop: 0, borderLeft: 0, borderRight: 0, cursor: "pointer" } as const;
+
+/**
+ * The text of a 409 `ocupada` body (change propuesta-documento-anticipo, design D-6): which nights,
+ * against what and how to free them; null for any other body.
+ */
+function textoOcupada(data: DatosPanel | null): string | null {
+  if (data?.["error"] !== "ocupada" || !Array.isArray(data["choques"])) return null;
+  return textoChoques(data["choques"] as Choque[], panel.propuestas.choques, LOCALE_PANEL);
+}
 
 /**
  * "Copiar": copies the absolute URL; the button then reads "Copiado". The result is kept together
@@ -46,11 +57,12 @@ export function CopyButton({ url }: { url: string }) {
 export function PropuestaRowActions({ id, activa }: { id: number; activa: boolean }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState(false);
+  /** The row's warning: the occupancy refusal of Reactivar (design D-6) or the generic failure. */
+  const [aviso, setAviso] = useState<string | null>(null);
 
   async function post(path: string, body?: unknown): Promise<Record<string, unknown> | null> {
     setBusy(true);
-    setError(false);
+    setAviso(null);
     try {
       const res = await fetch(path, {
         method: "POST",
@@ -58,10 +70,13 @@ export function PropuestaRowActions({ id, activa }: { id: number; activa: boolea
         body: JSON.stringify(body ?? {}),
       });
       const data = (await res.json().catch(() => null)) as Record<string, unknown> | null;
-      if (!res.ok) throw new Error(String(res.status));
+      if (!res.ok) {
+        setAviso((res.status === 409 ? textoOcupada(data) : null) ?? t.error);
+        return null;
+      }
       return data;
     } catch {
-      setError(true);
+      setAviso(t.error);
       return null;
     } finally {
       setBusy(false);
@@ -94,7 +109,7 @@ export function PropuestaRowActions({ id, activa }: { id: number; activa: boolea
       >
         {activa ? t.desactivar : t.reactivar}
       </button>
-      <AvisoFormulario texto={error ? t.error : null} />
+      <AvisoFormulario texto={aviso} />
     </div>
   );
 }
@@ -131,7 +146,10 @@ export function ConfirmarReserva({ id, confirmada, tieneFechas }: { id: number; 
       router.refresh();
       return;
     }
-    if (r.motivo === "rechazo" && camposDe(r.data)["fechas"]) setAlerta(tc.errors.fechas);
+    // The occupancy refusal first: its body also carries fields.fechas (design D-6).
+    const ocupada = r.motivo === "rechazo" && r.data?.["error"] === "ocupada" ? textoOcupada(r.data) : null;
+    if (ocupada) setAlerta(ocupada);
+    else if (r.motivo === "rechazo" && camposDe(r.data)["fechas"]) setAlerta(tc.errors.fechas);
     else if (r.motivo === "rechazo" && r.status === 404) setAlerta(tc.errors.not_found);
     else setAlerta(textoFallo(r.motivo));
   }

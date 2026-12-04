@@ -185,10 +185,11 @@ test.describe("dates: the site's own picker in the panel", () => {
     await expect(page.locator("#p-llegada")).toHaveValue("2032-05-24");
     await expect(page.locator("#p-salida")).toHaveValue("2032-05-27");
     await expect(page.getByLabel("noches")).toHaveValue("3");
-    // The fields the current server requires besides the scenario's (item 4 makes them optional later).
+    // A complete proposal besides the scenario's fields (incluye, no incluye and the day are optional since item 4).
     await page.getByLabel("personas").fill("4");
     await page.getByLabel("incluye", { exact: true }).fill("Hospedaje");
     await page.getByLabel("no incluye").fill("Vuelos");
+    await page.getByRole("button", { name: "Agregar día" }).click();
     await page.getByLabel("título del día 1").fill("Llegada");
     await page.getByLabel("texto del día 1").fill("Check-in");
     await page.getByLabel("concepto 1", { exact: true }).fill("Estancia");
@@ -216,10 +217,11 @@ async function llenarPropuesta(page: Page, grupo: string, sin: string[] = []) {
   await page.getByLabel("grupo").fill(grupo);
   if (!sin.includes("llegada")) await page.locator("#p-llegada").fill("2032-05-08");
   if (!sin.includes("salida")) await page.locator("#p-salida").fill("2032-05-10");
-  await page.getByLabel("personas").fill("4");
+  if (!sin.includes("personas")) await page.getByLabel("personas").fill("4");
   if (!sin.includes("vigente_hasta")) await page.locator("#p-vigente_hasta").fill("2032-05-31");
   if (!sin.includes("incluye")) await page.getByLabel("incluye", { exact: true }).fill("Hospedaje");
   await page.getByLabel("no incluye").fill("Vuelos");
+  await page.getByRole("button", { name: "Agregar día" }).click();
   await page.getByLabel("título del día 1").fill("Llegada");
   await page.getByLabel("texto del día 1").fill("Check-in");
   await page.getByLabel("concepto 1", { exact: true }).fill("Estancia");
@@ -236,6 +238,7 @@ async function faltanDos(page: Page) {
   await page.getByLabel("personas").fill("4");
   await page.getByLabel("incluye", { exact: true }).fill("Hospedaje");
   await page.getByLabel("no incluye").fill("Vuelos");
+  await page.getByRole("button", { name: "Agregar día" }).click();
   await page.getByLabel("título del día 1").fill("Llegada");
   await page.getByLabel("texto del día 1").fill("Check-in");
   await page.getByLabel("concepto 1", { exact: true }).fill("Estancia");
@@ -311,21 +314,22 @@ test.describe("errors: summary, focus and warnings", () => {
     });
   });
 
-  test("incluye invalid keeps the error line also while focused; the summary links it by its label", async ({ page }) => {
+  // Item 4 made incluye optional, so a still-required field (personas) carries this check.
+  test("personas missing keeps the error line also while focused; the summary links it by its label", async ({ page }) => {
     await page.goto("/panel/propuestas/nueva");
-    await llenarPropuesta(page, "Familia Prueba errores", ["incluye"]);
+    await llenarPropuesta(page, "Familia Prueba errores", ["personas"]);
     await page.getByRole("button", { name: "Guardar", exact: true }).click();
-    const incluye = page.locator("#p-incluye");
-    await expect(incluye).toHaveAttribute("aria-invalid", "true");
-    await expect(incluye).toBeFocused();
-    expect(await borde(incluye)).toBe(ERROR);
+    const personas = page.locator("#p-personas");
+    await expect(personas).toHaveAttribute("aria-invalid", "true");
+    await expect(personas).toBeFocused();
+    expect(await borde(personas)).toBe(ERROR);
     await page.locator("#p-grupo").focus();
-    expect(await borde(incluye)).toBe(ERROR);
-    await incluye.click();
-    await expect(incluye).toBeFocused();
-    expect(await borde(incluye)).toBe(ERROR);
-    await expect(page.locator("#p-incluye-error")).toHaveCSS("color", ERROR);
-    await expect(page.locator("[data-form-errors] a[data-error-link]")).toHaveText(["incluye"]);
+    expect(await borde(personas)).toBe(ERROR);
+    await personas.click();
+    await expect(personas).toBeFocused();
+    expect(await borde(personas)).toBe(ERROR);
+    await expect(page.locator("#p-personas-error")).toHaveCSS("color", ERROR);
+    await expect(page.locator("[data-form-errors] a[data-error-link]")).toHaveText(["personas"]);
     await expect(page.locator("[data-form-errors] [data-resumen]")).toHaveText("Falta 1 dato:");
     expect(queryLocal("SELECT id FROM propuestas WHERE grupo = 'Familia Prueba errores'")).toEqual([]);
   });
@@ -396,6 +400,7 @@ test.describe("long texts: the shared auto-growing textarea", () => {
 
   test("panel guides are present and faint (nueva, calendario)", async ({ page }) => {
     await page.goto("/panel/propuestas/nueva");
+    await page.getByRole("button", { name: "Agregar día" }).click();
     await expect(page.locator("#p-itinerario-0-texto")).toHaveAttribute("placeholder", "Llegada, check-in y cena en la terraza…");
     await expect(page.locator("#p-incluye")).toHaveAttribute("placeholder", P.propuestas.form.guiaIncluye);
     await expect(page.locator("#p-no_incluye")).toHaveAttribute("placeholder", P.propuestas.form.guiaNoIncluye);
@@ -413,6 +418,7 @@ test.describe("long texts: the shared auto-growing textarea", () => {
   test("the itinerary text grows, caps at 12 lines and scrolls, then shrinks back", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/panel/propuestas/nueva");
+    await page.getByRole("button", { name: "Agregar día" }).click();
     const area = page.locator("#p-itinerario-0-texto");
     const vacio = await alto(area);
     expect(Math.abs(vacio - 48.8)).toBeLessThanOrEqual(1);

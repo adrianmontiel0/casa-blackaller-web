@@ -1,7 +1,9 @@
 import type { Db } from "@/db/client";
 import { createPropuesta, duplicatePropuesta, getPropuestaById, setActiva, setConfirmada, updatePropuesta, type PropuestaRef } from "@/db/propuestas";
+import type { Exclusiones } from "@/db/bloqueos";
 import { PROPUESTA_LIMITS, parsePropuesta } from "@/lib/validation/propuesta";
 import type { AccessDeps } from "./access";
+import { choquesDePropuesta } from "./disponibilidad";
 import { siteUrlOf } from "./env";
 import { json } from "./http";
 import { PANEL_MAX_BODY_BYTES, ok, parseId, preamble as panelPreamble, withDb as panelWithDb } from "./panel-http";
@@ -16,6 +18,12 @@ import type { PanelEnv } from "./panel-solicitudes";
 //   POST /panel/propuestas/[id]/activa     body {activa: bool}  → 200 {id, activa}
 //   POST /panel/propuestas/[id]/confirmada body {confirmada: bool} → 200 {id, confirmada} (adm-2.6)
 // `url` is the absolute public page `<NEXT_PUBLIC_SITE_URL>/<idioma>/p/<slug>`.
+// Occupied nights (change propuesta-documento-anticipo, design D-5, D-6): create, save, confirm
+// (`confirmada: true`) and reactivate (`activa: true`) answer 409 {error:"ocupada", fields, choques}
+// and write nothing when a night of the proposal's range is taken by a manual block, an Airbnb event
+// or another confirmed proposal. The check runs after validation and the id (a 400 / 404 comes
+// first) and before the write; save / confirm / reactivate exclude the proposal's own block and
+// Airbnb's echo of it. Unconfirm, deactivate and duplicate are never checked.
 
 /**
  * Body cap of the proposal routes (8.2 round 2). PROPUESTA_LIMITS allows about 270 000 characters
@@ -42,6 +50,13 @@ const preamble = (req: Request, env: ProposalEnv, deps: ProposalDeps) =>
   panelPreamble(req, env, deps, { metodos: ["POST"], maxBytes: PROPUESTA_MAX_BODY_BYTES });
 const withDb = (env: ProposalEnv, op: (db: Db) => Promise<Response>) => panelWithDb(env, op, "panel propuestas");
 
+/** The 409 of an occupied range, or null when every night is free. */
+async function ocupada(db: Db, rango: { llegada: string; salida: string }, campo: "llegada" | "fechas", ex: Exclusiones = {}): Promise<Response | null> {
+  const choques = await choquesDePropuesta(db, rango, ex);
+  if (choques.length === 0) return null;
+  return json(409, { error: "ocupada", fields: campo === "llegada" ? { llegada: "ocupada" } : { fechas: "ocupada" }, choques });
+}
+
 async function refBody(db: Db, env: ProposalEnv, ref: PropuestaRef): Promise<Ok> {
   const p = await getPropuestaById(db, ref.id);
   return { id: ref.id, slug: ref.slug, url: `${siteUrlOf(env)}/${p?.idioma ?? "es"}/p/${ref.slug}` };
@@ -52,7 +67,11 @@ export async function handlePropuestaCreate(req: Request, env: ProposalEnv, deps
   if (pre instanceof Response) return pre;
   const parsed = parsePropuesta(pre.body);
   if (!parsed.ok) return json(400, { error: "validation", fields: parsed.fields });
-  return withDb(env, async (db) => ok(await refBody(db, env, await createPropuesta(db, parsed.data, new Date()))));
+  return withDb(env, async (db) => {
+    const refusal = await ocupada(db, parsed.data.fechas, "llegada");
+    if (refusal) return refusal;
+    return ok(await refBody(db, env, await createPropuesta(db, parsed.data, new Date())));
+  });
 }
 
 export async function handlePropuestaUpdate(req: Request, rawId: string, env: ProposalEnv, deps: ProposalDeps): Promise<Response> {
@@ -63,6 +82,9 @@ export async function handlePropuestaUpdate(req: Request, rawId: string, env: Pr
   const id = parseId(rawId);
   if (id === null) return json(404, { error: "not_found" });
   return withDb(env, async (db) => {
+    const refusal = await ocupada(db, parsed.data.fechas, "llegada", { excluirPropuestaId: id });
+    // An unknown id answers its 404, never a 409 (the existence read only runs on a clash).
+    if (refusal) return (await getPropuestaById(db, id)) ? refusal : json(404, { error: "not_found" });
     if (!(await updatePropuesta(db, id, parsed.data, new Date()))) return json(404, { error: "not_found" });
     const p = await getPropuestaById(db, id);
     return ok(await refBody(db, env, { id, slug: p?.slug ?? "" }));
@@ -87,16 +109,27 @@ export async function handlePropuestaActiva(req: Request, rawId: string, env: Pr
   if (typeof activa !== "boolean") return json(400, { error: "validation", fields: { activa: "invalid" } });
   const id = parseId(rawId);
   if (id === null) return json(404, { error: "not_found" });
-  return withDb(env, async (db) =>
-    (await setActiva(db, id, activa, new Date())) ? ok({ id, activa }) : json(404, { error: "not_found" }),
-  );
+  return withDb(env, async (db) => {
+    if (activa) {
+      // Reactivating re-publishes the proposal with its prices: its stored dates must be free.
+      const p = await getPropuestaById(db, id);
+      if (!p) return json(404, { error: "not_found" });
+      // Already active: a repeated activa:true is a no-op and is never refused.
+      if (!p.activa && p.fechas) {
+        const refusal = await ocupada(db, p.fechas, "fechas", { excluirPropuestaId: id });
+        if (refusal) return refusal;
+      }
+    }
+    return (await setActiva(db, id, activa, new Date())) ? ok({ id, activa }) : json(404, { error: "not_found" });
+  });
 }
 
 /**
  * "Confirmar reserva" / "Quitar confirmación" (task adm-2.6; design D-1, D-7). Idempotent: repeating
  * either value answers 200 with no further change (setConfirmada upserts the one proposal block, and
  * the unconfirm releases the freed nights, D-17). A dateless proposal cannot be confirmed: 400
- * `{fields:{fechas:"required"}}`. Unknown id → 404.
+ * `{fields:{fechas:"required"}}`. Unknown id → 404. Confirming over occupied nights → 409 `ocupada`
+ * (design D-5); unconfirming is never checked.
  */
 export async function handlePropuestaConfirmada(req: Request, rawId: string, env: ProposalEnv, deps: ProposalDeps): Promise<Response> {
   // A new panel core: the 16 KiB panel cap (design D-7), not the 512 KiB proposal-content cap.
@@ -107,6 +140,13 @@ export async function handlePropuestaConfirmada(req: Request, rawId: string, env
   const id = parseId(rawId);
   if (id === null) return json(404, { error: "not_found" });
   return withDb(env, async (db) => {
+    if (confirmada) {
+      const p = await getPropuestaById(db, id);
+      if (!p) return json(404, { error: "not_found" });
+      if (p.fechas === null) return json(400, { error: "validation", fields: { fechas: "required" } });
+      const refusal = await ocupada(db, p.fechas, "fechas", { excluirPropuestaId: id });
+      if (refusal) return refusal;
+    }
     const r = await setConfirmada(db, id, confirmada, (deps.now ?? (() => new Date()))());
     if (r === "not_found") return json(404, { error: "not_found" });
     if (r === "sin_fechas") return json(400, { error: "validation", fields: { fechas: "required" } });

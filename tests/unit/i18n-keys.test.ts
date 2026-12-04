@@ -28,6 +28,16 @@ const flatEs = flatten(es as Json);
 const others = { en, fr, de } as const;
 
 describe("i18n dictionaries", () => {
+  // propuesta-documento-anticipo (Key parity): the document keys exist and the hero / amounts-note keys are gone.
+  it("has the proposal document keys and no hero or amounts note", () => {
+    for (const dict of [es, en, fr, de]) {
+      const flat = flatten(dict as Json);
+      expect(flat.has("propuesta.documento.descargarPdf")).toBe(true);
+      expect(flat.has("propuesta.heroAlt")).toBe(false);
+      expect(flat.has("propuesta.amountsNote")).toBe(false);
+    }
+  });
+
   it("es has content and no _review flag", () => {
     expect(flatEs.size).toBeGreaterThan(100);
     expect(flatEs.has("_review")).toBe(false);

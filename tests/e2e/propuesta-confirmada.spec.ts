@@ -69,6 +69,7 @@ test("create the 2031-05-01..04 proposal through the form (unconfirmed, no block
   await page.getByLabel("válida hasta").fill(inDays(30));
   await page.getByLabel("incluye", { exact: true }).fill("Hospedaje.");
   await page.getByLabel("no incluye").fill("Vuelos.");
+  await page.getByRole("button", { name: "Agregar día" }).click();
   await page.getByLabel("título del día 1").fill("Llegada");
   await page.getByLabel("texto del día 1").fill("Tarde libre.");
   await page.getByLabel("concepto 1", { exact: true }).fill("Hospedaje");

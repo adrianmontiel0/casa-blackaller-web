@@ -25,6 +25,23 @@ export function formatCalificacion(lang: Locale, centesimas: number): string {
 }
 
 /**
+ * Locale of proposal amounts (design D-3, RD-P9): es-MX (not the es-ES of `NUMERO_LOCALE`, which does
+ * not group 10000), so es and en both print "10,000".
+ */
+export const MONTO_LOCALE: Record<Locale, string> = { es: "es-MX", en: "en-US", fr: "fr-FR", de: "de-DE" };
+
+/**
+ * Integer centavos → "$ 10,000 MXN" with the idioma's grouping (SR-ED-02: de "$ 10.000 MXN",
+ * fr "$ 10 000 MXN"; es-MX and en-US both group with commas). Two decimals only when there are
+ * centavos. Shared by the proposal document and the panel's anticipo line so both format alike.
+ */
+export function formatoMonto({ monto, moneda }: { monto: number; moneda: string }, idioma: Locale): string {
+  const cents = monto % 100 !== 0;
+  const value = (monto / 100).toLocaleString(MONTO_LOCALE[idioma], { minimumFractionDigits: cents ? 2 : 0, maximumFractionDigits: 2 });
+  return `$ ${value} ${moneda}`;
+}
+
+/**
  * A review month `YYYY-MM` as the localized month and year ("octubre de 2026", "October 2026"),
  * formatted in UTC from a UTC date so no time zone can shift it (design D-11). A malformed value
  * is returned unchanged rather than turned into an invented date.

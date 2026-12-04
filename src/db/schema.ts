@@ -82,6 +82,14 @@ export const propuestas = sqliteTable(
      * in the same db.batch as the flag. Independent of `activa`; a duplicate starts unconfirmed.
      */
     confirmada: integer("confirmada", { mode: "boolean" }).notNull().default(false),
+    /**
+     * Deposit percentage 1..100 (change propuesta-documento-anticipo, design D-2). Existing rows read
+     * 50 through the DEFAULT; the range is enforced by parsePropuesta, the only writer (no CHECK:
+     * drizzle-kit would rebuild the table).
+     */
+    anticipo_pct: integer("anticipo_pct").notNull().default(50),
+    /** ISO date the saldo is due, or null (always null at 100 %). Informative only. */
+    saldo_fecha: text("saldo_fecha"),
   },
   () => [check("propuestas_idioma_check", inList("idioma", IDIOMAS))],
 );

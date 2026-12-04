@@ -1,13 +1,15 @@
-// @prod-safe
+// @not-prod-safe — only the two "proposal document" tests at the end write: they create / seed and
+// delete their own 2032-11 rows in the LOCAL :8787 D1 (change propuesta-documento-anticipo, task 5.1).
 // Accessibility audit, axe-violation axis (interaction-completeness v3.10.0): AxeBuilder (WCAG 2.1 A/AA)
 // on every public page in the four languages, the menu dialog, the form error state and the panel
-// pages. Read-only: GET navigations, client-side validation only (no POST). The panel pages are
-// reached through the dev Access bypass of the local preview (:8787).
+// pages. Everything else is read-only: GET navigations, client-side validation only (no POST). The
+// panel pages are reached through the dev Access bypass of the local preview (:8787).
 // reducedMotion "reduce": the scroll reveals add nothing (useReveal.tsx), so every section is in the
 // scanned tree instead of waiting at opacity 0.
 import { AxeBuilder } from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { LOCALES } from "../../src/i18n/negotiate.ts";
+import { queryLocal } from "./integration/support";
 
 test.use({ reducedMotion: "reduce" });
 
@@ -216,4 +218,105 @@ test("axe: no violation on the calendar, reviews and Airbnb panel pages", async 
     await expect(nav.getByRole("link", { name, exact: true })).toHaveAttribute("aria-current", "page");
     expect(await violations(page), url).toEqual([]);
   }
+});
+
+// Change propuesta-documento-anticipo (task 5.1, design D-6, D-7, D-12): axe on a populated proposal
+// document (every section: itinerary, conceptos, incluye / no incluye, anticipo with a saldo date) in
+// the four route languages, and on the panel form showing the occupancy refusal after "Agregar día".
+// Window 2032-11, own rows only (grupo prefix + window), cleaned before and after.
+test.describe("proposal document and occupancy refusal", () => {
+  test.describe.configure({ mode: "serial" });
+  const PREFIJO = "E2E A11y";
+  const T = "2026-12-03T00:00:00.000Z";
+  const limpiar = () =>
+    queryLocal(
+      `DELETE FROM propuestas WHERE grupo LIKE '${PREFIJO}%' AND fechas LIKE '%"2032-11-%';` +
+        "DELETE FROM bloqueos WHERE origen = 'manual' AND nota = 'a11y e2e' AND llegada LIKE '2032-11-%';",
+    );
+  test.beforeAll(() => {
+    limpiar();
+  });
+  test.afterAll(() => {
+    limpiar();
+  });
+
+  test("axe: no violation on a populated proposal document in every route language", async ({ page, request, baseURL }) => {
+    // Test data setup only: the real guarded create route (dev bypass).
+    const res = await request.post("/panel/propuestas/crear", {
+      headers: { Origin: baseURL! },
+      data: {
+        grupo: `${PREFIJO} documento`,
+        idioma: "en",
+        llegada: "2032-11-04",
+        salida: "2032-11-07",
+        personas: 6,
+        vigente_hasta: "2032-09-30",
+        itinerario: [
+          { titulo: "Arrival", texto: "Check-in from 15:00.\nDinner on the terrace." },
+          { titulo: "Departure", texto: "" },
+        ],
+        conceptos: [
+          { concepto: "Stay · 3 nights", monto: 6000, moneda: "MXN" },
+          { concepto: "Transfers", monto: 4000, moneda: "MXN" },
+        ],
+        incluye: "Stay",
+        no_incluye: "Flights",
+        anticipo_pct: 30,
+        saldo_fecha: "2032-09-20",
+      },
+    });
+    expect(res.status(), await res.text()).toBe(200);
+    const { slug } = (await res.json()) as { slug: string };
+    for (const lang of LOCALES) {
+      expect((await page.goto(`/${lang}/p/${slug}`))?.status(), lang).toBe(200);
+      const doc = page.locator("[data-propuesta-doc]");
+      await expect(doc).toBeVisible();
+      for (const s of ["datos", "itinerario", "conceptos", "incluye", "anticipo"]) {
+        await expect(doc.locator(`[data-doc-seccion="${s}"]`), `${lang} ${s}`).toBeVisible();
+      }
+      expect(await violations(page), `/${lang}/p/<slug>`).toEqual([]);
+    }
+  });
+
+  test("axe: no violation on the proposal form showing the occupancy refusal", async ({ page }) => {
+    queryLocal(
+      "INSERT INTO bloqueos (origen, llegada, salida, nota, tipo_airbnb, creado_en, actualizado_en) " +
+        `VALUES ('manual', '2032-11-20', '2032-11-24', 'a11y e2e', NULL, '${T}', '${T}');`,
+    );
+    const grupo = `${PREFIJO} formulario`;
+    await page.goto("/panel/propuestas/nueva");
+    await hidratado(page);
+    const fill = async (loc: ReturnType<Page["locator"]>, value: string) => {
+      await expect(loc).toBeVisible();
+      await expect(loc).toBeEnabled();
+      await loc.fill(value);
+    };
+    await fill(page.getByLabel("grupo"), grupo);
+    await fill(page.locator("#p-llegada"), "2032-11-18");
+    await fill(page.locator("#p-salida"), "2032-11-22");
+    await fill(page.getByLabel("personas"), "4");
+    await fill(page.locator("#p-vigente_hasta"), "2032-09-30");
+    const addDia = page.getByRole("button", { name: "Agregar día" });
+    await expect(addDia).toBeVisible();
+    await expect(addDia).toHaveAttribute("type", "button");
+    await addDia.click();
+    await fill(page.getByLabel("título del día 1"), "Llegada");
+    await fill(page.getByLabel("texto del día 1"), "Cena en la terraza.");
+    await fill(page.getByLabel("concepto 1", { exact: true }), "Estancia");
+    await fill(page.getByLabel("monto del concepto 1"), "10000");
+    const guardar = page.getByRole("button", { name: "Guardar", exact: true });
+    await expect(guardar).toHaveAttribute("type", "submit");
+    const [res] = await Promise.all([
+      page.waitForResponse((x) => x.url().endsWith("/panel/propuestas/crear") && x.request().method() === "POST"),
+      guardar.click(),
+    ]);
+    expect(res.status()).toBe(409);
+    await expect(page.locator("#p-llegada")).toHaveAttribute("aria-invalid", "true");
+    await expect(page.locator("#p-llegada-error")).toContainText("bloqueo manual");
+    const resumen = page.locator("[data-form-errors]");
+    await expect(resumen).toHaveAttribute("role", "alert");
+    await expect(resumen.locator("a[data-error-link]")).toHaveText(["llegada"]);
+    expect(Number(queryLocal(`SELECT COUNT(*) AS n FROM propuestas WHERE grupo = '${grupo}'`)[0]?.["n"])).toBe(0);
+    expect(await violations(page)).toEqual([]);
+  });
 });

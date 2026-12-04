@@ -5,6 +5,7 @@ import { defineConfig, devices } from "@playwright/test";
 // Projects:
 //   e2e    — user-flow tests in tests/e2e
 //   visual — pixel parity against the static-site baselines in tests/visual/baseline (R01-1)
+//   visual-propuesta — the approved proposal document against tests/visual/aprobadas (D-9)
 //   visual-reset — setup: clears leftover public reviews / Airbnb values before e2e and visual (D-15)
 //   calendario-global, estado-publico — serial projects for whole-set / public state (D-15)
 //   webkit — the empty-date-field check in Safari's engine (change ajustes-formularios-fechas D-12)
@@ -78,6 +79,17 @@ export default defineConfig({
       // Baselines are captured from the static site at 6ae98cd by tests/visual/capture-baseline.ts.
       // They are never regenerated from the Next app (no --update-snapshots against this project).
       snapshotPathTemplate: "{testDir}/baseline/{arg}{ext}",
+      use: { browserName: "chromium", deviceScaleFactor: 1, reducedMotion: "reduce" },
+    },
+    {
+      // Change propuesta-documento-anticipo (task 5.2, design D-9): the proposal document as the owner
+      // approved it (gate 4.6). Unlike `visual`, its baselines come from this app: captured ONCE with
+      // `npx playwright test --project=visual-propuesta --update-snapshots`, then compared.
+      name: "visual-propuesta",
+      testDir: "tests/visual",
+      testMatch: /propuesta-documento\.spec\.ts$/,
+      dependencies: ["visual-reset"],
+      snapshotPathTemplate: "{testDir}/aprobadas/{arg}{ext}",
       use: { browserName: "chromium", deviceScaleFactor: 1, reducedMotion: "reduce" },
     },
   ],
