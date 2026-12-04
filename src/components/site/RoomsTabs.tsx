@@ -2,66 +2,75 @@
 
 import { useState } from "react";
 import { fmt, pad2 } from "@/i18n/config";
+import type { FotoDatos } from "@/lib/medios/claves";
+import { Foto } from "./Foto";
 import { ArrowNext, ArrowPrev } from "./ReviewsCarousel";
-import { PhotoPlaceholder, selectByArrowKeys } from "./Section";
+import { selectByArrowKeys } from "./Section";
 
-// Room names, photos and details stay [placeholders] until the client supplies them (P-02).
-const PHOTOS = 3;
+// Change medios-la-casa (Lead scope update): the four bedrooms of the owner's Airbnb listing, each
+// with its own photos and bathroom (src/lib/medios/la-casa.ts, the same photos as /la-casa). A room
+// shows as many photos as it has; with one photo there is no carousel control.
+const SIZES = "(min-width: 980px) 58vw, 100vw";
 
 export type RoomsText = {
   title: string;
   listLabel: string;
   names: string[];
-  photo: string;
+  /** Beds of each room (listing), under its name in the tab. */
+  camas: string[];
   dotsLabel: string;
   dot: string;
   prev: string;
   next: string;
   description: string;
   capacity: string;
-  features: string;
+  /** Amenities of each room (listing). */
+  features: string[];
 };
 
-/** One room's 3-photo carousel with dots and wrapping prev/next; each room keeps its own position. */
-function RoomCarousel({ room, t }: { room: string; t: RoomsText }) {
+/** One room's carousel with dots and wrapping prev/next; each room keeps its own position. */
+function RoomCarousel({ fotos, t }: { fotos: FotoDatos[]; t: RoomsText }) {
   const [i, setI] = useState(0);
-  const go = (n: number) => setI((n + PHOTOS) % PHOTOS);
+  const total = fotos.length;
+  const go = (n: number) => setI((n + total) % total);
   return (
     <div data-carousel style={{ display: "flex", flexDirection: "column", gap: 28 }}>
-      {Array.from({ length: PHOTOS }, (_, k) => (
-        <div key={k} className="rstage" data-slide={k} hidden={k !== i}>
-          <PhotoPlaceholder label={fmt(t.photo, { room, n: k + 1, total: PHOTOS })} />
+      {fotos.map((f, k) => (
+        <div key={f.id} className="rstage" data-slide={k} hidden={k !== i}>
+          <Foto foto={f} sizes={SIZES} />
         </div>
       ))}
-      <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 20 }}>
-        <div className="dots" role="group" aria-label={t.dotsLabel}>
-          {Array.from({ length: PHOTOS }, (_, k) => (
-            <button
-              key={k}
-              type="button"
-              className={k === i ? "on" : ""}
-              data-dot={k}
-              aria-label={fmt(t.dot, { n: k + 1 })}
-              aria-current={k === i ? "true" : "false"}
-              onClick={() => go(k)}
-            ></button>
-          ))}
+      {total > 1 ? (
+        <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 20 }}>
+          <div className="dots" role="group" aria-label={t.dotsLabel}>
+            {fotos.map((f, k) => (
+              <button
+                key={f.id}
+                type="button"
+                className={k === i ? "on" : ""}
+                data-dot={k}
+                aria-label={fmt(t.dot, { n: k + 1 })}
+                aria-current={k === i ? "true" : "false"}
+                onClick={() => go(k)}
+              ></button>
+            ))}
+          </div>
+          <div className="arrows">
+            <button type="button" data-prev aria-label={t.prev} onClick={() => go(i - 1)}>
+              <ArrowPrev />
+            </button>
+            <button type="button" data-next aria-label={t.next} onClick={() => go(i + 1)}>
+              <ArrowNext />
+            </button>
+          </div>
         </div>
-        <div className="arrows">
-          <button type="button" data-prev aria-label={t.prev} onClick={() => go(i - 1)}>
-            <ArrowPrev />
-          </button>
-          <button type="button" data-next aria-label={t.next} onClick={() => go(i + 1)}>
-            <ArrowNext />
-          </button>
-        </div>
-      </div>
+      ) : null}
     </div>
   );
 }
 
-/** #habitaciones: 4 tabs (role=tab, aria-selected), each selecting its panel (RD-4). */
-export function RoomsTabs({ t }: { t: RoomsText }) {
+/** #habitaciones: one tab per bedroom (role=tab, aria-selected), each selecting its panel (RD-4). */
+export function RoomsTabs({ t, fotos }: { t: RoomsText; fotos: FotoDatos[][] }) {
   const [on, setOn] = useState(0);
   return (
     <div className="pad wrap rooms">
@@ -80,8 +89,11 @@ export function RoomsTabs({ t }: { t: RoomsText }) {
               onClick={() => setOn(k)}
               onKeyDown={(e) => selectByArrowKeys(e, k, t.names.length, setOn, "[data-room]")}
             >
-              <span className="disp h3" style={{ fontSize: 22 }}>
-                {room}
+              <span>
+                <span className="disp h3" style={{ fontSize: 22 }}>
+                  {room}
+                </span>
+                <span className="mono camas">{t.camas[k]}</span>
               </span>
               <span className="mono">{pad2(k + 1)}</span>
             </button>
@@ -90,8 +102,8 @@ export function RoomsTabs({ t }: { t: RoomsText }) {
       </div>
       <div>
         {t.names.map((room, k) => (
-          <div key={k} data-room-panel={k} hidden={k !== on} role="tabpanel">
-            <RoomCarousel room={room} t={t} />
+          <div key={k} data-room-panel={k} hidden={k !== on} role="tabpanel" aria-label={room}>
+            <RoomCarousel fotos={fotos[k] ?? []} t={t} />
             <div
               style={{
                 display: "grid",
@@ -106,7 +118,7 @@ export function RoomsTabs({ t }: { t: RoomsText }) {
                   {t.capacity}
                 </p>
                 <p className="mono" style={{ color: "#5D4A50" }}>
-                  {t.features}
+                  {t.features[k]}
                 </p>
               </div>
             </div>

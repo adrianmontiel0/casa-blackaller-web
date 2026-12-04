@@ -27,6 +27,10 @@
     "privacidad": {
       "title": "Aviso de privacidad · Casa Blackaller",
       "description": "Cómo tratamos los datos personales que nos compartes."
+    },
+    "laCasa": {
+      "title": "La casa · Recorrido por espacios · Casa Blackaller",
+      "description": "Alberca, sala, cocina, cuatro recámaras con baño completo, terrazas y gimnasio: la casa completa en fotos."
     }
   },
   "chrome": {
@@ -125,36 +129,47 @@
           "text": "Una mesa de madera para todos, abierta a la terraza."
         },
         {
-          "title": "Habitaciones",
-          "text": "Planta alta, terrazas propias hacia el mar."
+          "title": "Recámaras",
+          "text": "Cuatro recámaras, cada una con baño completo y terraza propia."
         },
         {
-          "title": "Casa de huéspedes",
-          "text": "Independiente, a unos pasos de la casa principal."
+          "title": "Gimnasio",
+          "text": "Gimnasio privado, con equipo para hacer ejercicio y televisión."
         },
         {
           "title": "Fosa de buceo",
-          "text": "En el residencial: práctica antes de salir al mar."
+          "text": "Parte de la casa: práctica antes de salir al mar."
         }
-      ]
+      ],
+      "verToda": "Ver toda la casa"
     },
     "rooms": {
       "title": "Dormir con la ventana abierta.",
-      "listLabel": "Habitaciones",
+      "listLabel": "Recámaras",
       "names": [
-        "Habitación 01 · [nombre]",
-        "Habitación 02 · [nombre]",
-        "Habitación 03 · [nombre]",
-        "Casa de huéspedes"
+        "Recámara 1",
+        "Recámara 2",
+        "Recámara 3",
+        "Recámara 4"
       ],
-      "photo": "{room} · foto {n} de {total} · pendiente",
       "dotsLabel": "Foto",
       "dot": "Foto {n}",
       "prev": "Foto anterior",
       "next": "Foto siguiente",
-      "description": "Descripción breve de la habitación · pendiente. Dos líneas sobre la luz, la vista y el silencio.",
-      "capacity": "capacidad · [n] huéspedes",
-      "features": "[cama] · [baño] · [vista] · [terraza]"
+      "description": "Baño completo privado y terraza propia.",
+      "capacity": "la casa · 10 huéspedes",
+      "features": [
+        "aire acondicionado · caja fuerte · televisión · cuna portátil",
+        "aire acondicionado · caja fuerte · televisión",
+        "aire acondicionado · caja fuerte · televisión",
+        "aire acondicionado · caja fuerte · televisión"
+      ],
+      "camas": [
+        "1 cama queen",
+        "2 camas matrimoniales + 1 sofá cama",
+        "2 camas matrimoniales + 1 sofá cama",
+        "1 cama king"
+      ]
     },
     "gallery": {
       "tab": "03 — galería",
@@ -162,13 +177,13 @@
       "tabsLabel": "Momento del día",
       "moments": [
         {
-          "name": "Amanecer",
-          "caption": "amanecer · luz fría sobre el mar",
+          "name": "Mañana",
+          "caption": "mañana · luz clara sobre el mar",
           "text": "La casa despierta despacio. El mar todavía azul, la madera aún fresca.",
           "alts": [
-            "Sillas del comedor al amanecer",
-            "Comedor abierto al mar",
-            "foto de amanecer · pendiente"
+            "Escalera exterior de concreto entre cactus columnares, bajo un pasillo techado",
+            "Cocina de madera con isla y bancos, piso de mármol negro y ventanales con cactus",
+            "Mesa de exterior bajo una pérgola, con el cerro y el mar al fondo"
           ]
         },
         {
@@ -176,9 +191,9 @@
           "caption": "mediodía · sombra y concreto",
           "text": "Cielo alto, sombra corta. La alberca y las terrazas en su mejor hora.",
           "alts": [
-            "Fachada de la casa a mediodía",
-            "foto de día · carpeta “day ext”",
-            "foto de interior · carpeta “day int”"
+            "Camastros bajo una sombrilla junto a los ventanales, entre áloes en flor y cactus",
+            "Terraza de piedra con cactus junto a los ventanales, con el mar a un lado",
+            "Sala de doble altura con escalera de madera y paredes llenas de cuadros"
           ]
         },
         {
@@ -197,7 +212,7 @@
           "text": "Lámparas bajas, madera oscura. La casa se recoge hacia adentro.",
           "alts": [
             "Comedor iluminado de noche",
-            "Busto de bronce con el último sol",
+            "Cactus columnares y terraza de piedra al anochecer, con el interior iluminado",
             "Mesa del comedor al anochecer"
           ]
         }
@@ -236,7 +251,6 @@
       "lead": "Desayuno servido en casa, sin prisa, con la luz entrando de lado. Por la noche, la cocina del chef bajo pedido.",
       "note1": "menú y horario del desayuno · pendiente",
       "note2": "cenas del chef · condiciones pendientes",
-      "photoAlt": "Comedor de madera frente al mar al amanecer",
       "smallPhotoAlt": "Mesa de madera y sillas al anochecer"
     },
     "llegar": {
@@ -268,11 +282,11 @@
       "instagram": "@[cuenta de instagram]",
       "alts": [
         "Buzo junto a un pecio",
-        "Pinturas rupestres en ocre",
+        "Pintura rupestre de un animal en negro junto a figuras en rojo",
         "Peces alrededor de un pecio",
-        "Cañones de la sierra",
+        "Jinete a lomo de mula, de espaldas, por un sendero de montaña",
         "Tortuga marina",
-        "Agave a contraluz al atardecer"
+        "Sol entre las paredes de un cañón, sobre una poza"
       ],
       "note": "feed de instagram · se conecta a la cuenta del cliente"
     },
@@ -408,7 +422,7 @@
       "heroAlt": "Tortuga marina nadando en agua turquesa",
       "bandTab": "agua · 01 la costa",
       "bandTitle": "Bajar despacio.",
-      "bandLead": "Salimos en grupos pequeños y con tiempo. Primero la fosa de buceo del residencial; después, el mar abierto.",
+      "bandLead": "Salimos en grupos pequeños y con tiempo. Primero la fosa de buceo de la casa; después, el mar abierto.",
       "bandAlt": "Cardumen alrededor de la estructura de un pecio",
       "pointsTab": "agua · 02 centro de buceo",
       "pointsTitle": "Centro de buceo",
@@ -419,7 +433,7 @@
         },
         {
           "label": "fosa de buceo",
-          "text": "En el residencial, para practicar antes de la primera inmersión."
+          "text": "Parte de la casa, para practicar antes de la primera inmersión."
         },
         {
           "label": "equipo y certificación",
@@ -482,7 +496,11 @@
           "title": "Volcán de las Tres Vírgenes",
           "text": "Ascenso al volcán y paisaje de lava en el norte del estado."
         }
-      ]
+      ],
+      "salida": {
+        "title": "La salida a las pinturas.",
+        "region": "La salida a las pinturas · fotos"
+      }
     }
   },
   "reservar": {
@@ -700,6 +718,88 @@
         "body": [
           "Para cualquier duda sobre este aviso escríbenos a [correo de privacidad] o a [domicilio]."
         ]
+      }
+    }
+  },
+  "laCasa": {
+    "tab": "la casa · recorrido",
+    "kicker": "recorrido por espacios",
+    "title": "La casa",
+    "lead": "Residencia completa en La Paz · 10 huéspedes · 4 recámaras · 8 camas · 4.5 baños",
+    "indice": "Espacios de la casa",
+    "contadorSeccion": "{n} / {total}",
+    "fotos": "{n} fotos",
+    "foto": "1 foto",
+    "reservar": "Solicitar fechas",
+    "galeria": {
+      "dialogo": "Fotos de {seccion}",
+      "cerrar": "Cerrar",
+      "anterior": "Foto anterior",
+      "siguiente": "Foto siguiente",
+      "contador": "{n} / {total}",
+      "ampliar": "Ampliar foto {n} de {total}: {alt}"
+    },
+    "secciones": {
+      "alberca": {
+        "titulo": "Alberca",
+        "linea": "Alberca · camastros · parrilla · jacuzzi · muebles exteriores · regadera exterior"
+      },
+      "patio": {
+        "titulo": "Patio"
+      },
+      "sala": {
+        "titulo": "Sala",
+        "linea": "2 sofás · aire acondicionado · juegos de mesa · libros y material de lectura"
+      },
+      "cocina": {
+        "titulo": "Cocina",
+        "linea": "Estufa · horno · lavavajillas · microondas · refrigerador · cafetera · tostador · periquera"
+      },
+      "comedor": {
+        "titulo": "Comedor",
+        "linea": "Mesa de comedor · aire acondicionado · copas de vino · botiquín"
+      },
+      "recamara-1": {
+        "titulo": "Recámara 1",
+        "linea": "Cama queen size · aire acondicionado · caja fuerte · televisión · cuna portátil de viaje · baño completo 1"
+      },
+      "recamara-2": {
+        "titulo": "Recámara 2",
+        "linea": "2 camas matrimoniales · sofá cama · aire acondicionado · caja fuerte · televisión · baño completo 2"
+      },
+      "recamara-3": {
+        "titulo": "Recámara 3",
+        "linea": "2 camas matrimoniales · sofá cama · aire acondicionado · caja fuerte · televisión · baño completo 3"
+      },
+      "recamara-4": {
+        "titulo": "Recámara 4",
+        "linea": "Cama king size · aire acondicionado · caja fuerte · televisión · baño completo 4"
+      },
+      "medio-bano": {
+        "titulo": "Medio baño",
+        "linea": "Agua caliente · gel para baño · productos de limpieza"
+      },
+      "balcon-terrazas": {
+        "titulo": "Balcón y terrazas",
+        "linea": "Comedor al aire libre · equipo para hacer ejercicio"
+      },
+      "gimnasio": {
+        "titulo": "Gimnasio",
+        "linea": "Gimnasio · equipo para hacer ejercicio · televisión · wifi"
+      },
+      "lavado": {
+        "titulo": "Área de lavado",
+        "linea": "Lavadora · secadora · plancha · tendedero para ropa"
+      },
+      "jacuzzi": {
+        "titulo": "Jacuzzi",
+        "linea": "Jacuzzi · alberca · regadera exterior · parrilla · camastros"
+      },
+      "exterior": {
+        "titulo": "Exterior"
+      },
+      "adicionales": {
+        "titulo": "Fotos adicionales"
       }
     }
   }

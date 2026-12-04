@@ -1026,6 +1026,10 @@ Resend ──mail──> owner (OWNER_EMAIL) and guest; receiving servers check 
 - `ACCESS_DEV_BYPASS` lives only in `.dev.vars` (`wrangler.jsonc:10-12`); the tracked template is `.dev.vars.example`.
 - Dev and test: local D1 through wrangler/miniflare, Turnstile test keys, Resend test key sending to `delivered@resend.dev`, Access bypass variable (`00-contexto.md:25-29`). `npm run preview` must bring the site up with OpenNext plus wrangler locally and the full Playwright suite must pass against it (`R08:17`).
 
+### 8.3 R2 media (change `medios-la-casa`)
+
+The binding `MEDIA` (dev `casa-blackaller-media-dev`, env preview `casa-blackaller-media-preview`, production `casa-blackaller-media`) holds `media/<id>/<n>.<avif|webp|jpg|mp4|webm>`, written only by `scripts/medios/subir.ts` (remote, run by the Lead) or `scripts/medios/local.ts` (local Miniflare state). The Worker reads it in `GET /media/[...key]` (`src/lib/server/medios.ts`): immutable caching on hits, `no-store` 404 on misses, 503 without the binding. Pages never read R2 at render: ids, sizes and alts come from the committed manifest, so a missing upload shows as broken images, never as a server error. Upload before deploying a build that references new ids.
+
 ## 9. Failure modes
 
 ### 9.1 Current failure propagation

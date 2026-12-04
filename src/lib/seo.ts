@@ -13,7 +13,7 @@ export const SITE_URL = (process.env["NEXT_PUBLIC_SITE_URL"] ?? "https://sitio-p
 
 
 /** Public pages (indexable, in the sitemap with alternates). gracias, p/* and /panel never are. */
-export const PUBLIC_PATHS = ["/", "/experiencias/agua", "/experiencias/tierra", "/reservar", "/aviso-de-privacidad"] as const;
+export const PUBLIC_PATHS = ["/", "/la-casa", "/experiencias/agua", "/experiencias/tierra", "/reservar", "/aviso-de-privacidad"] as const;
 export type PublicPath = (typeof PUBLIC_PATHS)[number];
 
 /** Absolute URL of a page in a language; the language root is `/<lang>/` (the R02 form). */

@@ -72,8 +72,9 @@ test("header links keep the current language on /en/ (Book → /en/reservar)", a
   await page.goto("/en/experiencias/tierra");
   await page.getByRole("link", { name: "Casa Blackaller — home" }).click();
   await expect(page).toHaveURL(/\/en$/);
+  // Change medios-la-casa (D-10): "The house" opens the /en/la-casa tour.
   await page.locator("header nav").getByRole("link", { name: "The house" }).click();
-  await expect(page).toHaveURL(/\/en#casa$/);
+  await expect(page).toHaveURL(/\/en\/la-casa$/);
 });
 
 test("an unknown locale is a 404 and <html lang> follows the route (R02 locales)", async ({ page }) => {

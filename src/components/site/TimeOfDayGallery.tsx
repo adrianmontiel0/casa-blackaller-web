@@ -1,24 +1,21 @@
 "use client";
 
 import { useState } from "react";
+import { Foto, type FotoSlot } from "./Foto";
 import { PhotoPlaceholder, Section, selectByArrowKeys } from "./Section";
 
-// Colours and photos of the static #galeria (docs/ROUTE_MAP.md §3.4); data-bg/data-fg recolour the
-// section. Names, captions, texts, alts and placeholder labels come from the dictionary.
-const MOMENTS: Array<{ bg: string; fg: string; photos: [string | null, string | null, string | null] }> = [
-  { bg: "#F6F1EB", fg: "#2A2829", photos: ["/assets/img/sillas-amanecer.jpg", "/assets/img/comedor-amanecer.jpg", null] },
-  { bg: "#EFE4DA", fg: "#2A2829", photos: ["/assets/img/casa-fachada.jpg", null, null] },
-  {
-    bg: "#E7D2C3",
-    fg: "#2A2829",
-    photos: ["/assets/img/terraza-atardecer.jpg", "/assets/img/agave-atardecer.jpg", "/assets/img/escultura-contraluz.jpg"],
-  },
-  {
-    bg: "#3A2F33",
-    fg: "#F6F1EB",
-    photos: ["/assets/img/comedor-noche.jpg", "/assets/img/busto-noche.jpg", "/assets/img/comedor-anochecer.jpg"],
-  },
+// Colours of the static #galeria (docs/ROUTE_MAP.md §3.4); data-bg/data-fg recolour the section.
+// Names, captions, texts and placeholder labels come from the dictionary; the photos (three per
+// moment, owner photos from R2 or the kept static files) come from the page (change medios-la-casa).
+const MOMENTS: Array<{ bg: string; fg: string }> = [
+  { bg: "#F6F1EB", fg: "#2A2829" },
+  { bg: "#EFE4DA", fg: "#2A2829" },
+  { bg: "#E7D2C3", fg: "#2A2829" },
+  { bg: "#3A2F33", fg: "#F6F1EB" },
 ];
+
+/** `sizes` of the slots: a is the tall 7/12 column, b and c the 5/12 column (one column on phones). */
+const SIZES = { a: "(min-width: 980px) 55vw, 100vw", b: "(min-width: 980px) 40vw, 100vw", c: "(min-width: 980px) 40vw, 100vw" } as const;
 
 export type GalleryText = {
   tab: string;
@@ -34,7 +31,7 @@ const SLOTS = ["a", "b", "c"] as const;
  * #galeria: 4 time-of-day tabs. The selected tab shows its 3 photos and caption and sets the
  * section's `--c` and text colour (the existing 1.4 s colour transition of `.sec`, RD-4).
  */
-export function TimeOfDayGallery({ t }: { t: GalleryText }) {
+export function TimeOfDayGallery({ t, fotos }: { t: GalleryText; fotos: Array<Array<FotoSlot | null>> }) {
   const [on, setOn] = useState(2);
   const current = MOMENTS[on] ?? MOMENTS[2]!;
   return (
@@ -67,15 +64,18 @@ export function TimeOfDayGallery({ t }: { t: GalleryText }) {
               {t.moments[k]?.caption}
             </p>
             <div className="gal fade">
-              {m.photos.map((photo, s) => (
-                <figure key={SLOTS[s]} className={SLOTS[s]} style={{ margin: 0, position: "relative" }}>
+              {SLOTS.map((slot, s) => {
+                const photo = fotos[k]?.[s] ?? null;
+                return (
+                <figure key={slot} className={slot} style={{ margin: 0, position: "relative" }}>
                   {photo ? (
-                    <img className="photo" src={photo} alt={t.moments[k]?.alts[s]} loading="lazy" />
+                    <Foto foto={photo} sizes={SIZES[slot]} />
                   ) : (
                     <PhotoPlaceholder label={t.moments[k]?.alts[s] ?? ""} />
                   )}
                 </figure>
-              ))}
+                );
+              })}
             </div>
             <p className="small" style={{ marginTop: 28, maxWidth: "36em", opacity: 0.85 }}>
               {t.moments[k]?.text}

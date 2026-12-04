@@ -66,7 +66,8 @@ export function MobileMenu({ lang, t }: { lang: Locale; t: MenuText }) {
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [open, setOpen]);
   const links: Array<[string, string]> = [
-    [`${home}#casa`, t.nav.casa],
+    // Change medios-la-casa (D-10): "La casa" opens the /la-casa tour.
+    [`${home}/la-casa`, t.nav.casa],
     [`${home}#galeria`, t.nav.galeria],
     [`${home}/experiencias/agua`, t.nav.experienciasAgua],
     [`${home}/experiencias/tierra`, t.nav.experienciasTierra],

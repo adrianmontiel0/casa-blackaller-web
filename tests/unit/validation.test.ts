@@ -61,10 +61,22 @@ describe("parseSolicitud", () => {
 
   it("rejects huéspedes outside 1–24 or not an integer", () => {
     for (const huespedes of [25, 0, -1, 2.5, "muchos"]) {
-      expect(fieldsOf({ ...valid, huespedes }), String(huespedes)).toHaveProperty("huespedes");
+      expect(fieldsOf({ ...valid, huespedes, origen: "experiencias-agua" }), String(huespedes)).toHaveProperty("huespedes");
     }
-    expect(dataOf({ ...valid, huespedes: 24 }).huespedes).toBe(24);
+    expect(dataOf({ ...valid, huespedes: 24, origen: "experiencias-tierra" }).huespedes).toBe(24);
     expect(dataOf({ ...valid, huespedes: 1 }).huespedes).toBe(1);
+  });
+
+  // Change medios-la-casa (D-9): the house sleeps 10 (owner's listing); experience groups keep 24.
+  it("caps a stay at 10 guests and leaves experience groups at 24", () => {
+    for (const origen of ["inicio", "reservar", "propuesta"] as const) {
+      expect(dataOf({ ...valid, origen, huespedes: 10 }).huespedes, origen).toBe(10);
+      expect(fieldsOf({ ...valid, origen, huespedes: 11 }), origen).toEqual({ huespedes: "out_of_range" });
+    }
+    for (const origen of ["experiencias-agua", "experiencias-tierra"] as const) {
+      expect(dataOf({ ...valid, origen, huespedes: 11 }).huespedes, origen).toBe(11);
+      expect(dataOf({ ...valid, origen, huespedes: 24 }).huespedes, origen).toBe(24);
+    }
   });
 
   it("stores an empty or missing huéspedes as null (OQ-11)", () => {

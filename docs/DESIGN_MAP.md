@@ -383,6 +383,15 @@ These have no `6ae98cd` render and no pixel gate; they reuse site tokens through
 
 **Form states** (sending, error, `<noscript>`; R05, RD-50): rendered by `InquiryForm` through the shared error module `src/components/forms/ErroresFormulario.tsx` (change `ajustes-formularios-fechas`, design D-7), the only error renderer in `src`. Each field message is `MensajeCampo` (`ErroresFormulario.tsx:33`) under its control, wired with `aria-invalid` / `aria-describedby` by `propsCampo` (:27) and carrying no role (`InquiryForm.tsx:32-38`). Each form has exactly one `div[role="alert"][data-form-errors]` summary above its submit row: `ResumenErrores` (:79, alert at :83) for field errors plus an optional warning, or `AvisoFormulario` (:109, alert at :112) for a non-field warning such as `form.errors.generic` (`InquiryForm.tsx:360`); `useEnfocarPrimerError` (:123) moves focus to the first invalid field. These appear only in their own state and are hidden or absent from the parity capture.
 
+### 4.7 Owner media and `/la-casa` (change `medios-la-casa`, run cb8llegar part B; pending owner approval of the captures)
+
+- Photos keep the existing slot geometry (`.photo` cover, the slot's aspect ratio); `<picture class="foto">` is `display: contents`, so the `<img>` sits where the plain `<img>` did. Home R2 photos: hero DSC08996, Sala DSC07905, Comedor DSC08697, Recámaras Airbnb 42, Gimnasio DSC08385, Fosa Airbnb 05, Mañana DSC08430/07929/08364, Mediodía DSC08454/08424/08029, Noche b DSC09066, La mesa DSC08706, bitácora rupestres 272/040/167; every other slot keeps its `public/assets/img` file.
+- Rooms tab: name (Josefin `disp h3` 22 px) with the bed line below (`.mono`, `#5D4A50`, 8 px gap).
+- `/la-casa`: ivory `#F6F1EB` section with its tab "la casa · recorrido"; `h1` `clamp(64px,9cqw,140px)`; index 2fr | sections 9fr (gap `clamp(32px,4cqw,72px)`), index rows 1 px `rgba(42,40,41,.18)`, sticky at `--hdr-h + 28px`; ≤ 980 px one column, index a scrollable row. Section header: 1 px top rule, mono counter, `disp h2`, mono amenity line. Mosaic rows gap `clamp(8px,1cqw,14px)`, every photo whole (aspect-ratio of the photo), radius 3 px from `.photo`; ≤ 699 px a row of three is one full-width + two.
+- Lightbox: full viewport `#2A2829` (no blur, no shadow), ivory text; mono counter; `btn btn-line` "Cerrar"; photo `object-fit: contain`; caption `.small` at .85; round 44 px 1 px arrow buttons.
+- Tierra strip: one row, height `clamp(200px,26cqw,360px)`, scroll-snap, 14 px bottom padding.
+- Agua band: the poster photo, then the muted video in the same 16:10 box.
+
 ## 5. Inline override catalogue (values to replicate verbatim)
 
 Frequent inline patterns (the stylesheet does not provide them):

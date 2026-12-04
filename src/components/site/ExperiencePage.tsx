@@ -1,11 +1,16 @@
 import { fmt, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionary";
+import type { FotoDatos } from "@/lib/medios/claves";
+import type { VideoDatos } from "@/lib/medios/fotos";
 import { paqueteLabel, paquetesDe } from "@/lib/paquetes";
+import type { FotoSlot } from "./Foto";
 import { Footer } from "./Footer";
+import { GaleriaFotos } from "./GaleriaFotos";
 import { Header } from "./Header";
 import { InquiryForm } from "./InquiryForm";
 import { PackageCards } from "./PackageCard";
 import { Section } from "./Section";
+import { VideoBucle } from "./VideoBucle";
 
 /**
  * Design data of one experience page (colours and photos; every word lives in the dictionary under
@@ -20,8 +25,15 @@ export type Experience = {
   card: string;
   heroPhoto: string;
   bandPhoto: string;
-  /** One entry per package; null renders the grain placeholder with the white isotipo. */
-  packagePhotos: Array<string | null>;
+  /** Change medios-la-casa (D-7): a muted looping video over its poster in place of bandPhoto. */
+  bandVideo?: VideoDatos;
+  /**
+   * One entry per package: a static file (alt = the package title), an owner photo from R2, or null
+   * for the grain placeholder with the white isotipo.
+   */
+  packagePhotos: Array<string | FotoSlot | null>;
+  /** Change medios-la-casa (D-8): the photo strip "la salida a las pinturas" after the band (tierra). */
+  salida?: FotoDatos[];
 };
 
 /** Experience page template (agua / tierra), docs/ROUTE_MAP.md §4–§5. */
@@ -35,7 +47,8 @@ export function ExperiencePage({ lang, dict, x }: { lang: Locale; dict: Dictiona
   const packages = paquetesDe(x.slug).map((key, k) => {
     const src = x.packagePhotos[k];
     const title = paqueteLabel(key, dict);
-    return { value: key, title, text: page.packages[k]?.text ?? "", ...(src ? { photo: { src, alt: title } } : {}) };
+    const photo: FotoSlot | null = typeof src === "string" ? { src, alt: title } : (src ?? null);
+    return { value: key, title, text: page.packages[k]?.text ?? "", ...(photo ? { photo } : {}) };
   });
   return (
     <>
@@ -86,10 +99,23 @@ export function ExperiencePage({ lang, dict, x }: { lang: Locale; dict: Dictiona
             <p className="lead">{page.bandLead}</p>
           </div>
           <figure style={{ margin: 0, aspectRatio: "16/10" }}>
-            <img className="photo" src={x.bandPhoto} alt={page.bandAlt} />
+            {x.bandVideo ? (
+              <VideoBucle video={x.bandVideo} sizes="(min-width: 980px) 55vw, 100vw" />
+            ) : (
+              <img className="photo" src={x.bandPhoto} alt={page.bandAlt} />
+            )}
           </figure>
         </div>
       </Section>
+
+      {x.salida && x.slug === "tierra" ? (
+        <Section c={bandC} id="salida" style={{ paddingTop: 0 }}>
+          <div className="pad wrap">
+            <h2 className="disp h2">{dict.experience.tierra.salida.title}</h2>
+            <GaleriaFotos fotos={x.salida} seccion={dict.experience.tierra.salida.region} t={dict.laCasa.galeria} variante="tira" />
+          </div>
+        </Section>
+      ) : null}
 
       <Section c={pointsC} tab={page.pointsTab}>
         <div className="pad wrap">

@@ -28,6 +28,10 @@
     "privacidad": {
       "title": "Datenschutzhinweis · Casa Blackaller",
       "description": "Wie wir die personenbezogenen Daten behandeln, die Sie uns mitteilen."
+    },
+    "laCasa": {
+      "title": "Das Haus · Rundgang durch alle Räume · Casa Blackaller",
+      "description": "Pool, Wohnzimmer, Küche, vier Schlafzimmer mit eigenem Bad, Terrassen und Fitnessraum: das ganze Haus in Bildern."
     }
   },
   "chrome": {
@@ -127,35 +131,46 @@
         },
         {
           "title": "Schlafzimmer",
-          "text": "Im Obergeschoss, mit eigenen Terrassen zum Meer."
+          "text": "Vier Schlafzimmer, jedes mit eigenem Bad und eigener Terrasse."
         },
         {
-          "title": "Gästehaus",
-          "text": "Separat, wenige Schritte vom Haupthaus entfernt."
+          "title": "Fitnessraum",
+          "text": "Privater Fitnessraum mit Trainingsgeräten und Fernseher."
         },
         {
           "title": "Tauchbecken",
-          "text": "In der Anlage: üben, bevor es aufs Meer geht."
+          "text": "Teil des Hauses: üben, bevor es aufs Meer geht."
         }
-      ]
+      ],
+      "verToda": "Das ganze Haus ansehen"
     },
     "rooms": {
       "title": "Schlafen bei offenem Fenster.",
-      "listLabel": "Zimmer",
+      "listLabel": "Schlafzimmer",
       "names": [
-        "Zimmer 01 · [nombre]",
-        "Zimmer 02 · [nombre]",
-        "Zimmer 03 · [nombre]",
-        "Gästehaus"
+        "Schlafzimmer 1",
+        "Schlafzimmer 2",
+        "Schlafzimmer 3",
+        "Schlafzimmer 4"
       ],
-      "photo": "{room} · Foto {n} von {total} · folgt",
       "dotsLabel": "Foto",
       "dot": "Foto {n}",
       "prev": "Vorheriges Foto",
       "next": "Nächstes Foto",
-      "description": "Kurze Beschreibung des Zimmers · folgt. Zwei Zeilen über das Licht, den Blick und die Stille.",
-      "capacity": "Kapazität · [n] Gäste",
-      "features": "[cama] · [baño] · [vista] · [terraza]"
+      "description": "Eigenes Bad und eigene Terrasse.",
+      "capacity": "das Haus · 10 Gäste",
+      "features": [
+        "Klimaanlage · Safe · Fernseher · Reisebett",
+        "Klimaanlage · Safe · Fernseher",
+        "Klimaanlage · Safe · Fernseher",
+        "Klimaanlage · Safe · Fernseher"
+      ],
+      "camas": [
+        "1 Queensize-Bett",
+        "2 Doppelbetten + 1 Schlafsofa",
+        "2 Doppelbetten + 1 Schlafsofa",
+        "1 Kingsize-Bett"
+      ]
     },
     "gallery": {
       "tab": "03 — Galerie",
@@ -163,13 +178,13 @@
       "tabsLabel": "Tageszeit",
       "moments": [
         {
-          "name": "Morgengrauen",
-          "caption": "Morgengrauen · kühles Licht über dem Meer",
+          "name": "Morgen",
+          "caption": "Morgen · klares Licht über dem Meer",
           "text": "Das Haus erwacht langsam. Das Meer noch blau, das Holz noch kühl.",
           "alts": [
-            "Esszimmerstühle im Morgengrauen",
-            "Esszimmer, offen zum Meer",
-            "Foto im Morgengrauen · folgt"
+            "Betonaußentreppe zwischen Säulenkakteen unter einem überdachten Gang",
+            "Holzküche mit Kochinsel und Hockern, schwarzem Marmorboden und Fenstern mit Kakteen",
+            "Außentisch unter einer Pergola, dahinter Hang und Meer"
           ]
         },
         {
@@ -177,9 +192,9 @@
           "caption": "Mittag · Schatten und Beton",
           "text": "Hoher Himmel, kurze Schatten. Pool und Terrassen in ihrer besten Stunde.",
           "alts": [
-            "Die Fassade des Hauses am Mittag",
-            "Tagesfoto · Ordner „day ext“",
-            "Innenfoto · Ordner „day int“"
+            "Liegen unter einem Sonnenschirm an der Glasfront, zwischen blühenden Aloen und Kakteen",
+            "Steinterrasse mit Kakteen entlang der Fenster, seitlich das Meer",
+            "Wohnraum mit doppelter Höhe, Holztreppe und Wänden voller Gemälde"
           ]
         },
         {
@@ -198,7 +213,7 @@
           "text": "Niedrige Lampen, dunkles Holz. Das Haus zieht sich nach innen zurück.",
           "alts": [
             "Beleuchtetes Esszimmer bei Nacht",
-            "Bronzebüste im letzten Sonnenlicht",
+            "Säulenkakteen und Steinterrasse in der Abenddämmerung, innen beleuchtet",
             "Esstisch in der Dämmerung"
           ]
         }
@@ -237,7 +252,6 @@
       "lead": "Frühstück im Haus, ohne Eile, mit seitlich einfallendem Licht. Abends die Küche des Chefkochs auf Anfrage.",
       "note1": "Frühstücksmenü und -zeiten · folgen",
       "note2": "Abendessen des Chefkochs · Bedingungen folgen",
-      "photoAlt": "Esszimmer aus Holz mit Blick aufs Meer im Morgengrauen",
       "smallPhotoAlt": "Holztisch und Stühle in der Dämmerung"
     },
     "llegar": {
@@ -269,11 +283,11 @@
       "instagram": "@[cuenta de instagram]",
       "alts": [
         "Taucher neben einem Wrack",
-        "Felsmalereien in Ocker",
+        "Felsmalerei eines schwarzen Tieres neben roten Figuren",
         "Fische rund um ein Wrack",
-        "Canyons der Sierra",
+        "Ein Reiter auf einem Maultier, von hinten, auf einem Bergpfad",
         "Meeresschildkröte",
-        "Agave im Gegenlicht bei Sonnenuntergang"
+        "Sonne zwischen Canyonwänden über einem Wasserbecken"
       ],
       "note": "Instagram-Feed · wird mit dem Konto des Kunden verbunden"
     },
@@ -409,7 +423,7 @@
       "heroAlt": "Meeresschildkröte in türkisfarbenem Wasser",
       "bandTab": "Wasser · 01 die Küste",
       "bandTitle": "Langsam abtauchen.",
-      "bandLead": "Wir fahren in kleinen Gruppen und mit Zeit hinaus. Zuerst das Tauchbecken der Anlage, dann das offene Meer.",
+      "bandLead": "Wir fahren in kleinen Gruppen und mit Zeit hinaus. Zuerst das Tauchbecken des Hauses, dann das offene Meer.",
       "bandAlt": "Fischschwarm rund um die Struktur eines Wracks",
       "pointsTab": "Wasser · 02 Tauchzentrum",
       "pointsTitle": "Tauchzentrum",
@@ -420,7 +434,7 @@
         },
         {
           "label": "Tauchbecken",
-          "text": "In der Anlage, zum Üben vor dem ersten Tauchgang."
+          "text": "Teil des Hauses, zum Üben vor dem ersten Tauchgang."
         },
         {
           "label": "Ausrüstung und Zertifizierung",
@@ -483,7 +497,11 @@
           "title": "Vulkan Tres Vírgenes",
           "text": "Aufstieg zum Vulkan und Lavalandschaft im Norden des Bundesstaats."
         }
-      ]
+      ],
+      "salida": {
+        "title": "Der Ausflug zu den Felsmalereien.",
+        "region": "Der Ausflug zu den Felsmalereien · Fotos"
+      }
     }
   },
   "reservar": {
@@ -701,6 +719,88 @@
         "body": [
           "Bei Fragen zu diesem Hinweis schreiben Sie uns an [correo de privacidad] oder an [domicilio]."
         ]
+      }
+    }
+  },
+  "laCasa": {
+    "tab": "das Haus · Rundgang",
+    "kicker": "Rundgang durch alle Räume",
+    "title": "Das Haus",
+    "lead": "Ganze Residenz in La Paz · 10 Gäste · 4 Schlafzimmer · 8 Betten · 4,5 Bäder",
+    "indice": "Räume des Hauses",
+    "contadorSeccion": "{n} / {total}",
+    "fotos": "{n} Fotos",
+    "foto": "1 Foto",
+    "reservar": "Termine anfragen",
+    "galeria": {
+      "dialogo": "Fotos: {seccion}",
+      "cerrar": "Schließen",
+      "anterior": "Vorheriges Foto",
+      "siguiente": "Nächstes Foto",
+      "contador": "{n} / {total}",
+      "ampliar": "Foto {n} von {total} vergrößern: {alt}"
+    },
+    "secciones": {
+      "alberca": {
+        "titulo": "Pool",
+        "linea": "Pool · Sonnenliegen · Grill · Whirlpool · Gartenmöbel · Außendusche"
+      },
+      "patio": {
+        "titulo": "Patio"
+      },
+      "sala": {
+        "titulo": "Wohnzimmer",
+        "linea": "2 Sofas · Klimaanlage · Brettspiele · Bücher und Lesestoff"
+      },
+      "cocina": {
+        "titulo": "Küche",
+        "linea": "Herd · Backofen · Geschirrspüler · Mikrowelle · Kühlschrank · Kaffeemaschine · Toaster · Hochstuhl"
+      },
+      "comedor": {
+        "titulo": "Essbereich",
+        "linea": "Esstisch · Klimaanlage · Weingläser · Erste-Hilfe-Set"
+      },
+      "recamara-1": {
+        "titulo": "Schlafzimmer 1",
+        "linea": "Queensize-Bett · Klimaanlage · Safe · Fernseher · Reisebett · Badezimmer 1"
+      },
+      "recamara-2": {
+        "titulo": "Schlafzimmer 2",
+        "linea": "2 Doppelbetten · Schlafsofa · Klimaanlage · Safe · Fernseher · Badezimmer 2"
+      },
+      "recamara-3": {
+        "titulo": "Schlafzimmer 3",
+        "linea": "2 Doppelbetten · Schlafsofa · Klimaanlage · Safe · Fernseher · Badezimmer 3"
+      },
+      "recamara-4": {
+        "titulo": "Schlafzimmer 4",
+        "linea": "Kingsize-Bett · Klimaanlage · Safe · Fernseher · Badezimmer 4"
+      },
+      "medio-bano": {
+        "titulo": "Gäste-WC",
+        "linea": "Warmwasser · Duschgel · Reinigungsmittel"
+      },
+      "balcon-terrazas": {
+        "titulo": "Balkon und Terrassen",
+        "linea": "Essbereich im Freien · Trainingsgeräte"
+      },
+      "gimnasio": {
+        "titulo": "Fitnessraum",
+        "linea": "Fitnessraum · Trainingsgeräte · Fernseher · WLAN"
+      },
+      "lavado": {
+        "titulo": "Waschbereich",
+        "linea": "Waschmaschine · Trockner · Bügeleisen · Wäscheständer"
+      },
+      "jacuzzi": {
+        "titulo": "Whirlpool",
+        "linea": "Whirlpool · Pool · Außendusche · Grill · Sonnenliegen"
+      },
+      "exterior": {
+        "titulo": "Außenbereich"
+      },
+      "adicionales": {
+        "titulo": "Weitere Fotos"
       }
     }
   }

@@ -2,6 +2,23 @@
 
 Registro de cambios del sitio de Casa Blackaller. El proyecto no lleva número de versión en `package.json`; cada entrada se identifica por el cambio de OpenSpec que la define.
 
+## [Sin publicar] — medios-la-casa: fotos y video del dueño y página «La casa» (2026-12-04, run cb8llegar)
+
+Cambio de OpenSpec: `openspec/changes/medios-la-casa/` (propuesta, diseño, 3 especificaciones: `medios-r2`, `pagina-la-casa`, `fotos-inicio`). Run 5, parte B. Capturas pendientes de aprobación del dueño.
+
+### Agrega
+
+- **Página «La casa»** (`/es/la-casa` y en/fr/de): recorrido por espacios en el orden del anuncio de Airbnb (16 secciones, 88 fotos), cada una con sus amenidades del anuncio y un mosaico; índice de espacios; visor de fotos con teclado, deslizar y contador. El enlace «La casa» del encabezado y del menú abre esta página; el inicio suma «Ver toda la casa».
+- **Fotos del dueño desde R2:** versiones AVIF/WebP/JPG en varios tamaños, sin datos de ubicación, servidas en `/media/…` con caché larga; scripts para generarlas, cargarlas en local y subirlas.
+- **Agua:** video de buzos en bucle, sin sonido, que solo carga al acercarse y respeta «reducir movimiento».
+- **Tierra:** «La salida a las pinturas», 15 fotos del viaje a la Sierra de San Francisco.
+
+### Cambia
+
+- Inicio: nueva foto principal; planta con Sala, Comedor, Recámaras, Gimnasio y la fosa de buceo como parte de la casa; cuatro recámaras con sus camas y fotos; capacidad 10 huéspedes; galería «Mañana» (antes «Amanecer»); nuevas fotos en Mediodía, Noche, La mesa y bitácora.
+- Las solicitudes de estancia aceptan como máximo 10 huéspedes (las experiencias siguen en 24).
+- Se quita toda mención a una casa de huéspedes en los cuatro idiomas.
+
 ## [Sin publicar] — como-llegar: mapa propio, tiempos de traslado y ubicación exacta para propuestas confirmadas (2026-12-04, run cb8llegar)
 
 Cambio de OpenSpec: `openspec/changes/como-llegar/` (propuesta, diseño, 3 especificaciones: `como-llegar-mapa`, `como-llegar-traslados`, `ubicacion-privada`). Run 5, parte A. Capturas aprobadas por el dueño.

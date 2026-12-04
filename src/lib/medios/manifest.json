@@ -1,0 +1,1651 @@
+{
+  "$comentario": "Manifiesto de medios (change medios-la-casa). src es relativo a la carpeta de originales del dueño (MEDIOS_ORIGENES): 'final ALL/…', 'Viaje a Pinturas Rupestres/…', 'Airbnb-recorrido/…' (recorrido de Airbnb del dueño, fuente principal de /la-casa y de las recámaras; 'espacio' es la etiqueta oficial) y el video GX010354. w/h son las medidas ya orientadas del original. Derivados: scripts/medios/generar.ts → .medios/media/<id>/<ancho>.<avif|webp|jpg>. Cambiar el recorte o la fuente de una foto publicada exige un id nuevo (caché inmutable).",
+  "anchos": [
+    480,
+    800,
+    1200,
+    1800,
+    2400
+  ],
+  "excluidas": [
+    "DSC08474",
+    "DSC08508",
+    "DSC08616",
+    "DSC08399"
+  ],
+  "excluidasRecorrido": [
+    {
+      "archivo": "04-01-alberca.jpg",
+      "motivo": "calle y casas del fraccionamiento en la ladera"
+    },
+    {
+      "archivo": "66-15-balcon.jpg",
+      "motivo": "vista del fraccionamiento con calles y casas"
+    },
+    {
+      "archivo": "67-16-terraza-1.jpg",
+      "motivo": "carretera y edificios vecinos a la derecha"
+    },
+    {
+      "archivo": "86-21-patio-trasero.jpg",
+      "motivo": "panorámica nocturna del fraccionamiento (permite ubicar la casa)"
+    },
+    {
+      "archivo": "87-22-garaje.jpg",
+      "motivo": "fachada de la calle y acceso de cochera"
+    },
+    {
+      "archivo": "88-23-exterior.jpg",
+      "motivo": "calle empedrada, fachada de acceso y un vehículo estacionado"
+    }
+  ],
+  "fotos": [
+    {
+      "id": "dsc08996",
+      "src": "final ALL/sunset ext/DSC08996.jpg",
+      "w": 7952,
+      "h": 5304,
+      "o": "h",
+      "alt": {
+        "es": "Alberca infinita al anochecer junto a la casa iluminada, con el mar al fondo",
+        "en": "Infinity pool at dusk beside the lit house, with the sea beyond",
+        "fr": "Piscine à débordement au crépuscule à côté de la maison éclairée, la mer au loin",
+        "de": "Infinity-Pool in der Abenddämmerung neben dem beleuchteten Haus, dahinter das Meer"
+      }
+    },
+    {
+      "id": "dsc07905",
+      "src": "final ALL/day int/DSC07905.jpg",
+      "w": 7952,
+      "h": 5304,
+      "o": "h",
+      "alt": {
+        "es": "Sala de doble altura con sofás blancos, mesa de centro de madera y cuadros",
+        "en": "Double-height living room with white sofas, a wooden coffee table and paintings",
+        "fr": "Salon double hauteur avec canapés blancs, table basse en bois et tableaux",
+        "de": "Wohnzimmer mit doppelter Raumhöhe, weißen Sofas, Holzcouchtisch und Gemälden"
+      }
+    },
+    {
+      "id": "dsc08697",
+      "src": "final ALL/sun n shadow/DSC08697.jpg",
+      "w": 7952,
+      "h": 5304,
+      "o": "h",
+      "alt": {
+        "es": "Mesa de comedor de madera con sillas bajo una lámpara de globos, de día",
+        "en": "Wooden dining table and chairs under a globe chandelier, by day",
+        "fr": "Table de salle à manger en bois et chaises sous un lustre à globes, de jour",
+        "de": "Esstisch aus Holz mit Stühlen unter einem Kugelleuchter, bei Tag"
+      }
+    },
+    {
+      "id": "dsc08385",
+      "src": "final ALL/day int/DSC08385.jpg",
+      "w": 7952,
+      "h": 5304,
+      "o": "h",
+      "alt": {
+        "es": "Gimnasio con máquina de poleas, banco y mancuernas",
+        "en": "Gym with a cable machine, a bench and dumbbells",
+        "fr": "Salle de sport avec appareil à poulies, banc et haltères",
+        "de": "Fitnessraum mit Kabelzugstation, Hantelbank und Kurzhanteln"
+      }
+    },
+    {
+      "id": "dsc08430",
+      "src": "final ALL/day ext/DSC08430.jpg",
+      "w": 5304,
+      "h": 7952,
+      "o": "v",
+      "alt": {
+        "es": "Escalera exterior de concreto entre cactus columnares, bajo un pasillo techado",
+        "en": "Concrete outdoor stairs between columnar cacti, under a covered walkway",
+        "fr": "Escalier extérieur en béton entre des cactus colonnaires, sous une galerie couverte",
+        "de": "Betonaußentreppe zwischen Säulenkakteen unter einem überdachten Gang"
+      }
+    },
+    {
+      "id": "dsc07929",
+      "src": "final ALL/day int/DSC07929.jpg",
+      "w": 7952,
+      "h": 5304,
+      "o": "h",
+      "alt": {
+        "es": "Cocina de madera con isla y bancos, piso de mármol negro y ventanales con cactus",
+        "en": "Wooden kitchen with an island and stools, a black marble floor and windows onto cacti",
+        "fr": "Cuisine en bois avec îlot et tabourets, sol en marbre noir et baies donnant sur des cactus",
+        "de": "Holzküche mit Kochinsel und Hockern, schwarzem Marmorboden und Fenstern mit Kakteen"
+      }
+    },
+    {
+      "id": "dsc08364",
+      "src": "final ALL/day int/DSC08364.jpg",
+      "w": 7952,
+      "h": 5304,
+      "o": "h",
+      "alt": {
+        "es": "Mesa de exterior bajo una pérgola, con el cerro y el mar al fondo",
+        "en": "Outdoor table under a pergola, with the hillside and the sea beyond",
+        "fr": "Table extérieure sous une pergola, la colline et la mer au fond",
+        "de": "Außentisch unter einer Pergola, dahinter Hang und Meer"
+      }
+    },
+    {
+      "id": "dsc08454",
+      "src": "final ALL/day ext/DSC08454.jpg",
+      "w": 7952,
+      "h": 5304,
+      "o": "h",
+      "alt": {
+        "es": "Camastros bajo una sombrilla junto a los ventanales, entre áloes en flor y cactus",
+        "en": "Loungers under an umbrella beside the glass walls, among flowering aloes and cacti",
+        "fr": "Transats sous un parasol le long des baies vitrées, entre aloès en fleurs et cactus",
+        "de": "Liegen unter einem Sonnenschirm an der Glasfront, zwischen blühenden Aloen und Kakteen"
+      }
+    },
+    {
+      "id": "dsc08424",
+      "src": "final ALL/day ext/DSC08424.jpg",
+      "w": 7952,
+      "h": 5304,
+      "o": "h",
+      "alt": {
+        "es": "Terraza de piedra con cactus junto a los ventanales, con el mar a un lado",
+        "en": "Stone terrace with cacti alongside the windows, the sea to one side",
+        "fr": "Terrasse en pierre avec cactus le long des baies, la mer sur le côté",
+        "de": "Steinterrasse mit Kakteen entlang der Fenster, seitlich das Meer"
+      }
+    },
+    {
+      "id": "dsc08029",
+      "src": "final ALL/day int/DSC08029.jpg",
+      "w": 7952,
+      "h": 5304,
+      "o": "h",
+      "alt": {
+        "es": "Sala de doble altura con escalera de madera y paredes llenas de cuadros",
+        "en": "Double-height living room with a wooden staircase and walls full of paintings",
+        "fr": "Salon double hauteur avec escalier en bois et murs couverts de tableaux",
+        "de": "Wohnraum mit doppelter Höhe, Holztreppe und Wänden voller Gemälde"
+      }
+    },
+    {
+      "id": "dsc09066",
+      "src": "final ALL/sunset ext/DSC09066.jpg",
+      "w": 7952,
+      "h": 5304,
+      "o": "h",
+      "alt": {
+        "es": "Cactus columnares y terraza de piedra al anochecer, con el interior iluminado",
+        "en": "Columnar cacti and stone terrace at dusk, with the interior lit",
+        "fr": "Cactus colonnaires et terrasse en pierre au crépuscule, l’intérieur éclairé",
+        "de": "Säulenkakteen und Steinterrasse in der Abenddämmerung, innen beleuchtet"
+      }
+    },
+    {
+      "id": "dsc08706",
+      "src": "final ALL/sun n shadow/DSC08706.jpg",
+      "w": 7952,
+      "h": 5304,
+      "o": "h",
+      "alt": {
+        "es": "Comedor de madera con luz de día y una lámpara de globos encima de la mesa",
+        "en": "Wooden dining room in daylight with a globe chandelier above the table",
+        "fr": "Salle à manger en bois à la lumière du jour, lustre à globes au-dessus de la table",
+        "de": "Holz-Essbereich bei Tageslicht mit Kugelleuchter über dem Tisch"
+      }
+    },
+    {
+      "id": "pr-20250404-140512",
+      "src": "Viaje a Pinturas Rupestres/20250404_140512.jpg",
+      "w": 4000,
+      "h": 1868,
+      "o": "h",
+      "alt": {
+        "es": "Cerro aislado sobre un palmar en el desierto",
+        "en": "A lone peak rising above a palm grove in the desert",
+        "fr": "Un pic isolé au-dessus d’une palmeraie dans le désert",
+        "de": "Ein einzelner Berg über einem Palmenhain in der Wüste"
+      }
+    },
+    {
+      "id": "pr-20250405-112800",
+      "src": "Viaje a Pinturas Rupestres/20250405_112800.jpg",
+      "w": 4000,
+      "h": 1868,
+      "o": "h",
+      "alt": {
+        "es": "Jinete a lomo de mula, de espaldas, por un sendero de montaña",
+        "en": "A rider on a mule, seen from behind, on a mountain trail",
+        "fr": "Un cavalier à dos de mule, de dos, sur un sentier de montagne",
+        "de": "Ein Reiter auf einem Maultier, von hinten, auf einem Bergpfad"
+      }
+    },
+    {
+      "id": "pr-20250405-145753",
+      "src": "Viaje a Pinturas Rupestres/20250405_145753.jpg",
+      "w": 4000,
+      "h": 1868,
+      "o": "h",
+      "alt": {
+        "es": "Palmas en un arroyo seco entre cerros",
+        "en": "Palms in a dry creek bed between hills",
+        "fr": "Palmiers dans un lit de ruisseau à sec entre des collines",
+        "de": "Palmen in einem trockenen Bachbett zwischen Hügeln"
+      }
+    },
+    {
+      "id": "pr-20250405-161812",
+      "src": "Viaje a Pinturas Rupestres/20250405_161812.jpg",
+      "w": 4000,
+      "h": 1868,
+      "o": "h",
+      "alt": {
+        "es": "Cardones frente a un cañón profundo",
+        "en": "Cardón cacti in front of a deep canyon",
+        "fr": "Cardons devant un canyon profond",
+        "de": "Cardón-Kakteen vor einer tiefen Schlucht"
+      }
+    },
+    {
+      "id": "pr-20250406-082144",
+      "src": "Viaje a Pinturas Rupestres/20250406_082144.jpg",
+      "w": 4000,
+      "h": 1868,
+      "o": "h",
+      "alt": {
+        "es": "Sol entre las paredes de un cañón, sobre una poza",
+        "en": "Sun between canyon walls, above a pool of water",
+        "fr": "Le soleil entre les parois d’un canyon, au-dessus d’un bassin",
+        "de": "Sonne zwischen Canyonwänden über einem Wasserbecken"
+      }
+    },
+    {
+      "id": "pr-20250406-083723",
+      "src": "Viaje a Pinturas Rupestres/20250406_083723.jpg",
+      "w": 4000,
+      "h": 1868,
+      "o": "h",
+      "alt": {
+        "es": "Palmar en el fondo de un cañón, visto desde arriba",
+        "en": "Palm grove at the bottom of a canyon, seen from above",
+        "fr": "Palmeraie au fond d’un canyon, vue d’en haut",
+        "de": "Palmenhain am Grund einer Schlucht, von oben gesehen"
+      }
+    },
+    {
+      "id": "pr-20250406-091119",
+      "src": "Viaje a Pinturas Rupestres/20250406_091119.jpg",
+      "w": 4000,
+      "h": 1868,
+      "o": "h",
+      "alt": {
+        "es": "Pintura rupestre de un venado en negro y figuras en rojo bajo un abrigo rocoso",
+        "en": "Rock painting of a black deer and red figures under a rock shelter",
+        "fr": "Peinture rupestre d’un cerf noir et de figures rouges sous un abri rocheux",
+        "de": "Felsmalerei eines schwarzen Hirsches und roter Figuren unter einem Felsdach"
+      }
+    },
+    {
+      "id": "pr-20250406-102426",
+      "src": "Viaje a Pinturas Rupestres/20250406_102426.jpg",
+      "w": 4000,
+      "h": 1868,
+      "o": "h",
+      "alt": {
+        "es": "Pintura rupestre de un venado en rojo sobre roca clara",
+        "en": "Rock painting of a red deer on pale rock",
+        "fr": "Peinture rupestre d’un cerf rouge sur roche claire",
+        "de": "Felsmalerei eines roten Hirsches auf hellem Fels"
+      }
+    },
+    {
+      "id": "pr-20250406-102508",
+      "src": "Viaje a Pinturas Rupestres/20250406_102508.jpg",
+      "w": 4000,
+      "h": 1868,
+      "o": "h",
+      "alt": {
+        "es": "Pintura rupestre de un animal en negro junto a figuras en rojo",
+        "en": "Rock painting of a black animal beside red figures",
+        "fr": "Peinture rupestre d’un animal noir à côté de figures rouges",
+        "de": "Felsmalerei eines schwarzen Tieres neben roten Figuren"
+      }
+    },
+    {
+      "id": "pr-20250406-102931",
+      "src": "Viaje a Pinturas Rupestres/20250406_102931.jpg",
+      "w": 4000,
+      "h": 1868,
+      "o": "h",
+      "alt": {
+        "es": "Vista del cañón desde un abrigo rocoso",
+        "en": "View of the canyon from a rock shelter",
+        "fr": "Vue du canyon depuis un abri rocheux",
+        "de": "Blick in die Schlucht aus einem Felsdach"
+      }
+    },
+    {
+      "id": "pr-20250406-110230",
+      "src": "Viaje a Pinturas Rupestres/20250406_110230.jpg",
+      "w": 4000,
+      "h": 1868,
+      "o": "h",
+      "alt": {
+        "es": "Roca con petroglifos de círculos y líneas",
+        "en": "Boulder with petroglyphs of circles and lines",
+        "fr": "Rocher couvert de pétroglyphes en cercles et en lignes",
+        "de": "Felsblock mit Petroglyphen aus Kreisen und Linien"
+      }
+    },
+    {
+      "id": "pr-20250406-123358",
+      "src": "Viaje a Pinturas Rupestres/20250406_123358.jpg",
+      "w": 4000,
+      "h": 1868,
+      "o": "h",
+      "alt": {
+        "es": "Friso rupestre con venados en rojo",
+        "en": "Rock-art frieze with red deer",
+        "fr": "Frise rupestre avec des cerfs rouges",
+        "de": "Felsbildfries mit roten Hirschen"
+      }
+    },
+    {
+      "id": "pr-20250406-124317",
+      "src": "Viaje a Pinturas Rupestres/20250406_124317.jpg",
+      "w": 4000,
+      "h": 1868,
+      "o": "h",
+      "alt": {
+        "es": "Pintura rupestre de un venado grande en rojo y negro",
+        "en": "Rock painting of a large deer in red and black",
+        "fr": "Peinture rupestre d’un grand cerf rouge et noir",
+        "de": "Felsmalerei eines großen Hirsches in Rot und Schwarz"
+      }
+    },
+    {
+      "id": "pr-20250406-153556",
+      "src": "Viaje a Pinturas Rupestres/20250406_153556.jpg",
+      "w": 4000,
+      "h": 1868,
+      "o": "h",
+      "alt": {
+        "es": "Cañón angosto de roca clara con palmas al fondo",
+        "en": "Narrow pale-rock canyon with palms beyond",
+        "fr": "Canyon étroit en roche claire avec des palmiers au fond",
+        "de": "Enge Schlucht aus hellem Fels mit Palmen im Hintergrund"
+      }
+    },
+    {
+      "id": "pr-20250407-075025",
+      "src": "Viaje a Pinturas Rupestres/20250407_075025.jpg",
+      "w": 4000,
+      "h": 1868,
+      "o": "h",
+      "alt": {
+        "es": "Cardones en el borde de un cañón con luz temprana",
+        "en": "Cardón cacti on the rim of a canyon in early light",
+        "fr": "Cardons au bord d’un canyon dans la lumière du matin",
+        "de": "Cardón-Kakteen am Rand einer Schlucht im frühen Licht"
+      }
+    },
+    {
+      "id": "ab-01-01-alberca",
+      "src": "Airbnb-recorrido/01-01-alberca.jpg",
+      "w": 2560,
+      "h": 1708,
+      "o": "h",
+      "espacio": "Alberca",
+      "alt": {
+        "es": "Alberca infinita con escalerilla y terraza de piedra al atardecer, con el mar al fondo",
+        "en": "Infinity pool with a ladder and stone terrace at sunset, the sea beyond",
+        "fr": "Piscine à débordement avec échelle et terrasse en pierre au coucher du soleil, la mer au loin",
+        "de": "Infinity-Pool mit Leiter und Steinterrasse bei Sonnenuntergang, dahinter das Meer"
+      }
+    },
+    {
+      "id": "ab-02-01-alberca",
+      "src": "Airbnb-recorrido/02-01-alberca.jpg",
+      "w": 2560,
+      "h": 2048,
+      "o": "h",
+      "espacio": "Alberca",
+      "alt": {
+        "es": "Buzo libre visto desde el fondo de la fosa de buceo",
+        "en": "Freediver seen from the bottom of the dive pit",
+        "fr": "Apnéiste vu depuis le fond de la fosse de plongée",
+        "de": "Freitaucher, vom Grund der Tauchgrube aus gesehen"
+      }
+    },
+    {
+      "id": "ab-03-01-alberca",
+      "src": "Airbnb-recorrido/03-01-alberca.jpg",
+      "w": 2560,
+      "h": 1708,
+      "o": "h",
+      "espacio": "Alberca",
+      "alt": {
+        "es": "Alberca iluminada en morado al anochecer, con sombrillas y un fogatero en la terraza",
+        "en": "Pool lit in purple at dusk, with umbrellas and a fire pit on the terrace",
+        "fr": "Piscine éclairée en violet au crépuscule, avec parasols et un foyer sur la terrasse",
+        "de": "Lila beleuchteter Pool in der Abenddämmerung, mit Sonnenschirmen und einer Feuerstelle auf der Terrasse"
+      }
+    },
+    {
+      "id": "ab-05-01-alberca",
+      "src": "Airbnb-recorrido/05-01-alberca.jpg",
+      "w": 2560,
+      "h": 2048,
+      "o": "h",
+      "espacio": "Alberca",
+      "alt": {
+        "es": "Buzo dentro de la fosa de buceo, visto a ras del agua con los cerros detrás",
+        "en": "Diver inside the dive pit, seen at water level with the hills behind",
+        "fr": "Plongeur dans la fosse de plongée, vu au ras de l’eau avec les collines derrière",
+        "de": "Taucher in der Tauchgrube, auf Wasserhöhe gesehen, dahinter die Hügel"
+      }
+    },
+    {
+      "id": "ab-06-01-alberca",
+      "src": "Airbnb-recorrido/06-01-alberca.jpg",
+      "w": 2560,
+      "h": 1708,
+      "o": "h",
+      "espacio": "Alberca",
+      "alt": {
+        "es": "Alberca infinita al anochecer junto a la casa iluminada, con el mar al fondo",
+        "en": "Infinity pool at dusk beside the lit house, with the sea beyond",
+        "fr": "Piscine à débordement au crépuscule à côté de la maison éclairée, la mer au loin",
+        "de": "Infinity-Pool in der Abenddämmerung neben dem beleuchteten Haus, dahinter das Meer"
+      }
+    },
+    {
+      "id": "ab-07-01-alberca",
+      "src": "Airbnb-recorrido/07-01-alberca.jpg",
+      "w": 2560,
+      "h": 1707,
+      "o": "h",
+      "espacio": "Alberca",
+      "alt": {
+        "es": "Carril de nado junto a la terraza de piedra, con una sombrilla y el mar",
+        "en": "Lap pool beside the stone terrace, with an umbrella and the sea",
+        "fr": "Couloir de nage le long de la terrasse en pierre, avec un parasol et la mer",
+        "de": "Schwimmbahn neben der Steinterrasse, mit Sonnenschirm und Meer"
+      }
+    },
+    {
+      "id": "ab-08-02-patio",
+      "src": "Airbnb-recorrido/08-02-patio.jpg",
+      "w": 2560,
+      "h": 1708,
+      "o": "h",
+      "espacio": "Patio",
+      "alt": {
+        "es": "Sala exterior hundida con fogatero, camastros y sombrillas junto a la casa",
+        "en": "Sunken outdoor lounge with a fire pit, loungers and umbrellas beside the house",
+        "fr": "Salon extérieur en contrebas avec foyer, transats et parasols près de la maison",
+        "de": "Abgesenkte Außenlounge mit Feuerstelle, Liegen und Sonnenschirmen am Haus"
+      }
+    },
+    {
+      "id": "ab-09-02-patio",
+      "src": "Airbnb-recorrido/09-02-patio.jpg",
+      "w": 2560,
+      "h": 1707,
+      "o": "h",
+      "espacio": "Patio",
+      "alt": {
+        "es": "Sala exterior con cojines, mesa de madera y sillas blancas bajo sombrillas",
+        "en": "Outdoor lounge with cushions, a wooden table and white chairs under umbrellas",
+        "fr": "Salon extérieur avec coussins, table en bois et chaises blanches sous des parasols",
+        "de": "Außenlounge mit Kissen, Holztisch und weißen Stühlen unter Sonnenschirmen"
+      }
+    },
+    {
+      "id": "ab-10-02-patio",
+      "src": "Airbnb-recorrido/10-02-patio.jpg",
+      "w": 2560,
+      "h": 1708,
+      "o": "h",
+      "espacio": "Patio",
+      "alt": {
+        "es": "Fogatero encendido y alberca iluminada en morado al anochecer",
+        "en": "Lit fire pit and pool glowing purple at dusk",
+        "fr": "Foyer allumé et piscine éclairée en violet au crépuscule",
+        "de": "Brennende Feuerstelle und lila beleuchteter Pool in der Abenddämmerung"
+      }
+    },
+    {
+      "id": "ab-11-02-patio",
+      "src": "Airbnb-recorrido/11-02-patio.jpg",
+      "w": 2560,
+      "h": 1708,
+      "o": "h",
+      "espacio": "Patio",
+      "alt": {
+        "es": "Sala exterior con fogatero y sillas blancas, de día",
+        "en": "Outdoor lounge with a fire pit and white chairs, by day",
+        "fr": "Salon extérieur avec foyer et chaises blanches, de jour",
+        "de": "Außenlounge mit Feuerstelle und weißen Stühlen, bei Tag"
+      }
+    },
+    {
+      "id": "ab-12-03-sala",
+      "src": "Airbnb-recorrido/12-03-sala.jpg",
+      "w": 2560,
+      "h": 1708,
+      "o": "h",
+      "espacio": "Sala",
+      "alt": {
+        "es": "Escultura de bronce de una arquera en la sala, frente a los ventanales",
+        "en": "Bronze sculpture of an archer in the living room, facing the glass walls",
+        "fr": "Sculpture en bronze d’une archère dans le salon, face aux baies vitrées",
+        "de": "Bronzeskulptur einer Bogenschützin im Wohnzimmer vor der Glasfront"
+      }
+    },
+    {
+      "id": "ab-13-03-sala",
+      "src": "Airbnb-recorrido/13-03-sala.jpg",
+      "w": 2560,
+      "h": 1708,
+      "o": "h",
+      "espacio": "Sala",
+      "alt": {
+        "es": "Sala con sofá blanco de cojines azules y mesa de centro, con el comedor al fondo",
+        "en": "Living room with a white sofa, blue cushions and a coffee table, the dining room behind",
+        "fr": "Salon avec canapé blanc, coussins bleus et table basse, la salle à manger au fond",
+        "de": "Wohnzimmer mit weißem Sofa, blauen Kissen und Couchtisch, dahinter der Essbereich"
+      }
+    },
+    {
+      "id": "ab-14-03-sala",
+      "src": "Airbnb-recorrido/14-03-sala.jpg",
+      "w": 2560,
+      "h": 1708,
+      "o": "h",
+      "espacio": "Sala",
+      "alt": {
+        "es": "Sala con dos sofás blancos, mesa de centro y la escalera al fondo",
+        "en": "Living room with two white sofas, a coffee table and the staircase behind",
+        "fr": "Salon avec deux canapés blancs, table basse et l’escalier au fond",
+        "de": "Wohnzimmer mit zwei weißen Sofas, Couchtisch und der Treppe dahinter"
+      }
+    },
+    {
+      "id": "ab-15-03-sala",
+      "src": "Airbnb-recorrido/15-03-sala.jpg",
+      "w": 2560,
+      "h": 1708,
+      "o": "h",
+      "espacio": "Sala",
+      "alt": {
+        "es": "Vitrina con mariposas y cuadros a lo largo del pasillo hacia la sala",
+        "en": "Display case with butterflies and paintings along the hallway to the living room",
+        "fr": "Vitrine de papillons et tableaux le long du couloir menant au salon",
+        "de": "Vitrine mit Schmetterlingen und Gemälden entlang des Flurs zum Wohnzimmer"
+      }
+    },
+    {
+      "id": "ab-16-03-sala",
+      "src": "Airbnb-recorrido/16-03-sala.jpg",
+      "w": 2560,
+      "h": 1708,
+      "o": "h",
+      "espacio": "Sala",
+      "alt": {
+        "es": "Sala y comedor abiertos con sillones de madera, sofá blanco y la escalera al fondo",
+        "en": "Open living and dining area with wooden armchairs, a white sofa and the staircase behind",
+        "fr": "Salon et salle à manger ouverts avec fauteuils en bois, canapé blanc et l’escalier au fond",
+        "de": "Offener Wohn- und Essbereich mit Holzsesseln, weißem Sofa und der Treppe dahinter"
+      }
+    },
+    {
+      "id": "ab-17-03-sala",
+      "src": "Airbnb-recorrido/17-03-sala.jpg",
+      "w": 2560,
+      "h": 1708,
+      "o": "h",
+      "espacio": "Sala",
+      "alt": {
+        "es": "Mesa redonda de madera con sillas tejidas en la terraza techada, de día",
+        "en": "Round wooden table with woven chairs on the covered terrace, by day",
+        "fr": "Table ronde en bois et chaises tressées sur la terrasse couverte, de jour",
+        "de": "Runder Holztisch mit geflochtenen Stühlen auf der überdachten Terrasse, bei Tag"
+      }
+    },
+    {
+      "id": "ab-18-03-sala",
+      "src": "Airbnb-recorrido/18-03-sala.jpg",
+      "w": 2560,
+      "h": 1707,
+      "o": "h",
+      "espacio": "Sala",
+      "alt": {
+        "es": "Sala con sofás blancos, flores rojas y paredes con cuadros",
+        "en": "Living room with white sofas, red flowers and walls of paintings",
+        "fr": "Salon avec canapés blancs, fleurs rouges et murs de tableaux",
+        "de": "Wohnzimmer mit weißen Sofas, roten Blumen und Bilderwänden"
+      }
+    },
+    {
+      "id": "ab-19-03-sala",
+      "src": "Airbnb-recorrido/19-03-sala.jpg",
+      "w": 2560,
+      "h": 1707,
+      "o": "h",
+      "espacio": "Sala",
+      "alt": {
+        "es": "Detalle de la sala con flores rojas, libros y cactus tras el ventanal",
+        "en": "Living-room detail with red flowers, books and cacti behind the glass",
+        "fr": "Détail du salon avec fleurs rouges, livres et cactus derrière la baie",
+        "de": "Detail im Wohnzimmer mit roten Blumen, Büchern und Kakteen hinter dem Glas"
+      }
+    },
+    {
+      "id": "ab-20-03-sala",
+      "src": "Airbnb-recorrido/20-03-sala.jpg",
+      "w": 2560,
+      "h": 1707,
+      "o": "h",
+      "espacio": "Sala",
+      "alt": {
+        "es": "Escultura de bronce y sofá frente a los ventanales, con el comedor al fondo",
+        "en": "Bronze sculpture and sofa facing the glass walls, the dining area behind",
+        "fr": "Sculpture en bronze et canapé face aux baies, la salle à manger au fond",
+        "de": "Bronzeskulptur und Sofa vor der Glasfront, dahinter der Essbereich"
+      }
+    },
+    {
+      "id": "ab-21-03-sala",
+      "src": "Airbnb-recorrido/21-03-sala.jpg",
+      "w": 2560,
+      "h": 1708,
+      "o": "h",
+      "espacio": "Sala",
+      "alt": {
+        "es": "Estancia bajo la escalera con sillas tejidas, mesa de tronco y cuadros",
+        "en": "Sitting area under the staircase with woven chairs, a tree-trunk table and paintings",
+        "fr": "Coin salon sous l’escalier avec chaises tressées, table en tronc et tableaux",
+        "de": "Sitzecke unter der Treppe mit geflochtenen Stühlen, Baumstammtisch und Bildern"
+      }
+    },
+    {
+      "id": "ab-22-03-sala",
+      "src": "Airbnb-recorrido/22-03-sala.jpg",
+      "w": 2560,
+      "h": 1708,
+      "o": "h",
+      "espacio": "Sala",
+      "alt": {
+        "es": "Pasillo de la planta alta con barandal, cuadros grandes y la sala abajo",
+        "en": "Upper-floor landing with a railing, large paintings and the living room below",
+        "fr": "Palier de l’étage avec garde-corps, grands tableaux et le salon en contrebas",
+        "de": "Galerie im Obergeschoss mit Geländer, großen Gemälden und dem Wohnzimmer darunter"
+      }
+    },
+    {
+      "id": "ab-23-03-sala",
+      "src": "Airbnb-recorrido/23-03-sala.jpg",
+      "w": 2560,
+      "h": 1707,
+      "o": "h",
+      "espacio": "Sala",
+      "alt": {
+        "es": "Mesa de tronco y sillas tejidas sobre una piel, con libreros",
+        "en": "Tree-trunk table and woven chairs on a hide, with bookshelves",
+        "fr": "Table en tronc et chaises tressées sur une peau, avec bibliothèques",
+        "de": "Baumstammtisch und geflochtene Stühle auf einem Fell, mit Bücherregalen"
+      }
+    },
+    {
+      "id": "ab-24-03-sala",
+      "src": "Airbnb-recorrido/24-03-sala.jpg",
+      "w": 2560,
+      "h": 1707,
+      "o": "h",
+      "espacio": "Sala",
+      "alt": {
+        "es": "Sillas tejidas y mesa de tronco al pie de la escalera de madera",
+        "en": "Woven chairs and a tree-trunk table at the foot of the wooden staircase",
+        "fr": "Chaises tressées et table en tronc au pied de l’escalier en bois",
+        "de": "Geflochtene Stühle und Baumstammtisch am Fuß der Holztreppe"
+      }
+    },
+    {
+      "id": "ab-25-04-cocina",
+      "src": "Airbnb-recorrido/25-04-cocina.jpg",
+      "w": 2560,
+      "h": 1708,
+      "o": "h",
+      "espacio": "Cocina",
+      "alt": {
+        "es": "Cocina con isla de madera, bancos y vista al mar, de día",
+        "en": "Kitchen with a wooden island, stools and a sea view, by day",
+        "fr": "Cuisine avec îlot en bois, tabourets et vue sur la mer, de jour",
+        "de": "Küche mit Holzinsel, Hockern und Meerblick, bei Tag"
+      }
+    },
+    {
+      "id": "ab-26-04-cocina",
+      "src": "Airbnb-recorrido/26-04-cocina.jpg",
+      "w": 2560,
+      "h": 1707,
+      "o": "h",
+      "espacio": "Cocina",
+      "alt": {
+        "es": "Cocina en U con isla, bancos de madera y piso de mármol negro",
+        "en": "U-shaped kitchen with an island, wooden stools and a black marble floor",
+        "fr": "Cuisine en U avec îlot, tabourets en bois et sol en marbre noir",
+        "de": "U-förmige Küche mit Insel, Holzhockern und schwarzem Marmorboden"
+      }
+    },
+    {
+      "id": "ab-27-04-cocina",
+      "src": "Airbnb-recorrido/27-04-cocina.jpg",
+      "w": 2560,
+      "h": 1707,
+      "o": "h",
+      "espacio": "Cocina",
+      "alt": {
+        "es": "Barra de la cocina con bancos altos y cafetera",
+        "en": "Kitchen bar with tall stools and a coffee maker",
+        "fr": "Bar de la cuisine avec tabourets hauts et cafetière",
+        "de": "Küchentheke mit hohen Hockern und Kaffeemaschine"
+      }
+    },
+    {
+      "id": "ab-28-04-cocina",
+      "src": "Airbnb-recorrido/28-04-cocina.jpg",
+      "w": 2560,
+      "h": 1708,
+      "o": "h",
+      "espacio": "Cocina",
+      "alt": {
+        "es": "Cocina de madera con isla y bancos, con cactus tras el ventanal",
+        "en": "Wooden kitchen with an island and stools, cacti behind the glass",
+        "fr": "Cuisine en bois avec îlot et tabourets, cactus derrière la baie",
+        "de": "Holzküche mit Insel und Hockern, Kakteen hinter dem Glas"
+      }
+    },
+    {
+      "id": "ab-29-04-cocina",
+      "src": "Airbnb-recorrido/29-04-cocina.jpg",
+      "w": 2560,
+      "h": 1708,
+      "o": "h",
+      "espacio": "Cocina",
+      "alt": {
+        "es": "Estufa de gas en primer plano, con refrigerador y alacenas de madera",
+        "en": "Gas range in the foreground, with the fridge and wooden cupboards",
+        "fr": "Cuisinière à gaz au premier plan, réfrigérateur et placards en bois",
+        "de": "Gasherd im Vordergrund, dahinter Kühlschrank und Holzschränke"
+      }
+    },
+    {
+      "id": "ab-30-04-cocina",
+      "src": "Airbnb-recorrido/30-04-cocina.jpg",
+      "w": 2560,
+      "h": 1708,
+      "o": "h",
+      "espacio": "Cocina",
+      "alt": {
+        "es": "Cocina de madera con campana negra y ventanal hacia el cerro y el mar",
+        "en": "Wooden kitchen with a black hood and a window onto the hillside and the sea",
+        "fr": "Cuisine en bois avec hotte noire et baie donnant sur la colline et la mer",
+        "de": "Holzküche mit schwarzer Dunstabzugshaube und Fenster zu Hang und Meer"
+      }
+    },
+    {
+      "id": "ab-31-04-cocina",
+      "src": "Airbnb-recorrido/31-04-cocina.jpg",
+      "w": 2560,
+      "h": 1707,
+      "o": "h",
+      "espacio": "Cocina",
+      "alt": {
+        "es": "Cocina con estufa bajo la campana y ventanal hacia las sombrillas",
+        "en": "Kitchen with the range under the hood and a window onto the umbrellas",
+        "fr": "Cuisine avec cuisinière sous la hotte et baie donnant sur les parasols",
+        "de": "Küche mit Herd unter der Haube und Fenster zu den Sonnenschirmen"
+      }
+    },
+    {
+      "id": "ab-32-04-cocina",
+      "src": "Airbnb-recorrido/32-04-cocina.jpg",
+      "w": 2560,
+      "h": 1707,
+      "o": "h",
+      "espacio": "Cocina",
+      "alt": {
+        "es": "Isla de la cocina con un cuenco de madera y la barra al fondo",
+        "en": "Kitchen island with a wooden bowl and the bar behind",
+        "fr": "Îlot de cuisine avec un bol en bois et le bar au fond",
+        "de": "Kücheninsel mit Holzschale, dahinter die Theke"
+      }
+    },
+    {
+      "id": "ab-33-04-cocina",
+      "src": "Airbnb-recorrido/33-04-cocina.jpg",
+      "w": 2560,
+      "h": 1707,
+      "o": "h",
+      "espacio": "Cocina",
+      "alt": {
+        "es": "Isla de la cocina con vista al comedor y a los ventanales",
+        "en": "Kitchen island looking toward the dining area and the glass walls",
+        "fr": "Îlot de cuisine face à la salle à manger et aux baies",
+        "de": "Kücheninsel mit Blick auf den Essbereich und die Glasfront"
+      }
+    },
+    {
+      "id": "ab-34-05-comedor",
+      "src": "Airbnb-recorrido/34-05-comedor.jpg",
+      "w": 2560,
+      "h": 1707,
+      "o": "h",
+      "espacio": "Comedor",
+      "alt": {
+        "es": "Mesa del comedor con mantel blanco y sillas de madera bajo una lámpara de globos",
+        "en": "Dining table with a white cloth and wooden chairs under a globe chandelier",
+        "fr": "Table à manger avec nappe blanche et chaises en bois sous un lustre à globes",
+        "de": "Esstisch mit weißer Tischdecke und Holzstühlen unter einem Kugelleuchter"
+      }
+    },
+    {
+      "id": "ab-35-05-comedor",
+      "src": "Airbnb-recorrido/35-05-comedor.jpg",
+      "w": 2560,
+      "h": 1708,
+      "o": "h",
+      "espacio": "Comedor",
+      "alt": {
+        "es": "Estancia con sillas tejidas y mesa de tronco, abierta a la terraza",
+        "en": "Sitting area with woven chairs and a tree-trunk table, open to the terrace",
+        "fr": "Coin salon avec chaises tressées et table en tronc, ouvert sur la terrasse",
+        "de": "Sitzbereich mit geflochtenen Stühlen und Baumstammtisch, offen zur Terrasse"
+      }
+    },
+    {
+      "id": "ab-36-05-comedor",
+      "src": "Airbnb-recorrido/36-05-comedor.jpg",
+      "w": 2560,
+      "h": 1708,
+      "o": "h",
+      "espacio": "Comedor",
+      "alt": {
+        "es": "Mesa de comedor de madera con sillas y flores bajo la lámpara de globos",
+        "en": "Wooden dining table with chairs and flowers under the globe chandelier",
+        "fr": "Table en bois avec chaises et fleurs sous le lustre à globes",
+        "de": "Holzesstisch mit Stühlen und Blumen unter dem Kugelleuchter"
+      }
+    },
+    {
+      "id": "ab-37-05-comedor",
+      "src": "Airbnb-recorrido/37-05-comedor.jpg",
+      "w": 2560,
+      "h": 1707,
+      "o": "h",
+      "espacio": "Comedor",
+      "alt": {
+        "es": "Comedor frente a los ventanales, con la terraza y las sombrillas afuera",
+        "en": "Dining table facing the glass walls, with the terrace and umbrellas outside",
+        "fr": "Table à manger face aux baies, la terrasse et les parasols dehors",
+        "de": "Esstisch vor der Glasfront, draußen Terrasse und Sonnenschirme"
+      }
+    },
+    {
+      "id": "ab-38-06-recamara-1",
+      "src": "Airbnb-recorrido/38-06-recamara-1.jpg",
+      "w": 2560,
+      "h": 1707,
+      "o": "h",
+      "espacio": "Recámara 1",
+      "alt": {
+        "es": "Recámara con cama queen, pared de cuadros y cómoda de madera",
+        "en": "Bedroom with a queen bed, a wall of paintings and a wooden chest of drawers",
+        "fr": "Chambre avec lit queen, mur de tableaux et commode en bois",
+        "de": "Schlafzimmer mit Queensize-Bett, Bilderwand und Holzkommode"
+      }
+    },
+    {
+      "id": "ab-39-06-recamara-1",
+      "src": "Airbnb-recorrido/39-06-recamara-1.jpg",
+      "w": 2560,
+      "h": 1707,
+      "o": "h",
+      "espacio": "Recámara 1",
+      "alt": {
+        "es": "Cama queen con dos espejos ovalados y cuadros enmarcados",
+        "en": "Queen bed with two oval mirrors and framed paintings",
+        "fr": "Lit queen avec deux miroirs ovales et tableaux encadrés",
+        "de": "Queensize-Bett mit zwei ovalen Spiegeln und gerahmten Bildern"
+      }
+    },
+    {
+      "id": "ab-40-06-recamara-1",
+      "src": "Airbnb-recorrido/40-06-recamara-1.jpg",
+      "w": 2560,
+      "h": 1708,
+      "o": "h",
+      "espacio": "Recámara 1",
+      "alt": {
+        "es": "Cama junto a dos espejos ovalados y un cuadro grande",
+        "en": "Bed beside two oval mirrors and a large painting",
+        "fr": "Lit près de deux miroirs ovales et d’un grand tableau",
+        "de": "Bett neben zwei ovalen Spiegeln und einem großen Bild"
+      }
+    },
+    {
+      "id": "ab-41-06-recamara-1",
+      "src": "Airbnb-recorrido/41-06-recamara-1.jpg",
+      "w": 2560,
+      "h": 1708,
+      "o": "h",
+      "espacio": "Recámara 1",
+      "alt": {
+        "es": "Pasillo con cuadros que lleva a la cama de la recámara",
+        "en": "Hallway lined with paintings leading to the bedroom’s bed",
+        "fr": "Couloir orné de tableaux menant au lit de la chambre",
+        "de": "Flur mit Gemälden, der zum Bett des Schlafzimmers führt"
+      }
+    },
+    {
+      "id": "ab-42-07-recamara-2",
+      "src": "Airbnb-recorrido/42-07-recamara-2.jpg",
+      "w": 2560,
+      "h": 1707,
+      "o": "h",
+      "espacio": "Recámara 2",
+      "alt": {
+        "es": "Recámara con dos camas matrimoniales, sillón de madera y cuadros",
+        "en": "Bedroom with two double beds, a wooden armchair and paintings",
+        "fr": "Chambre avec deux lits doubles, fauteuil en bois et tableaux",
+        "de": "Schlafzimmer mit zwei Doppelbetten, Holzsessel und Bildern"
+      }
+    },
+    {
+      "id": "ab-43-07-recamara-2",
+      "src": "Airbnb-recorrido/43-07-recamara-2.jpg",
+      "w": 2560,
+      "h": 1708,
+      "o": "h",
+      "espacio": "Recámara 2",
+      "alt": {
+        "es": "Dos camas matrimoniales y ventanal con balcón hacia el cerro y el mar",
+        "en": "Two double beds and a glass wall with a balcony facing the hillside and the sea",
+        "fr": "Deux lits doubles et baie vitrée avec balcon face à la colline et à la mer",
+        "de": "Zwei Doppelbetten und Glasfront mit Balkon zu Hang und Meer"
+      }
+    },
+    {
+      "id": "ab-44-07-recamara-2",
+      "src": "Airbnb-recorrido/44-07-recamara-2.jpg",
+      "w": 2560,
+      "h": 1707,
+      "o": "h",
+      "espacio": "Recámara 2",
+      "alt": {
+        "es": "Sofá cama con cojines, televisión y espejos ovalados",
+        "en": "Sofa bed with cushions, a television and oval mirrors",
+        "fr": "Canapé-lit avec coussins, télévision et miroirs ovales",
+        "de": "Schlafsofa mit Kissen, Fernseher und ovalen Spiegeln"
+      }
+    },
+    {
+      "id": "ab-45-07-recamara-2",
+      "src": "Airbnb-recorrido/45-07-recamara-2.jpg",
+      "w": 2560,
+      "h": 1708,
+      "o": "h",
+      "espacio": "Recámara 2",
+      "alt": {
+        "es": "Sofá con cojín azul, sillón de madera y clóset abierto",
+        "en": "Sofa with a blue bolster, a wooden armchair and an open wardrobe",
+        "fr": "Canapé avec coussin bleu, fauteuil en bois et penderie ouverte",
+        "de": "Sofa mit blauer Nackenrolle, Holzsessel und offenem Kleiderschrank"
+      }
+    },
+    {
+      "id": "ab-46-08-recamara-3",
+      "src": "Airbnb-recorrido/46-08-recamara-3.jpg",
+      "w": 2560,
+      "h": 1920,
+      "o": "h",
+      "espacio": "Recámara 3",
+      "alt": {
+        "es": "Recámara con dos camas matrimoniales y ventanal hacia el mar",
+        "en": "Bedroom with two double beds and a glass wall facing the sea",
+        "fr": "Chambre avec deux lits doubles et baie vitrée face à la mer",
+        "de": "Schlafzimmer mit zwei Doppelbetten und Glasfront zum Meer"
+      }
+    },
+    {
+      "id": "ab-47-08-recamara-3",
+      "src": "Airbnb-recorrido/47-08-recamara-3.jpg",
+      "w": 2560,
+      "h": 1920,
+      "o": "h",
+      "espacio": "Recámara 3",
+      "alt": {
+        "es": "Sofá cama con cojines azules bajo la televisión",
+        "en": "Sofa bed with blue cushions below the television",
+        "fr": "Canapé-lit avec coussins bleus sous la télévision",
+        "de": "Schlafsofa mit blauen Kissen unter dem Fernseher"
+      }
+    },
+    {
+      "id": "ab-48-08-recamara-3",
+      "src": "Airbnb-recorrido/48-08-recamara-3.jpg",
+      "w": 2560,
+      "h": 1920,
+      "o": "h",
+      "espacio": "Recámara 3",
+      "alt": {
+        "es": "Dos camas matrimoniales bajo una fila de cuadros",
+        "en": "Two double beds below a row of paintings",
+        "fr": "Deux lits doubles sous une rangée de tableaux",
+        "de": "Zwei Doppelbetten unter einer Reihe von Bildern"
+      }
+    },
+    {
+      "id": "ab-49-08-recamara-3",
+      "src": "Airbnb-recorrido/49-08-recamara-3.jpg",
+      "w": 2560,
+      "h": 1707,
+      "o": "h",
+      "espacio": "Recámara 3",
+      "alt": {
+        "es": "Sofá, cama y ventanal abierto a un balcón con sillas frente al mar",
+        "en": "Sofa, bed and a glass wall open to a balcony with chairs facing the sea",
+        "fr": "Canapé, lit et baie ouverte sur un balcon avec chaises face à la mer",
+        "de": "Sofa, Bett und offene Glasfront zu einem Balkon mit Stühlen und Meerblick"
+      }
+    },
+    {
+      "id": "ab-50-08-recamara-3",
+      "src": "Airbnb-recorrido/50-08-recamara-3.jpg",
+      "w": 2560,
+      "h": 1707,
+      "o": "h",
+      "espacio": "Recámara 3",
+      "alt": {
+        "es": "Dos camas y sillones de madera junto al ventanal hacia el mar",
+        "en": "Two beds and wooden armchairs by the glass wall facing the sea",
+        "fr": "Deux lits et fauteuils en bois près de la baie face à la mer",
+        "de": "Zwei Betten und Holzsessel an der Glasfront zum Meer"
+      }
+    },
+    {
+      "id": "ab-51-09-recamara-4",
+      "src": "Airbnb-recorrido/51-09-recamara-4.jpg",
+      "w": 2560,
+      "h": 1707,
+      "o": "h",
+      "espacio": "Recámara 4",
+      "alt": {
+        "es": "Recámara con cama king, sillones de madera y pared de cuadros",
+        "en": "Bedroom with a king bed, wooden armchairs and a wall of paintings",
+        "fr": "Chambre avec lit king, fauteuils en bois et mur de tableaux",
+        "de": "Schlafzimmer mit Kingsize-Bett, Holzsesseln und Bilderwand"
+      }
+    },
+    {
+      "id": "ab-52-09-recamara-4",
+      "src": "Airbnb-recorrido/52-09-recamara-4.jpg",
+      "w": 2560,
+      "h": 1707,
+      "o": "h",
+      "espacio": "Recámara 4",
+      "alt": {
+        "es": "Escritorio, televisión y cuadros vistos desde la cama",
+        "en": "Desk, television and paintings seen from the bed",
+        "fr": "Bureau, télévision et tableaux vus depuis le lit",
+        "de": "Schreibtisch, Fernseher und Bilder vom Bett aus gesehen"
+      }
+    },
+    {
+      "id": "ab-53-09-recamara-4",
+      "src": "Airbnb-recorrido/53-09-recamara-4.jpg",
+      "w": 2560,
+      "h": 1707,
+      "o": "h",
+      "espacio": "Recámara 4",
+      "alt": {
+        "es": "Escritorio, librero y ventanal hacia el balcón",
+        "en": "Desk, bookcase and a glass wall onto the balcony",
+        "fr": "Bureau, bibliothèque et baie donnant sur le balcon",
+        "de": "Schreibtisch, Bücherregal und Glasfront zum Balkon"
+      }
+    },
+    {
+      "id": "ab-54-09-recamara-4",
+      "src": "Airbnb-recorrido/54-09-recamara-4.jpg",
+      "w": 2560,
+      "h": 1707,
+      "o": "h",
+      "espacio": "Recámara 4",
+      "alt": {
+        "es": "Cama king frente al ventanal y al balcón con vista al mar",
+        "en": "King bed facing the glass wall and the sea-view balcony",
+        "fr": "Lit king face à la baie et au balcon avec vue sur la mer",
+        "de": "Kingsize-Bett vor der Glasfront und dem Balkon mit Meerblick"
+      }
+    },
+    {
+      "id": "ab-55-10-bano-completo-1",
+      "src": "Airbnb-recorrido/55-10-bano-completo-1.jpg",
+      "w": 2560,
+      "h": 1708,
+      "o": "h",
+      "espacio": "Baño completo 1",
+      "alt": {
+        "es": "Baño con regadera de azulejo negro y lavabo sobre repisa de madera",
+        "en": "Bathroom with a black-tiled shower and a basin on a wooden shelf",
+        "fr": "Salle de bain avec douche en carreaux noirs et vasque sur tablette en bois",
+        "de": "Bad mit schwarz gefliester Dusche und Waschbecken auf Holzablage"
+      }
+    },
+    {
+      "id": "ab-56-10-bano-completo-1",
+      "src": "Airbnb-recorrido/56-10-bano-completo-1.jpg",
+      "w": 2560,
+      "h": 1707,
+      "o": "h",
+      "espacio": "Baño completo 1",
+      "alt": {
+        "es": "Baño con regadera de azulejo negro, lavabo y repisa con toallas",
+        "en": "Bathroom with a black-tiled shower, a basin and a towel shelf",
+        "fr": "Salle de bain avec douche en carreaux noirs, vasque et étagère à serviettes",
+        "de": "Bad mit schwarz gefliester Dusche, Waschbecken und Handtuchregal"
+      }
+    },
+    {
+      "id": "ab-57-11-bano-completo-2",
+      "src": "Airbnb-recorrido/57-11-bano-completo-2.jpg",
+      "w": 2560,
+      "h": 1707,
+      "o": "h",
+      "espacio": "Baño completo 2",
+      "alt": {
+        "es": "Baño con muro de azulejo negro, espejo redondo iluminado y lavabo sobre madera",
+        "en": "Bathroom with a black-tiled wall, a round lit mirror and a basin on wood",
+        "fr": "Salle de bain avec mur de carreaux noirs, miroir rond éclairé et vasque sur bois",
+        "de": "Bad mit schwarz gefliester Wand, rundem beleuchtetem Spiegel und Waschbecken auf Holz"
+      }
+    },
+    {
+      "id": "ab-58-12-bano-completo-3",
+      "src": "Airbnb-recorrido/58-12-bano-completo-3.jpg",
+      "w": 2560,
+      "h": 1708,
+      "o": "h",
+      "espacio": "Baño completo 3",
+      "alt": {
+        "es": "Baño con regadera de vidrio, azulejo negro y espejo redondo iluminado",
+        "en": "Bathroom with a glass shower, black tiles and a round lit mirror",
+        "fr": "Salle de bain avec douche vitrée, carreaux noirs et miroir rond éclairé",
+        "de": "Bad mit Glasdusche, schwarzen Fliesen und rundem beleuchtetem Spiegel"
+      }
+    },
+    {
+      "id": "ab-59-13-bano-completo-4",
+      "src": "Airbnb-recorrido/59-13-bano-completo-4.jpg",
+      "w": 2560,
+      "h": 1708,
+      "o": "h",
+      "espacio": "Baño completo 4",
+      "alt": {
+        "es": "Baño con dos lavabos sobre cubierta de madera y espejos redondos iluminados",
+        "en": "Bathroom with two basins on a wooden counter and round lit mirrors",
+        "fr": "Salle de bain avec deux vasques sur plan en bois et miroirs ronds éclairés",
+        "de": "Bad mit zwei Waschbecken auf Holzplatte und runden beleuchteten Spiegeln"
+      }
+    },
+    {
+      "id": "ab-60-13-bano-completo-4",
+      "src": "Airbnb-recorrido/60-13-bano-completo-4.jpg",
+      "w": 2560,
+      "h": 1707,
+      "o": "h",
+      "espacio": "Baño completo 4",
+      "alt": {
+        "es": "Baño con dos lavabos, espejos redondos iluminados y una escultura",
+        "en": "Bathroom with two basins, round lit mirrors and a sculpture",
+        "fr": "Salle de bain avec deux vasques, miroirs ronds éclairés et une sculpture",
+        "de": "Bad mit zwei Waschbecken, runden beleuchteten Spiegeln und einer Skulptur"
+      }
+    },
+    {
+      "id": "ab-61-13-bano-completo-4",
+      "src": "Airbnb-recorrido/61-13-bano-completo-4.jpg",
+      "w": 2560,
+      "h": 3837,
+      "o": "v",
+      "espacio": "Baño completo 4",
+      "alt": {
+        "es": "Baño con dos lavabos, espejos redondos iluminados y cráneos de res en la pared",
+        "en": "Bathroom with two basins, round lit mirrors and cattle skulls on the wall",
+        "fr": "Salle de bain avec deux vasques, miroirs ronds éclairés et crânes de bovins au mur",
+        "de": "Bad mit zwei Waschbecken, runden beleuchteten Spiegeln und Rinderschädeln an der Wand"
+      }
+    },
+    {
+      "id": "ab-62-14-medio-bano",
+      "src": "Airbnb-recorrido/62-14-medio-bano.jpg",
+      "w": 2560,
+      "h": 3413,
+      "o": "v",
+      "espacio": "Medio baño",
+      "alt": {
+        "es": "Medio baño con cuadros, lámpara de globos y piso de mármol negro",
+        "en": "Half bath with paintings, a globe pendant and a black marble floor",
+        "fr": "Toilettes avec tableaux, suspension à globes et sol en marbre noir",
+        "de": "Gäste-WC mit Bildern, Kugelleuchte und schwarzem Marmorboden"
+      }
+    },
+    {
+      "id": "ab-63-14-medio-bano",
+      "src": "Airbnb-recorrido/63-14-medio-bano.jpg",
+      "w": 2560,
+      "h": 3413,
+      "o": "v",
+      "espacio": "Medio baño",
+      "alt": {
+        "es": "Medio baño con lavabo sobre madera y cuadros de flores",
+        "en": "Half bath with a basin on wood and flower paintings",
+        "fr": "Toilettes avec vasque sur bois et tableaux de fleurs",
+        "de": "Gäste-WC mit Waschbecken auf Holz und Blumenbildern"
+      }
+    },
+    {
+      "id": "ab-64-14-medio-bano",
+      "src": "Airbnb-recorrido/64-14-medio-bano.jpg",
+      "w": 2560,
+      "h": 1707,
+      "o": "h",
+      "espacio": "Medio baño",
+      "alt": {
+        "es": "Lavabo, espejo redondo y cuadros del medio baño",
+        "en": "Basin, round mirror and paintings in the half bath",
+        "fr": "Vasque, miroir rond et tableaux des toilettes",
+        "de": "Waschbecken, runder Spiegel und Bilder im Gäste-WC"
+      }
+    },
+    {
+      "id": "ab-65-15-balcon",
+      "src": "Airbnb-recorrido/65-15-balcon.jpg",
+      "w": 2560,
+      "h": 1913,
+      "o": "h",
+      "espacio": "Balcón",
+      "alt": {
+        "es": "Fachada de la casa con su balcón corrido, de día",
+        "en": "The house’s façade with its long balcony, by day",
+        "fr": "Façade de la maison avec son long balcon, de jour",
+        "de": "Hausfassade mit durchgehendem Balkon, bei Tag"
+      }
+    },
+    {
+      "id": "ab-68-16-terraza-1",
+      "src": "Airbnb-recorrido/68-16-terraza-1.jpg",
+      "w": 2560,
+      "h": 1708,
+      "o": "h",
+      "espacio": "Terraza 1",
+      "alt": {
+        "es": "Terraza techada con carrizo, cocineta y mesa frente al mar",
+        "en": "Reed-covered terrace with a kitchenette and a table facing the sea",
+        "fr": "Terrasse couverte de roseaux avec kitchenette et table face à la mer",
+        "de": "Schilfgedeckte Terrasse mit Kochnische und Tisch zum Meer"
+      }
+    },
+    {
+      "id": "ab-69-16-terraza-1",
+      "src": "Airbnb-recorrido/69-16-terraza-1.jpg",
+      "w": 2560,
+      "h": 1708,
+      "o": "h",
+      "espacio": "Terraza 1",
+      "alt": {
+        "es": "Cocineta y mesa de exterior bajo el techo de carrizo",
+        "en": "Kitchenette and outdoor table under the reed roof",
+        "fr": "Kitchenette et table extérieure sous le toit de roseaux",
+        "de": "Kochnische und Außentisch unter dem Schilfdach"
+      }
+    },
+    {
+      "id": "ab-70-17-terraza-2",
+      "src": "Airbnb-recorrido/70-17-terraza-2.jpg",
+      "w": 2560,
+      "h": 1707,
+      "o": "h",
+      "espacio": "Terraza 2",
+      "alt": {
+        "es": "La casa y la alberca vistas desde arriba, con sombrillas y camastros",
+        "en": "The house and the pool seen from above, with umbrellas and loungers",
+        "fr": "La maison et la piscine vues d’en haut, avec parasols et transats",
+        "de": "Haus und Pool von oben, mit Sonnenschirmen und Liegen"
+      }
+    },
+    {
+      "id": "ab-71-17-terraza-2",
+      "src": "Airbnb-recorrido/71-17-terraza-2.jpg",
+      "w": 2560,
+      "h": 1708,
+      "o": "h",
+      "espacio": "Terraza 2",
+      "alt": {
+        "es": "Fachada iluminada y terraza de piedra al atardecer",
+        "en": "Lit façade and stone terrace at sunset",
+        "fr": "Façade éclairée et terrasse en pierre au coucher du soleil",
+        "de": "Beleuchtete Fassade und Steinterrasse bei Sonnenuntergang"
+      }
+    },
+    {
+      "id": "ab-72-17-terraza-2",
+      "src": "Airbnb-recorrido/72-17-terraza-2.jpg",
+      "w": 2560,
+      "h": 1708,
+      "o": "h",
+      "espacio": "Terraza 2",
+      "alt": {
+        "es": "Camastros bajo sombrillas junto a la alberca, con el mar al atardecer",
+        "en": "Loungers under umbrellas by the pool, with the sea at sunset",
+        "fr": "Transats sous des parasols au bord de la piscine, la mer au coucher du soleil",
+        "de": "Liegen unter Sonnenschirmen am Pool, dahinter das Meer bei Sonnenuntergang"
+      }
+    },
+    {
+      "id": "ab-73-17-terraza-2",
+      "src": "Airbnb-recorrido/73-17-terraza-2.jpg",
+      "w": 2560,
+      "h": 1440,
+      "o": "h",
+      "espacio": "Terraza 2",
+      "alt": {
+        "es": "Atardecer rojo sobre el mar con un cardón en primer plano",
+        "en": "Red sunset over the sea with a cardón cactus in the foreground",
+        "fr": "Coucher de soleil rouge sur la mer avec un cardon au premier plan",
+        "de": "Roter Sonnenuntergang über dem Meer mit einem Cardón-Kaktus im Vordergrund"
+      }
+    },
+    {
+      "id": "ab-74-17-terraza-2",
+      "src": "Airbnb-recorrido/74-17-terraza-2.jpg",
+      "w": 2560,
+      "h": 1708,
+      "o": "h",
+      "espacio": "Terraza 2",
+      "alt": {
+        "es": "Terraza de piedra con camastros y el mar al anochecer, junto al interior abierto",
+        "en": "Stone terrace with loungers and the sea at dusk, beside the open interior",
+        "fr": "Terrasse en pierre avec transats et la mer au crépuscule, à côté de l’intérieur ouvert",
+        "de": "Steinterrasse mit Liegen und Meer in der Abenddämmerung, neben dem offenen Innenraum"
+      }
+    },
+    {
+      "id": "ab-75-17-terraza-2",
+      "src": "Airbnb-recorrido/75-17-terraza-2.jpg",
+      "w": 2560,
+      "h": 1707,
+      "o": "h",
+      "espacio": "Terraza 2",
+      "alt": {
+        "es": "Vista aérea de la alberca, la terraza y la casa de dos plantas",
+        "en": "Aerial view of the pool, the terrace and the two-storey house",
+        "fr": "Vue aérienne de la piscine, de la terrasse et de la maison à deux niveaux",
+        "de": "Luftaufnahme von Pool, Terrasse und zweistöckigem Haus"
+      }
+    },
+    {
+      "id": "ab-76-17-terraza-2",
+      "src": "Airbnb-recorrido/76-17-terraza-2.jpg",
+      "w": 2560,
+      "h": 1707,
+      "o": "h",
+      "espacio": "Terraza 2",
+      "alt": {
+        "es": "Vista aérea de frente: alberca, camastros y las dos plantas de la casa",
+        "en": "Aerial front view: pool, loungers and the two floors of the house",
+        "fr": "Vue aérienne de face : piscine, transats et les deux niveaux de la maison",
+        "de": "Luftaufnahme von vorn: Pool, Liegen und die zwei Etagen des Hauses"
+      }
+    },
+    {
+      "id": "ab-77-17-terraza-2",
+      "src": "Airbnb-recorrido/77-17-terraza-2.jpg",
+      "w": 2560,
+      "h": 1708,
+      "o": "h",
+      "espacio": "Terraza 2",
+      "alt": {
+        "es": "Terraza de piedra con cactus junto a los ventanales, con el mar a un lado",
+        "en": "Stone terrace with cacti alongside the windows, the sea to one side",
+        "fr": "Terrasse en pierre avec cactus le long des baies, la mer sur le côté",
+        "de": "Steinterrasse mit Kakteen entlang der Fenster, seitlich das Meer"
+      }
+    },
+    {
+      "id": "ab-78-17-terraza-2",
+      "src": "Airbnb-recorrido/78-17-terraza-2.jpg",
+      "w": 2560,
+      "h": 1708,
+      "o": "h",
+      "espacio": "Terraza 2",
+      "alt": {
+        "es": "Fogatero encendido frente a la casa iluminada al anochecer",
+        "en": "Lit fire pit in front of the illuminated house at dusk",
+        "fr": "Foyer allumé devant la maison éclairée au crépuscule",
+        "de": "Brennende Feuerstelle vor dem beleuchteten Haus in der Abenddämmerung"
+      }
+    },
+    {
+      "id": "ab-79-17-terraza-2",
+      "src": "Airbnb-recorrido/79-17-terraza-2.jpg",
+      "w": 2560,
+      "h": 1707,
+      "o": "h",
+      "espacio": "Terraza 2",
+      "alt": {
+        "es": "Camastros y sombrillas en la terraza de piedra, con el mar",
+        "en": "Loungers and umbrellas on the stone terrace, with the sea",
+        "fr": "Transats et parasols sur la terrasse en pierre, avec la mer",
+        "de": "Liegen und Sonnenschirme auf der Steinterrasse, mit Meer"
+      }
+    },
+    {
+      "id": "ab-80-17-terraza-2",
+      "src": "Airbnb-recorrido/80-17-terraza-2.jpg",
+      "w": 2560,
+      "h": 1708,
+      "o": "h",
+      "espacio": "Terraza 2",
+      "alt": {
+        "es": "Cactus columnares junto a la terraza, con el interior iluminado",
+        "en": "Columnar cacti beside the terrace, with the interior lit",
+        "fr": "Cactus colonnaires près de la terrasse, l’intérieur éclairé",
+        "de": "Säulenkakteen neben der Terrasse, innen beleuchtet"
+      }
+    },
+    {
+      "id": "ab-81-18-gimnasio",
+      "src": "Airbnb-recorrido/81-18-gimnasio.jpg",
+      "w": 2560,
+      "h": 1708,
+      "o": "h",
+      "espacio": "Gimnasio",
+      "alt": {
+        "es": "Gimnasio con máquina de poleas, banco y mancuernas",
+        "en": "Gym with a cable machine, a bench and dumbbells",
+        "fr": "Salle de sport avec appareil à poulies, banc et haltères",
+        "de": "Fitnessraum mit Kabelzugstation, Hantelbank und Kurzhanteln"
+      }
+    },
+    {
+      "id": "ab-82-18-gimnasio",
+      "src": "Airbnb-recorrido/82-18-gimnasio.jpg",
+      "w": 2560,
+      "h": 1707,
+      "o": "h",
+      "espacio": "Gimnasio",
+      "alt": {
+        "es": "Gimnasio con banco, máquina de poleas y puerta a la terraza",
+        "en": "Gym with a bench, a cable machine and a door to the terrace",
+        "fr": "Salle de sport avec banc, appareil à poulies et porte vers la terrasse",
+        "de": "Fitnessraum mit Bank, Kabelzugstation und Tür zur Terrasse"
+      }
+    },
+    {
+      "id": "ab-83-19-area-de-lavado",
+      "src": "Airbnb-recorrido/83-19-area-de-lavado.jpg",
+      "w": 2560,
+      "h": 3413,
+      "o": "v",
+      "espacio": "Área de lavado",
+      "alt": {
+        "es": "Área de lavado con lavadora y repisas",
+        "en": "Laundry area with a washing machine and shelves",
+        "fr": "Buanderie avec lave-linge et étagères",
+        "de": "Waschbereich mit Waschmaschine und Regalen"
+      }
+    },
+    {
+      "id": "ab-84-19-area-de-lavado",
+      "src": "Airbnb-recorrido/84-19-area-de-lavado.jpg",
+      "w": 2560,
+      "h": 3413,
+      "o": "v",
+      "espacio": "Área de lavado",
+      "alt": {
+        "es": "Pasillo exterior de servicio junto a un muro de piedra",
+        "en": "Outdoor service passage beside a stone wall",
+        "fr": "Passage de service extérieur le long d’un mur en pierre",
+        "de": "Äußerer Wirtschaftsgang an einer Steinmauer"
+      }
+    },
+    {
+      "id": "ab-85-20-jacuzzi",
+      "src": "Airbnb-recorrido/85-20-jacuzzi.jpg",
+      "w": 2560,
+      "h": 1708,
+      "o": "h",
+      "espacio": "Jacuzzi",
+      "alt": {
+        "es": "Jacuzzi y alberca frente a la casa, de día",
+        "en": "Hot tub and pool in front of the house, by day",
+        "fr": "Jacuzzi et piscine devant la maison, de jour",
+        "de": "Whirlpool und Pool vor dem Haus, bei Tag"
+      }
+    },
+    {
+      "id": "ab-89-23-exterior",
+      "src": "Airbnb-recorrido/89-23-exterior.jpg",
+      "w": 2560,
+      "h": 1708,
+      "o": "h",
+      "espacio": "Exterior",
+      "alt": {
+        "es": "Escalera de acceso entre muros de roca, al anochecer",
+        "en": "Entrance steps between rock walls, at dusk",
+        "fr": "Escalier d’accès entre des murs de roche, au crépuscule",
+        "de": "Eingangstreppe zwischen Felswänden in der Abenddämmerung"
+      }
+    },
+    {
+      "id": "ab-90-23-exterior",
+      "src": "Airbnb-recorrido/90-23-exterior.jpg",
+      "w": 2560,
+      "h": 1707,
+      "o": "h",
+      "espacio": "Exterior",
+      "alt": {
+        "es": "Escalera de acceso con plantas y una puerta de celosía",
+        "en": "Entrance steps with plants and a lattice door",
+        "fr": "Escalier d’accès avec plantes et porte à claustra",
+        "de": "Eingangstreppe mit Pflanzen und einer Gittertür"
+      }
+    },
+    {
+      "id": "ab-91-24-fotos-adicionales",
+      "src": "Airbnb-recorrido/91-24-fotos-adicionales.jpg",
+      "w": 2560,
+      "h": 1708,
+      "o": "h",
+      "espacio": "Fotos adicionales",
+      "alt": {
+        "es": "Escalera de madera y acero entre paredes con cuadros",
+        "en": "Wood and steel staircase between walls hung with paintings",
+        "fr": "Escalier en bois et acier entre des murs couverts de tableaux",
+        "de": "Treppe aus Holz und Stahl zwischen Wänden voller Gemälde"
+      }
+    },
+    {
+      "id": "ab-92-24-fotos-adicionales",
+      "src": "Airbnb-recorrido/92-24-fotos-adicionales.jpg",
+      "w": 2560,
+      "h": 1708,
+      "o": "h",
+      "espacio": "Fotos adicionales",
+      "alt": {
+        "es": "Pasillo de madera junto a la escalera, con cuadros y tragaluces",
+        "en": "Wooden hallway beside the staircase, with paintings and skylights",
+        "fr": "Couloir en bois le long de l’escalier, avec tableaux et puits de lumière",
+        "de": "Holzflur neben der Treppe mit Gemälden und Oberlichtern"
+      }
+    },
+    {
+      "id": "ab-93-24-fotos-adicionales",
+      "src": "Airbnb-recorrido/93-24-fotos-adicionales.jpg",
+      "w": 2560,
+      "h": 1920,
+      "o": "h",
+      "espacio": "Fotos adicionales",
+      "alt": {
+        "es": "Tiburón ballena y buzos en el mar azul",
+        "en": "Whale shark and divers in the blue sea",
+        "fr": "Requin-baleine et plongeurs dans la mer bleue",
+        "de": "Walhai und Taucher im blauen Meer"
+      }
+    },
+    {
+      "id": "ab-94-24-fotos-adicionales",
+      "src": "Airbnb-recorrido/94-24-fotos-adicionales.jpg",
+      "w": 2560,
+      "h": 3200,
+      "o": "v",
+      "espacio": "Fotos adicionales",
+      "alt": {
+        "es": "Banco de mantarrayas nadando en el mar",
+        "en": "A school of mobula rays swimming in the sea",
+        "fr": "Un banc de raies mobula nageant dans la mer",
+        "de": "Ein Schwarm Mobularochen im Meer"
+      }
+    },
+    {
+      "id": "gx010354-poster",
+      "src": "GX010354.MP4",
+      "cuadro": 8,
+      "w": 1920,
+      "h": 1080,
+      "o": "h",
+      "alt": {
+        "es": "Dos buzos nadando sobre un fondo rocoso en agua azul clara",
+        "en": "Two divers swimming over a rocky bottom in clear blue water",
+        "fr": "Deux plongeurs nageant au-dessus d’un fond rocheux dans une eau bleue et claire",
+        "de": "Zwei Taucher schwimmen über felsigem Grund in klarem blauem Wasser"
+      }
+    }
+  ],
+  "videos": [
+    {
+      "id": "gx010354",
+      "src": "GX010354.MP4",
+      "inicio": 3,
+      "duracion": 9,
+      "alto": 1080,
+      "poster": "gx010354-poster"
+    }
+  ]
+}

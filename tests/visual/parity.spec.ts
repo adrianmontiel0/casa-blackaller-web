@@ -24,6 +24,11 @@ for (const vp of VIEWPORTS) {
         // pinned as approved in tests/visual/header-aprobado.spec.ts (project visual-header). Every
         // other shot, light pages included, is still compared with the static site.
         test.skip(id === "inicio", "owner-approved header / section names (header-fijo-contraste-nombres D-13, cb5hdr-header.json)");
+        // Change medios-la-casa (D-65): the Agua band now shows the divers' video poster (owner media,
+        // proposal "Agua · banda") and Tierra gains "La salida a las pinturas" and the Pinturas package
+        // photo. Both pages leave the static comparison and are pinned in tests/visual/medios-aprobado.spec.ts
+        // (project visual-medios). reservar and gracias are still compared with the static site.
+        test.skip(id === "agua" || id === "tierra", "owner media on agua / tierra (medios-la-casa D-65)");
         await page.clock.install({ time: CLOCK });
         const response = await page.goto(PAGES[id][1], { waitUntil: "load" });
         expect(response?.status()).toBe(200);

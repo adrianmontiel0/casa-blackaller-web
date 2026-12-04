@@ -16,6 +16,39 @@ This file has two parts. **Part A** maps the shipped Next.js app (openspec chang
 
 # Part A — Current app (Next.js 16 on Cloudflare Workers)
 
+## A00000. Owner media and the house tour (`medios-la-casa`), as built in the working tree
+
+Mapped 2026-12-04 by run `cb8llegar-20261204190000`, part B, on top of HEAD `1ae0f53` (not committed).
+
+```
+src/lib/medios/manifest.json   committed media manifest: 116 photos (id, src relative to MEDIOS_ORIGENES, w/h oriented, o,
+                               alt es/en/fr/de, espacio = Airbnb space label) + 1 video; excluidas / excluidasRecorrido (privacy)
+src/lib/medios/claves.ts       client-safe: ANCHOS, FORMATOS, TIPOS, CACHE_INMUTABLE, FotoDatos, anchosDe, altoDe, claveFoto,
+                               claveVideo, urlMedio, srcsetDe, srcRespaldo, analizarClave (route key validation)
+src/lib/medios/fotos.ts        server: MANIFIESTO, entradaFoto, foto(id, lang) → FotoDatos, video(id, lang) → VideoDatos
+src/lib/medios/la-casa.ts      SECCIONES_CASA (16, Airbnb order, spaces grouped), idsDeSeccion, seccionesCasa, RECAMARAS
+src/lib/medios/mosaico.ts      filasDe(n), mosaico(fotos) → rows with ratio-proportional cells and sizes hints
+src/lib/server/medios.ts       servirMedio(clave, request, bucket): 404 no-store, 503, 200 immutable + ETag, 304, 206 ranges
+src/app/media/[...key]/route.ts  GET/HEAD wrapper over servirMedio with getCloudflareContext().env.MEDIA
+src/app/[lang]/la-casa/page.tsx  the tour page (see ROUTE_MAP A.9); imports src/styles/la-casa.css
+src/components/site/Foto.tsx   <picture> AVIF/WebP + JPG img (srcset/sizes/width/height/lazy; prioridad = eager+high); FotoEstatica
+                               keeps a public/assets/img file as the plain <img>
+src/components/site/GaleriaFotos.tsx  client: mosaic or strip of buttons + native <dialog> lightbox (keys, swipe, counter)
+src/components/site/VideoBucle.tsx    client: poster + IntersectionObserver-created muted loop video; reduced motion = poster only
+src/styles/medios.css          picture.foto display:contents; .gf-* mosaic/strip/lightbox; .video-bucle; .rlist .camas (layout.tsx)
+src/styles/la-casa.css         .cb:has(.lc){overflow:clip} (sticky index), .lc-* page layout (la-casa page only)
+src/lib/validation/limites.ts  zod-free LIMITS (huespedesMaxEstancia 10); solicitud.ts re-exports it and refuses >10 for stays
+scripts/medios/generar.ts      sharp + ffmpeg → .medios/media/<id>/<size>.<ext> (git-ignored); --forzar, --solo
+scripts/medios/archivos.ts     staging objects of manifest ids (key, file, Content-Type)
+scripts/medios/local.ts        staging → local R2 MEDIA via getPlatformProxy (run by the Playwright :8787 webServer)
+scripts/medios/subir.ts        staging → remote bucket with `wrangler r2 object put --remote [--env]`; --simular
+tests/unit/medios.test.ts      manifest integrity, keys, Foto markup, mosaic rows, route handler, dictionary corrections
+tests/e2e/la-casa.spec.ts, tests/e2e/medios.spec.ts, tests/perf/lcp-inicio.spec.ts (project `lcp`),
+tests/visual/medios-aprobado.spec.ts (project `visual-medios`: agua / tierra left the static parity matrix)
+```
+
+Changed: `FloorPlan`, `RoomsTabs`, `TimeOfDayGallery` (photos come as props from the page, resolved on the server), `ExperiencePage` (`bandVideo`, `salida`, `packagePhotos` may be `FotoSlot`), `PackageCard` (`photo: FotoSlot`, lazy), `Header` (`activeCasa`; La casa → /la-casa), `MobileMenu`, `InquiryForm` (stay max 10), `src/lib/seo.ts` (`/la-casa`), `cloudflare-env.d.ts` (R2 get/head/put types), `playwright.config.ts` (project `lcp`, media seeding), `package.json` (`medios:*` scripts), `.gitignore` (`/.medios/`).
+
 ## A0000. Fixed header, hero contrast and section names (`header-fijo-contraste-nombres`), as built in the working tree
 
 Mapped 2026-12-04 by task 4.1 of run `cb5hdr-20261204061949` against the working tree on top of HEAD `d380a95` (openspec change `header-fijo-contraste-nombres`: design D-1..D-17; items 10, 11 and 12 of `requirements-ajustes/PENDIENTES.md`, out of tree; owner choices in `.architect-team/approvals/cb5hdr-header.json`). Uncommitted, so every `file:line` is a WORKING-TREE line.

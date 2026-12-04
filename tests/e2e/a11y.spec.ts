@@ -22,6 +22,7 @@ async function violations(page: Page) {
 
 const PUBLIC_PATHS = [
   "/",
+  "/la-casa",
   "/experiencias/agua",
   "/experiencias/tierra",
   "/reservar",

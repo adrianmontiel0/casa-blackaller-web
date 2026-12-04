@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { ExperiencePage, type Experience } from "@/components/site/ExperiencePage";
 import type { Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionary";
+import { foto } from "@/lib/medios/fotos";
 import { localizedUrl, openGraph, pageAlternates } from "@/lib/seo";
 
 type Props = { params: Promise<{ lang: string }> };
@@ -29,8 +30,34 @@ const TIERRA: Experience = {
   packagePhotos: [null, "/assets/img/tierra-mural-rupestre.jpg", null],
 };
 
+// Change medios-la-casa (D-8): the owner's trip to the Sierra de San Francisco, 15 photos without
+// faces, signs or third-party businesses (propuesta.json secciones_nuevas), in the trip's order.
+const SALIDA = [
+  "pr-20250404-140512",
+  "pr-20250405-112800",
+  "pr-20250405-145753",
+  "pr-20250405-161812",
+  "pr-20250406-082144",
+  "pr-20250406-083723",
+  "pr-20250406-091119",
+  "pr-20250406-102426",
+  "pr-20250406-102508",
+  "pr-20250406-102931",
+  "pr-20250406-110230",
+  "pr-20250406-123358",
+  "pr-20250406-124317",
+  "pr-20250406-153556",
+  "pr-20250407-075025",
+];
+
 /** experiencias-tierra.html of the static site. */
 export default async function TierraPage({ params }: Props) {
   const lang = (await params).lang as Locale;
-  return <ExperiencePage lang={lang} dict={getDictionary(lang)} x={TIERRA} />;
+  // The Pinturas rupestres package shows the red-and-black deer (rupestres 332), legible at 4:3.
+  const x: Experience = {
+    ...TIERRA,
+    packagePhotos: [null, foto("pr-20250406-124317", lang), null],
+    salida: SALIDA.map((id) => foto(id, lang)),
+  };
+  return <ExperiencePage lang={lang} dict={getDictionary(lang)} x={x} />;
 }

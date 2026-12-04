@@ -292,14 +292,16 @@ test.describe("anchors land below the bar (PEND-10.e)", () => {
     }, seccion);
   };
 
-  test("desktop nav La casa: the #casa tab and heading are fully below the bar", async ({ page }) => {
+  // Change medios-la-casa (D-10): "La casa" now opens /la-casa; the desktop anchor path is exercised
+  // on the nav's other section link, Cómo llegar.
+  test("desktop nav Cómo llegar: the #llegar tab and heading are fully below the bar", async ({ page }) => {
     await page.setViewportSize(DESKTOP);
     await abrir(page, "/es/");
-    const link = page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: "La casa" });
-    await expect(link).toHaveAttribute("href", /#casa$/);
+    const link = page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: "Cómo llegar" });
+    await expect(link).toHaveAttribute("href", /#llegar$/);
     await link.click();
-    await expect(page).toHaveURL(/\/es#casa$/);
-    const r = await bajoLaBarra(page, "#casa");
+    await expect(page).toHaveURL(/\/es#llegar$/);
+    const r = await bajoLaBarra(page, "#llegar");
     expect(r.tab).toBeGreaterThanOrEqual(r.barra - 0.5);
     expect(r.h2!.top).toBeGreaterThanOrEqual(r.barra);
     expect(r.h2!.bottom).toBeLessThanOrEqual(r.alto);

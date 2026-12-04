@@ -19,6 +19,9 @@
     "baseline:capture": "node tests/visual/capture-baseline.ts",
     "lighthouse": "node scripts/lighthouse.ts",
     "icons:generate": "node scripts/generate-icons.ts",
+    "medios:generar": "node scripts/medios/generar.ts",
+    "medios:local": "node scripts/medios/local.ts",
+    "medios:subir": "node scripts/medios/subir.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate:local": "wrangler d1 migrations apply DB --local"
   },

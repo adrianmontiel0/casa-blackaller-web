@@ -40,9 +40,10 @@ test("floor plan: spot 06 shows Fosa de buceo (R01-3)", async ({ page }) => {
   await expect(page.locator('[data-spot-panel="0"]')).toBeHidden();
 });
 
-test("rooms: Casa de huéspedes tab, then Foto siguiente 1 → 2 (R01-4)", async ({ page }) => {
+// Change medios-la-casa: the four bedrooms of the owner's listing, each with its own photos (R2).
+test("rooms: Recámara 4 tab, then Foto siguiente 1 → 2 (R01-4)", async ({ page }) => {
   await page.goto("/es/");
-  const tab = page.getByRole("tab", { name: "Casa de huéspedes" });
+  const tab = page.getByRole("tab", { name: /^Recámara 4/ });
   await tab.click();
   await expect(tab).toHaveAttribute("aria-selected", "true");
   const panel = page.locator('[data-room-panel="3"]');
@@ -53,10 +54,14 @@ test("rooms: Casa de huéspedes tab, then Foto siguiente 1 → 2 (R01-4)", async
   await expect(panel.locator('[data-slide="1"]')).toBeVisible();
   await expect(panel.locator('[data-slide="0"]')).toBeHidden();
   await expect(panel.getByRole("button", { name: "Foto 2" })).toHaveClass("on");
-  await expect(panel.getByText("Casa de huéspedes · foto 2 de 3 · pendiente")).toBeVisible();
+  // A real photo, served by the media route, with its own alt text; no placeholder anywhere.
+  const img = panel.locator('[data-slide="1"] img');
+  await expect(img).toHaveAttribute("alt", /\S/);
+  expect(await img.evaluate((i: HTMLImageElement) => i.decode().then(() => i.naturalWidth > 0, () => false))).toBe(true);
+  await expect(page.locator("#habitaciones .ph")).toHaveCount(0);
 });
 
-test("gallery: Noche recolours #galeria, Amanecer back to ivory (R01-5)", async ({ page }) => {
+test("gallery: Noche recolours #galeria, Mañana back to ivory (R01-5)", async ({ page }) => {
   await page.goto("/es/");
   const galeria = page.locator("#galeria");
   await page.getByRole("tab", { name: "Noche" }).click();
@@ -66,9 +71,9 @@ test("gallery: Noche recolours #galeria, Amanecer back to ivory (R01-5)", async 
   await expect(night).toBeVisible();
   await expect(night.locator("figure img")).toHaveCount(3);
   for (const img of await night.locator("figure img").all()) await expect(img).toBeVisible();
-  await page.getByRole("tab", { name: "Amanecer" }).click();
+  await page.getByRole("tab", { name: "Mañana" }).click();
   expect(await galeria.evaluate((el) => el.style.getPropertyValue("--c"))).toBe("#F6F1EB");
-  await expect(page.getByRole("tab", { name: "Amanecer" })).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByRole("tab", { name: "Mañana" })).toHaveAttribute("aria-selected", "true");
 });
 
 test.describe("reduced motion (R01-8)", () => {
@@ -167,12 +172,9 @@ test("hero Reservar opens the reservar page", async ({ page }) => {
   await expect(page).toHaveURL(/\/es\/reservar$/);
 });
 
-// The header's Habitaciones link left with the owner's item-12 choice (D-37); La casa is the
-// section that now holds the rooms.
-for (const [name, hash] of [
-  ["La casa", "casa"],
-  ["Cómo llegar", "llegar"],
-] as const) {
+// The header's Habitaciones link left with the owner's item-12 choice (D-37). Change medios-la-casa
+// (D-10): "La casa" opens the /la-casa tour (asserted in shell.spec.ts and la-casa.spec.ts).
+for (const [name, hash] of [["Cómo llegar", "llegar"]] as const) {
   test(`header ${name} scrolls to #${hash} on the home page`, async ({ page }) => {
     await page.goto("/es/experiencias/agua");
     await page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name }).click();
@@ -193,25 +195,29 @@ for (const [name, world] of [
 }
 
 // SR-IX-01: each room's own carousel: Foto anterior wraps 1 → 3, each dot shows its photo.
+// Change medios-la-casa: each room has as many photos as the owner's listing (5–7), so "last" is n.
 for (const room of [0, 1, 2, 3]) {
-  test(`room ${room + 1}: Foto anterior wraps to photo 3 and dots 1–3 select their photo`, async ({ page }) => {
+  test(`room ${room + 1}: Foto anterior wraps to the last photo and every dot selects its photo`, async ({ page }) => {
     await page.goto("/es/");
     await page.locator(`[data-room="${room}"]`).click();
     const panel = page.locator(`[data-room-panel="${room}"]`);
     await expect(panel).toBeVisible();
+    const n = await panel.locator("[data-slide]").count();
+    expect(n).toBeGreaterThan(1);
+    await expect(panel.locator("[data-dot]")).toHaveCount(n);
     await panel.getByRole("button", { name: "Foto anterior" }).click();
-    await expect(panel.locator('[data-slide="2"]')).toBeVisible();
-    await expect(panel.getByRole("button", { name: "Foto 3" })).toHaveClass("on");
-    for (const k of [0, 1, 2]) {
-      await panel.getByRole("button", { name: `Foto ${k + 1}` }).click();
+    await expect(panel.locator(`[data-slide="${n - 1}"]`)).toBeVisible();
+    await expect(panel.getByRole("button", { name: `Foto ${n}`, exact: true })).toHaveClass("on");
+    for (const k of Array.from({ length: n }, (_, i) => i)) {
+      await panel.getByRole("button", { name: `Foto ${k + 1}`, exact: true }).click();
       await expect(panel.locator(`[data-slide="${k}"]`)).toBeVisible();
       await expect(panel.locator("[data-slide]:visible")).toHaveCount(1);
-      await expect(panel.getByRole("button", { name: `Foto ${k + 1}` })).toHaveAttribute("aria-current", "true");
+      await expect(panel.getByRole("button", { name: `Foto ${k + 1}`, exact: true })).toHaveAttribute("aria-current", "true");
     }
-    // Interaction gate round 1: this room's own Foto siguiente wraps 3 → 1.
+    // Interaction gate round 1: this room's own Foto siguiente wraps n → 1.
     await panel.getByRole("button", { name: "Foto siguiente" }).click();
     await expect(panel.locator('[data-slide="0"]')).toBeVisible();
-    await expect(panel.getByRole("button", { name: "Foto 1" })).toHaveClass("on");
+    await expect(panel.getByRole("button", { name: "Foto 1", exact: true })).toHaveClass("on");
   });
 }
 
@@ -264,7 +270,7 @@ test("reviews: each of the 10 dots shows its own review", async ({ page }) => {
 test("floor plan: each of the 6 spots shows its own panel", async ({ page }) => {
   await page.goto("/es/");
   const plan = page.locator(".planbox");
-  const titles = ["Terraza y alberca", "Sala", "Comedor y cocina", "Habitaciones", "Casa de huéspedes", "Fosa de buceo"];
+  const titles = ["Terraza y alberca", "Sala", "Comedor y cocina", "Recámaras", "Gimnasio", "Fosa de buceo"];
   for (const [k, title] of titles.entries()) {
     const spot = plan.locator(`[data-spot="${k}"]`);
     // WCAG 2.5.3 label in name: the visible number starts the accessible name (axe, round 2).
@@ -389,7 +395,9 @@ test.describe("section names: La casa holds the rooms (nombres-secciones)", () =
       const n = d.chrome.nav;
       await expect(menu.getByRole("link")).toHaveText([n.casa, n.galeria, n.experienciasAgua, n.experienciasTierra, n.llegar, n.reservar]);
       const hrefs = await menu.getByRole("link").evaluateAll((as) => as.map((a) => a.getAttribute("href")!).filter((h) => h.includes("#")).map((h) => h.split("#")[1]!));
-      expect(hrefs).toEqual(["casa", "galeria", "llegar"]);
+      // Change medios-la-casa (D-10): "La casa" opens /la-casa; the section anchors are Galería and Cómo llegar.
+      expect(hrefs).toEqual(["galeria", "llegar"]);
+      await expect(menu.getByRole("link", { name: n.casa, exact: true })).toHaveAttribute("href", `/${lang}/la-casa`);
     });
   }
 

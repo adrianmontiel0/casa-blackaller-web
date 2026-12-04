@@ -2,6 +2,7 @@ import { z } from "zod";
 import { LOCALES } from "@/i18n/config";
 import { PAQUETE_KEYS } from "@/lib/paquetes";
 import { isCalendarDate } from "@/lib/fechas";
+import { LIMITS } from "./limites";
 
 // Inquiry payload (RD-28: zod composed with the fieldErrors pattern of
 // T/src/lib/booking/schema.ts). Limits: OQ-22. huéspedes: OQ-11. paquete keys: OQ-10.
@@ -16,7 +17,11 @@ export type Origen = (typeof ORIGENES)[number];
 export type Idioma = (typeof IDIOMAS)[number];
 export type Estado = (typeof ESTADOS)[number];
 
-export const LIMITS = { nombre: 120, correo: 254, telefono: 40, mensaje: 2000, huespedesMin: 1, huespedesMax: 24 } as const;
+// Limits live in ./limites (zod-free, so the public form can import them without shipping zod).
+export { LIMITS };
+
+/** Origins whose huéspedes is the size of an experience group, not of a stay. */
+export const ORIGENES_EXPERIENCIA: readonly Origen[] = ["experiencias-agua", "experiencias-tierra"];
 
 /**
  * Closed set of field error codes; the forms map each code to a localized message. `no_disponible`
@@ -83,6 +88,10 @@ export const solicitudSchema = z
   .superRefine((v, ctx) => {
     // ISO dates compare correctly as strings. The error belongs to salida (R05-2).
     if (v.salida <= v.llegada) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["salida"], message: "after_llegada" });
+    // A stay is for at most 10 guests; experience groups keep the 24 of the field itself.
+    if (v.huespedes !== undefined && v.huespedes > LIMITS.huespedesMaxEstancia && !ORIGENES_EXPERIENCIA.includes(v.origen)) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["huespedes"], message: "out_of_range" });
+    }
   });
 
 export type SolicitudInput = {

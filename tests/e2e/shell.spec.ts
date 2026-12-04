@@ -55,7 +55,8 @@ test.describe("mobile menu at 390 px (R01-6)", () => {
 
   // Interaction gate round 1: every other menu link, each with its own destination.
   for (const [name, url, section] of [
-    ["La casa", /\/es#casa$/, "#casa"],
+    // Change medios-la-casa (D-10): "La casa" opens the /la-casa tour.
+    ["La casa", /\/es\/la-casa$/, null],
     ["Galería", /\/es#galeria$/, "#galeria"],
     ["Experiencias · Tierra", /\/es\/experiencias\/tierra$/, null],
     ["Cómo llegar", /\/es#llegar$/, "#llegar"],
@@ -136,14 +137,20 @@ test("every image keeps its name and bytes (DESIGN_MAP §9; RD-52: grano.png kee
   }
 });
 
+// Change medios-la-casa (D-11): the poster is the owner's DSC08996 from R2 as a <picture> under the
+// video element (which has no poster attribute and paints nothing without frames).
 test("the hero keeps the poster while hero.mp4 is missing", async ({ page }) => {
   const video404 = page.waitForResponse((r) => r.url().endsWith("/assets/video/hero.mp4"));
-  const poster = page.waitForResponse((r) => r.url().endsWith("/assets/img/terraza-atardecer.jpg"));
+  const poster = page.waitForResponse((r) => /\/media\/dsc08996\/\d+\.(avif|webp|jpg)$/.test(r.url()));
   await page.goto("/es/");
   expect((await video404).status()).toBe(404);
   expect((await poster).status()).toBe(200);
+  const img = page.locator("#inicio picture.foto img.bg");
+  await expect(img).toHaveAttribute("loading", "eager");
+  await expect(img).toHaveAttribute("fetchpriority", "high");
+  expect(await img.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0)).toBe(true);
   const video = page.locator("#inicio video.bg");
-  await expect(video).toHaveAttribute("poster", "/assets/img/terraza-atardecer.jpg");
+  await expect(video).not.toHaveAttribute("poster", /.*/);
   await expect(video.locator("source")).toHaveAttribute("src", "/assets/video/hero.mp4");
   // No playable source: the element never leaves HAVE_NOTHING, so the poster frame stays painted.
   await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.networkState)).toBe(3);
@@ -154,10 +161,12 @@ test("the hero keeps the poster while hero.mp4 is missing", async ({ page }) => 
 // photos below the fold load lazily, and the above-the-fold hero images stay eager.
 test("the hero poster is preloaded first and below-the-fold photos load lazily (R01-9)", async ({ page }) => {
   await page.goto("/es/");
-  const preload = page.locator('head link[rel="preload"][as="image"][href="/assets/img/terraza-atardecer.jpg"]');
+  // Change medios-la-casa (D-11): the preload is the hero's AVIF srcset from R2.
+  const preload = page.locator('head link[rel="preload"][as="image"][imagesrcset*="/media/dsc08996/"]');
   await expect(preload).toHaveCount(1);
   await expect(preload).toHaveAttribute("fetchpriority", "high");
-  for (const src of ["casa-fachada.jpg", "comedor-amanecer.jpg", "comedor-anochecer.jpg", "isotipo.png"]) {
+  await expect(preload).toHaveAttribute("type", "image/avif");
+  for (const src of ["casa-fachada.jpg", "comedor-anochecer.jpg", "isotipo.png"]) {
     await expect(page.locator(`main img[src="/assets/img/${src}"], body img[src="/assets/img/${src}"]`).first(), src).toHaveAttribute("loading", "lazy");
   }
   for (const img of ["#inicio .mid img", "#inicio header img"]) {
@@ -207,10 +216,10 @@ test("header links keep the current language", async ({ page }) => {
   await expect(page).toHaveURL(/\/es$/);
   await page.locator("header nav").getByRole("link", { name: "Experiencias" }).click();
   await expect(page).toHaveURL(/\/es\/experiencias\/agua$/);
+  // Change medios-la-casa (D-10): "La casa" opens the /la-casa tour in the same language.
   await page.locator("header nav").getByRole("link", { name: "La casa" }).click();
-  await expect(page).toHaveURL(/\/es#casa$/);
-  // #casa now also holds the rooms block and its heading (owner choice D-37); the house title is the first h2.
-  await expect(page.locator("#casa h2").first()).toBeInViewport();
+  await expect(page).toHaveURL(/\/es\/la-casa$/);
+  await expect(page.getByRole("heading", { level: 1, name: "La casa" })).toBeVisible();
 });
 
 test.describe("without JavaScript", () => {

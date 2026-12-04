@@ -215,6 +215,16 @@ No son pendientes del cliente los `[corchetes]` de la postal de gracias (`[Nombr
 
 El mapa de la sección «Cómo llegar» es un dibujo propio hecho con datos de OpenStreetMap (© OpenStreetMap contributors, licencia ODbL; la atribución aparece bajo el mapa). No usa mosaicos ni servicios de mapas ni llaves: la página dibuja las líneas guardadas en `src/components/site/mapa-llegar.geo.ts`. Ese archivo lo genera `node scripts/generar-mapa-llegar.ts` a partir del extracto guardado en `scripts/mapa-llegar/osm-extract.json` (siempre el mismo resultado, sin red). Para actualizar los datos de OpenStreetMap: `node scripts/generar-mapa-llegar.ts --descargar` (consulta `scripts/mapa-llegar/consulta.overpassql` en la API de Overpass, reintenta si está ocupada) y revisa el mapa antes de publicar. La casa nunca se marca: el mapa muestra la ZONA de Pedregal como un área aproximada, y «Abrir en Google Maps» busca esa zona, no la casa. La ubicación exacta (enlace e indicaciones de `/panel/ajustes`) solo aparece en las propuestas confirmadas y vigentes, en la página y en el PDF.
 
+## Fotos y video del dueño
+
+Las fotos y el video vienen de la carpeta del dueño (`/Users/adrianmontiel/Julian`: «final ALL», «Viaje a Pinturas Rupestres», «Airbnb-recorrido» y `GX010354.MP4`) y nunca se guardan en el repositorio. El manifiesto `src/lib/medios/manifest.json` dice qué foto se usa, con su texto alternativo en los cuatro idiomas.
+
+1. `npm run medios:generar` crea las versiones web en `.medios/` (AVIF, WebP y JPG de 480 a 2400 px, sin datos de ubicación; el video de Agua de 9 s sin audio). Lee los originales de `MEDIOS_ORIGENES` (por omisión, `../medios-originales` junto al repo): `MEDIOS_ORIGENES=/ruta npm run medios:generar`.
+2. `npm run medios:local` las carga en el R2 local (lo hace solo Playwright antes de levantar el sitio).
+3. `npm run medios:subir -- --env preview` (o `dev`, `production`) las sube al bucket de ese entorno; con `--simular` solo muestra los comandos. Hay que subirlas ANTES de publicar una versión que use fotos nuevas.
+
+El sitio las sirve en `/media/<id>/<ancho>.<formato>` con caché de un año: para cambiar el recorte de una foto ya publicada se le da un id nuevo. Las fotos que muestran la calle, casas vecinas o placas no se publican (lista en el manifiesto).
+
 ## Traducciones
 
 Los textos en inglés, francés y alemán (`src/i18n/en.json`, `fr.json`, `de.json`) son borradores: cada archivo lleva `"_review": true` hasta que una persona nativa los revise. Al aprobar un idioma, corrige el texto y quita esa marca. Los `[corchetes]` se conservan tal cual en los cuatro idiomas.

@@ -91,6 +91,14 @@ export default defineConfig({
       use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 }, baseURL: PAGO_BASE },
     },
     {
+      // Change medios-la-casa (design D-6): hero LCP before/after, desktop and phone emulation, one
+      // worker so no other project shares the CPU while it measures. Read-only.
+      name: "lcp",
+      testDir: "tests/perf",
+      workers: 1,
+      use: { browserName: "chromium" },
+    },
+    {
       name: "visual",
       testDir: "tests/visual",
       testMatch: /parity\.spec\.ts$/,
@@ -124,6 +132,18 @@ export default defineConfig({
       snapshotPathTemplate: "{testDir}/aprobadas/{arg}{ext}",
       use: { browserName: "chromium", deviceScaleFactor: 1, reducedMotion: "reduce" },
     },
+    {
+      // Change medios-la-casa (D-65): Agua and Tierra with the owner's media, which left the static
+      // parity matrix. Baselines come from this app: captured ONCE with
+      // `npx playwright test --project=visual-medios --update-snapshots` after the owner's approval of
+      // the run's captures, then compared.
+      name: "visual-medios",
+      testDir: "tests/visual",
+      testMatch: /medios-aprobado\.spec\.ts$/,
+      dependencies: ["visual-reset"],
+      snapshotPathTemplate: "{testDir}/aprobadas/{arg}{ext}",
+      use: { browserName: "chromium", deviceScaleFactor: 1, reducedMotion: "reduce" },
+    },
   ],
   webServer: [
     {
@@ -132,6 +152,9 @@ export default defineConfig({
       command:
         "npm run db:migrate:local && " +
         "CI=1 npx wrangler d1 execute DB --local --file tests/visual/fixtures/propuesta.sql && " +
+        // Change medios-la-casa (D-2): the owner's media derivatives (.medios/, git-ignored) into the
+        // local R2 bucket MEDIA before the Worker starts; skipped with a warning where they are absent.
+        "node scripts/medios/local.ts && " +
         "npm run preview",
       url: `${baseURL}/es/`,
       reuseExistingServer: !process.env["CI"],

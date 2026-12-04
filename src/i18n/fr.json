@@ -28,6 +28,10 @@
     "privacidad": {
       "title": "Avis de confidentialité · Casa Blackaller",
       "description": "Comment nous traitons les données personnelles que vous nous confiez."
+    },
+    "laCasa": {
+      "title": "La maison · Visite pièce par pièce · Casa Blackaller",
+      "description": "Piscine, salon, cuisine, quatre chambres avec salle de bain complète, terrasses et salle de sport : toute la maison en photos."
     }
   },
   "chrome": {
@@ -127,35 +131,46 @@
         },
         {
           "title": "Chambres",
-          "text": "À l'étage, avec terrasses privées face à la mer."
+          "text": "Quatre chambres, chacune avec salle de bain complète et terrasse privée."
         },
         {
-          "title": "Maison d'hôtes",
-          "text": "Indépendante, à quelques pas de la maison principale."
+          "title": "Salle de sport",
+          "text": "Salle de sport privée, avec équipement d’exercice et télévision."
         },
         {
           "title": "Fosse de plongée",
-          "text": "Dans la résidence : s'entraîner avant de partir en mer."
+          "text": "Dans la maison : s’entraîner avant de partir en mer."
         }
-      ]
+      ],
+      "verToda": "Voir toute la maison"
     },
     "rooms": {
       "title": "Dormir la fenêtre ouverte.",
       "listLabel": "Chambres",
       "names": [
-        "Chambre 01 · [nombre]",
-        "Chambre 02 · [nombre]",
-        "Chambre 03 · [nombre]",
-        "Maison d'hôtes"
+        "Chambre 1",
+        "Chambre 2",
+        "Chambre 3",
+        "Chambre 4"
       ],
-      "photo": "{room} · photo {n} sur {total} · à venir",
       "dotsLabel": "Photo",
       "dot": "Photo {n}",
       "prev": "Photo précédente",
       "next": "Photo suivante",
-      "description": "Brève description de la chambre · à venir. Deux lignes sur la lumière, la vue et le silence.",
-      "capacity": "capacité · [n] personnes",
-      "features": "[cama] · [baño] · [vista] · [terraza]"
+      "description": "Salle de bain complète privée et terrasse privée.",
+      "capacity": "la maison · 10 voyageurs",
+      "features": [
+        "climatisation · coffre-fort · télévision · lit parapluie",
+        "climatisation · coffre-fort · télévision",
+        "climatisation · coffre-fort · télévision",
+        "climatisation · coffre-fort · télévision"
+      ],
+      "camas": [
+        "1 lit queen",
+        "2 lits doubles + 1 canapé-lit",
+        "2 lits doubles + 1 canapé-lit",
+        "1 lit king"
+      ]
     },
     "gallery": {
       "tab": "03 — galerie",
@@ -163,13 +178,13 @@
       "tabsLabel": "Moment de la journée",
       "moments": [
         {
-          "name": "Aube",
-          "caption": "aube · lumière froide sur la mer",
+          "name": "Matin",
+          "caption": "matin · lumière claire sur la mer",
           "text": "La maison s'éveille lentement. La mer encore bleue, le bois encore frais.",
           "alts": [
-            "Chaises de la salle à manger à l'aube",
-            "Salle à manger ouverte sur la mer",
-            "photo de l'aube · à venir"
+            "Escalier extérieur en béton entre des cactus colonnaires, sous une galerie couverte",
+            "Cuisine en bois avec îlot et tabourets, sol en marbre noir et baies donnant sur des cactus",
+            "Table extérieure sous une pergola, la colline et la mer au fond"
           ]
         },
         {
@@ -177,9 +192,9 @@
           "caption": "midi · ombre et béton",
           "text": "Ciel haut, ombre courte. La piscine et les terrasses à leur meilleure heure.",
           "alts": [
-            "Façade de la maison à midi",
-            "photo de jour · dossier « day ext »",
-            "photo d'intérieur · dossier « day int »"
+            "Transats sous un parasol le long des baies vitrées, entre aloès en fleurs et cactus",
+            "Terrasse en pierre avec cactus le long des baies, la mer sur le côté",
+            "Salon double hauteur avec escalier en bois et murs couverts de tableaux"
           ]
         },
         {
@@ -198,7 +213,7 @@
           "text": "Lampes basses, bois sombre. La maison se recueille vers l'intérieur.",
           "alts": [
             "Salle à manger éclairée la nuit",
-            "Buste en bronze dans le dernier soleil",
+            "Cactus colonnaires et terrasse en pierre au crépuscule, l’intérieur éclairé",
             "Table de la salle à manger au crépuscule"
           ]
         }
@@ -237,7 +252,6 @@
       "lead": "Petit-déjeuner servi à la maison, sans se presser, avec la lumière qui entre de biais. Le soir, la cuisine du chef sur demande.",
       "note1": "menu et horaires du petit-déjeuner · à venir",
       "note2": "dîners du chef · conditions à venir",
-      "photoAlt": "Salle à manger en bois face à la mer à l'aube",
       "smallPhotoAlt": "Table et chaises en bois au crépuscule"
     },
     "llegar": {
@@ -269,11 +283,11 @@
       "instagram": "@[cuenta de instagram]",
       "alts": [
         "Plongeur près d'une épave",
-        "Peintures rupestres en ocre",
+        "Peinture rupestre d’un animal noir à côté de figures rouges",
         "Poissons autour d'une épave",
-        "Canyons de la sierra",
+        "Un cavalier à dos de mule, de dos, sur un sentier de montagne",
         "Tortue marine",
-        "Agave à contre-jour au coucher du soleil"
+        "Le soleil entre les parois d’un canyon, au-dessus d’un bassin"
       ],
       "note": "fil instagram · relié au compte du client"
     },
@@ -409,7 +423,7 @@
       "heroAlt": "Tortue marine nageant dans une eau turquoise",
       "bandTab": "eau · 01 la côte",
       "bandTitle": "Descendre doucement.",
-      "bandLead": "Nous sortons en petits groupes et en prenant le temps. D'abord la fosse de plongée de la résidence ; ensuite, la pleine mer.",
+      "bandLead": "Nous sortons en petits groupes et en prenant le temps. D’abord la fosse de plongée de la maison ; ensuite, la pleine mer.",
       "bandAlt": "Banc de poissons autour de la structure d'une épave",
       "pointsTab": "eau · 02 centre de plongée",
       "pointsTitle": "Centre de plongée",
@@ -420,7 +434,7 @@
         },
         {
           "label": "fosse de plongée",
-          "text": "Dans la résidence, pour s'entraîner avant la première immersion."
+          "text": "Dans la maison, pour s’entraîner avant la première immersion."
         },
         {
           "label": "équipement et certification",
@@ -483,7 +497,11 @@
           "title": "Volcan des Tres Vírgenes",
           "text": "Ascension du volcan et paysages de lave dans le nord de l'État."
         }
-      ]
+      ],
+      "salida": {
+        "title": "La sortie vers les peintures rupestres.",
+        "region": "La sortie vers les peintures rupestres · photos"
+      }
     }
   },
   "reservar": {
@@ -701,6 +719,88 @@
         "body": [
           "Pour toute question sur cet avis, écrivez-nous à [correo de privacidad] ou à [domicilio]."
         ]
+      }
+    }
+  },
+  "laCasa": {
+    "tab": "la maison · visite",
+    "kicker": "visite pièce par pièce",
+    "title": "La maison",
+    "lead": "Résidence entière à La Paz · 10 voyageurs · 4 chambres · 8 lits · 4,5 salles de bain",
+    "indice": "Espaces de la maison",
+    "contadorSeccion": "{n} / {total}",
+    "fotos": "{n} photos",
+    "foto": "1 photo",
+    "reservar": "Demander des dates",
+    "galeria": {
+      "dialogo": "Photos : {seccion}",
+      "cerrar": "Fermer",
+      "anterior": "Photo précédente",
+      "siguiente": "Photo suivante",
+      "contador": "{n} / {total}",
+      "ampliar": "Agrandir la photo {n} sur {total} : {alt}"
+    },
+    "secciones": {
+      "alberca": {
+        "titulo": "Piscine",
+        "linea": "Piscine · transats · barbecue · jacuzzi · mobilier d’extérieur · douche extérieure"
+      },
+      "patio": {
+        "titulo": "Patio"
+      },
+      "sala": {
+        "titulo": "Salon",
+        "linea": "2 canapés · climatisation · jeux de société · livres et lecture"
+      },
+      "cocina": {
+        "titulo": "Cuisine",
+        "linea": "Cuisinière · four · lave-vaisselle · micro-ondes · réfrigérateur · cafetière · grille-pain · chaise haute"
+      },
+      "comedor": {
+        "titulo": "Salle à manger",
+        "linea": "Table à manger · climatisation · verres à vin · trousse de secours"
+      },
+      "recamara-1": {
+        "titulo": "Chambre 1",
+        "linea": "Lit queen size · climatisation · coffre-fort · télévision · lit parapluie · salle de bain complète 1"
+      },
+      "recamara-2": {
+        "titulo": "Chambre 2",
+        "linea": "2 lits doubles · canapé-lit · climatisation · coffre-fort · télévision · salle de bain complète 2"
+      },
+      "recamara-3": {
+        "titulo": "Chambre 3",
+        "linea": "2 lits doubles · canapé-lit · climatisation · coffre-fort · télévision · salle de bain complète 3"
+      },
+      "recamara-4": {
+        "titulo": "Chambre 4",
+        "linea": "Lit king size · climatisation · coffre-fort · télévision · salle de bain complète 4"
+      },
+      "medio-bano": {
+        "titulo": "Toilettes",
+        "linea": "Eau chaude · gel douche · produits de nettoyage"
+      },
+      "balcon-terrazas": {
+        "titulo": "Balcon et terrasses",
+        "linea": "Coin repas extérieur · équipement d’exercice"
+      },
+      "gimnasio": {
+        "titulo": "Salle de sport",
+        "linea": "Salle de sport · équipement d’exercice · télévision · wifi"
+      },
+      "lavado": {
+        "titulo": "Buanderie",
+        "linea": "Lave-linge · sèche-linge · fer à repasser · étendoir à linge"
+      },
+      "jacuzzi": {
+        "titulo": "Jacuzzi",
+        "linea": "Jacuzzi · piscine · douche extérieure · barbecue · transats"
+      },
+      "exterior": {
+        "titulo": "Extérieur"
+      },
+      "adicionales": {
+        "titulo": "Photos supplémentaires"
       }
     }
   }

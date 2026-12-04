@@ -28,6 +28,10 @@
     "privacidad": {
       "title": "Privacy notice · Casa Blackaller",
       "description": "How we handle the personal data you share with us."
+    },
+    "laCasa": {
+      "title": "The house · A tour of every space · Casa Blackaller",
+      "description": "Pool, living room, kitchen, four bedrooms with full bathrooms, terraces and gym: the whole house in photos."
     }
   },
   "chrome": {
@@ -127,35 +131,46 @@
         },
         {
           "title": "Bedrooms",
-          "text": "Upper floor, private terraces facing the sea."
+          "text": "Four bedrooms, each with a full bathroom and its own terrace."
         },
         {
-          "title": "Guest house",
-          "text": "Separate, a few steps from the main house."
+          "title": "Gym",
+          "text": "Private gym, with exercise equipment and a television."
         },
         {
           "title": "Dive pit",
-          "text": "In the residence: practice before heading out to sea."
+          "text": "Part of the house: practice before heading out to sea."
         }
-      ]
+      ],
+      "verToda": "See the whole house"
     },
     "rooms": {
       "title": "Sleeping with the window open.",
-      "listLabel": "Rooms",
+      "listLabel": "Bedrooms",
       "names": [
-        "Room 01 · [nombre]",
-        "Room 02 · [nombre]",
-        "Room 03 · [nombre]",
-        "Guest house"
+        "Bedroom 1",
+        "Bedroom 2",
+        "Bedroom 3",
+        "Bedroom 4"
       ],
-      "photo": "{room} · photo {n} of {total} · pending",
       "dotsLabel": "Photo",
       "dot": "Photo {n}",
       "prev": "Previous photo",
       "next": "Next photo",
-      "description": "Short description of the room · pending. Two lines about the light, the view and the quiet.",
-      "capacity": "capacity · [n] guests",
-      "features": "[cama] · [baño] · [vista] · [terraza]"
+      "description": "Private full bathroom and its own terrace.",
+      "capacity": "the house · 10 guests",
+      "features": [
+        "air conditioning · safe · television · travel cot",
+        "air conditioning · safe · television",
+        "air conditioning · safe · television",
+        "air conditioning · safe · television"
+      ],
+      "camas": [
+        "1 queen bed",
+        "2 double beds + 1 sofa bed",
+        "2 double beds + 1 sofa bed",
+        "1 king bed"
+      ]
     },
     "gallery": {
       "tab": "03 — gallery",
@@ -163,13 +178,13 @@
       "tabsLabel": "Time of day",
       "moments": [
         {
-          "name": "Dawn",
-          "caption": "dawn · cool light over the sea",
+          "name": "Morning",
+          "caption": "morning · clear light over the sea",
           "text": "The house wakes up slowly. The sea still blue, the wood still cool.",
           "alts": [
-            "Dining chairs at dawn",
-            "Dining room open to the sea",
-            "dawn photo · pending"
+            "Concrete outdoor stairs between columnar cacti, under a covered walkway",
+            "Wooden kitchen with an island and stools, a black marble floor and windows onto cacti",
+            "Outdoor table under a pergola, with the hillside and the sea beyond"
           ]
         },
         {
@@ -177,9 +192,9 @@
           "caption": "midday · shade and concrete",
           "text": "High sky, short shadows. The pool and the terraces at their best hour.",
           "alts": [
-            "The house façade at midday",
-            "daytime photo · “day ext” folder",
-            "interior photo · “day int” folder"
+            "Loungers under an umbrella beside the glass walls, among flowering aloes and cacti",
+            "Stone terrace with cacti alongside the windows, the sea to one side",
+            "Double-height living room with a wooden staircase and walls full of paintings"
           ]
         },
         {
@@ -198,7 +213,7 @@
           "text": "Low lamps, dark wood. The house draws inwards.",
           "alts": [
             "Dining room lit at night",
-            "Bronze bust in the last sun",
+            "Columnar cacti and stone terrace at dusk, with the interior lit",
             "Dining table at dusk"
           ]
         }
@@ -237,7 +252,6 @@
       "lead": "Breakfast served at home, unhurried, with the light coming in sideways. In the evening, the chef's cooking on request.",
       "note1": "breakfast menu and hours · pending",
       "note2": "chef's dinners · terms pending",
-      "photoAlt": "Wooden dining room facing the sea at dawn",
       "smallPhotoAlt": "Wooden table and chairs at dusk"
     },
     "llegar": {
@@ -269,11 +283,11 @@
       "instagram": "@[cuenta de instagram]",
       "alts": [
         "Diver next to a wreck",
-        "Cave paintings in ochre",
+        "Rock painting of a black animal beside red figures",
         "Fish around a wreck",
-        "Canyons of the sierra",
+        "A rider on a mule, seen from behind, on a mountain trail",
         "Sea turtle",
-        "Agave against the sunset light"
+        "Sun between canyon walls, above a pool of water"
       ],
       "note": "instagram feed · connects to the client's account"
     },
@@ -409,7 +423,7 @@
       "heroAlt": "Sea turtle swimming in turquoise water",
       "bandTab": "water · 01 the coast",
       "bandTitle": "Going down slowly.",
-      "bandLead": "We head out in small groups and with time. First the residence's dive pit; then the open sea.",
+      "bandLead": "We head out in small groups and with time. First the house’s own dive pit; then the open sea.",
       "bandAlt": "A school of fish around the structure of a wreck",
       "pointsTab": "water · 02 dive centre",
       "pointsTitle": "Dive centre",
@@ -420,7 +434,7 @@
         },
         {
           "label": "dive pit",
-          "text": "In the residence, to practise before the first dive."
+          "text": "Part of the house, to practise before the first dive."
         },
         {
           "label": "equipment and certification",
@@ -483,7 +497,11 @@
           "title": "Tres Vírgenes volcano",
           "text": "Climbing the volcano and lava landscapes in the north of the state."
         }
-      ]
+      ],
+      "salida": {
+        "title": "The trip to the rock paintings.",
+        "region": "The trip to the rock paintings · photos"
+      }
     }
   },
   "reservar": {
@@ -701,6 +719,88 @@
         "body": [
           "For any question about this notice write to [correo de privacidad] or to [domicilio]."
         ]
+      }
+    }
+  },
+  "laCasa": {
+    "tab": "the house · tour",
+    "kicker": "a tour of every space",
+    "title": "The house",
+    "lead": "Entire residence in La Paz · 10 guests · 4 bedrooms · 8 beds · 4.5 bathrooms",
+    "indice": "Spaces of the house",
+    "contadorSeccion": "{n} / {total}",
+    "fotos": "{n} photos",
+    "foto": "1 photo",
+    "reservar": "Ask for dates",
+    "galeria": {
+      "dialogo": "Photos of {seccion}",
+      "cerrar": "Close",
+      "anterior": "Previous photo",
+      "siguiente": "Next photo",
+      "contador": "{n} / {total}",
+      "ampliar": "Enlarge photo {n} of {total}: {alt}"
+    },
+    "secciones": {
+      "alberca": {
+        "titulo": "Pool",
+        "linea": "Pool · sun loungers · grill · hot tub · outdoor furniture · outdoor shower"
+      },
+      "patio": {
+        "titulo": "Patio"
+      },
+      "sala": {
+        "titulo": "Living room",
+        "linea": "2 sofas · air conditioning · board games · books and reading material"
+      },
+      "cocina": {
+        "titulo": "Kitchen",
+        "linea": "Stove · oven · dishwasher · microwave · refrigerator · coffee maker · toaster · high chair"
+      },
+      "comedor": {
+        "titulo": "Dining room",
+        "linea": "Dining table · air conditioning · wine glasses · first aid kit"
+      },
+      "recamara-1": {
+        "titulo": "Bedroom 1",
+        "linea": "Queen bed · air conditioning · safe · television · travel cot · full bathroom 1"
+      },
+      "recamara-2": {
+        "titulo": "Bedroom 2",
+        "linea": "2 double beds · sofa bed · air conditioning · safe · television · full bathroom 2"
+      },
+      "recamara-3": {
+        "titulo": "Bedroom 3",
+        "linea": "2 double beds · sofa bed · air conditioning · safe · television · full bathroom 3"
+      },
+      "recamara-4": {
+        "titulo": "Bedroom 4",
+        "linea": "King bed · air conditioning · safe · television · full bathroom 4"
+      },
+      "medio-bano": {
+        "titulo": "Half bathroom",
+        "linea": "Hot water · shower gel · cleaning products"
+      },
+      "balcon-terrazas": {
+        "titulo": "Balcony and terraces",
+        "linea": "Outdoor dining area · exercise equipment"
+      },
+      "gimnasio": {
+        "titulo": "Gym",
+        "linea": "Gym · exercise equipment · television · wifi"
+      },
+      "lavado": {
+        "titulo": "Laundry area",
+        "linea": "Washer · dryer · iron · drying rack"
+      },
+      "jacuzzi": {
+        "titulo": "Hot tub",
+        "linea": "Hot tub · pool · outdoor shower · grill · sun loungers"
+      },
+      "exterior": {
+        "titulo": "Exterior"
+      },
+      "adicionales": {
+        "titulo": "Additional photos"
       }
     }
   }

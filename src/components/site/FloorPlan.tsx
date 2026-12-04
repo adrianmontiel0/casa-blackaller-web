@@ -2,18 +2,22 @@
 
 import { useState } from "react";
 import { fmt, pad2 } from "@/i18n/config";
+import { Foto, type FotoSlot } from "./Foto";
 import { PhotoPlaceholder, selectByArrowKeys } from "./Section";
 
-// Spot positions and photos of the static plan (docs/ROUTE_MAP.md §3.2); titles and texts come from
-// the dictionary. The plan itself is illustrative until the client's CAD arrives (P-02).
-const SPOTS: Array<{ left: string; top: string; photo?: string }> = [
-  { left: "42%", top: "71%", photo: "/assets/img/terraza-atardecer.jpg" },
-  { left: "21%", top: "26%", photo: "/assets/img/comedor-noche.jpg" },
-  { left: "40%", top: "32%", photo: "/assets/img/comedor-amanecer.jpg" },
+// Spot positions of the static plan (docs/ROUTE_MAP.md §3.2); titles and texts come from the
+// dictionary, the photos from the page (change medios-la-casa: owner photos from R2, resolved on the
+// server). The plan itself is illustrative until the client's CAD arrives (P-02).
+const SPOTS: Array<{ left: string; top: string }> = [
+  { left: "42%", top: "71%" },
+  { left: "21%", top: "26%" },
+  { left: "40%", top: "32%" },
   { left: "60%", top: "26%" },
   { left: "83%", top: "30%" },
   { left: "73%", top: "72%" },
 ];
+
+const SIZES = "(min-width: 980px) 30vw, 100vw";
 
 export type FloorPlanText = {
   planNote: string;
@@ -23,7 +27,7 @@ export type FloorPlanText = {
 };
 
 /** `.plan`: six spot buttons over the plan; the pressed spot's panel shows beside it (RD-4). */
-export function FloorPlan({ t }: { t: FloorPlanText }) {
+export function FloorPlan({ t, fotos }: { t: FloorPlanText; fotos: Array<FotoSlot | null> }) {
   const [on, setOn] = useState(0);
   const total = pad2(SPOTS.length);
   return (
@@ -67,7 +71,9 @@ export function FloorPlan({ t }: { t: FloorPlanText }) {
         </p>
       </div>
       <div>
-        {SPOTS.map((s, k) => (
+        {SPOTS.map((s, k) => {
+          const foto = fotos[k] ?? null;
+          return (
           <div
             key={s.left + s.top}
             data-spot-panel={k}
@@ -75,8 +81,8 @@ export function FloorPlan({ t }: { t: FloorPlanText }) {
             style={{ display: "flex", flexDirection: "column", gap: 18 }}
           >
             <div style={{ aspectRatio: "4/3" }}>
-              {s.photo ? (
-                <img className="photo" src={s.photo} alt={t.spots[k]?.title} loading="lazy" />
+              {foto ? (
+                <Foto foto={foto} sizes={SIZES} />
               ) : (
                 <PhotoPlaceholder label={t.photoPending} />
               )}
@@ -87,7 +93,8 @@ export function FloorPlan({ t }: { t: FloorPlanText }) {
             <h3 className="disp h3">{t.spots[k]?.title}</h3>
             <p className="small">{t.spots[k]?.text}</p>
           </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );

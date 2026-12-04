@@ -24,15 +24,33 @@ declare global {
     exec(query: string): Promise<{ count: number; duration: number }>;
   }
 
-  /** The R2 surface the project may use (MEDIA is prepared, not used yet). */
+  /** The R2 surface the project uses: MEDIA serves the owner's photo and video derivatives (change medios-la-casa). */
+  interface R2Range {
+    offset?: number;
+    length?: number;
+    suffix?: number;
+  }
+  interface R2Object {
+    key: string;
+    size: number;
+    httpEtag: string;
+    httpMetadata?: { contentType?: string; cacheControl?: string };
+    /** The byte range served when the get asked for one. */
+    range?: R2Range;
+  }
+  interface R2ObjectBody extends R2Object {
+    body: ReadableStream;
+  }
   interface R2Bucket {
-    get(key: string): Promise<unknown>;
-    put(key: string, value: ArrayBuffer | ReadableStream | string): Promise<unknown>;
+    /** `range` takes the request's headers (its Range header) or an explicit range. */
+    get(key: string, options?: { range?: Headers | R2Range }): Promise<R2ObjectBody | null>;
+    head(key: string): Promise<R2Object | null>;
+    put(key: string, value: ArrayBuffer | ReadableStream | string, options?: { httpMetadata?: { contentType?: string; cacheControl?: string } }): Promise<unknown>;
     delete(key: string): Promise<void>;
   }
 
   interface CloudflareEnv {
-    /** R2 bucket for client media (video, room photos); prepared, unused (R08). */
+    /** R2 bucket with the owner's media derivatives (photos and video), served by /media/[...key] (change medios-la-casa). */
     MEDIA?: R2Bucket;
     /** D1 database with the solicitudes / propuestas tables (migrations/). */
     DB?: D1Database;

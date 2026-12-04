@@ -2,6 +2,7 @@
 
 import { useState, type CSSProperties } from "react";
 import { fmt, pad2 } from "@/i18n/config";
+import { Foto, type FotoSlot } from "./Foto";
 import { PhotoPlaceholder } from "./Section";
 
 export type Package = {
@@ -9,7 +10,7 @@ export type Package = {
   value: string;
   title: string;
   text: string;
-  photo?: { src: string; alt: string };
+  photo?: FotoSlot;
 };
 
 /**
@@ -45,7 +46,7 @@ export function PackageCards({
         >
           <div className="img">
             {p.photo ? (
-              <img className="photo" src={p.photo.src} alt={p.photo.alt} />
+              <Foto foto={p.photo} sizes="(min-width: 980px) 30vw, 100vw" />
             ) : (
               <PhotoPlaceholder
                 label={t.photoPending}

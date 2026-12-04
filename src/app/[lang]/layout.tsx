@@ -11,6 +11,8 @@ import "@/styles/font-map.css";
 import "@/styles/forms.css";
 // The fixed public header: dock / bar states, transitions, anchor offset, print (change header-fijo-contraste-nombres, design D-1).
 import "@/styles/header.css";
+// The owner's photos and video: <Foto>, galleries, lightbox, looping video (change medios-la-casa).
+import "@/styles/medios.css";
 
 // es, en, fr and de are prerendered; any other first segment is a 404 (R02, OQ-23).
 export const dynamicParams = false;

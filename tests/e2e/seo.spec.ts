@@ -1,6 +1,6 @@
 // @prod-safe
 // R02-3 / R02-5 (task 2.5): canonical + exactly 5 absolute hreflang alternates on every public page,
-// sitemap with the 20 public URLs and nothing private, robots pointing to it, and noindex (meta and
+// sitemap with the 24 public URLs (change medios-la-casa adds /la-casa) and nothing private, robots pointing to it, and noindex (meta and
 // X-Robots-Tag) on gracias and proposals. The origin is NEXT_PUBLIC_SITE_URL (env-driven; the
 // default is the reserved placeholder origin in src/lib/seo.ts). Read-only GETs.
 import { expect, test } from "@playwright/test";
@@ -8,7 +8,7 @@ import { LOCALES } from "../../src/i18n/negotiate.ts";
 import { SITE_URL } from "../../src/lib/seo.ts";
 
 const ORIGIN = new URL(SITE_URL).origin;
-const PAGES = ["/", "/experiencias/agua", "/experiencias/tierra", "/reservar", "/aviso-de-privacidad"];
+const PAGES = ["/", "/la-casa", "/experiencias/agua", "/experiencias/tierra", "/reservar", "/aviso-de-privacidad"];
 const url = (lang: string, path: string) => `${ORIGIN}/${lang}${path === "/" ? "/" : path}`;
 
 for (const lang of LOCALES) {
@@ -31,7 +31,7 @@ for (const lang of LOCALES) {
   }
 }
 
-test("sitemap lists the 20 public URLs with alternates and nothing private (R02-5)", async ({ request }) => {
+test("sitemap lists the 24 public URLs with alternates and nothing private (R02-5)", async ({ request }) => {
   // The sitemap is a machine-read file, not a UI surface: fetched directly.
   const res = await request.get("/sitemap.xml");
   expect(res.status()).toBe(200);
@@ -40,7 +40,7 @@ test("sitemap lists the 20 public URLs with alternates and nothing private (R02-
   const expected = LOCALES.flatMap((lang) => PAGES.map((p) => url(lang, p)));
   expect(locs.sort()).toEqual(expected.sort());
   expect(locs.filter((l) => /gracias|\/p\/|panel/.test(l ?? ""))).toEqual([]);
-  expect(xml.match(/hreflang="x-default"/g)?.length).toBe(20);
+  expect(xml.match(/hreflang="x-default"/g)?.length).toBe(24);
 });
 
 test("robots.txt points to the sitemap", async ({ request }) => {

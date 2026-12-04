@@ -160,7 +160,8 @@ test("Confirmar form: header 'en' keeps ?propuesta, the prefill and origen propu
 
 // Interaction gate round 2, element propuesta__confirm-form__huespedes__1: the Confirmar form's own
 // stepper (InquiryForm max 24 with a prefill, 16 on plain reservar) and the adjusted count is sent.
-test("Confirmar form: the guest stepper adjusts the prefilled 6, caps at 24 and the count is stored", async ({ page, request, baseURL }) => {
+// Change medios-la-casa (D-44): a stay is for at most 10 guests (the owner's listing).
+test("Confirmar form: the guest stepper adjusts the prefilled 6, caps at 10 and the count is stored", async ({ page, request, baseURL }) => {
   const { slug } = await createPropuesta(request, baseURL!);
   await page.goto(`/es/reservar?propuesta=${slug}`);
   const output = page.locator("form output.disp");
@@ -172,10 +173,10 @@ test("Confirmar form: the guest stepper adjusts the prefilled 6, caps at 24 and 
   await expect(output).toHaveText("5");
   await expect(hidden).toHaveValue("5");
   for (let k = 0; k < 25; k++) await more.click();
-  await expect(output).toHaveText("24");
-  await expect(hidden).toHaveValue("24");
+  await expect(output).toHaveText("10");
+  await expect(hidden).toHaveValue("10");
   await less.click();
-  await expect(output).toHaveText("23");
+  await expect(output).toHaveText("9");
   await page.getByLabel("nombre").fill("Ana Prueba");
   await page.getByLabel("correo").fill("delivered@resend.dev");
   const response = page.waitForResponse((r) => r.url().endsWith("/api/solicitud") && r.request().method() === "POST", { timeout: 30_000 });
@@ -183,11 +184,11 @@ test("Confirmar form: the guest stepper adjusts the prefilled 6, caps at 24 and 
   const res = await response;
   expect(res.status()).toBe(200);
   const body = res.request().postDataJSON() as Record<string, unknown>;
-  expect([body["huespedes"], body["origen"], body["propuesta_slug"]]).toEqual([23, "propuesta", slug]);
+  expect([body["huespedes"], body["origen"], body["propuesta_slug"]]).toEqual([9, "propuesta", slug]);
   const { id } = (await res.json()) as { id: string };
   await expect(page).toHaveURL(new RegExp(`/es/gracias\\?id=${id}$`));
   expect(queryLocal(`SELECT huespedes, origen, propuesta_slug FROM solicitudes WHERE id = '${id}'`)).toEqual([
-    { huespedes: 23, origen: "propuesta", propuesta_slug: slug },
+    { huespedes: 9, origen: "propuesta", propuesta_slug: slug },
   ]);
 });
 

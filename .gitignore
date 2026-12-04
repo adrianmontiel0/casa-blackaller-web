@@ -14,3 +14,5 @@ tests/visual/.lighthouse/
 .env.production
 /.mempalace/
 .superpowers/
+# Change medios-la-casa: derivatives of the owner media (scripts/medios/generar.ts), uploaded to R2, never committed.
+/.medios/

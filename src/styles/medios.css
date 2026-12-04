@@ -1,0 +1,162 @@
+/* Change medios-la-casa (design D-1, D-4, D-5, D-7): the owner's photos and video. Loaded after
+   styles.css (which stays byte-identical). Site tokens only: ivory #F6F1EB, ink #2A2829, plum
+   #5D4A50, 1 px rules; no gradients, shadows or blur. */
+
+/* <Foto>: the <picture> takes no box, so its <img> sits exactly where the plain <img> did and keeps
+   .photo / .bg sizing against the same parent. */
+picture.foto {
+  display: contents;
+}
+
+/* Gallery thumbnails are plain buttons around a photo. */
+.gf-celda {
+  display: block;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+  color: inherit;
+  min-width: 0;
+}
+.gf-celda .photo {
+  display: block;
+}
+.gf-celda:focus-visible {
+  outline: 1px solid currentColor;
+  outline-offset: 4px;
+}
+
+/* Mosaic (/la-casa): explicit rows; each item grows by its aspect ratio, so a row has one height and
+   every photo keeps its whole frame. */
+.gf-mosaico {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(8px, 1cqw, 14px);
+}
+.gf-fila {
+  display: flex;
+  gap: clamp(8px, 1cqw, 14px);
+}
+.gf-fila .gf-celda {
+  flex-basis: 0;
+}
+/* Phone: a row of three shows its first photo full width, the other two side by side below. */
+@container (max-width: 699px) {
+  .gf-fila.gf-n3 {
+    flex-wrap: wrap;
+  }
+  .gf-fila.gf-n3 > .gf-celda:first-child {
+    flex-basis: 100%;
+  }
+}
+
+/* Strip (Tierra · la salida a las pinturas): one horizontal row, scroll-snapped, keyboard scrollable. */
+.gf-tira {
+  display: flex;
+  gap: clamp(8px, 1cqw, 14px);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  padding-bottom: 14px;
+  margin-top: clamp(36px, 4cqw, 56px);
+  scrollbar-width: thin;
+}
+.gf-tira .gf-celda {
+  flex: 0 0 auto;
+  height: clamp(200px, 26cqw, 360px);
+  scroll-snap-align: start;
+}
+.gf-tira:focus-visible {
+  outline: 1px solid currentColor;
+  outline-offset: 6px;
+}
+
+/* Lightbox: a full-viewport modal dialog on the ink colour. */
+.gf-lb {
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: clamp(14px, 2vw, 28px);
+  border: 0;
+  background: #2a2829;
+  color: #f6f1eb;
+}
+.gf-lb::backdrop {
+  background: #2a2829;
+}
+.gf-lb[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 14px;
+}
+.gf-lb-barra {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+.gf-lb-barra .btn {
+  color: #f6f1eb;
+  min-height: 44px;
+}
+/* The photo takes all the height the caption leaves and is centred in it (object-fit: contain). */
+.gf-lb-figura {
+  margin: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.gf-lb-img {
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+.gf-lb-figura figcaption {
+  opacity: 0.85;
+  max-width: 48em;
+}
+.gf-lb-flechas {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+.gf-lb-flechas button {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(246, 241, 235, 0.5);
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.gf-lb-flechas button:focus-visible,
+.gf-lb-barra .btn:focus-visible {
+  outline: 1px solid #f6f1eb;
+  outline-offset: 3px;
+}
+
+/* Looping video over its poster (Agua band). */
+.video-bucle {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+.video-bucle video {
+  position: absolute;
+  inset: 0;
+}
+
+/* Home rooms: the bed line under each room name in the tab list. */
+.rlist .camas {
+  display: block;
+  margin-top: 8px;
+  color: #5d4a50;
+}

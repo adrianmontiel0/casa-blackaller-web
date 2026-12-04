@@ -9,7 +9,9 @@ import { HeaderDock, MenuButton } from "./MobileMenu";
  * - `light`: ink text, horizontal logo, ink Reservar (agua, tierra, reservar, gracias).
  * - `minimal`: logo and the private-proposal chip only (no nav, no Reservar CTA).
  * `activeExperiencias` underlines the Experiencias link as on the experience pages (its target is
- * the agua page on both, as in the static site).
+ * the agua page on both, as in the static site); `activeCasa` underlines "La casa" on /la-casa.
+ * "La casa" opens the /la-casa tour (change medios-la-casa, D-10); the home's #casa section links to
+ * it too ("Ver toda la casa").
  * Every variant sits in a `HeaderDock` (change header-fijo-contraste-nombres, design D-1): exactly
  * today's header at the top of the page, a fixed solid bar once it would scroll out of view. The text
  * colours of each variant and state live in src/styles/header.css.
@@ -19,11 +21,13 @@ export function Header({
   t,
   variant,
   activeExperiencias = false,
+  activeCasa = false,
 }: {
   lang: Locale;
   t: Dictionary["chrome"];
   variant: "hero" | "light" | "minimal";
   activeExperiencias?: boolean;
+  activeCasa?: boolean;
 }) {
   const home = `/${lang}`;
   const logo = (
@@ -50,7 +54,13 @@ export function Header({
     <HeaderDock variante={variant}>
       <header className="hdr pad wrap">
         <nav className="links" aria-label={t.mainNav}>
-          <a href={`${home}#casa`}>{t.nav.casa}</a>
+          <a
+            href={`${home}/la-casa`}
+            aria-current={activeCasa ? "page" : undefined}
+            style={activeCasa ? { borderBottom: "1px solid currentColor", paddingBottom: 6 } : undefined}
+          >
+            {t.nav.casa}
+          </a>
           <a
             href={`${home}/experiencias/agua`}
             style={activeExperiencias ? { borderBottom: "1px solid currentColor", paddingBottom: 6 } : undefined}

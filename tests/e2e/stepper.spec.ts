@@ -4,7 +4,8 @@
 // the POST of task 6.2; it writes nothing) and the brand-rules scan (P-01, P-03, P-04, P-06).
 import { expect, test } from "@playwright/test";
 
-test("reservar stepper: + ×2 from 2 → 4, − floors at 1, + caps at 16 (R01-7)", async ({ page }) => {
+// Change medios-la-casa (D-9): a stay is for at most 10 guests (owner's listing).
+test("reservar stepper: + ×2 from 2 → 4, − floors at 1, + caps at 10 (R01-7)", async ({ page }) => {
   await page.goto("/es/reservar");
   const output = page.locator("form output.disp");
   const hidden = page.locator('input[name="huespedes"]');
@@ -19,8 +20,8 @@ test("reservar stepper: + ×2 from 2 → 4, − floors at 1, + caps at 16 (R01-7
   await expect(output).toHaveText("1");
   await expect(hidden).toHaveValue("1");
   for (let k = 0; k < 20; k++) await more.click();
-  await expect(output).toHaveText("16");
-  await expect(hidden).toHaveValue("16");
+  await expect(output).toHaveText("10");
+  await expect(hidden).toHaveValue("10");
 });
 
 test("experience stepper caps at 24 (OQ-11)", async ({ page }) => {
@@ -46,7 +47,7 @@ test("Solicitar información on a card preselects its package key and scrolls to
 // The group-1 "static GET submission to gracias" behaviour is replaced by the JSON POST of task 6.2
 // (form-states.spec.ts, reservar-to-gracias.spec.ts): the URL carries only the unguessable id.
 
-const PUBLIC_PATHS = ["/", "/experiencias/agua", "/experiencias/tierra", "/reservar", "/gracias", "/aviso-de-privacidad"];
+const PUBLIC_PATHS = ["/", "/la-casa", "/experiencias/agua", "/experiencias/tierra", "/reservar", "/gracias", "/aviso-de-privacidad"];
 const LANGS = ["es", "en", "fr", "de"];
 // Every logo image the pages may render, by file (P-06): never a re-exported or renamed variant.
 const LOGOS = new Set([

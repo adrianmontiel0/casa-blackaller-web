@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { ExperiencePage, type Experience } from "@/components/site/ExperiencePage";
 import type { Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionary";
+import { video } from "@/lib/medios/fotos";
 import { localizedUrl, openGraph, pageAlternates } from "@/lib/seo";
 
 type Props = { params: Promise<{ lang: string }> };
@@ -32,5 +33,6 @@ const AGUA: Experience = {
 /** experiencias-agua.html of the static site. */
 export default async function AguaPage({ params }: Props) {
   const lang = (await params).lang as Locale;
-  return <ExperiencePage lang={lang} dict={getDictionary(lang)} x={AGUA} />;
+  // Change medios-la-casa (D-7): the band plays GX010354 (divers) in a muted loop over its poster.
+  return <ExperiencePage lang={lang} dict={getDictionary(lang)} x={{ ...AGUA, bandVideo: video("gx010354", lang) }} />;
 }

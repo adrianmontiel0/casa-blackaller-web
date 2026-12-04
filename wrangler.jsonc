@@ -31,7 +31,7 @@
       "migrations_dir": "migrations"
     }
   ],
-  // Media bucket, prepared for client content (video, room photos); not used by the code yet.
+  // Media bucket: photo/video derivatives served by src/app/media/[...key] (change medios-la-casa).
   "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "casa-blackaller-media-dev" }],
   // Dev values. Only addresses that cannot reach a person: Resend's test inbox and a placeholder
   // sender until the client's Resend domain exists (OQ-28). The site origin is the reserved

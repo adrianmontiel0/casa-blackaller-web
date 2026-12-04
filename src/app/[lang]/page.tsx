@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { preload } from "react-dom";
 import { AirbnbSellos, airbnbHref } from "@/components/site/AirbnbSellos";
 import { ExperienceWorlds } from "@/components/site/ExperienceWorlds";
+import { Foto, type FotoSlot } from "@/components/site/Foto";
 import { FloorPlan } from "@/components/site/FloorPlan";
 import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
@@ -14,6 +15,9 @@ import { Section } from "@/components/site/Section";
 import { TimeOfDayGallery } from "@/components/site/TimeOfDayGallery";
 import { fmt, formatMesAnio, NUMERO_LOCALE, pad2, type Locale } from "@/i18n/config";
 import { getDictionary, type Dictionary } from "@/i18n/dictionary";
+import { srcRespaldo, srcsetDe } from "@/lib/medios/claves";
+import { foto } from "@/lib/medios/fotos";
+import { idsDeSeccion, RECAMARAS } from "@/lib/medios/la-casa";
 import { cargarDatosPublicos, type DatosPublicos } from "@/lib/server/datos-publicos";
 import { localizedUrl, openGraph, pageAlternates } from "@/lib/seo";
 import "@/styles/llegar.css";
@@ -39,15 +43,20 @@ const col = (gap: number) => ({ display: "flex", flexDirection: "column", gap })
 const head = (gap: number) =>
   ({ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "end", gap }) as const;
 
-// Photos of the static page; their alt texts and captions live in the dictionary.
+// Photos of the static page; their alt texts and captions live in the dictionary. Change
+// medios-la-casa (D-11): a string is a kept static file, an id an owner photo from R2 (manifest alt);
+// the three repeated photos (pinturas, sierra, agave) gave way to rupestres 272, 040 and 167.
 const BITACORA = [
   "/assets/img/agua-buzo.jpg",
-  "/assets/img/tierra-pinturas-rupestres.jpg",
+  { id: "pr-20250406-102508" },
   "/assets/img/agua-pecio.jpg",
-  "/assets/img/tierra-sierra-san-francisco.jpg",
+  { id: "pr-20250405-112800" },
   "/assets/img/agua-tortuga.jpg",
-  "/assets/img/agave-atardecer.jpg",
-];
+  { id: "pr-20250406-082144" },
+] as const;
+
+/** Change medios-la-casa (D-11): the hero poster, DSC08996 (pool, lit house and sea at dusk). */
+const HERO = "dsc08996";
 
 const POSTCARDS = [
   { photo: "/assets/img/terraza-atardecer.jpg", download: "postal-terraza.jpg", rotate: "-1.2deg" },
@@ -80,24 +89,42 @@ export default async function HomePage({ params }: Props) {
   const dict = getDictionary(lang);
   const t = dict.home;
   const { resenas, airbnb, traslados } = await cargarDatosPublicos(lang);
-  // R01-9: the hero poster is the LCP element; fetch it first. Below-the-fold photos load lazily
-  // (loading behaviour only; the rendered result is unchanged).
-  preload("/assets/img/terraza-atardecer.jpg", { as: "image", fetchPriority: "high" });
+  // R01-9: the hero poster is the LCP element; fetch it first (its AVIF srcset, the format every
+  // current browser takes). Below-the-fold photos load lazily.
+  const hero = foto(HERO, lang);
+  preload(srcRespaldo(hero), { as: "image", fetchPriority: "high", imageSrcSet: srcsetDe(hero, "avif"), imageSizes: "100vw", type: "image/avif" });
   const mono = { color: "#5D4A50" } as const;
+  const est = (src: string, alt: string | undefined): FotoSlot => ({ src, alt: alt ?? "" });
+  const galeria = t.gallery.moments;
+  // Floor plan spots: terraza kept; Sala, Comedor, Recámaras (Airbnb tour, Recámara 2), Gimnasio and
+  // the dive pit (Airbnb tour) from R2 (design D-11).
+  const planta: Array<FotoSlot | null> = [
+    est("/assets/img/terraza-atardecer.jpg", t.casa.spots[0]?.title),
+    foto("dsc07905", lang),
+    foto("dsc08697", lang),
+    foto("ab-42-07-recamara-2", lang),
+    foto("dsc08385", lang),
+    foto("ab-05-01-alberca", lang),
+  ];
+  const momentos: Array<Array<FotoSlot | null>> = [
+    [foto("dsc08430", lang), foto("dsc07929", lang), foto("dsc08364", lang)],
+    [foto("dsc08454", lang), foto("dsc08424", lang), foto("dsc08029", lang)],
+    [
+      est("/assets/img/terraza-atardecer.jpg", galeria[2]?.alts[0]),
+      est("/assets/img/agave-atardecer.jpg", galeria[2]?.alts[1]),
+      est("/assets/img/escultura-contraluz.jpg", galeria[2]?.alts[2]),
+    ],
+    [est("/assets/img/comedor-noche.jpg", galeria[3]?.alts[0]), foto("dsc09066", lang), est("/assets/img/comedor-anochecer.jpg", galeria[3]?.alts[2])],
+  ];
+  const recamaras = RECAMARAS.map((id) => idsDeSeccion(id).map((i) => foto(i, lang)));
   return (
     <>
       <section className="hero" id="inicio">
-        {/* Poster stays painted while /assets/video/hero.mp4 is missing (client video pending). */}
-        <video
-          className="bg"
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="metadata"
-          poster="/assets/img/terraza-atardecer.jpg"
-          aria-hidden="true"
-        >
+        {/* The poster is an owner photo from R2 (<picture>, eager, fetchpriority=high, preloaded above);
+            the video element stays for /assets/video/hero.mp4 (client video pending) and paints
+            nothing until it has frames. */}
+        <Foto foto={hero} sizes="100vw" className="bg" prioridad />
+        <video className="bg" autoPlay muted loop playsInline preload="metadata" aria-hidden="true">
           <source src="/assets/video/hero.mp4" type="video/mp4" />
         </video>
         <div className="veil"></div>
@@ -167,22 +194,25 @@ export default async function HomePage({ params }: Props) {
                 <br />
                 {t.casa.amenities2}
               </p>
+              <a className="lnk" href={`/${lang}/la-casa`} style={{ alignSelf: "flex-start" }} data-ver-casa="">
+                {t.casa.verToda}
+              </a>
             </div>
             <figure style={{ margin: 0, aspectRatio: "4/3" }}>
               <img className="photo" src="/assets/img/casa-fachada.jpg" alt={t.casa.photoAlt} loading="lazy" />
             </figure>
           </div>
-          <FloorPlan t={t.casa} />
+          <FloorPlan t={t.casa} fotos={planta} />
         </div>
         {/* Owner choice (change header-fijo-contraste-nombres, design D-11 alternative 2, D-37): one
             section "La casa" with the rooms inside, after the floor plan, on the casa colour. The
             wrapper keeps id="habitaciones" so shared links to the rooms still land here. */}
         <div id="habitaciones" style={{ paddingTop: "clamp(80px,9cqw,148px)" }}>
-          <RoomsTabs t={t.rooms} />
+          <RoomsTabs t={t.rooms} fotos={recamaras} />
         </div>
       </Section>
 
-      <TimeOfDayGallery t={t.gallery} />
+      <TimeOfDayGallery t={t.gallery} fotos={momentos} />
 
       <Section id="experiencias" c="#E7D2C3" tab={t.experiences.tab}>
         <div className="pad wrap">
@@ -201,7 +231,7 @@ export default async function HomePage({ params }: Props) {
       <Section id="mesa" c="#EFE4DA" tab={t.mesa.tab}>
         <div className="pad wrap mesa">
           <figure style={{ margin: 0, aspectRatio: "3/2" }}>
-            <img className="photo" src="/assets/img/comedor-amanecer.jpg" alt={t.mesa.photoAlt} loading="lazy" />
+            <Foto foto={foto("dsc08706", lang)} sizes="(min-width: 980px) 55vw, 100vw" />
           </figure>
           <div style={col(28)}>
             <h2 className="disp h2">{t.mesa.title}</h2>
@@ -283,9 +313,9 @@ export default async function HomePage({ params }: Props) {
             </a>
           </div>
           <div className="ig">
-            {BITACORA.map((src, k) => (
-              <figure key={src}>
-                <img className="photo" src={src} alt={t.bitacora.alts[k]} loading="lazy" />
+            {BITACORA.map((b, k) => (
+              <figure key={typeof b === "string" ? b : b.id}>
+                <Foto foto={typeof b === "string" ? est(b, t.bitacora.alts[k]) : foto(b.id, lang)} sizes="(min-width: 980px) 16vw, 50vw" />
               </figure>
             ))}
           </div>

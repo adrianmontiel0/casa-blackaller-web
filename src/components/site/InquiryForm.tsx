@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionary";
 import { isCalendarDate, mesMas } from "@/lib/fechas";
+import { LIMITS } from "@/lib/validation/limites";
 import { AreaTexto } from "@/components/forms/AreaTexto";
 import { AvisoFormulario, MensajeCampo, ResumenErrores, propsCampo, useEnfocarPrimerError, type CampoError } from "@/components/forms/ErroresFormulario";
 import { RangoFechas, type Ocupacion } from "@/components/forms/SelectorFechas";
@@ -408,7 +409,7 @@ export function InquiryForm({
           <Input id="h-tel" name="telefono" type="tel" placeholder={t.placeholderTelefono} error={error("h-tel")} />
         </Celda>
         <Celda id="h-hue" label={t.huespedes} mensaje={error("h-hue")}>
-          <Input id="h-hue" name="huespedes" type="number" min="1" max="24" placeholder={t.placeholderHuespedes} error={error("h-hue")} />
+          <Input id="h-hue" name="huespedes" type="number" min="1" max={String(LIMITS.huespedesMaxEstancia)} placeholder={t.placeholderHuespedes} error={error("h-hue")} />
         </Celda>
         {fechas("h-lle", "h-sal")}
         {mensaje("h-msg", t.placeholderMensajeInicio)}
@@ -442,8 +443,8 @@ export function InquiryForm({
         <div className="fld">
           <span className="mono">{t.huespedes}</span>
           <Stepper
-            max={prefill ? 24 : 16}
-            initial={prefill?.huespedes ? Math.min(24, Math.max(1, prefill.huespedes)) : 2}
+            max={LIMITS.huespedesMaxEstancia}
+            initial={prefill?.huespedes ? Math.min(LIMITS.huespedesMaxEstancia, Math.max(1, prefill.huespedes)) : 2}
             lessLabel={t.huespedMenos}
             moreLabel={t.huespedMas}
             fontSize={30}
