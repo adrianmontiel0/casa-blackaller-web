@@ -6,6 +6,7 @@ import {
   ajustarVentana,
   elegir,
   etiquetaDia,
+  fechaLarga,
   habilitada,
   isCalendarDate,
   mesMas,
@@ -358,6 +359,7 @@ function Region({ region, segundo, ...p }: PropsRegion) {
 }
 
 type PropsCampo = {
+  locale: string;
   campo: CampoFecha;
   valor: string;
   guia: string;
@@ -376,6 +378,10 @@ type PropsCampo = {
 /** One `.fld` cell: label, the combobox text input, the screen-reader format hint and the message. */
 function Campo({ pieza, input, ...p }: PropsCampo) {
   const formatoId = `${p.campo.id}-formato`;
+  // P1: a valid date reads in long form ("lun, 14 de dic de 2026") over the field, whose value stays
+  // `YYYY-MM-DD`; while the person types, the raw text shows until the field loses the focus.
+  const [escribiendo, setEscribiendo] = useState(false);
+  const largo = !escribiendo && isCalendarDate(p.valor) ? fechaLarga(p.valor, p.locale) : "";
   const alTecla = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "ArrowDown") {
       e.preventDefault();
@@ -388,30 +394,42 @@ function Campo({ pieza, input, ...p }: PropsCampo) {
   return (
     <div className="fld" ref={pieza}>
       <label htmlFor={p.campo.id}>{p.campo.label}</label>
-      <input
-        ref={input}
-        id={p.campo.id}
-        name={p.campo.name}
-        type="text"
-        inputMode="none"
-        autoComplete="off"
-        spellCheck={false}
-        role="combobox"
-        aria-haspopup="dialog"
-        aria-expanded={p.expandido}
-        aria-controls={p.regionId}
-        data-campo-fecha=""
-        required={p.campo.requerido}
-        aria-required={p.campo.requerido || undefined}
-        placeholder={p.guia}
-        value={p.valor}
-        onChange={(e) => p.alEscribir(e.currentTarget.value)}
-        onClick={() => p.alAbrir(false)}
-        onKeyDown={alTecla}
-        {...propsCampo(p.campo.id, p.campo.error, formatoId)}
-      />
+      <span className="cf">
+        <input
+          ref={input}
+          id={p.campo.id}
+          name={p.campo.name}
+          type="text"
+          inputMode="none"
+          autoComplete="off"
+          spellCheck={false}
+          role="combobox"
+          aria-haspopup="dialog"
+          aria-expanded={p.expandido}
+          aria-controls={p.regionId}
+          data-campo-fecha=""
+          required={p.campo.requerido}
+          aria-required={p.campo.requerido || undefined}
+          placeholder={p.guia}
+          value={p.valor}
+          {...(largo ? { "data-fecha-larga": "" } : {})}
+          onChange={(e) => {
+            setEscribiendo(true);
+            p.alEscribir(e.currentTarget.value);
+          }}
+          onBlur={() => setEscribiendo(false)}
+          onClick={() => p.alAbrir(false)}
+          onKeyDown={alTecla}
+          {...propsCampo(p.campo.id, p.campo.error, formatoId)}
+        />
+        {largo ? (
+          <span className="cf-largo" aria-hidden="true">
+            {largo}
+          </span>
+        ) : null}
+      </span>
       <span id={formatoId} hidden>
-        {p.formato}
+        {largo ? `${largo}. ${p.formato}` : p.formato}
       </span>
       <MensajeCampo id={p.campo.id} mensaje={p.campo.error} />
     </div>
@@ -435,6 +453,7 @@ export function RangoFechas({
   salida,
   alCambiar,
   ocupacion,
+  desdeHoy = false,
 }: {
   locale: string;
   textos: TextosFechas;
@@ -442,6 +461,8 @@ export function RangoFechas({
   salida: CampoFecha;
   alCambiar?(r: { llegada: string; salida: string }): void;
   ocupacion?: Ocupacion;
+  /** Public forms (appearance proposal P2): days before today (Mazatlán) are dimmed and not selectable. */
+  desdeHoy?: boolean;
 }) {
   const [vLlegada, setLlegada] = useValor(llegada);
   const [vSalida, setSalida] = useValor(salida);
@@ -481,7 +502,10 @@ export function RangoFechas({
     input.current?.focus();
   };
 
+  const pasado = (fecha: string) => desdeHoy && cal.hoy !== "" && fecha < cal.hoy;
+
   const alElegir = (fecha: string) => {
+    if (pasado(fecha)) return;
     const nuevo = elegir(estado, fecha, ocupada);
     if (nuevo === estado) return;
     fijar(nuevo.llegada, nuevo.salida);
@@ -491,7 +515,7 @@ export function RangoFechas({
   };
 
   const dia = (fecha: string): Dia => ({
-    habil: habilitada(fecha, estado, ocupada),
+    habil: !pasado(fecha) && habilitada(fecha, estado, ocupada),
     ocupada: ocupada(fecha),
     soloSalida: soloSalida(fecha, estado, ocupada),
     extremo: fecha === ll || (rango && fecha === sa),
@@ -501,7 +525,7 @@ export function RangoFechas({
   const pasoTexto = paso === "salida" ? textos.eligeSalida : textos.eligeLlegada;
   const estadoTexto = rango ? `${pasoTexto} · ${textoNoches(textos, nochesEntre(ll, sa))}` : pasoTexto;
   const abridor = cal.abierto === "salida" ? inputSalida : inputLlegada;
-  const comun = { regionId, abierto: cal.abierto !== null, formato: textos.formato, alCerrar: cal.cerrar };
+  const comun = { locale, regionId, abierto: cal.abierto !== null, formato: textos.formato, alCerrar: cal.cerrar };
 
   return (
     <>
@@ -595,6 +619,7 @@ export function FechaUnica({
   return (
     <>
       <Campo
+        locale={locale}
         campo={campo}
         valor={valor}
         guia={guia}

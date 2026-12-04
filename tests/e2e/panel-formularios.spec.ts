@@ -415,7 +415,7 @@ test.describe("long texts: the shared auto-growing textarea", () => {
     await page.goto("/panel/propuestas/nueva");
     const area = page.locator("#p-itinerario-0-texto");
     const vacio = await alto(area);
-    expect(Math.abs(vacio - 96)).toBeLessThanOrEqual(1);
+    expect(Math.abs(vacio - 48.8)).toBeLessThanOrEqual(1);
     await area.click();
     await page.keyboard.type("línea\n".repeat(6));
     const seis = await alto(area);
@@ -430,7 +430,7 @@ test.describe("long texts: the shared auto-growing textarea", () => {
     await page.keyboard.press("ControlOrMeta+a");
     await page.keyboard.press("Delete");
     await expect(area).toHaveValue("");
-    expect(Math.abs((await alto(area)) - 96)).toBeLessThanOrEqual(1);
+    expect(Math.abs((await alto(area)) - 48.8)).toBeLessThanOrEqual(1);
   });
 
   test("editing opens a stored 5-line incluye at its content height", async ({ page }) => {

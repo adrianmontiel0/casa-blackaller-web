@@ -7,22 +7,22 @@ Every `<textarea>` of the app SHALL be rendered by the shared `AreaTexto` compon
 - **WHEN** the reviewer greps `src/components` and `src/app` for `<textarea`
 - **THEN** the only match is inside `src/components/forms/AreaTexto.tsx`, and every listed field renders with `data-area-texto`
 
-### Requirement: Starts at three lines, grows to a maximum, then scrolls
-An empty textarea SHALL be about three text lines tall (`rows="3"`, computed height 96 px ± 1 px = today's `.fld textarea` minimum, so the public pages are pixel-identical at rest). While the content needs more lines it SHALL grow to fit them, up to twelve lines (computed `max-height` 309 px); beyond that it SHALL keep that height and scroll (`overflow-y: auto`, `data-al-maximo` present). Deleting text SHALL shrink it back, never below three lines. A field that opens with stored long text (editing) SHALL open at its content height. The manual resize handle SHALL be removed (`resize: none`).
+### Requirement: Starts at one line, grows to a maximum, then scrolls
+An empty textarea SHALL be one text line tall, the height of the other fields (`rows="1"`, computed height 48.8 px ± 1 px; changed from three lines / 96 px with the user's approval on 2026-12-03, because an empty three-line box with only a bottom line read as a gap in the form). While the content needs more lines it SHALL grow to fit them, up to twelve lines (computed `max-height` 309 px); beyond that it SHALL keep that height and scroll (`overflow-y: auto`, `data-al-maximo` present). Deleting text SHALL shrink it back, never below one line. A field that opens with stored long text (editing) SHALL open at its content height. The manual resize handle SHALL be removed (`resize: none`).
 
 #### Scenario: Grows and then scrolls in the itinerary
 - **WHEN** on `/panel/propuestas/nueva` (dev bypass, no login step) at 1440×900 the spec measures `#p-itinerario-0-texto`, then types 6 lines (`"línea\n"` × 6), then 20 lines
-- **THEN** the empty height is 96 ± 1 px; after 6 lines the height is greater than the empty height and `scrollHeight <= clientHeight + 1` (no scrollbar); after 20 lines the height is 309 ± 2 px, `data-al-maximo` is present and `scrollHeight > clientHeight`
+- **THEN** the empty height is 48.8 ± 1 px; after 6 lines the height is greater than the empty height and `scrollHeight <= clientHeight + 1` (no scrollbar); after 20 lines the height is 309 ± 2 px, `data-al-maximo` is present and `scrollHeight > clientHeight`
 - **WHEN** the user then selects all and deletes
-- **THEN** the height returns to 96 ± 1 px
+- **THEN** the height returns to 48.8 ± 1 px
 
 #### Scenario: Opens at content height when editing
 - **WHEN** a spec seeds a proposal whose `incluye` has 5 lines and opens `/panel/propuestas/<id>/editar`
 - **THEN** `#p-incluye` is taller than 96 px and shows all 5 lines without a scrollbar
 
-#### Scenario: Public message at rest is unchanged
+#### Scenario: Public message at rest is one line
 - **WHEN** `/es/reservar` loads at 1440×900
-- **THEN** `#r-msg` has computed height 96 ± 1 px, `resize` `none`, and the visual parity shot of `reservar` keeps passing with the documented textarea mask (box kept, content masked)
+- **THEN** `#r-msg` has computed height 48.8 ± 1 px, `resize` `none`, and the visual parity shot of `reservar` keeps passing with the documented textarea mask (the box held at the baseline's 96 px, content masked)
 
 ### Requirement: Looks like a field, with a clear focus state
 Every textarea SHALL keep the site's 1 px bottom line (`rgba(42,40,41,.35)` on light sections, `rgba(246,241,235,.4)` in `.dark`) and, on focus, SHALL show the same focus state as single-line fields: the line in the text colour and 2 px thick (`border-bottom-color: currentColor` + `box-shadow: inset 0 -1px 0 currentColor`), on light and dark sections alike, with the caret visible. Single-line inputs, selects and date fields SHALL show the same focus state (this also makes the focus visible inside `.dark`, where today it never changes). An invalid textarea SHALL use the error line colour of `errores-formulario` also while focused.

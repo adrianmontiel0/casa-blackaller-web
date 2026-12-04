@@ -150,6 +150,16 @@ export function elegir(estado: EstadoRango, fecha: string, ocupada: (fecha: stri
  * (`Intl.DateTimeFormat(locale, { dateStyle: "full", timeZone: "UTC" })`) followed by the given
  * dictionary suffixes ("occupied", "check-out only", "today"), comma separated.
  */
+/**
+ * The chosen date as shown inside the field (appearance proposal P1, approved 2026-12-03): short
+ * weekday, day, short month and year in `locale` ("lun, 14 de dic de 2026"). Display only: the
+ * field's value stays `YYYY-MM-DD`.
+ */
+export function fechaLarga(fecha: string, locale: string): string {
+  const opciones = { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC" } as const;
+  return new Intl.DateTimeFormat(locale, opciones).format(new Date(`${fecha}T00:00:00Z`));
+}
+
 export function etiquetaDia(fecha: string, locale: string, sufijos: readonly string[] = []): string {
   const fechaTexto = new Intl.DateTimeFormat(locale, { dateStyle: "full", timeZone: "UTC" }).format(new Date(`${fecha}T00:00:00Z`));
   return [fechaTexto, ...sufijos].join(", ");

@@ -386,6 +386,7 @@ export function InquiryForm({
       llegada={{ id: lle, name: "llegada", label: t.llegada, error: error(lle), requerido: true, valorInicial: prefill?.llegada }}
       salida={{ id: sal, name: "salida", label: t.salida, error: error(sal), requerido: true, valorInicial: prefill?.salida }}
       ocupacion={ocupacion}
+      desdeHoy
     />
   );
   const mensaje = (id: string, placeholder: string) => (

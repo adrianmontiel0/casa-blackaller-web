@@ -11,7 +11,7 @@ Cambio de OpenSpec: `openspec/changes/ajustes-formularios-fechas/` (propuesta, d
 - **Selector de fechas propio (punto 1):** reemplaza todos los `<input type="date">` del sitio (formularios de inicio, reservar y experiencias; bloqueos y propuestas en el panel). Es un calendario en línea debajo de los campos que muestra dos meses solo cuando su propio ancho deja cada día de al menos 40 px y uno en los demás casos: en escritorio, `/reservar` a 1440 px muestra dos, y el formulario de inicio y los de experiencias (columnas más angostas) muestran uno, igual que en móvil. Lleva el estilo del sitio (Josefin / Courier, tinta y marfil, línea de 1 px, sin sombras). Se maneja con ratón, teclado (flechas, Inicio / Fin, RePág / AvPág) y lector de pantalla. Las noches ocupadas salen tachadas y no se pueden elegir; el día de salida de una ocupación sí se puede elegir como salida. El valor enviado sigue siendo `AAAA-MM-DD` y se puede escribir a mano; ningún contrato del servidor cambió. `vigente_hasta` usa la versión de una sola fecha.
 - **Noches ocupadas para el público:** `GET /api/disponibilidad?desde&hasta[&propuesta]` responde `{ocupadas}`, solo fechas (sin origen, notas ni nombres), con un máximo de 400 noches por consulta. El modo anterior (`llegada/salida` → `{disponible}`) no cambia. En el panel las noches se leen en el servidor; al editar un bloqueo o una propuesta sus propias noches quedan libres.
 - **Errores de formulario (punto 3):** un solo mecanismo en todos los formularios (solicitud pública, propuestas, bloqueos, reseñas, Airbnb, URL de importación, estado de una solicitud y avisos de las acciones). Al enviar con errores, la página se desplaza y enfoca el primer campo inválido en orden de pantalla; encima del botón aparece un resumen («Faltan 2 datos:» / «Revisa 1 dato:») con enlaces a cada campo, que es el único aviso para lectores de pantalla. La línea y el mensaje del campo usan el color de error aprobado: `#9A3B26` sobre fondos claros, `#E39A7F` en secciones oscuras (contraste de 4.76:1 o más en todos los fondos).
-- **Campos de texto largo (punto 5):** empiezan con unas tres líneas, crecen con el texto hasta doce y después se desplazan. Llevan texto guía tenue y la misma línea de foco clara que los campos de una línea.
+- **Campos de texto largo (punto 5):** empiezan con una línea, del alto de los demás campos, crecen con el texto hasta doce y después se desplazan. Llevan texto guía tenue y la misma línea de foco clara que los campos de una línea.
 - **Prueba en WebKit:** el proyecto de Playwright `webkit` (motor de Safari) comprueba que los campos de fecha vacíos no muestran ninguna fecha (punto 2). Requiere `npx playwright install webkit` una vez.
 
 ### Cambia
@@ -26,9 +26,18 @@ Cambio de OpenSpec: `openspec/changes/ajustes-formularios-fechas/` (propuesta, d
 - Estilos nuevos en `src/styles/forms.css`; `public/assets/css/styles.css` sigue idéntico al del sitio estático.
 - La comparación visual tapa solo el texto de los campos de fecha y de texto largo de los formularios (la caja se conserva); las referencias no se regeneraron.
 
-### Propuestas registradas, no implementadas
+### Cambios de apariencia aprobados (2026-12-03)
 
-Esperan la decisión del dueño (`.architect-team/appearance-proposals/cb3form-20261203063303.json`): mostrar la fecha elegida en formato largo («mié 10 mar 2027»); desactivar las fechas pasadas en el calendario público; un botón de texto «Elegir fechas» junto a los campos; el tono tenue del texto guía también en los campos de una línea.
+El dueño vio capturas de antes y después y aprobó:
+
+- **P1:** la fecha elegida se lee en formato largo dentro del campo, en el idioma de la página («lun, 14 dic 2026», «Mon, Dec 14, 2026»). El valor del campo y lo que se envía siguen siendo `AAAA-MM-DD`; mientras alguien escribe a mano ve lo que escribe, y al salir del campo vuelve el formato largo. Aplica también al panel.
+- **P2:** en los formularios públicos los días anteriores a hoy (hora de Mazatlán) salen tenues y no se pueden elegir. En el panel sí se pueden, para registrar bloqueos o propuestas pasadas.
+- **P4:** todos los campos de una línea usan el mismo tono tenue de texto guía que los campos de texto largo.
+- Los campos de texto largo empiezan con una línea (48.8 px) en lugar de tres (96 px): vacíos, se veían como un hueco en el formulario.
+
+Rechazada: **P3**, un botón «Elegir fechas» junto a los campos (tocar el campo ya abre el calendario).
+
+La comparación visual también tapa el texto guía de los campos de una línea y mantiene el cuadro de texto largo en los 96 px de la referencia, para que lo de abajo no se mueva; el alto nuevo y el tono se comprueban en `tests/e2e/form-apariencia.spec.ts` y `form-fechas-publico.spec.ts`.
 
 ### Verificación
 

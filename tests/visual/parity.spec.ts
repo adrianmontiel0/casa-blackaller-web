@@ -30,7 +30,13 @@ for (const vp of VIEWPORTS) {
         await page.addStyleTag({
           content:
             "form.fgrid input[data-campo-fecha],form.fgrid textarea{color:transparent!important;caret-color:transparent!important}" +
-            "form.fgrid input[data-campo-fecha]::placeholder,form.fgrid textarea::placeholder{color:transparent!important}",
+            "form.fgrid input[data-campo-fecha]::placeholder,form.fgrid textarea::placeholder{color:transparent!important}" +
+            // Approved appearance changes of 2026-12-03 (P4 guide tone on every single-line field;
+            // the textarea one line at rest): the guide text is hidden and the textarea keeps the
+            // baseline's 96 px box so nothing below it moves. Both are asserted positively in
+            // tests/e2e/form-apariencia.spec.ts and form-fechas-publico.spec.ts.
+            "form.fgrid input::placeholder{color:transparent!important}" +
+            "form.fgrid textarea{height:96px!important}",
         });
         await settle(page);
         await expect(page).toHaveScreenshot(shotName(id, vp), {

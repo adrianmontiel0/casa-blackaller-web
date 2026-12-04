@@ -24,17 +24,25 @@
 /* The count line is its own paragraph (design D-7) that reads inline with the field links after it. */
 [data-form-errors] p[data-resumen]{display:inline}
 
-/* Textareas (design D-11): about three lines at rest (96 px, today's minimum), grow to twelve lines
-   (309 px), then scroll; no manual resize handle. */
-.fld textarea{min-height:96px;max-height:309px;resize:none;overflow-y:hidden}
+/* Textareas (design D-11; rest height approved 2026-12-03): one line at rest, the height of the other
+   fields (48.8 px, the date field's), grow to twelve lines (309 px), then scroll; no resize handle. */
+.fld textarea{min-height:48.8px;max-height:309px;resize:none;overflow-y:hidden}
 .fld textarea[data-al-maximo]{overflow-y:auto}
 .fld textarea::placeholder{color:rgba(42,40,41,.45)}
+/* Single-line fields share the textareas' guide tone (appearance proposal P4); the dark tone is styles.css:116. */
+.fld input::placeholder{color:rgba(42,40,41,.45)}
 
 /* Date fields: a text input with the native date control's rendered height. styles.css:159 gives the
    native control min-height:47px, but Chromium renders it 48.797 px tall (its date edit box is taller
    than one Jost line), which is what the visual-parity baselines hold; 48.8px lays out to exactly that
    (RCA .architect-team/rca/cb3form-fecha-altura-20261203.json). */
 .fld input[data-campo-fecha]{min-height:48.8px;cursor:pointer}
+/* P1: the long-form date drawn over the field (same box, font and padding as styles.css:43); the
+   input's own ISO text is transparent beneath it, its caret stays visible. */
+.fld .cf{position:relative;display:block}
+.fld input[data-fecha-larga]{color:transparent;caret-color:#2A2829}
+.dark .fld input[data-fecha-larga]{caret-color:#F6F1EB}
+.fld .cf-largo{position:absolute;inset:0 0 1px;display:flex;align-items:center;padding:10px 0 12px;font:300 17px/1.4 'Jost',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
 
 /* The inline calendar region (design D-2, D-9). It is its own inline-size container ("cal") so the
    month count follows the region's width, not the page's: the narrow form column of the experience

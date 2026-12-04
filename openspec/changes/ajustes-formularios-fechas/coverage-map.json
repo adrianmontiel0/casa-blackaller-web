@@ -281,16 +281,16 @@
  },
  {
   "source_requirement_id": "PEND-5",
-  "spec_requirement_id": "campos-texto-largo/Starts at three lines, grows to a maximum, then scrolls",
+  "spec_requirement_id": "campos-texto-largo/Starts at one line, grows to a maximum, then scrolls",
   "scenarios": [
    "Grows and then scrolls in the itinerary",
    "Opens at content height when editing",
    "Public message at rest is unchanged"
   ],
   "acceptance_criteria": [
-   "p-itinerario-0-texto empty 96±1 px; 6 lines grows without scrollbar; 20 lines 309±2 px with data-al-maximo and scrolling; delete -> 96±1 px",
+   "p-itinerario-0-texto empty 48.8±1 px; 6 lines grows without scrollbar; 20 lines 309±2 px with data-al-maximo and scrolling; delete -> 48.8±1 px",
    "edit page incluye with 5 lines opens taller than 96 px without scrollbar",
-   "r-msg rests at 96±1 px, resize none; reservar parity shot passes with documented mask"
+   "r-msg rests at 48.8±1 px, resize none; reservar parity shot passes with documented mask"
   ],
   "layer": "frontend"
  },

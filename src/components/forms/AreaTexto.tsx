@@ -3,8 +3,8 @@
 import { useCallback, useLayoutEffect, useRef, type InputEvent, type Ref, type TextareaHTMLAttributes } from "react";
 import { propsCampo } from "./ErroresFormulario";
 
-// The one textarea of the app (change ajustes-formularios-fechas, design D-11, RD-F5): about three
-// lines at rest (`rows={3}`; src/styles/forms.css keeps today's 96 px minimum), grows with its content
+// The one textarea of the app (change ajustes-formularios-fechas, design D-11, RD-F5): one line at
+// rest (`rows={1}`; src/styles/forms.css: the 48.8 px of the other fields), grows with its content
 // up to `maxFilas` lines (default 12 = the 309 px max-height of forms.css), then keeps that height and
 // scrolls (`data-al-maximo`). The height is recomputed on mount, on every input and whenever a
 // controlled `value` changes, so a stored long text opens at its content height and deleting shrinks
@@ -82,7 +82,7 @@ export function AreaTexto({ maxFilas = 12, error, describedBy, ref, onInput, val
       {...(value !== undefined ? { value } : {})}
       {...propsCampo(rest.id, error, describedBy ?? rest["aria-describedby"])}
       ref={conectar}
-      rows={3}
+      rows={1}
       data-area-texto=""
       onInput={alEscribir}
     />

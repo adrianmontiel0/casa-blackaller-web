@@ -538,22 +538,22 @@ test("availability unavailable: nothing struck, the note shown, a range can stil
 });
 
 test.describe("mensaje textarea", () => {
-  test("/es/reservar: three lines at rest (96 px), no resize handle, grows with its content", async ({ page }) => {
+  test("/es/reservar: one line at rest (48.8 px, like the other fields), no resize handle, grows with its content", async ({ page }) => {
     await abrir(page, "/es/reservar");
     const msg = page.locator("#r-msg");
     await expect(msg).toHaveAttribute("data-area-texto", "");
-    await expect(msg).toHaveAttribute("rows", "3");
+    await expect(msg).toHaveAttribute("rows", "1");
     await expect(msg).toHaveCSS("resize", "none");
     const alto = () => msg.evaluate((el) => el.getBoundingClientRect().height);
-    expect(Math.abs((await alto()) - 96)).toBeLessThanOrEqual(1);
+    expect(Math.abs((await alto()) - 48.8)).toBeLessThanOrEqual(1);
     await expect(msg).toHaveAttribute("placeholder", es.form.placeholderMensajeReservar);
     await msg.click();
     await page.keyboard.type("línea\n".repeat(6));
-    expect(await alto()).toBeGreaterThan(97);
+    expect(await alto()).toBeGreaterThan(50);
     expect(await msg.evaluate((el) => el.scrollHeight <= el.clientHeight + 1)).toBe(true);
     await page.keyboard.press("ControlOrMeta+A");
     await page.keyboard.press("Delete");
-    await expect.poll(alto).toBeLessThanOrEqual(97);
+    await expect.poll(alto).toBeLessThanOrEqual(49.8);
   });
 
   test("focus line on a light section: textarea and single-line input alike", async ({ page }) => {

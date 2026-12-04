@@ -164,7 +164,7 @@ describe("ErroresFormulario and AreaTexto markup", () => {
   it("AreaTexto: three rows, the marker, native props kept, error wiring merged", () => {
     const out = html(createElement(AreaTexto, { id: "p-incluye", maxLength: 4000, placeholder: "Lo que la propuesta incluye", value: "Hospedaje", onChange: () => undefined, error: "Este dato es necesario." }));
     expect(out).toContain('id="p-incluye"');
-    expect(out).toContain('rows="3"');
+    expect(out).toContain('rows="1"');
     expect(out).toContain('data-area-texto=""');
     expect(out).toContain('maxLength="4000"');
     expect(out).toContain('placeholder="Lo que la propuesta incluye"');

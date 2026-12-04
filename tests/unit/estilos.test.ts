@@ -44,7 +44,7 @@ describe("src/styles/forms.css (design D-9)", () => {
   });
 
   it("carries the textarea, date field and calendar rules", () => {
-    expect(sinComentarios).toMatch(/\.fld textarea\s*\{[^}]*min-height:\s*96px[^}]*max-height:\s*309px[^}]*resize:\s*none/);
+    expect(sinComentarios).toMatch(/\.fld textarea\s*\{[^}]*min-height:\s*48\.8px[^}]*max-height:\s*309px[^}]*resize:\s*none/);
     expect(sinComentarios).toMatch(/\.fld textarea\[data-al-maximo\]\s*\{[^}]*overflow-y:\s*auto/);
     expect(sinComentarios).toMatch(/::placeholder\s*\{[^}]*rgba\(42,\s*40,\s*41,\s*\.45\)/);
     expect(sinComentarios).toMatch(/input\[data-campo-fecha\]\s*\{[^}]*min-height:\s*48\.8px/);

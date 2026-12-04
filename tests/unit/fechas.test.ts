@@ -13,6 +13,7 @@ import {
   ajustarVentana,
   elegir,
   etiquetaDia,
+  fechaLarga,
   habilitada,
   isCalendarDate,
   mesMas,
@@ -307,5 +308,17 @@ describe("SelectorFechas markup (closed, as first rendered)", () => {
     expect(out.match(/<input/g)).toHaveLength(1);
     expect(out).toMatch(/<input[^>]*id="p-vigente_hasta"[^>]*placeholder="Elige hasta qué día vale"/);
     expect(out).toContain('id="p-vigente_hasta-calendario"');
+  });
+});
+
+describe("fechaLarga (appearance proposal P1)", () => {
+  it("reads the date in long form in each site language, from the ISO value", () => {
+    expect(fechaLarga("2026-12-14", "es")).toBe("lun, 14 dic 2026");
+    expect(fechaLarga("2026-12-14", "en")).toBe("Mon, Dec 14, 2026");
+    expect(fechaLarga("2026-12-14", "fr")).toBe("lun. 14 déc. 2026");
+    expect(fechaLarga("2026-12-14", "de")).toBe("Mo., 14. Dez. 2026");
+  });
+  it("does not shift the day across time zones (UTC formatting)", () => {
+    expect(fechaLarga("2027-01-01", "es")).toBe("vie, 1 ene 2027");
   });
 });
