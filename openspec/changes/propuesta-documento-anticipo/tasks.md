@@ -50,4 +50,4 @@ Order: G1 (backend) and G2 (shared dictionaries + formatter) first, in parallel 
 - [x] 5.5 Appearance proposals: write P1 / P2 of design D-10 (status `recorded`) to `.architect-team/appearance-proposals/cb4prop-20261204033625.json`. Owns: that file (run artifact).
 - [x] 5.6 Record decisions of G5 per task 0.1.
 - [x] 5.7 Final gate: `npm run lint`, `npx tsc --noEmit`, `npm test`, `npx playwright test` (all projects), `openspec validate propuesta-documento-anticipo --strict`; record outputs. Owns: no source file.
-- [ ] 5.8 (Lead) Deploy to preview: `npx wrangler d1 migrations apply DB --remote --env preview` FIRST, then `npm run deploy:preview`; open a preview proposal and confirm the document renders. Owns: no source file.
+- [x] 5.8 (Lead) Deploy to preview: `npx wrangler d1 migrations apply DB --remote --env preview` FIRST, then `npm run deploy:preview`; open a preview proposal and confirm the document renders. Owns: no source file.
