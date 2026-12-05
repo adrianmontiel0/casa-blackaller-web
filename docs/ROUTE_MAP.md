@@ -1,5 +1,5 @@
 ---
-last_routed: 2026-12-04T15:30:00Z  # task 5.4 of run cb6trans-20261204144631: A.8 hero item-11 line updated (the .68 veil at every width and after scrolling, no band, 0.45 s fade); previous value 2026-12-04T09:30:00Z (task 4.1 of run cb5hdr-20261204061949: section A.8 added (fixed header on every public page, hamburger, item-11 treatment, rooms inside #casa; previous value 2026-12-04T06:00:00Z)
+last_routed: 2026-12-05T01:30:00Z  # run cb9nav-20261204220000 stage 2: section A.11 added (paquetes-panel: /panel/paquetes and its three JSON routes, experience pages dynamic with D1 packages); earlier the same run: section A.10 added (navegacion-home: nav/menu to the home sections, section entries, Volver arriba, sobre-foto header, la mesa removed, tabs 05..08, experience switch); previous value 2026-12-04T15:30:00Z: task 5.4 of run cb6trans-20261204144631: A.8 hero item-11 line updated (the .68 veil at every width and after scrolling, no band, 0.45 s fade); previous value 2026-12-04T09:30:00Z (task 4.1 of run cb5hdr-20261204061949: section A.8 added (fixed header on every public page, hamburger, item-11 treatment, rooms inside #casa; previous value 2026-12-04T06:00:00Z)
 previous_last_routed: 2026-12-04T06:00:00Z
 codebase: /Users/adrianmontiel/codigo200ai/.casa-blackaller-web-worktrees/casa-blackaller-v2-nextjs
 framework: nextjs-16-app-router (src/app, [lang] segment, edge middleware on "/") on Cloudflare Workers via @opennextjs/cloudflare
@@ -185,6 +185,18 @@ Mapped 2026-12-04 by task 4.1 of run `cb5hdr-20261204061949` (uncommitted workin
 - **Home sections (§3.2–3.3).** `#casa` "02 — la casa" holds the house text, photo, floor plan AND the rooms block `div#habitaciones` (RoomsTabs, heading "Dormir con la ventana abierta.") on the casa colour. Tabs: 01 huéspedes, 02 la casa, 03 galería, 04 experiencias, 05 la mesa, 06 cómo llegar, 07 bitácora, 08 postales, 09 reservar. `/<lang>#casa` and `/<lang>#habitaciones` keep working; every `[id]` inside `.cb` has `scroll-margin-top: --hdr-h + 36px`, so anchors land below the bar with the section tab visible.
 - **Hero (item 11, owner amendment of run cb6trans).** On `/<lang>/` only: the hero veil is `rgba(42,30,28,.68)` instead of `.26` at every width, at the top and after scrolling; no band behind the header. The header's colour switch fades in 0.45 s. Hero inactive language codes at opacity 1 at the top.
 
+## A.10 Home navigation (`navegacion-home`), as built
+
+Mapped 2026-12-05 by run `cb9nav-20261204220000` (working tree on top of `bf1859f`, not committed). Supersedes the nav / menu targets of A.8 and A.9, the home tabs of A.8, and the "La casa" link of A.9.
+
+- **Nav and menu go to the home's sections.** Desktop nav: La casa `#casa` · Experiencias `#experiencias` · Cómo llegar `#llegar`. Menu: La casa `#casa` · Galería `#galeria` · Experiencias · Agua `#agua` · Experiencias · Tierra `#tierra` · Cómo llegar `#llegar` · Reservar `#reservar`. On the home (`/<lang>` and `/<lang>/`) the hrefs are bare hashes (same-document smooth scroll); elsewhere `/<lang>#<id>`. Instant under reduced motion. The header's Reservar button (and the hero's) still opens `/<lang>/reservar`. On `/la-casa` and the experience pages the matching nav link stays underlined with `aria-current="true"`.
+- **Section entries.** `#casa` "Ver toda la casa" → `/la-casa`; `#agua` / `#tierra` (ids on the two world articles inside `#experiencias`) → their experience pages; `#reservar` "Ver la página de reserva" → `/reservar`.
+- **Home sections.** `#mesa` removed. Tabs: 01 huéspedes, 02 la casa, 03 galería, 04 experiencias, 05 cómo llegar, 06 salidas, 07 postales, 08 reservar. Bitácora title "Del mar a la sierra.".
+- **Hero.** No `<video>` (hero.mp4 never existed; no request for it). Header states `arriba` → `sobre-foto` (fixed, transparent, hero colours, while the hero is behind the bar; the hero's own content fades in the 64 px above the bar) → `solido` (ivory, once the hero has passed); 0.7 s colour fade.
+- **Volver arriba.** `button.volver-arriba[data-volver-arriba]` on `/<lang>/` (after the hero) and `/<lang>/la-casa` (after one viewport), bottom right; returns to the top and focuses the header.
+- **Experience pages.** `nav.switch` "Experiencias": Agua, Tierra in that order on both pages; the current one `btn-ink`, `aria-current="page"`. The "temperatura de esta página" label and strip are gone. "Paquetes" unchanged.
+- **/la-casa.** "Fotos adicionales" shows 2 photos (staircase, hallway); 86 photos in total.
+
 ## A.9 Owner media and the house tour (`medios-la-casa`), as built
 
 Mapped 2026-12-04 by run `cb8llegar-20261204190000`, part B (working tree on top of HEAD `1ae0f53`, not committed).
@@ -198,6 +210,15 @@ Mapped 2026-12-04 by run `cb8llegar-20261204190000`, part B (working tree on top
 - **Tierra (§4).** New `section#salida` after the band (same colour, no tab): `h2` "La salida a las pinturas." and a `GaleriaFotos` strip (`role=region`, 15 photos) with the same lightbox. Package 02 photo from R2.
 
 > Part B sections 11 (Entry Conditions) and 13 (API Endpoint Catalog) describe the retired static site; for the current app they are superseded by A.1, A.3 and A.5.
+
+## A.11 Packages (`paquetes-panel`), as built
+
+Mapped 2026-12-05 by run `cb9nav-20261204220000` stage 2 (working tree, not committed). Supersedes the "Paquetes unchanged" note of A.10.
+
+- **`/panel/paquetes`** (force-dynamic, panel access): header link "Paquetes" after "Ajustes" (seven sections). `section[data-mundo="agua"|"tierra"]` with `ol[data-paquetes] > li[data-paquete-id][data-clave][data-activo]`; per row Editar · Subir · Bajar · Ocultar / Mostrar · Borrar (in-row confirmation "Sí, borrar" / Cancelar). Form "Nuevo paquete" after the lists: mundo, nombre, descripción corta, duración / nivel / incluye (optional), `details[data-traducciones-paquete]` with English / French / German, "visible en el sitio".
+- **JSON routes** (guard-first, 16 KiB): `POST /panel/paquetes/crear` → `{id, clave}`; `POST /panel/paquetes/[id]` → `{id}`; `DELETE /panel/paquetes/[id]` → `{id}`; `POST /panel/paquetes/orden` `{mundo, ids}` → `{ok:true}`. Errors 400 `{error:"validation", fields}`, 401/403, 404 `not_found`, 405, 413, 500 `storage`, 503 `unavailable`.
+- **`/<lang>/experiencias/agua|tierra`** are now dynamic (D1 on every request). The Paquetes section lists the world's active packages in `orden`; each card's details line (`[data-pkg-detalles]`) only when captured; no active package → no Paquetes section and the request tab reads "<mundo> · 03 …". The paquete select's options are the active keys plus `aun-no-se`.
+- **`/panel/solicitudes/[id]`** shows the package's Spanish name from D1.
 
 # Part B — Baseline static site at `6ae98cd` (retired; original map, verbatim)
 

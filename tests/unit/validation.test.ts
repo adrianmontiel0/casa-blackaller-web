@@ -86,9 +86,11 @@ describe("parseSolicitud", () => {
     expect(dataOf({ ...valid, huespedes: "3" }).huespedes).toBe(3);
   });
 
-  it("accepts only the stable package keys", () => {
-    expect(fieldsOf({ ...valid, paquete: "paquete-inventado" })).toHaveProperty("paquete");
-    expect(fieldsOf({ ...valid, paquete: "Pinturas rupestres" })).toHaveProperty("paquete");
+  // Change paquetes-panel (design D-5): zod checks the key FORMAT only; whether the key names a
+  // package of the form's world is the handler's D1 check (tests/unit/solicitud-paquete.test.ts).
+  it("accepts only well-formed package keys", () => {
+    expect(dataOf({ ...valid, paquete: "paquete-inventado" }).paquete).toBe("paquete-inventado");
+    expect(fieldsOf({ ...valid, paquete: "Pinturas rupestres" })).toEqual({ paquete: "unknown" });
     for (const key of PAQUETE_KEYS) expect(dataOf({ ...valid, paquete: key }).paquete).toBe(key);
     expect(dataOf({ ...valid, paquete: "" }).paquete).toBeNull();
   });

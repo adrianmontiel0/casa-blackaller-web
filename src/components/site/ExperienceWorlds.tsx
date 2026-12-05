@@ -5,7 +5,11 @@ import { Tab } from "./Section";
 
 type WorldsText = Dictionary["home"]["experiences"];
 
-/** Home `.exp`: the two experience worlds (agua, tierra), each with its own colour `--w`. */
+/**
+ * Home `.exp`: the two experience worlds (agua, tierra), each with its own colour `--w`. Each article
+ * carries its id (#agua, #tierra), the menu's anchors (change navegacion-home, design D-2), and its
+ * button opens the world's own page.
+ */
 export function ExperienceWorlds({ lang, t }: { lang: Locale; t: WorldsText }) {
   const worlds = [
     { key: "agua", w: "#2E4A53", photo: "/assets/img/agua-tortuga.jpg", text: t.agua },
@@ -14,7 +18,7 @@ export function ExperienceWorlds({ lang, t }: { lang: Locale; t: WorldsText }) {
   return (
     <div className="exp">
       {worlds.map((world) => (
-        <article key={world.key} className="world" style={{ "--w": world.w, color: "#F6F1EB" } as CSSProperties}>
+        <article key={world.key} id={world.key} className="world" style={{ "--w": world.w, color: "#F6F1EB" } as CSSProperties}>
           <Tab label={world.text.tab} style={{ "--c": world.w, left: 28 }} />
           <div className="img">
             <img className="photo" src={world.photo} alt={world.text.alt} loading="lazy" />

@@ -61,6 +61,13 @@ describe("media manifest", () => {
       expect(motivo.length, archivo).toBeGreaterThan(5);
       expect(MANIFIESTO.fotos.filter((f) => f.src === `Airbnb-recorrido/${archivo}`), archivo).toEqual([]);
     }
+    // Change navegacion-home (design D-8): the animal photos of "Fotos adicionales" (whale shark, mobula
+    // rays) are excluded from the tour; their files stay with the owner's originals and in R2.
+    for (const id of ["ab-93-24-fotos-adicionales", "ab-94-24-fotos-adicionales"]) {
+      expect(MANIFIESTO.fotos.map((f) => f.id), id).not.toContain(id);
+      expect(MANIFIESTO.excluidasRecorrido.map((e) => e.archivo)).toContain(id.replace(/^ab-/, "") + ".jpg");
+    }
+    expect(MANIFIESTO.fotos.filter((f) => f.espacio === "Fotos adicionales").map((f) => f.id)).toEqual(["ab-91-24-fotos-adicionales", "ab-92-24-fotos-adicionales"]);
     // No "guesthouse" folder photo (not in the listing tour) and no superseded bedroom layout.
     expect(MANIFIESTO.fotos.filter((f) => /guesthouse|DSC08285|DSC08290|bis\./.test(f.src))).toEqual([]);
   });
@@ -89,7 +96,8 @@ describe("media manifest", () => {
       const espacios = new Set(idsDeSeccion(id).map((i) => entradaFoto(i).espacio));
       expect([...espacios], id).toEqual([`Recámara ${k + 1}`, `Baño completo ${k + 1}`]);
     }
-    expect(usados.length).toBe(88);
+    // 88 until change navegacion-home excluded the two animal photos of "Fotos adicionales" (D-8).
+    expect(usados.length).toBe(86);
   });
 
   it("describes the looping video and its poster", () => {

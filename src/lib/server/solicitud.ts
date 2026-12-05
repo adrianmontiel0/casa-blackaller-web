@@ -1,8 +1,10 @@
 import { hayEmpalme } from "@/db/bloqueos";
 import { getDb } from "@/db/client";
+import { paquetePorClave } from "@/db/paquetes";
 import { propuestaIdPorSlug } from "@/db/propuestas";
 import { insertSolicitud, setCorreoError } from "@/db/solicitudes";
-import { parseSolicitud, type SolicitudInput } from "@/lib/validation/solicitud";
+import { AUN_NO_SE, mundoDeOrigen, textoEn } from "@/lib/validation/paquete";
+import { IDIOMAS, parseSolicitud, type Idioma, type SolicitudInput } from "@/lib/validation/solicitud";
 import { guestEmail, ownerEmail, type EmailContext } from "./email-templates";
 import { readSolicitudEnv, type SolicitudEnv } from "./env";
 import { isHoneypotFilled } from "./honeypot";
@@ -22,6 +24,11 @@ import { safeErrorSummary } from "./log";
 // Step 9b (design D-8): any block of any origin over [llegada, salida) → 400 {llegada:"no_disponible"};
 // with a propuesta_slug, that proposal's own block and Airbnb's echo of it are excluded (D-7,
 // NULL-safe). A read error fails closed (500 storage), like step 9. It sits after Turnstile.
+// Step 9a (change paquetes-panel, design D-5): a paquete other than "aun-no-se" must be a package
+// stored in D1 (`paquetes.clave`) and, from an experience form, of that page's world → else 400
+// {paquete:"unknown"}. A hidden package is still accepted (the visitor may have loaded the page before
+// the owner hid it). The six original keys were seeded under the same keys (migration 0006), so the
+// old forms and every stored request keep working. A read error fails closed (500 storage).
 
 export type SolicitudDeps = {
   fetch: typeof fetch;
@@ -76,6 +83,21 @@ export async function handleSolicitud(req: Request, env: SolicitudEnv, deps: Sol
     excluirPropuestaId = propuestaId;
   }
 
+  let paqueteNombres: Partial<Record<Idioma, string>> | undefined;
+  if (input.paquete !== null && input.paquete !== AUN_NO_SE) {
+    let fila: Awaited<ReturnType<typeof paquetePorClave>>;
+    try {
+      fila = await paquetePorClave(db, input.paquete);
+    } catch (err) {
+      console.error(`solicitud: paquete lookup failed: ${safeErrorSummary(err)}`);
+      return json(500, { error: "storage" });
+    }
+    const mundo = mundoDeOrigen(input.origen);
+    if (fila === null || (mundo !== null && fila.mundo !== mundo)) return json(400, { error: "validation", fields: { paquete: "unknown" } });
+    const elegido = fila;
+    paqueteNombres = Object.fromEntries(IDIOMAS.map((l) => [l, textoEn(elegido, "nombre", l) ?? elegido.nombre_es]));
+  }
+
   let ocupado: boolean;
   try {
     ocupado = await hayEmpalme(db, input.llegada, input.salida, excluirPropuestaId === undefined ? {} : { excluirPropuestaId });
@@ -99,6 +121,7 @@ export async function handleSolicitud(req: Request, env: SolicitudEnv, deps: Sol
     siteUrl: ready.siteUrl,
     ownerEmail: ready.ownerEmail,
     from: formatFrom(ready.fromName, ready.fromEmail),
+    ...(paqueteNombres ? { paqueteNombres } : {}),
   };
   const transport = { fetch: deps.fetch, apiKey: ready.resendApiKey, siteEnv: ready.siteEnv, recorder: deps.recorder };
   const owner = await sendEmail(transport, ownerEmail(input, ctx));

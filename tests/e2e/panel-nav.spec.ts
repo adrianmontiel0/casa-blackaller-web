@@ -1,6 +1,6 @@
 // @prod-safe — read-only: opens the panel sections with the dev bypass and clicks the header links; no form submit, no write.
 // Task adm-5.7 (panel-ampliado-operacion "Panel navigation lists the five sections"; design D-13),
-// plus Ajustes (Run 4 item 8, design D-2): six sections.
+// plus Ajustes (Run 4 item 8, design D-2) and Paquetes next to it (change paquetes-panel D-2): seven sections.
 import { expect, test } from "@playwright/test";
 
 const SECCIONES = [
@@ -10,9 +10,10 @@ const SECCIONES = [
   ["Reseñas", "/panel/resenas"],
   ["Airbnb", "/panel/airbnb"],
   ["Ajustes", "/panel/ajustes"],
+  ["Paquetes", "/panel/paquetes"],
 ] as const;
 
-test("the header lists the six sections in order and marks the current one on each click", async ({ page }) => {
+test("the header lists the seven sections in order and marks the current one on each click", async ({ page }) => {
   await page.goto("/panel");
   const links = page.locator("nav[aria-label='Panel'] a");
   await expect(links).toHaveText(SECCIONES.map(([texto]) => texto));

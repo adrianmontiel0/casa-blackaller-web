@@ -5,13 +5,13 @@ import { HeaderDock, MenuButton } from "./MobileMenu";
 
 /**
  * `.hdr` in its three static variants (docs/ROUTE_MAP.md §2.2):
- * - `hero`: over the home video, ivory text, white isotipo, sand Reservar.
+ * - `hero`: over the home photo, ivory text, white isotipo, sand Reservar.
  * - `light`: ink text, horizontal logo, ink Reservar (agua, tierra, reservar, gracias).
  * - `minimal`: logo and the private-proposal chip only (no nav, no Reservar CTA).
- * `activeExperiencias` underlines the Experiencias link as on the experience pages (its target is
- * the agua page on both, as in the static site); `activeCasa` underlines "La casa" on /la-casa.
- * "La casa" opens the /la-casa tour (change medios-la-casa, D-10); the home's #casa section links to
- * it too ("Ver toda la casa").
+ * `activeExperiencias` underlines the Experiencias link on the experience pages; `activeCasa`
+ * underlines "La casa" on /la-casa. Every nav link goes to a section of the home (change
+ * navegacion-home, design D-2): #casa, #experiencias, #llegar; the Reservar button keeps opening the
+ * /reservar page (design D-3).
  * Every variant sits in a `HeaderDock` (change header-fijo-contraste-nombres, design D-1): exactly
  * today's header at the top of the page, a fixed solid bar once it would scroll out of view. The text
  * colours of each variant and state live in src/styles/header.css.
@@ -53,21 +53,28 @@ export function Header({
   return (
     <HeaderDock variante={variant}>
       <header className="hdr pad wrap">
+        {/* Change navegacion-home (design D-2): the nav goes to the home's sections: a bare #<section>
+            on the home (the hero variant), so it scrolls in the same document whether the home was
+            opened as /<lang> or /<lang>/, and /<lang>#<section> from any other page; each section offers the
+            entry to its dedicated page. On /la-casa and the experience pages the link of the section
+            they belong to stays underlined, marked aria-current="true" (it is not the current page). */}
         <nav className="links" aria-label={t.mainNav}>
-          <a
-            href={`${home}/la-casa`}
-            aria-current={activeCasa ? "page" : undefined}
-            style={activeCasa ? { borderBottom: "1px solid currentColor", paddingBottom: 6 } : undefined}
-          >
-            {t.nav.casa}
-          </a>
-          <a
-            href={`${home}/experiencias/agua`}
-            style={activeExperiencias ? { borderBottom: "1px solid currentColor", paddingBottom: 6 } : undefined}
-          >
-            {t.nav.experiencias}
-          </a>
-          <a href={`${home}#llegar`}>{t.nav.llegar}</a>
+          {(
+            [
+              ["casa", t.nav.casa, activeCasa],
+              ["experiencias", t.nav.experiencias, activeExperiencias],
+              ["llegar", t.nav.llegar, false],
+            ] as const
+          ).map(([ancla, texto, activo]) => (
+            <a
+              key={ancla}
+              href={hero ? `#${ancla}` : `${home}#${ancla}`}
+              aria-current={activo ? "true" : undefined}
+              style={activo ? { borderBottom: "1px solid currentColor", paddingBottom: 6 } : undefined}
+            >
+              {texto}
+            </a>
+          ))}
         </nav>
         <MenuButton ariaLabel={t.menuOpen} />
         <a href={home} aria-label={t.homeLabel} style={{ display: "flex", justifyContent: "center", ...(hero ? { position: "relative" } : {}) }}>

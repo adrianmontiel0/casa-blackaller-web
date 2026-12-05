@@ -108,15 +108,15 @@ describe("src/styles/header.css (design D-1, D-3)", () => {
     expect(sinComentarios).toMatch(/\[data-variante="hero"\]\[data-estado="solido"\] \.btn-sand:hover\s*\{\s*background:#5D4A50\s*\}/);
   });
 
-  it("transitions in 0.45 s, starts from transparent, and stops under reduced motion", () => {
-    // Owner amendment cb6trans (design D-5): a softer 0.45 s fade for the bar, the header text and the
-    // isotipo cross-fade; no other duration is left in the sheet.
-    expect(sinComentarios).toMatch(/\.hdr-dock \.hdr-bar\s*\{[^}]*transition:background-color \.45s ease,border-bottom-color \.45s ease,color \.45s ease\}/);
-    expect(sinComentarios).toMatch(/\.hdr-dock \.hdr\s*\{\s*transition:color \.45s ease\s*\}/);
-    expect(sinComentarios).toMatch(/\.hdr-dock \[data-iso\]\s*\{\s*transition:opacity \.45s ease\s*\}/);
+  it("transitions in 0.7 s ease-in-out, starts from transparent, and stops under reduced motion", () => {
+    // Owner amendment navegacion-home (design D-5, after cb6trans's 0.45 s): a gentler 0.7 s fade for
+    // the bar, the header text and the isotipo cross-fade; no other duration is left in the sheet.
+    expect(sinComentarios).toMatch(/\.hdr-dock \.hdr-bar\s*\{[^}]*transition:background-color \.7s ease-in-out,border-bottom-color \.7s ease-in-out,color \.7s ease-in-out\}/);
+    expect(sinComentarios).toMatch(/\.hdr-dock \.hdr\s*\{\s*transition:color \.7s ease-in-out\s*\}/);
+    expect(sinComentarios).toMatch(/\.hdr-dock \[data-iso\]\s*\{\s*transition:opacity \.7s ease-in-out\s*\}/);
     const duraciones = [...sinComentarios.matchAll(/transition:([^;}]+)/g)].map((m) => m[1]!.trim()).filter((t) => t !== "none");
     expect(duraciones).toHaveLength(3);
-    for (const t of duraciones) for (const parte of t.split(",")) expect(parte, t).toMatch(/ \.45s ease$/);
+    for (const t of duraciones) for (const parte of t.split(",")) expect(parte, t).toMatch(/ \.7s ease-in-out$/);
     expect(sinComentarios).toMatch(/@starting-style\s*\{[^@]*background-color:transparent/);
     expect(sinComentarios).toMatch(/@media \(prefers-reduced-motion:reduce\)\s*\{[^@]*transition:none/);
   });
@@ -133,7 +133,13 @@ describe("src/styles/header.css (design D-1, D-3)", () => {
     expect(sinComentarios).not.toMatch(/@container/);
     expect(sinComentarios).not.toMatch(/\.veil\{[^}]*transition/);
     expect(sinComentarios.match(/\.veil\{/g)).toHaveLength(1);
-    expect(sinComentarios).toMatch(/\.hdr-dock\[data-variante="hero"\]\[data-estado="arriba"\] \.lang button:not\(\.on\)\{opacity:1\}/);
+    expect(sinComentarios).toMatch(/\.hdr-dock\[data-variante="hero"\]\[data-estado="arriba"\] \.lang button:not\(\.on\),\.hdr-dock\[data-variante="hero"\]\[data-estado="sobre-foto"\] \.lang button:not\(\.on\)\{opacity:1\}/);
+  });
+
+  it("alternative 3 (navegacion-home D-5): sobre-foto is the fixed bar without the ivory look", () => {
+    const regla = sinComentarios.match(/\.hdr-dock\[data-estado="sobre-foto"\] > \.hdr-bar\{([^}]*)\}/);
+    expect(regla?.[1]).toBe("display:block;position:fixed;top:0;left:var(--hdr-izq,0px);right:var(--hdr-der,0px);z-index:40");
+    expect(sinComentarios).not.toMatch(/\[data-estado="sobre-foto"\][^{]*\{[^}]*(background|border-bottom:|color:#2A2829)/);
   });
 
   it("offsets anchors by the header height plus the tab and removes the dock in print", () => {

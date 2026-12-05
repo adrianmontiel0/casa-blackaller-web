@@ -341,8 +341,9 @@ test("postcards: each Compartir shares its own title and image", async ({ page, 
 // renumbered 03 .. 09; the anchors #casa and #habitaciones keep working below the fixed bar.
 test.describe("section names: La casa holds the rooms (nombres-secciones)", () => {
   const dict = (lang: string) => JSON.parse(readFileSync(path.join(process.cwd(), `src/i18n/${lang}.json`), "utf8"));
-  const TABS = ["reviews", "casa", "gallery", "experiences", "mesa", "llegar", "bitacora", "postales", "book"] as const;
-  const IDS = ["huespedes", "casa", "galeria", "experiencias", "mesa", "llegar", "bitacora", "postales", "reservar"] as const;
+  // Change navegacion-home (design D-6): "05 — la mesa" left the home; the later tabs are 05 .. 08.
+  const TABS = ["reviews", "casa", "gallery", "experiences", "llegar", "bitacora", "postales", "book"] as const;
+  const IDS = ["huespedes", "casa", "galeria", "experiencias", "llegar", "bitacora", "postales", "reservar"] as const;
 
   test("es strings are the approved ones", () => {
     const es = dict("es");
@@ -351,11 +352,10 @@ test.describe("section names: La casa holds the rooms (nombres-secciones)", () =
       "02 — la casa",
       "03 — galería",
       "04 — experiencias",
-      "05 — la mesa",
-      "06 — cómo llegar",
-      "07 — bitácora",
-      "08 — postales",
-      "09 — reservar",
+      "05 — cómo llegar",
+      "06 — salidas",
+      "07 — postales",
+      "08 — reservar",
     ]);
     for (const lang of ["es", "en", "fr", "de"]) {
       const d = dict(lang);
@@ -365,7 +365,7 @@ test.describe("section names: La casa holds the rooms (nombres-secciones)", () =
   });
 
   for (const lang of ["es", "en", "fr", "de"]) {
-    test(`/${lang}/ at 1440: nav without the rooms link, tabs 01-09 in page order, rooms inside #casa`, async ({ page }) => {
+    test(`/${lang}/ at 1440: nav without the rooms link, tabs 01-08 in page order, rooms inside #casa`, async ({ page }) => {
       const d = dict(lang);
       await page.setViewportSize({ width: 1440, height: 900 });
       await page.goto(`/${lang}/`);
@@ -394,10 +394,10 @@ test.describe("section names: La casa holds the rooms (nombres-secciones)", () =
       await expect(menu).toBeVisible();
       const n = d.chrome.nav;
       await expect(menu.getByRole("link")).toHaveText([n.casa, n.galeria, n.experienciasAgua, n.experienciasTierra, n.llegar, n.reservar]);
-      const hrefs = await menu.getByRole("link").evaluateAll((as) => as.map((a) => a.getAttribute("href")!).filter((h) => h.includes("#")).map((h) => h.split("#")[1]!));
-      // Change medios-la-casa (D-10): "La casa" opens /la-casa; the section anchors are Galería and Cómo llegar.
-      expect(hrefs).toEqual(["galeria", "llegar"]);
-      await expect(menu.getByRole("link", { name: n.casa, exact: true })).toHaveAttribute("href", `/${lang}/la-casa`);
+      // Change navegacion-home (design D-2): every menu link is a section of the home, in page order.
+      const hrefs = await menu.getByRole("link").evaluateAll((as) => as.map((a) => a.getAttribute("href")!));
+      // On the home itself they are bare hashes (same-document scroll at /<lang> and /<lang>/).
+      expect(hrefs).toEqual(["casa", "galeria", "agua", "tierra", "llegar", "reservar"].map((id) => `#${id}`));
     });
   }
 

@@ -13,6 +13,7 @@ import { ReviewsCarousel } from "@/components/site/ReviewsCarousel";
 import { RoomsTabs } from "@/components/site/RoomsTabs";
 import { Section } from "@/components/site/Section";
 import { TimeOfDayGallery } from "@/components/site/TimeOfDayGallery";
+import { VolverArriba } from "@/components/site/VolverArriba";
 import { fmt, formatMesAnio, NUMERO_LOCALE, pad2, type Locale } from "@/i18n/config";
 import { getDictionary, type Dictionary } from "@/i18n/dictionary";
 import { srcRespaldo, srcsetDe } from "@/lib/medios/claves";
@@ -120,13 +121,12 @@ export default async function HomePage({ params }: Props) {
   return (
     <>
       <section className="hero" id="inicio">
-        {/* The poster is an owner photo from R2 (<picture>, eager, fetchpriority=high, preloaded above);
-            the video element stays for /assets/video/hero.mp4 (client video pending) and paints
-            nothing until it has frames. */}
+        {/* The poster is an owner photo from R2 (<picture>, eager, fetchpriority=high, preloaded above).
+            Change navegacion-home (design D-1): no <video> here. /assets/video/hero.mp4 never existed,
+            and WebKit (iPhone Safari) painted its play glyph for the unplayable autoplay element over
+            the hero. When the client's hero video arrives it is added through the media manifest and
+            <VideoBucle>, which shows the poster alone until frames play. */}
         <Foto foto={hero} sizes="100vw" className="bg" prioridad />
-        <video className="bg" autoPlay muted loop playsInline preload="metadata" aria-hidden="true">
-          <source src="/assets/video/hero.mp4" type="video/mp4" />
-        </video>
         <div className="veil"></div>
         <Header lang={lang} t={dict.chrome} variant="hero" />
         <div className="mid pad fade">
@@ -225,31 +225,6 @@ export default async function HomePage({ params }: Props) {
             </p>
           </div>
           <ExperienceWorlds lang={lang} t={t.experiences} />
-        </div>
-      </Section>
-
-      <Section id="mesa" c="#EFE4DA" tab={t.mesa.tab}>
-        <div className="pad wrap mesa">
-          <figure style={{ margin: 0, aspectRatio: "3/2" }}>
-            <Foto foto={foto("dsc08706", lang)} sizes="(min-width: 980px) 55vw, 100vw" />
-          </figure>
-          <div style={col(28)}>
-            <h2 className="disp h2">{t.mesa.title}</h2>
-            <p className="lead">{t.mesa.lead}</p>
-            <p className="mono" style={{ ...mono, lineHeight: 2 }}>
-              {t.mesa.note1}
-              <br />
-              {t.mesa.note2}
-            </p>
-            <figure style={{ margin: "12px 0 0", aspectRatio: "16/10", maxWidth: 360 }}>
-              <img
-                className="photo"
-                src="/assets/img/comedor-anochecer.jpg"
-                alt={t.mesa.smallPhotoAlt}
-                loading="lazy"
-              />
-            </figure>
-          </div>
         </div>
       </Section>
 
@@ -370,12 +345,17 @@ export default async function HomePage({ params }: Props) {
             <p className="mono" style={mono}>
               {t.book.note}
             </p>
+            {/* Change navegacion-home (design D-3): the section's entry to its dedicated page. */}
+            <a className="lnk" href={`/${lang}/reservar`} style={{ alignSelf: "flex-start" }} data-ver-reservar="">
+              {t.book.verPagina}
+            </a>
           </div>
           <InquiryForm lang={lang} t={dict.form} origen="inicio" />
         </div>
       </Section>
 
       <Footer lang={lang} dict={dict} c="#3A2F33" />
+      <VolverArriba etiqueta={dict.chrome.volverArriba} umbral="#inicio" />
     </>
   );
 }

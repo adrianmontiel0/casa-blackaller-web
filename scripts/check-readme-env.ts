@@ -1,7 +1,7 @@
 // README consistency check (tasks 3.5 and 4.5; task 9.3 / R08-3: the Cloudflare setup guide, the
 // env/binding names it uses really exist, the client-pending list). Exits 1 listing every missing
 // item. Runs with `npm test`. Usage: node scripts/check-readme-env.ts
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -34,7 +34,13 @@ const read = (f: string) => {
     return "";
   }
 };
-const known = [read("wrangler.jsonc"), read("cloudflare-env.d.ts"), read(".dev.vars.example"), read(".env.preview"), read(".env.production.example")].join("\n");
+// Script-only variables (read by a script under scripts/ through process.env, never by the Worker,
+// e.g. MEDIOS_ORIGENES of `npm run medios:generar`) are real too: they count as known when that
+// script really reads them (change paquetes-panel, decision log D-99).
+const scriptsLeidas = (readdirSync(join(root, "scripts"), { recursive: true }) as string[])
+  .filter((f) => /\.(ts|mjs|js)$/.test(f))
+  .flatMap((f) => [...read(join("scripts", f)).matchAll(/process\.env(?:\[\s*["'`]|\.)([A-Z][A-Z0-9_]+)/g)].map((m) => m[1]!));
+const known = [read("wrangler.jsonc"), read("cloudflare-env.d.ts"), read(".dev.vars.example"), read(".env.preview"), read(".env.production.example"), ...scriptsLeidas].join("\n");
 const REQUIRED_NAMES = [
   "DB",
   "MEDIA",
@@ -83,7 +89,7 @@ else {
 for (const m of readme.matchAll(/`([A-Z][A-Z0-9_]{1,})`/g)) {
   const name = m[1]!;
   if (/^(ASSETS|DNS|SPF|DKIM|DMARC|TXT|MX|CNAME|AUD|URL|HTML|CSS|JS|CAD)$/.test(name)) continue;
-  if (!new RegExp(`\\b${name}\\b`).test(known)) failures.push(`README names \`${name}\`, which is not in wrangler.jsonc, cloudflare-env.d.ts or the env examples`);
+  if (!new RegExp(`\\b${name}\\b`).test(known)) failures.push(`README names \`${name}\`, which is not in wrangler.jsonc, cloudflare-env.d.ts, the env examples or read by a script under scripts/`);
 }
 const pending = section("Pendiente del cliente");
 if (!pending) failures.push('README has no "## Pendiente del cliente" section');

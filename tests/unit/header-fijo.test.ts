@@ -6,7 +6,7 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { estadoHeader, extensionBarra, HeaderDock } from "@/components/site/MobileMenu";
+import { enInicio, estadoHeader, extensionBarra, HeaderDock, opacidadBajoBarra } from "@/components/site/MobileMenu";
 
 describe("estadoHeader", () => {
   it("is solido once the top edge is above the viewport top", () => {
@@ -24,6 +24,49 @@ describe("estadoHeader", () => {
   it("stays arriba on negative overscroll (iOS rubber band pushes the page down)", () => {
     expect(estadoHeader(60)).toBe("arriba");
     expect(estadoHeader(0.25)).toBe("arriba");
+  });
+});
+
+// Change navegacion-home (design D-5, the owner's "alternative 3"): with the hero's bottom edge, the
+// header stays transparent over the photo (sobre-foto) until the hero has passed the bar.
+describe("estadoHeader over the home hero", () => {
+  it("is sobre-foto while the hero's bottom edge is below the bar", () => {
+    expect(estadoHeader(-1, 892, 97)).toBe("sobre-foto");
+    expect(estadoHeader(-500, 392, 97)).toBe("sobre-foto");
+    expect(estadoHeader(-794, 97.5, 97)).toBe("sobre-foto");
+  });
+
+  it("is solido once the hero has passed the bar", () => {
+    expect(estadoHeader(-795, 97, 97)).toBe("solido");
+    expect(estadoHeader(-900, 0, 97)).toBe("solido");
+    expect(estadoHeader(-3000, -2100, 97)).toBe("solido");
+  });
+
+  it("stays arriba at the top whatever the hero, and is solido at once without one", () => {
+    expect(estadoHeader(0, 892, 97)).toBe("arriba");
+    expect(estadoHeader(40, 932, 97)).toBe("arriba");
+    expect(estadoHeader(-1, null, 97)).toBe("solido");
+    expect(estadoHeader(-1, undefined, 97)).toBe("solido");
+  });
+});
+
+describe("opacidadBajoBarra (navegacion-home D-13)", () => {
+  it("is 1 while the element's top is at least 64 px below the bar, 0 at or above the bar's edge", () => {
+    expect(opacidadBajoBarra(500, 97)).toBe(1);
+    expect(opacidadBajoBarra(161, 97)).toBe(1);
+    expect(opacidadBajoBarra(129, 97)).toBe(0.5);
+    expect(opacidadBajoBarra(97, 97)).toBe(0);
+    expect(opacidadBajoBarra(-40, 97)).toBe(0);
+  });
+});
+
+describe("enInicio", () => {
+  it("is the home of the language with or without the trailing slash", () => {
+    expect(enInicio("/es", "es")).toBe(true);
+    expect(enInicio("/es/", "es")).toBe(true);
+    expect(enInicio("/es/la-casa", "es")).toBe(false);
+    expect(enInicio("/en", "es")).toBe(false);
+    expect(enInicio(null, "es")).toBe(false);
   });
 });
 

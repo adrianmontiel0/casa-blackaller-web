@@ -48,6 +48,7 @@
     "menuOpen": "Menü öffnen",
     "menuDialog": "Menü",
     "close": "Schließen",
+    "volverArriba": "Nach oben",
     "homeLabel": "Casa Blackaller — Startseite",
     "logoAlt": "Casa Blackaller",
     "langGroup": "Sprache",
@@ -246,16 +247,8 @@
         "cta": "Das Land entdecken"
       }
     },
-    "mesa": {
-      "tab": "05 — der Tisch",
-      "title": "Der Morgen beginnt am Tisch.",
-      "lead": "Frühstück im Haus, ohne Eile, mit seitlich einfallendem Licht. Abends die Küche des Chefkochs auf Anfrage.",
-      "note1": "Frühstücksmenü und -zeiten · folgen",
-      "note2": "Abendessen des Chefkochs · Bedingungen folgen",
-      "smallPhotoAlt": "Holztisch und Stühle in der Dämmerung"
-    },
     "llegar": {
-      "tab": "06 — Anreise",
+      "tab": "05 — Anreise",
       "title": "Auch der Weg zählt.",
       "lead": "Pedregal, an der Straße nach Pichilingue. Den genauen Standort und die Anfahrtsbeschreibung senden wir Ihnen bei der Bestätigung.",
       "airports": [
@@ -278,8 +271,8 @@
       "abrirMaps": "In Google Maps öffnen"
     },
     "bitacora": {
-      "tab": "07 — Logbuch",
-      "title": "Was draußen passiert.",
+      "tab": "06 — Ausflüge",
+      "title": "Vom Meer bis in die Sierra.",
       "instagram": "@[cuenta de instagram]",
       "alts": [
         "Taucher neben einem Wrack",
@@ -292,7 +285,7 @@
       "note": "Instagram-Feed · wird mit dem Konto des Kunden verbunden"
     },
     "postales": {
-      "tab": "08 — Postkarten",
+      "tab": "07 — Postkarten",
       "title": "Nehmen Sie eine Postkarte mit.",
       "lead": "Dieselben Karten, die wir in Ihrem Zimmer hinterlassen. Laden Sie sie herunter oder schicken Sie sie jemandem, der hier sein sollte.",
       "script": "aus La Paz",
@@ -324,12 +317,13 @@
       ]
     },
     "book": {
-      "tab": "09 — buchen",
+      "tab": "08 — buchen",
       "title": "Schreiben Sie uns.",
       "lead": "Wir bestätigen die Verfügbarkeit persönlich. Nennen Sie uns Ihre Daten, und wir antworten mit allem, was Sie brauchen.",
       "whatsapp": "WhatsApp",
       "airbnb": "Auf Airbnb ansehen",
-      "note": "keine öffentlichen Preise · jeder Aufenthalt wird nach Datum angeboten"
+      "note": "keine öffentlichen Preise · jeder Aufenthalt wird nach Datum angeboten",
+      "verPagina": "Zur Buchungsseite"
     }
   },
   "sellos": {
@@ -410,11 +404,9 @@
   },
   "experience": {
     "breadcrumb": "Erlebnisse / {slug}",
-    "temperature": "Temperatur dieser Seite",
     "packagesTitle": "Pakete",
     "packagesNote": "keine veröffentlichten Preise · Angebot nach Gruppe und Datum",
     "packageNumber": "Paket {nn}",
-    "packageDetails": "[duración] · [nivel] · [incluye]",
     "requestTitle": "Informationen anfragen",
     "requestLead": "Sagen Sie uns, wie viele Sie sind und wann Sie kommen. Wir antworten persönlich mit Verfügbarkeit und einem Angebot.",
     "agua": {
@@ -443,6 +435,7 @@
       ],
       "packagesTab": "Wasser · 03 Pakete",
       "requestTab": "Wasser · 04 Anfrage",
+      "requestTabSinPaquetes": "Wasser · 03 Anfrage",
       "packages": [
         {
           "title": "Schnuppertauchen",
@@ -484,6 +477,7 @@
       ],
       "packagesTab": "Land · 03 Pakete",
       "requestTab": "Land · 04 Anfrage",
+      "requestTabSinPaquetes": "Land · 03 Anfrage",
       "packages": [
         {
           "title": "Sierra de la Laguna",

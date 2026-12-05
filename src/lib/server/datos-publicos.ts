@@ -2,10 +2,12 @@ import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { sql } from "drizzle-orm";
 import { ejecutarLote, filasDe } from "@/db/bloqueos";
 import { getDb } from "@/db/client";
+import { paquetesPublicos, type PaquetePublico } from "@/db/paquetes";
 import { elegirTexto, type ResenaPublica } from "@/db/resenas";
 import { formatCalificacion, type Locale } from "@/i18n/config";
 import { parseUrlAnuncio } from "@/lib/validation/airbnb";
 import { parseTraslado, type Traslados } from "@/lib/validation/llegada";
+import type { Mundo } from "@/lib/validation/paquete";
 import type { EstadoTraduccion, IdiomaResena } from "@/lib/validation/resena";
 import { safeErrorSummary } from "./log";
 
@@ -21,7 +23,7 @@ import { safeErrorSummary } from "./log";
 // Nothing is invented (P-02): a value that is not stored is null / off, and the pages then render
 // today's [placeholder] text exactly as before.
 
-export type { ResenaPublica };
+export type { PaquetePublico, ResenaPublica };
 
 export type AirbnbPublico = {
   /** Stored hundredths (498), or null. */
@@ -125,4 +127,31 @@ export async function cargarDatosPublicos(lang: Locale): Promise<DatosPublicos> 
     return VACIO;
   }
   return leerDatosPublicos(d1, lang);
+}
+
+/**
+ * The active packages of one experience world, by `orden`, in the page language with the Spanish
+ * fallback (change paquetes-panel, design D-4). Fail-soft like the loaders above: no OpenNext
+ * context, no DB binding or a D1 failure → [] (one log line, summary only), and the page then hides
+ * its Paquetes section rather than show packages the owner may have deleted.
+ */
+export async function leerPaquetes(d1: D1Database, mundo: Mundo, lang: Locale): Promise<PaquetePublico[]> {
+  try {
+    return await paquetesPublicos(getDb(d1), mundo, lang);
+  } catch (err) {
+    console.error(`datos-publicos: paquetes read failed: ${safeErrorSummary(err)}`);
+    return [];
+  }
+}
+
+export async function cargarPaquetes(mundo: Mundo, lang: Locale): Promise<PaquetePublico[]> {
+  let d1: D1Database;
+  try {
+    const { env } = await getCloudflareContext({ async: true });
+    if (!env.DB) return [];
+    d1 = env.DB;
+  } catch {
+    return [];
+  }
+  return leerPaquetes(d1, mundo, lang);
 }

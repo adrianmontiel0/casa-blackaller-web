@@ -1,11 +1,13 @@
 import { z } from "zod";
 import { LOCALES } from "@/i18n/config";
-import { PAQUETE_KEYS } from "@/lib/paquetes";
+import { esClave } from "@/lib/paquetes";
 import { isCalendarDate } from "@/lib/fechas";
 import { LIMITS } from "./limites";
 
 // Inquiry payload (RD-28: zod composed with the fieldErrors pattern of
-// T/src/lib/booking/schema.ts). Limits: OQ-22. huéspedes: OQ-11. paquete keys: OQ-10.
+// T/src/lib/booking/schema.ts). Limits: OQ-22. huéspedes: OQ-11. paquete keys: OQ-10 — here only
+// their FORMAT (a slug, src/lib/paquetes.ts); that the key names a package of the form's world in D1
+// is checked by the handler (change paquetes-panel, design D-5).
 // turnstileToken / sitio_web: OQ-12. Shared by the API handler and the forms (group 6).
 
 // Closed lists shared with the D1 CHECK constraints (src/db/schema.ts). Kept here, free of
@@ -77,7 +79,8 @@ export const solicitudSchema = z
     huespedes,
     origen: z.enum(ORIGENES, { message: "invalid" }),
     idioma: z.enum(IDIOMAS, { message: "invalid" }),
-    paquete: z.preprocess(blankToUndefined, z.enum(PAQUETE_KEYS, { message: "unknown" }).optional()),
+    /** Stable package key or "aun-no-se"; existence in D1 is checked by the handler (step 9a). */
+    paquete: z.preprocess(blankToUndefined, z.string({ message: "unknown" }).refine(esClave, "unknown").optional()),
     /** Existence in propuestas is checked by the handler (pipeline step 9). */
     propuesta_slug: optionalText(64),
     mensaje: optionalText(LIMITS.mensaje),
@@ -103,7 +106,8 @@ export type SolicitudInput = {
   huespedes: number | null;
   origen: Origen;
   idioma: Idioma;
-  paquete: (typeof PAQUETE_KEYS)[number] | null;
+  /** Stable package key (src/lib/paquetes.ts format) or null. */
+  paquete: string | null;
   propuesta_slug: string | null;
   mensaje: string | null;
   turnstileToken: string;

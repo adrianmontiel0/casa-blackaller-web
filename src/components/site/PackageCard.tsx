@@ -10,24 +10,30 @@ export type Package = {
   value: string;
   title: string;
   text: string;
+  /** The optional details the owner captured (duración, nivel, incluye), already localized; may be empty. */
+  details: readonly string[];
   photo?: FotoSlot;
 };
 
 /**
  * Experience `.pk` grid. "Solicitar información" on a card preselects its package in the form,
  * outlines the card (`.on`) and scrolls to #solicitar (smooth unless reduced motion; main.js
- * [data-pick-pkg] block). The second card starts selected, as in the static page.
+ * [data-pick-pkg] block). `initial` starts selected (the second card, as in the static page). Change
+ * paquetes-panel (design D-4): the details line shows only the details actually captured, joined by
+ * " · "; with none it is not rendered at all (the "[duración] · [nivel] · [incluye]" placeholder left).
  */
 export function PackageCards({
   packages,
+  initial,
   cardColor,
   t,
 }: {
   packages: Package[];
+  initial: number;
   cardColor: string;
-  t: { packageNumber: string; packageDetails: string; cta: string; photoPending: string };
+  t: { packageNumber: string; cta: string; photoPending: string };
 }) {
-  const [on, setOn] = useState(1);
+  const [on, setOn] = useState(initial);
   const pick = (k: number, value: string) => {
     setOn(k);
     const select = document.querySelector<HTMLSelectElement>('select[name="paquete"]');
@@ -59,12 +65,14 @@ export function PackageCards({
             {fmt(t.packageNumber, { nn: pad2(k + 1) })}
           </p>
           <h3 className="disp h3">{p.title}</h3>
-          <p className="small" style={{ opacity: 0.9 }}>
+          <p className="small" style={{ opacity: 0.9, whiteSpace: "pre-line" }}>
             {p.text}
           </p>
-          <p className="mono" style={{ opacity: 0.75 }}>
-            {t.packageDetails}
-          </p>
+          {p.details.length > 0 ? (
+            <p className="mono" style={{ opacity: 0.75 }} data-pkg-detalles="">
+              {p.details.join(" · ")}
+            </p>
+          ) : null}
           <button
             type="button"
             className="btn btn-line"

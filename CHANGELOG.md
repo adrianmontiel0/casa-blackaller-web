@@ -2,6 +2,49 @@
 
 Registro de cambios del sitio de Casa Blackaller. El proyecto no lleva número de versión en `package.json`; cada entrada se identifica por el cambio de OpenSpec que la define.
 
+## [Sin publicar] — paquetes-panel: los paquetes de Agua y Tierra se editan en el panel (2026-12-04, run cb9nav, etapa 2)
+
+Cambio de OpenSpec: `openspec/changes/paquetes-panel/` (propuesta, diseño, 2 especificaciones: `paquetes-panel`, `paquetes-publicos`). Run 6, a pedido del dueño (decisión D-90). **Requiere la migración `0006` en cada D1 remoto antes de publicar.** Capturas pendientes de aprobación del dueño.
+
+### Agrega
+
+- **Sección «Paquetes» en el panel** (`/panel/paquetes`, junto a Ajustes): los paquetes de Agua y de Tierra en el orden en que se ven en el sitio; crear, editar, subir y bajar, ocultar y mostrar, y borrar con una confirmación en la misma página. Nombre y descripción corta en español obligatorios; duración, nivel e incluye opcionales; inglés, francés y alemán opcionales (lo que quede vacío se muestra en español; nada se traduce solo). Límites de largo en cada campo.
+- **Migración `0006`:** tabla `paquetes` con los seis paquetes de ejemplo de hoy, con sus textos en los cuatro idiomas y sus claves de siempre.
+
+### Cambia
+
+- **Páginas Agua y Tierra:** muestran los paquetes visibles del panel, en su orden; cada tarjeta muestra duración, nivel e incluye solo si se capturaron. Si un mundo no tiene paquetes visibles, la sección «Paquetes» no aparece y la pestaña del formulario pasa a «03».
+- **«Solicitar información»** preselecciona también los paquetes nuevos; el servidor comprueba que el paquete exista y sea de ese mundo (los paquetes ocultos se aceptan; las solicitudes guardadas con las claves de antes siguen funcionando). Los correos y el detalle de la solicitud muestran el nombre del paquete del panel.
+- `scripts/check-readme-env.ts` acepta las variables que lee un script de `scripts/` (como `MEDIOS_ORIGENES`); antes fallaba.
+
+### Quita
+
+- La línea «[duración] · [nivel] · [incluye]» de las tarjetas de paquetes.
+
+## [Sin publicar] — navegacion-home: navegación por secciones, «Volver arriba», encabezado más suave y ajustes del inicio (2026-12-04, run cb9nav)
+
+Cambio de OpenSpec: `openspec/changes/navegacion-home/` (propuesta, diseño, 4 especificaciones: `navegacion-home`, `header-sobre-foto`, `volver-arriba`, `contenido-home`). Run 6. Capturas pendientes de aprobación del dueño.
+
+### Agrega
+
+- **«Volver arriba»:** botón discreto abajo a la derecha en el inicio (al pasar la foto principal) y en «La casa»; sube al inicio de la página y lleva el foco al encabezado. En los cuatro idiomas.
+- **Entradas a las páginas desde cada sección del inicio:** «Ver la página de reserva» en «Reservar» (ya existían «Ver toda la casa», «Explorar el agua» y «Explorar la tierra»).
+
+### Cambia
+
+- **Encabezado y menú** llevan a las secciones del inicio (La casa, Galería, Agua, Tierra, Cómo llegar, Reservar) con desplazamiento suave (inmediato con «reducir movimiento»), desde el inicio o desde cualquier otra página. El botón «Reservar» sigue abriendo la página de reserva.
+- **Encabezado al bajar («alternativa 3»):** se queda transparente sobre la foto y pasa a marfil solo cuando la foto ya quedó atrás, con un fundido de 0.7 s; el logo y el título de la foto se desvanecen antes de pasar por debajo del encabezado.
+- **Bitácora:** nuevo título «Del mar a la sierra.» (opción recomendada de tres).
+- **Experiencias:** los botones Agua / Tierra ya no cambian de lugar (siempre Agua, Tierra; el actual en tinta).
+- Las pestañas del inicio quedan 01–08.
+
+### Quita
+
+- El elemento de video del inicio, que en iPhone mostraba un botón de «play» que no hacía nada (el archivo nunca existió).
+- La sección «05 — la mesa» del inicio.
+- «temperatura de esta página» y su tira de colores en las páginas de experiencias.
+- Las fotos de animales (tiburón ballena, mantarrayas) de «Fotos adicionales» en «La casa» (los archivos se conservan).
+
 ## [Sin publicar] — medios-la-casa: fotos y video del dueño y página «La casa» (2026-12-04, run cb8llegar)
 
 Cambio de OpenSpec: `openspec/changes/medios-la-casa/` (propuesta, diseño, 3 especificaciones: `medios-r2`, `pagina-la-casa`, `fotos-inicio`). Run 5, parte B. Capturas pendientes de aprobación del dueño.

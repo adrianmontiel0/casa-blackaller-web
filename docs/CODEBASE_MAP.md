@@ -1,5 +1,5 @@
 ---
-last_mapped: 2026-12-04T15:30:00Z  # task 5.4 of run cb6trans-20261204144631: A0000 header.css line refs and item-11 notes refreshed (band A and the 980 px split removed; one .68 veil rule for both states; 0.45 s transitions); previous value 2026-12-04T09:30:00Z (task 4.1 of run cb5hdr-20261204061949: section A0000 added for the fixed-header / hero-contrast / section-names change (openspec header-fijo-contraste-nombres), UNCOMMITTED on top of HEAD d380a95; previous value 2026-12-04T06:00:00Z)
+last_mapped: 2026-12-05T00:30:00Z  # run cb9nav-20261204220000 (change navegacion-home, working tree on top of bf1859f): section A000000 added (section anchors, VolverArriba, sobre-foto header state, no hero video, la mesa removed, animal photos excluded, experience switch); previous value 2026-12-04T15:30:00Z: task 5.4 of run cb6trans-20261204144631: A0000 header.css line refs and item-11 notes refreshed (band A and the 980 px split removed; one .68 veil rule for both states; 0.45 s transitions); previous value 2026-12-04T09:30:00Z (task 4.1 of run cb5hdr-20261204061949: section A0000 added for the fixed-header / hero-contrast / section-names change (openspec header-fijo-contraste-nombres), UNCOMMITTED on top of HEAD d380a95; previous value 2026-12-04T06:00:00Z)
 previous_last_mapped: 2026-12-04T06:00:00Z
 source: native
 codebase: /Users/adrianmontiel/codigo200ai/.casa-blackaller-web-worktrees/casa-blackaller-v2-nextjs
@@ -16,12 +16,82 @@ This file has two parts. **Part A** maps the shipped Next.js app (openspec chang
 
 # Part A — Current app (Next.js 16 on Cloudflare Workers)
 
+## A0000000. Packages from the panel (`paquetes-panel`), as built in the working tree
+
+Mapped 2026-12-05 by run `cb9nav-20261204220000` stage 2 on top of `navegacion-home` (not committed). Supersedes the dictionary-driven package cards and the six hard-coded package keys of the sections below.
+
+```
+migrations/0006_paquetes.sql          NEW: CREATE TABLE paquetes (clave UNIQUE, mundo CHECK agua|tierra, nombre/descripcion/duracion/
+                                      nivel/incluye × _es _en _fr _de, activo, orden, creado_en, actualizado_en) + index (mundo, activo,
+                                      orden) + six INSERT OR IGNORE: the original packages from the four dictionaries, original keys
+src/db/schema.ts                      `paquetes` table (Paquete type)
+src/db/paquetes.ts                    NEW: listarPaquetes, crearPaquete (key = claveBase(nombre_es), -2/-3 suffix, NOT EXISTS guard,
+                                      appended to its world), actualizarPaquete (key kept; a world change goes last there),
+                                      borrarPaquete, reordenarPaquetes (full id set of one world, count-guarded batch),
+                                      paquetePublico / paquetesPublicos (active, by orden, per-field Spanish fallback), paquetePorClave
+src/lib/validation/paquete.ts         NEW (zod): MUNDOS, CAMPOS_PAQUETE, PAQUETE_LIMITS {80,400,60,60,200}, COLUMNAS_TEXTO,
+                                      parsePaquete, parseOrden, claveBase, textoEn, mundoDeOrigen
+src/lib/paquetes.ts                   zod-free: AUN_NO_SE, CLAVE_RE / esClave (key format), LEGACY six keys + paqueteLabel (fallback
+                                      label), etiquetaPaquete(key, dict, d1Name)
+src/lib/server/panel-paquetes.ts      NEW: handlePaqueteCrear / handlePaquete (POST edit, DELETE) / handlePaquetesOrden over
+                                      panel-http preamble (Access · 405 · origin · 16 KiB · JSON) + withDb
+src/app/panel/paquetes/               NEW: page.tsx (force-dynamic, requirePanelAccess), crear/, [id]/, orden/ route wrappers
+src/components/panel/PaquetesManager.tsx  NEW client: per-world lists (Editar · Subir · Bajar · Ocultar/Mostrar · two-step
+                                      Borrar), FormPaquete (Spanish fields + <details> English/French/German, error summary)
+src/components/panel/PanelHeader.tsx  seventh section "Paquetes" after Ajustes
+src/lib/server/datos-publicos.ts      leerPaquetes / cargarPaquetes(mundo, lang): fail-soft (D1 error → [])
+src/app/[lang]/experiencias/{agua,tierra}/page.tsx  force-dynamic; packagePhotos keyed by clave; pass `paquetes`
+src/components/site/ExperiencePage.tsx  packages from props; no active package → no Paquetes section, request tab
+                                      `requestTabSinPaquetes` (· 03 …); initial card min(1, n-1)
+src/components/site/PackageCard.tsx   `details` line only when captured (joined " · "), `initial` prop; placeholder gone
+src/lib/validation/solicitud.ts       paquete: format only (esClave) — no enum
+src/lib/server/solicitud.ts           step 9a: paquetePorClave → 400 paquete:unknown (missing / other world), hidden accepted,
+                                      500 storage on lookup failure; EmailContext.paqueteNombres for the emails
+src/lib/server/email-templates.ts     etiquetaPaquete with the D1 name (guest language / Spanish for the owner)
+src/app/panel/solicitudes/[id]/page.tsx  the paquete row shows the D1 Spanish name (fallback: dictionary label, then key)
+scripts/check-readme-env.ts           also accepts env names a script under scripts/ reads via process.env
+```
+
+Gotchas: the paquete select's option value is `paquetes.clave`, stable forever (stored in `solicitudes.paquete`); never rename a key by SQL. The dictionaries keep `experience.<mundo>.packages` only as the fallback label of an original key; the page copy comes from D1. Test packages are named "… prueba"; the `visual-reset` setup deletes them and restores the six seeded ones (active, orden 1..3).
+
+## A000000. Home navigation (`navegacion-home`), as built in the working tree
+
+Mapped 2026-12-05 by run `cb9nav-20261204220000` on top of HEAD `bf1859f` (not committed). Supersedes the nav / menu targets, the header states and the hero video of the sections below.
+
+```
+src/components/site/Header.tsx        nav links -> #casa / #experiencias / #llegar (bare hash on the hero variant = the home,
+                                      /<lang>#… elsewhere); activeCasa / activeExperiencias keep the underline, aria-current="true"
+src/components/site/MobileMenu.tsx    menu links -> #casa #galeria #agua #tierra #llegar #reservar (enInicio(usePathname()) picks
+                                      bare vs /<lang>#…); estadoHeader(top, finFoto, altoBarra) -> arriba | sobre-foto | solido;
+                                      opacidadBajoBarra (hero content fades in the 64 px above the bar); HeaderDock measures the
+                                      hero's bottom edge on the hero variant
+src/components/site/VolverArriba.tsx  NEW client: mostrarVolver(finUmbral, scrollY, alto); fixed "Volver arriba" button (home: after
+                                      #inicio; /la-casa: after one viewport); scrollTo(0) + focus header.hdr
+src/styles/navegacion.css             NEW (layout.tsx, after medios.css): scroll-behavior:auto under reduced motion; .volver-arriba
+src/styles/header.css                 sobre-foto = fixed bar without the ivory look; transitions 0.7s ease-in-out
+src/components/site/VideoBucle.tsx    video opacity 0 until `playing`; dropped (poster kept) on refused play() or failed sources
+src/styles/medios.css                 .video-bucle video opacity rules; WebKit start-playback button hidden
+src/components/site/ExperienceWorlds.tsx  article ids #agua / #tierra (menu anchors)
+src/components/site/ExperiencePage.tsx    nav.switch fixed order Agua, Tierra (MUNDOS), current = btn-ink + aria-current="page";
+                                      temperature label and .strip removed; Experience.other removed
+src/app/[lang]/page.tsx               no hero <video>; #mesa removed; #reservar gains "Ver la página de reserva" (/reservar);
+                                      <VolverArriba umbral="#inicio">
+src/app/[lang]/la-casa/page.tsx       <VolverArriba>
+src/lib/medios/manifest.json          114 photos: ab-93 / ab-94 (animals, Fotos adicionales) moved to excluidasRecorrido
+src/i18n/{es,en,fr,de}.json           home.mesa and experience.temperature removed; tabs 05..08; bitacora.title option A;
+                                      chrome.volverArriba; home.book.verPagina
+tests/unit/navegacion.test.ts         NEW: mostrarVolver, dictionaries (mesa, tabs, bitácora title, temperature, labels)
+tests/e2e/navegacion-home.spec.ts     NEW: anchors from the home and sub-pages, section entries, Volver arriba, content changes
+tests/visual/aprobadas/               header-inicio-* x3, header-solido-inicio-1440x900 / -390x844, medios-agua-* x3,
+                                      medios-tierra-* x3 re-captured; header-sobre-foto-inicio-1440x900 / -390x844 new
+```
+
 ## A00000. Owner media and the house tour (`medios-la-casa`), as built in the working tree
 
 Mapped 2026-12-04 by run `cb8llegar-20261204190000`, part B, on top of HEAD `1ae0f53` (not committed).
 
 ```
-src/lib/medios/manifest.json   committed media manifest: 116 photos (id, src relative to MEDIOS_ORIGENES, w/h oriented, o,
+src/lib/medios/manifest.json   committed media manifest: 114 photos (116 before navegacion-home) (id, src relative to MEDIOS_ORIGENES, w/h oriented, o,
                                alt es/en/fr/de, espacio = Airbnb space label) + 1 video; excluidas / excluidasRecorrido (privacy)
 src/lib/medios/claves.ts       client-safe: ANCHOS, FORMATOS, TIPOS, CACHE_INMUTABLE, FotoDatos, anchosDe, altoDe, claveFoto,
                                claveVideo, urlMedio, srcsetDe, srcRespaldo, analizarClave (route key validation)

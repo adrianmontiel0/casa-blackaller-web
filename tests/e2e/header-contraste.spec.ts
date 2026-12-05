@@ -14,7 +14,13 @@ test.use({ deviceScaleFactor: 1, reducedMotion: "reduce" });
 
 type Item = { label: string; color: string; opacity: number; box: { x: number; y: number; w: number; h: number } };
 
-async function medir(page: Page) {
+/**
+ * `y` > 0 (change navegacion-home, design D-5, D-13): the page is scrolled there first, with the bar
+ * fixed and still transparent over the photo (`sobre-foto`). The real render is measured: the hero's
+ * own logo, heading, tagline and button fade out before they reach the bar, so behind the header text
+ * there is only the photo and its .68 veil.
+ */
+async function medir(page: Page, y = 0) {
   expect((await page.goto("/es/", { waitUntil: "networkidle" }))?.status()).toBe(200);
   await page.evaluate(() => document.fonts.ready);
   await page.waitForFunction(() => document.documentElement.style.getPropertyValue("--hdr-h") !== "");
@@ -24,6 +30,12 @@ async function medir(page: Page) {
     await i.decode();
   });
   await expect(page.locator(".hdr-dock")).toHaveAttribute("data-estado", "arriba");
+  if (y > 0) {
+    await page.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), y);
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(y);
+    await expect(page.locator(".hdr-dock")).toHaveAttribute("data-estado", "sobre-foto");
+    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  }
   const items: Item[] = await page.evaluate(() => {
     const out: Item[] = [];
     const vis = (el: Element | null): el is HTMLElement => !!el && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== "hidden";
@@ -119,6 +131,27 @@ for (const [vp, esperados] of [
   });
 }
 
+// Change navegacion-home (design D-5, "alternative 3"): while the bar is fixed and transparent over the
+// photo, every header item keeps >= 4.5 on its worst pixel, at a third and at two thirds of the way
+// through the hero (the bar is over the photo in both).
+for (const [vp, esperados] of [
+  [{ width: 1440, height: 900 }, [...ENLACES, ...IDIOMAS]],
+  [{ width: 390, height: 844 }, MENU],
+] as const) {
+  for (const parte of [1 / 3, 2 / 3]) {
+    test(`hero header fixed over the photo (sobre-foto) at ${Math.round(parte * 100)} % of the hero, ${vp.width}x${vp.height}: every text item >= 4.5`, async ({ page }) => {
+      await page.setViewportSize(vp);
+      // The hero's height at this width (clamp(640px, 62cqw, 900px)) minus the bar, as a scroll target.
+      expect((await page.goto("/es/"))?.status()).toBe(200);
+      const [fin, cubre] = await page.evaluate(() => [document.querySelector(".hero")!.getBoundingClientRect().bottom, document.querySelector("header.hdr")!.getBoundingClientRect().height + 1]);
+      const ratios = await medir(page, Math.round((fin - cubre) * parte));
+      test.info().annotations.push({ type: "ratios", description: JSON.stringify(ratios) });
+      expect(ratios.map((r) => r.label).sort()).toEqual([...esperados].sort());
+      for (const r of ratios) expect(r.peor, r.label).toBeGreaterThanOrEqual(4.5);
+    });
+  }
+}
+
 for (const vp of [
   { width: 1440, height: 900 },
   { width: 390, height: 844 },
@@ -131,10 +164,12 @@ for (const vp of [
     await page.waitForFunction(() => document.documentElement.style.getPropertyValue("--hdr-h") !== "");
     await expect(page.locator(".hdr-dock")).toHaveAttribute("data-estado", "arriba");
     expect(await veloYBanda(page)).toEqual({ velo: VELO, imagen: "none", banda: "none", heroAntes: "none" });
-    await page.evaluate(() => window.scrollTo({ top: 600, behavior: "instant" }));
-    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(600);
+    // Change navegacion-home (design D-5): the bar turns solid once the hero has passed it.
+    const fin = await page.evaluate(() => Math.ceil(document.querySelector(".hero")!.getBoundingClientRect().bottom + window.scrollY));
+    await page.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), fin);
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(fin);
     await expect(page.locator(".hdr-dock")).toHaveAttribute("data-estado", "solido");
-    // The bar has finished its 0.45 s fade (its background is the solid ivory) before reading.
+    // The bar has finished its 0.7 s fade (its background is the solid ivory) before reading.
     await expect.poll(() => page.locator(".hdr-bar").evaluate((e) => getComputedStyle(e).backgroundColor)).toBe("rgb(246, 241, 235)");
     expect(await veloYBanda(page)).toEqual({ velo: VELO, imagen: "none", banda: "none", heroAntes: "none" });
     // The veil never transitions: there is no change to animate.

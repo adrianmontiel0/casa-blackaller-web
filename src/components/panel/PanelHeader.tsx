@@ -1,9 +1,12 @@
 import Link from "next/link";
 import t from "@/i18n/panel.json";
 
-export type PanelSeccion = "solicitudes" | "propuestas" | "calendario" | "resenas" | "airbnb" | "ajustes";
+export type PanelSeccion = "solicitudes" | "propuestas" | "calendario" | "resenas" | "airbnb" | "ajustes" | "paquetes";
 
-/** The six sections in header order (design D-13; Ajustes, Run 4 D-2); labels from panel.json `nav`. */
+/**
+ * The sections in header order (design D-13; Ajustes, Run 4 D-2; Paquetes next to Ajustes, change
+ * paquetes-panel D-2); labels from panel.json `nav`.
+ */
 const SECCIONES: readonly { key: PanelSeccion; href: string }[] = [
   { key: "solicitudes", href: "/panel" },
   { key: "propuestas", href: "/panel/propuestas" },
@@ -11,10 +14,11 @@ const SECCIONES: readonly { key: PanelSeccion; href: string }[] = [
   { key: "resenas", href: "/panel/resenas" },
   { key: "airbnb", href: "/panel/airbnb" },
   { key: "ajustes", href: "/panel/ajustes" },
+  { key: "paquetes", href: "/panel/paquetes" },
 ];
 
 /**
- * Persistent panel header (R06, extended by R09–R11): the logo and the six sections (each page
+ * Persistent panel header (R06, extended by R09–R11): the logo and the seven sections (each page
  * re-runs the Access guard). It wraps instead of overflowing (design D-13): one line at 1440 as
  * before; at tablet and phone widths the logo, the links and the kicker move onto further lines.
  */

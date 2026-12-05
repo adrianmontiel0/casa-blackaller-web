@@ -1,0 +1,8 @@
+{
+  "test_id": "solicitud-paquete-unit",
+  "spec": "tests/unit/solicitud-paquete.test.ts",
+  "requirement": "POST /api/solicitud step 9a: original key accepted with D1 labels in both emails; new panel package accepted (guest language with Spanish fallback); hidden and aun-no-se accepted; unknown and other-world keys 400 paquete:unknown storing nothing; deleted package refused while stored request keeps its key; D1 failure 500 storage",
+  "harness": "real local D1, real Turnstile siteverify with the always-pass test secret, mail recorder (no RESEND_API_KEY)",
+  "side_effects": "solicitudes rows in the test-only D1",
+  "audit_log": "n/a"
+}

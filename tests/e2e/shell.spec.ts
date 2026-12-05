@@ -39,7 +39,7 @@ test.describe("mobile menu at 390 px (R01-6)", () => {
     await page.goto("/es/");
     await page.getByRole("button", { name: "Menú" }).click();
     await page.locator("[data-menu]").getByRole("link", { name: "Experiencias · Agua" }).click();
-    await expect(page).toHaveURL(/\/es\/experiencias\/agua$/);
+    await expect(page).toHaveURL(/\/es\/?#agua$/);
     await expect(page.locator("[data-menu]")).toBeHidden();
   });
 
@@ -53,14 +53,14 @@ test.describe("mobile menu at 390 px (R01-6)", () => {
     await expect(menu.getByRole("link", { name: "Habitaciones" })).toHaveCount(0);
   });
 
-  // Interaction gate round 1: every other menu link, each with its own destination.
+  // Interaction gate round 1: every other menu link, each with its own destination. Change
+  // navegacion-home (design D-2): every menu link goes to its section of the home.
   for (const [name, url, section] of [
-    // Change medios-la-casa (D-10): "La casa" opens the /la-casa tour.
-    ["La casa", /\/es\/la-casa$/, null],
-    ["Galería", /\/es#galeria$/, "#galeria"],
-    ["Experiencias · Tierra", /\/es\/experiencias\/tierra$/, null],
-    ["Cómo llegar", /\/es#llegar$/, "#llegar"],
-    ["Reservar", /\/es\/reservar$/, null],
+    ["La casa", /\/es\/?#casa$/, "#casa"],
+    ["Galería", /\/es\/?#galeria$/, "#galeria"],
+    ["Experiencias · Tierra", /\/es\/?#tierra$/, "#tierra"],
+    ["Cómo llegar", /\/es\/?#llegar$/, "#llegar"],
+    ["Reservar", /\/es\/?#reservar$/, "#reservar"],
   ] as const) {
     test(`menu link ${name} closes the menu and opens its destination`, async ({ page }) => {
       await page.goto("/es/");
@@ -70,7 +70,7 @@ test.describe("mobile menu at 390 px (R01-6)", () => {
       await expect(page).toHaveURL(url);
       await expect(menu).toBeHidden();
       expect(await page.evaluate(() => document.body.style.overflow)).toBe("");
-      if (section) await expect(page.locator(section)).toBeInViewport();
+      await expect(page.locator(section)).toBeInViewport();
     });
   }
 });
@@ -137,24 +137,23 @@ test("every image keeps its name and bytes (DESIGN_MAP §9; RD-52: grano.png kee
   }
 });
 
-// Change medios-la-casa (D-11): the poster is the owner's DSC08996 from R2 as a <picture> under the
-// video element (which has no poster attribute and paints nothing without frames).
-test("the hero keeps the poster while hero.mp4 is missing", async ({ page }) => {
-  const video404 = page.waitForResponse((r) => r.url().endsWith("/assets/video/hero.mp4"));
+// Change medios-la-casa (D-11): the poster is the owner's DSC08996 from R2 as a <picture>. Change
+// navegacion-home (design D-1): the hero has no <video> while hero.mp4 does not exist (WebKit painted
+// a dead play glyph for it), and the page never requests the missing file.
+test("the hero shows the poster and no video element while hero.mp4 is missing", async ({ page }) => {
+  const pedidos: string[] = [];
+  page.on("request", (r) => pedidos.push(r.url()));
   const poster = page.waitForResponse((r) => /\/media\/dsc08996\/\d+\.(avif|webp|jpg)$/.test(r.url()));
   await page.goto("/es/");
-  expect((await video404).status()).toBe(404);
   expect((await poster).status()).toBe(200);
   const img = page.locator("#inicio picture.foto img.bg");
   await expect(img).toHaveAttribute("loading", "eager");
   await expect(img).toHaveAttribute("fetchpriority", "high");
   expect(await img.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0)).toBe(true);
-  const video = page.locator("#inicio video.bg");
-  await expect(video).not.toHaveAttribute("poster", /.*/);
-  await expect(video.locator("source")).toHaveAttribute("src", "/assets/video/hero.mp4");
-  // No playable source: the element never leaves HAVE_NOTHING, so the poster frame stays painted.
-  await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.networkState)).toBe(3);
-  expect(await video.evaluate((v: HTMLVideoElement) => v.readyState)).toBe(0);
+  await expect(page.locator("#inicio video")).toHaveCount(0);
+  await expect(page.locator("video")).toHaveCount(0);
+  await page.waitForLoadState("networkidle");
+  expect(pedidos.filter((u) => u.includes("/assets/video/"))).toEqual([]);
 });
 
 // Phase 7 change (03:54:42Z, R01-9 loading only): the LCP poster is preloaded with high priority, the
@@ -214,10 +213,13 @@ test("header links keep the current language", async ({ page }) => {
   await page.goto("/es/experiencias/tierra");
   await page.getByRole("link", { name: "Casa Blackaller — inicio" }).click();
   await expect(page).toHaveURL(/\/es$/);
+  // Change navegacion-home (design D-2): the nav goes to the home's sections, in the same language;
+  // "Ver toda la casa" in #casa opens the /la-casa tour.
   await page.locator("header nav").getByRole("link", { name: "Experiencias" }).click();
-  await expect(page).toHaveURL(/\/es\/experiencias\/agua$/);
-  // Change medios-la-casa (D-10): "La casa" opens the /la-casa tour in the same language.
+  await expect(page).toHaveURL(/\/es\/?#experiencias$/);
   await page.locator("header nav").getByRole("link", { name: "La casa" }).click();
+  await expect(page).toHaveURL(/\/es\/?#casa$/);
+  await page.locator("#casa").getByRole("link", { name: "Ver toda la casa" }).click();
   await expect(page).toHaveURL(/\/es\/la-casa$/);
   await expect(page.getByRole("heading", { level: 1, name: "La casa" })).toBeVisible();
 });
@@ -227,7 +229,7 @@ test.describe("without JavaScript", () => {
 
   test("the home renders every section visibly from the server", async ({ page }) => {
     await page.goto("/es/");
-    for (const id of ["inicio", "huespedes", "casa", "habitaciones", "galeria", "experiencias", "mesa", "llegar", "bitacora", "postales", "reservar"]) {
+    for (const id of ["inicio", "huespedes", "casa", "habitaciones", "galeria", "experiencias", "llegar", "bitacora", "postales", "reservar"]) {
       await expect(page.locator(`#${id}`)).toBeVisible();
     }
     await expect(page.locator("footer")).toBeVisible();
@@ -319,5 +321,7 @@ for (const [from, name, to] of [
     await page.locator(".switch").getByRole("link", { name, exact: true }).click();
     await expect(page).toHaveURL(new RegExp(`/es/experiencias/${to}$`));
     await expect(page.locator(".switch [aria-current=page]")).toHaveText(name);
+    // Change navegacion-home (design D-10): the order is fixed, Agua then Tierra, on both pages.
+    await expect(page.locator(".switch a")).toHaveText(["Agua", "Tierra"]);
   });
 }

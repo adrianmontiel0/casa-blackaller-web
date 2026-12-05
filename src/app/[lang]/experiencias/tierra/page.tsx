@@ -3,9 +3,13 @@ import { ExperiencePage, type Experience } from "@/components/site/ExperiencePag
 import type { Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionary";
 import { foto } from "@/lib/medios/fotos";
+import { cargarPaquetes } from "@/lib/server/datos-publicos";
 import { localizedUrl, openGraph, pageAlternates } from "@/lib/seo";
 
 type Props = { params: Promise<{ lang: string }> };
+
+// Change paquetes-panel (design D-4): the packages come from D1 on every request, like the home.
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const lang = (await params).lang as Locale;
@@ -21,13 +25,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 // Colours and photos of experiencias-tierra.html; the words live in the dictionary (experience.tierra).
 const TIERRA: Experience = {
   slug: "tierra",
-  other: "agua",
   palette: ["#E7D2C3", "#E8D3BE", "#D9B596", "#6E4A3A", "#4A3328"],
   footer: "#3A2A22",
   card: "#7E5643",
   heroPhoto: "/assets/img/tierra-sierra-san-francisco.jpg",
   bandPhoto: "/assets/img/tierra-pinturas-rupestres.jpg",
-  packagePhotos: [null, "/assets/img/tierra-mural-rupestre.jpg", null],
+  // By stable package key; a package without an entry shows the grain placeholder.
+  packagePhotos: { "pinturas-rupestres": "/assets/img/tierra-mural-rupestre.jpg" },
 };
 
 // Change medios-la-casa (D-8): the owner's trip to the Sierra de San Francisco, 15 photos without
@@ -56,8 +60,9 @@ export default async function TierraPage({ params }: Props) {
   // The Pinturas rupestres package shows the red-and-black deer (rupestres 332), legible at 4:3.
   const x: Experience = {
     ...TIERRA,
-    packagePhotos: [null, foto("pr-20250406-124317", lang), null],
+    packagePhotos: { "pinturas-rupestres": foto("pr-20250406-124317", lang) },
     salida: SALIDA.map((id) => foto(id, lang)),
   };
-  return <ExperiencePage lang={lang} dict={getDictionary(lang)} x={x} />;
+  const paquetes = await cargarPaquetes("tierra", lang);
+  return <ExperiencePage lang={lang} dict={getDictionary(lang)} x={x} paquetes={paquetes} />;
 }

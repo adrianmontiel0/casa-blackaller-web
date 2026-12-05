@@ -10,6 +10,11 @@
 // Shots: the three home shots that left the static parity matrix (full page, top state); the solid
 // bar of home and reservar at 1440 and 390 after scrollTo(0, 600); the menu open over a scrolled home
 // at 390; the hamburger at 390 over the hero (top) and on the solid bar.
+// Change navegacion-home (design D-5 "alternative 3", D-6, D-7, D-9): the home bar stays transparent over
+// the photo, so the home's solid shots scroll to where the hero has passed the bar (y 600 at 390, the
+// hero's bottom at 1440), and two shots pin the transparent fixed bar over the photo (y 300). The three
+// full-page home shots were re-captured (la mesa removed, tabs renumbered, bitácora title, section
+// entries); the list of re-captured files is in openspec/changes/navegacion-home/tasks.md.
 import { expect, test, type Page } from "@playwright/test";
 import { CLOCK, SHOT, VIEWPORTS, settle } from "./pages.ts";
 
@@ -22,10 +27,10 @@ async function abrir(page: Page, ruta: string) {
   await settle(page);
 }
 
-async function bajar(page: Page, y: number) {
+async function bajar(page: Page, y: number, estado: "solido" | "sobre-foto" = "solido") {
   await page.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), y);
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(y);
-  await expect(page.locator(".hdr-dock")).toHaveAttribute("data-estado", "solido");
+  await expect(page.locator(".hdr-dock")).toHaveAttribute("data-estado", estado);
   // The dark isotipo (lazy) and any image now in view are decoded before the shot.
   await page.evaluate(async () => {
     const imgs = Array.from(document.images).filter((img) => img.getClientRects().length > 0);
@@ -51,13 +56,23 @@ for (const vp of [VIEWPORTS[0], VIEWPORTS[2]]) {
     ["inicio", "/es/"],
     ["reservar", "/es/reservar"],
   ] as const) {
-    test(`${id} with the solid bar after scrollTo(0, 600), ${vp.width}x${vp.height}`, async ({ page }) => {
+    test(`${id} with the solid bar (y 600, or past the hero on the home), ${vp.width}x${vp.height}`, async ({ page }) => {
       await page.setViewportSize(vp);
       await abrir(page, ruta);
-      await bajar(page, 600);
+      const y = id === "inicio" ? await page.evaluate(() => Math.max(600, Math.ceil(document.querySelector(".hero")!.getBoundingClientRect().bottom))) : 600;
+      await bajar(page, y);
       await expect(page).toHaveScreenshot(`header-solido-${id}-${vp.width}x${vp.height}.png`, { ...OPCIONES, mask: [page.locator("[data-today]")] });
     });
   }
+}
+
+for (const vp of [VIEWPORTS[0], VIEWPORTS[2]]) {
+  test(`home with the fixed bar transparent over the photo after scrollTo(0, 300), ${vp.width}x${vp.height}`, async ({ page }) => {
+    await page.setViewportSize(vp);
+    await abrir(page, "/es/");
+    await bajar(page, 300, "sobre-foto");
+    await expect(page).toHaveScreenshot(`header-sobre-foto-inicio-${vp.width}x${vp.height}.png`, OPCIONES);
+  });
 }
 
 test.describe("phone, 390x844", () => {

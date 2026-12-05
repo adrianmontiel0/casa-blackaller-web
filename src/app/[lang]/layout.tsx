@@ -13,6 +13,8 @@ import "@/styles/forms.css";
 import "@/styles/header.css";
 // The owner's photos and video: <Foto>, galleries, lightbox, looping video (change medios-la-casa).
 import "@/styles/medios.css";
+// Home navigation: reduced-motion scroll guard and the "Volver arriba" button (change navegacion-home).
+import "@/styles/navegacion.css";
 
 // es, en, fr and de are prerendered; any other first segment is a 404 (R02, OQ-23).
 export const dynamicParams = false;

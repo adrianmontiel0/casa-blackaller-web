@@ -47,6 +47,7 @@
     "menuOpen": "Abrir menú",
     "menuDialog": "Menú",
     "close": "Cerrar",
+    "volverArriba": "Volver arriba",
     "homeLabel": "Casa Blackaller — inicio",
     "logoAlt": "Casa Blackaller",
     "langGroup": "Idioma",
@@ -245,16 +246,8 @@
         "cta": "Explorar la tierra"
       }
     },
-    "mesa": {
-      "tab": "05 — la mesa",
-      "title": "La mañana empieza en la mesa.",
-      "lead": "Desayuno servido en casa, sin prisa, con la luz entrando de lado. Por la noche, la cocina del chef bajo pedido.",
-      "note1": "menú y horario del desayuno · pendiente",
-      "note2": "cenas del chef · condiciones pendientes",
-      "smallPhotoAlt": "Mesa de madera y sillas al anochecer"
-    },
     "llegar": {
-      "tab": "06 — cómo llegar",
+      "tab": "05 — cómo llegar",
       "title": "El camino también cuenta.",
       "lead": "Pedregal, sobre la carretera a Pichilingue. Te enviamos la ubicación exacta y las indicaciones de acceso al confirmar.",
       "airports": [
@@ -277,8 +270,8 @@
       "abrirMaps": "Abrir en Google Maps"
     },
     "bitacora": {
-      "tab": "07 — bitácora",
-      "title": "Lo que pasa allá afuera.",
+      "tab": "06 — salidas",
+      "title": "Del mar a la sierra.",
       "instagram": "@[cuenta de instagram]",
       "alts": [
         "Buzo junto a un pecio",
@@ -291,7 +284,7 @@
       "note": "feed de instagram · se conecta a la cuenta del cliente"
     },
     "postales": {
-      "tab": "08 — postales",
+      "tab": "07 — postales",
       "title": "Llévate una postal.",
       "lead": "Las mismas tarjetas que dejamos en tu habitación. Descárgalas o envíaselas a alguien que debería estar aquí.",
       "script": "desde La Paz",
@@ -323,12 +316,13 @@
       ]
     },
     "book": {
-      "tab": "09 — reservar",
+      "tab": "08 — reservar",
       "title": "Escríbenos.",
       "lead": "Confirmamos disponibilidad personalmente. Cuéntanos tus fechas y te respondemos con todo lo necesario.",
       "whatsapp": "WhatsApp",
       "airbnb": "Ver en Airbnb",
-      "note": "sin precios públicos · cada estancia se cotiza por fechas"
+      "note": "sin precios públicos · cada estancia se cotiza por fechas",
+      "verPagina": "Ver la página de reserva"
     }
   },
   "sellos": {
@@ -409,11 +403,9 @@
   },
   "experience": {
     "breadcrumb": "experiencias / {slug}",
-    "temperature": "temperatura de esta página",
     "packagesTitle": "Paquetes",
     "packagesNote": "sin precios publicados · cotizamos según grupo y fechas",
     "packageNumber": "paquete {nn}",
-    "packageDetails": "[duración] · [nivel] · [incluye]",
     "requestTitle": "Solicitar información",
     "requestLead": "Dinos cuántos son y cuándo vienen. Te respondemos personalmente con disponibilidad y propuesta.",
     "agua": {
@@ -442,6 +434,7 @@
       ],
       "packagesTab": "agua · 03 paquetes",
       "requestTab": "agua · 04 solicitar",
+      "requestTabSinPaquetes": "agua · 03 solicitar",
       "packages": [
         {
           "title": "Bautismo de buceo",
@@ -483,6 +476,7 @@
       ],
       "packagesTab": "tierra · 03 paquetes",
       "requestTab": "tierra · 04 solicitar",
+      "requestTabSinPaquetes": "tierra · 03 solicitar",
       "packages": [
         {
           "title": "Sierra de la Laguna",

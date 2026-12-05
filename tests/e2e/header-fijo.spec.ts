@@ -5,6 +5,9 @@
 // edge would leave the viewport the dock keeps its slot and the bar is fixed, ivory, charcoal, 1 px
 // line. Real Worker on :8787 (P-07); the scroll position is set exactly where a scenario names a
 // y value, every control (nav link, menu, Escape, Cerrar) is driven like a user.
+// Change navegacion-home (design D-5, the owner's "alternative 3"): on the home the fixed bar stays
+// transparent over the hero photo (data-estado="sobre-foto") and turns ivory only once the hero has
+// scrolled past it; `pasadaLaFoto` is that scroll position. Every other page is unchanged.
 import { expect, test, type Page } from "@playwright/test";
 
 const DESKTOP = { width: 1440, height: 900 };
@@ -39,6 +42,12 @@ async function asentar(page: Page) {
 }
 
 const estado = (page: Page) => page.locator(".hdr-dock").getAttribute("data-estado");
+
+/** Scroll position at which the home hero's bottom edge reaches the viewport top (the bar is solid). */
+const pasadaLaFoto = (page: Page) => page.evaluate(() => Math.ceil(document.querySelector(".hero")!.getBoundingClientRect().bottom + window.scrollY));
+
+/** Where a scenario scrolls to see the solid bar: past the hero on the home, y 600 elsewhere. */
+const ySolida = async (page: Page, ruta: string) => (ruta === "/es/" ? pasadaLaFoto(page) : 600);
 
 async function barraSolida(page: Page) {
   await expect.poll(() => estado(page)).toBe("solido");
@@ -115,10 +124,10 @@ test.describe("solid fixed bar after scrolling (PEND-10.b)", () => {
   test.use({ reducedMotion: "reduce" });
   for (const vp of [DESKTOP, PHONE]) {
     for (const ruta of ["/es/", "/es/experiencias/agua"]) {
-      test(`${ruta} at ${vp.width}: solido at y 600, arriba again at y 0`, async ({ page }) => {
+      test(`${ruta} at ${vp.width}: solido once scrolled (past the hero on the home), arriba again at y 0`, async ({ page }) => {
         await page.setViewportSize(vp);
         await abrir(page, ruta);
-        await irA(page, 600);
+        await irA(page, await ySolida(page, ruta));
         esperarSolida(await barraSolida(page));
         const visibles = vp.width > 980 ? page.locator("header.hdr nav.links a") : page.locator("header.hdr [data-menu-open]");
         expect(await visibles.count()).toBeGreaterThan(0);
@@ -137,12 +146,15 @@ test.describe("solid fixed bar after scrolling (PEND-10.b)", () => {
     }
   }
 
-  test("a mouse-wheel scroll down turns the bar solid and keeps it fixed", async ({ page }) => {
+  test("a mouse-wheel scroll down keeps the bar transparent over the photo, then turns it solid", async ({ page }) => {
     await page.setViewportSize(DESKTOP);
     await abrir(page, "/es/");
     await page.mouse.move(720, 450);
-    await page.mouse.wheel(0, 700);
-    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(300);
+    await page.mouse.wheel(0, 300);
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(200);
+    await expect.poll(() => estado(page)).toBe("sobre-foto");
+    await page.mouse.wheel(0, 1200);
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(1000);
     esperarSolida(await barraSolida(page));
   });
 });
@@ -160,7 +172,7 @@ test.describe("geometry at the switch (PEND-10)", () => {
       });
     const a0 = await medir();
     await irA(page, 1);
-    await expect.poll(() => estado(page)).toBe("solido");
+    await expect.poll(() => estado(page)).toBe("sobre-foto");
     const a1 = await medir();
     expect(Math.abs(a1.left - a0.left)).toBeLessThanOrEqual(0.5);
     expect(Math.abs(a1.width - a0.width)).toBeLessThanOrEqual(0.5);
@@ -234,7 +246,7 @@ test.describe("hero assets switch with the state (PEND-10.c)", () => {
     const [cb, co] = [await blanco.boundingBox(), await oscuro.boundingBox()];
     expect(co).toEqual(cb);
 
-    await irA(page, 600);
+    await irA(page, await pasadaLaFoto(page));
     await expect.poll(() => estado(page)).toBe("solido");
     await expect.poll(() => opacidad(oscuro)).toBe("1");
     expect(await opacidad(blanco)).toBe("0");
@@ -248,27 +260,27 @@ test.describe("hero assets switch with the state (PEND-10.c)", () => {
 test.describe("motion (PEND-10.f)", () => {
   test.use({ viewport: DESKTOP });
 
-  test("the switch transitions in 0.45 s without reduced motion (owner amendment cb6trans)", async ({ page }) => {
+  test("the switch transitions in 0.7 s ease-in-out without reduced motion (owner amendment navegacion-home)", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await abrir(page, "/es/");
-    await irA(page, 600);
+    await irA(page, await pasadaLaFoto(page));
     await expect.poll(() => estado(page)).toBe("solido");
     // Background, 1 px line and text colour of the bar, the header text colour, and the isotipo
-    // cross-fade: every one 0.45 s ease.
+    // cross-fade: every one 0.7 s ease-in-out. Nothing that moves the box transitions.
     const barra = await page.locator(".hdr-bar").evaluate((e) => [getComputedStyle(e).transitionProperty, getComputedStyle(e).transitionDuration, getComputedStyle(e).transitionTimingFunction]);
-    expect(barra).toEqual(["background-color, border-bottom-color, color", "0.45s, 0.45s, 0.45s", "ease, ease, ease"]);
+    expect(barra).toEqual(["background-color, border-bottom-color, color", "0.7s, 0.7s, 0.7s", "ease-in-out, ease-in-out, ease-in-out"]);
     const hdr = await page.locator("header.hdr").evaluate((e) => [getComputedStyle(e).transitionProperty, getComputedStyle(e).transitionDuration]);
-    expect(hdr).toEqual(["color", "0.45s"]);
+    expect(hdr).toEqual(["color", "0.7s"]);
     for (const iso of ['img[data-iso="blanco"]', 'img[data-iso="oscuro"]']) {
       const t = await page.locator(iso).evaluate((e) => [getComputedStyle(e).transitionProperty, getComputedStyle(e).transitionDuration]);
-      expect(t, iso).toEqual(["opacity", "0.45s"]);
+      expect(t, iso).toEqual(["opacity", "0.7s"]);
     }
   });
 
   test("nothing transitions under reduced motion", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await abrir(page, "/es/");
-    await irA(page, 600);
+    await irA(page, await pasadaLaFoto(page));
     await expect.poll(() => estado(page)).toBe("solido");
     for (const sel of [".hdr-bar", "header.hdr", 'img[data-iso="blanco"]', 'img[data-iso="oscuro"]']) {
       const d = await page.locator(sel).evaluate((e) => getComputedStyle(e).transitionDuration);
@@ -300,7 +312,7 @@ test.describe("anchors land below the bar (PEND-10.e)", () => {
     const link = page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: "Cómo llegar" });
     await expect(link).toHaveAttribute("href", /#llegar$/);
     await link.click();
-    await expect(page).toHaveURL(/\/es#llegar$/);
+    await expect(page).toHaveURL(/\/es\/?#llegar$/);
     const r = await bajoLaBarra(page, "#llegar");
     expect(r.tab).toBeGreaterThanOrEqual(r.barra - 0.5);
     expect(r.h2!.top).toBeGreaterThanOrEqual(r.barra);
@@ -314,7 +326,7 @@ test.describe("anchors land below the bar (PEND-10.e)", () => {
     await abrir(page, "/es/");
     await page.getByRole("button", { name: "Abrir menú" }).click();
     await page.locator("[data-menu]").getByRole("link", { name: "Galería", exact: true }).click();
-    await expect(page).toHaveURL(/\/es#galeria$/);
+    await expect(page).toHaveURL(/\/es\/?#galeria$/);
     await expect(page.locator("[data-menu]")).toBeHidden();
     const r = await bajoLaBarra(page, "#galeria");
     expect(r.tab).toBeGreaterThanOrEqual(r.barra - 0.5);
@@ -324,7 +336,7 @@ test.describe("anchors land below the bar (PEND-10.e)", () => {
     await page.setViewportSize(DESKTOP);
     await abrir(page, "/es/experiencias/agua");
     await page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: "Cómo llegar" }).click();
-    await expect(page).toHaveURL(/\/es#llegar$/);
+    await expect(page).toHaveURL(/\/es\/?#llegar$/);
     await page.waitForFunction(() => document.documentElement.style.getPropertyValue("--hdr-h") !== "");
     const r = await bajoLaBarra(page, "#llegar");
     expect(r.tab).toBeGreaterThanOrEqual(r.barra - 0.5);
@@ -413,7 +425,7 @@ test.describe("item 11: the .68 hero veil in both states, no band (header-contra
       }
       // The language group shows from 834 up (the three inactive codes); it is hidden on the phone.
       expect(visibles).toBe(vp.width >= 834 ? 3 : 0);
-      await irA(page, 600);
+      await irA(page, await pasadaLaFoto(page));
       esperarSolida(await barraSolida(page));
       expect(await velo(page)).toBe("rgba(42, 30, 28, 0.68)");
       expect(await banda(page)).toBe("none");
@@ -461,7 +473,7 @@ test.describe("hamburger menu icon (design D-16, owner D-35 / D-36)", () => {
       "1.5px",
       IVORY,
     ]);
-    await irA(page, 600);
+    await irA(page, await pasadaLaFoto(page));
     esperarSolida(await barraSolida(page));
     expect((await estilo()).color).toBe(INK);
     expect(await icono.evaluate((svg) => getComputedStyle(svg.querySelector("path")!).stroke)).toBe(INK);
@@ -477,5 +489,72 @@ test.describe("hamburger menu icon (design D-16, owner D-35 / D-36)", () => {
     await menu.getByRole("button", { name: "Cerrar" }).click();
     await expect(menu).toBeHidden();
     await expect(boton).toBeFocused();
+  });
+});
+
+// Change navegacion-home (design D-5, the owner's "alternative 3", replacing run cb6trans's
+// "alternative 2"): the header stays transparent over the hero photo while it scrolls, and turns
+// ivory only once the hero has passed the bar, when what is behind it is already the ivory page.
+test.describe("alternative 3: transparent over the photo, ivory after the hero (navegacion-home D-5)", () => {
+  test.use({ reducedMotion: "reduce" });
+
+  const barra = (page: Page) =>
+    page.locator(".hdr-bar").evaluate((el) => {
+      const cs = getComputedStyle(el);
+      const r = el.getBoundingClientRect();
+      return { position: cs.position, top: r.top, alto: r.height, fondo: cs.backgroundColor, borde: cs.borderBottomColor };
+    });
+
+  for (const vp of [DESKTOP, PHONE]) {
+    test(`${vp.width}: arriba -> sobre-foto (fixed, transparent, ivory text, white isotipo, no layout shift) -> solido -> back`, async ({ page }) => {
+      await page.setViewportSize(vp);
+      await abrir(page, "/es/");
+      const fin = await pasadaLaFoto(page);
+      const altoArriba = await page.locator("header.hdr").evaluate((e) => e.getBoundingClientRect().height);
+      const mid = () => page.locator(".hero .mid").evaluate((e) => e.getBoundingClientRect().top + window.scrollY);
+      const mid0 = await mid();
+      // Halfway through the hero: fixed at the top, transparent, every hero colour kept.
+      await irA(page, Math.round(fin / 2));
+      await expect.poll(() => estado(page)).toBe("sobre-foto");
+      const b = await barra(page);
+      expect(b.position).toBe("fixed");
+      expect(b.top).toBe(0);
+      expect(b.fondo).toBe("rgba(0, 0, 0, 0)");
+      expect(b.borde).toBe("rgba(0, 0, 0, 0)");
+      // The bar is the header plus its 1 px bottom line (transparent here, ivory-ruled when solid).
+      expect(Math.abs(b.alto - (altoArriba + 1))).toBeLessThanOrEqual(0.5);
+      expect(await page.locator("header.hdr").evaluate((e) => getComputedStyle(e).color)).toBe(IVORY);
+      expect(await page.locator('img[data-iso="blanco"]').evaluate((e) => getComputedStyle(e).opacity)).toBe("1");
+      expect(await page.locator('img[data-iso="oscuro"]').evaluate((e) => getComputedStyle(e).opacity)).toBe("0");
+      expect(await page.locator(".hero .veil").evaluate((e) => getComputedStyle(e).backgroundColor)).toBe("rgba(42, 30, 28, 0.68)");
+      // The dock keeps the header's slot: nothing in the hero moves.
+      expect(Math.abs((await mid()) - mid0)).toBeLessThanOrEqual(0.5);
+      // Just before the hero's bottom edge reaches the bar's bottom edge: still transparent.
+      const cubre = await page.evaluate(() => parseFloat(document.documentElement.style.getPropertyValue("--hdr-h")));
+      await irA(page, fin - Math.ceil(cubre) - 2);
+      await expect.poll(() => estado(page)).toBe("sobre-foto");
+      // Past it: the ivory bar, same height.
+      await irA(page, fin);
+      esperarSolida(await barraSolida(page));
+      expect(Math.abs((await barra(page)).alto - b.alto)).toBeLessThanOrEqual(0.5);
+      // Back up over the photo: transparent again, then the header in its slot at the top.
+      await irA(page, Math.round(fin / 2));
+      await expect.poll(() => estado(page)).toBe("sobre-foto");
+      expect((await barra(page)).fondo).toBe("rgba(0, 0, 0, 0)");
+      await irA(page, 0);
+      await wrappersSinCaja(page);
+    });
+  }
+
+  test("a light page is solid as soon as its header would leave the viewport (never sobre-foto)", async ({ page }) => {
+    await page.setViewportSize(DESKTOP);
+    await abrir(page, "/es/la-casa");
+    const vistos = new Set<string | null>();
+    for (const y of [50, 150, 400]) {
+      await irA(page, y);
+      vistos.add(await estado(page));
+    }
+    expect(vistos.has("sobre-foto")).toBe(false);
+    esperarSolida(await barraSolida(page));
   });
 });

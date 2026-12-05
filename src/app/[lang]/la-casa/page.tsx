@@ -3,6 +3,7 @@ import { Footer } from "@/components/site/Footer";
 import { GaleriaFotos } from "@/components/site/GaleriaFotos";
 import { Header } from "@/components/site/Header";
 import { Section } from "@/components/site/Section";
+import { VolverArriba } from "@/components/site/VolverArriba";
 import { fmt, pad2, type Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionary";
 import { srcRespaldo } from "@/lib/medios/claves";
@@ -98,6 +99,8 @@ export default async function LaCasaPage({ params }: Props) {
         </div>
       </Section>
       <Footer lang={lang} dict={dict} c="#3A2F33" />
+      {/* Change navegacion-home (design D-4): the long tour's way back to the top. */}
+      <VolverArriba etiqueta={dict.chrome.volverArriba} />
     </>
   );
 }

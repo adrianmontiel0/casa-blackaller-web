@@ -1,0 +1,40 @@
+{
+  "test_id": "paquetes-e2e",
+  "spec": "tests/e2e/estado-publico/paquetes.spec.ts",
+  "task": "cb9nav stage 2 (change paquetes-panel)",
+  "requirement": "Panel CRUD of packages (create with inline validation, reorder, hide/show, in-page delete confirmation), public pages show only active packages in order without the placeholder, en falls back to es per field, Solicitar preselects a new package and the inquiry stores its key, a world without active packages hides the section (tab 03)",
+  "harness": "real Worker :8787 (estado-publico serial project, dev Access bypass); packages restored to the seeded six in beforeAll/afterAll via queryLocal",
+  "steps": [
+    {
+      "input": "/panel/paquetes; Nuevo paquete with only 'nombre · inglés' → Guardar",
+      "expected": "400; nombre_es and descripcion_es 'Este dato es necesario.'; summary 'Faltan 2 datos:' with links nombre, descripción corta; nombre focused; axe clean; 6 rows in D1",
+      "corrected": "2026-12-05 test-author-error: the first version filled 'nombre · inglés' without opening the translations <details>, which starts closed by design (D-98); the spec now asserts it is hidden and opens it"
+    },
+    {
+      "input": "create Tierra 'Cañón de prueba' with duración/nivel/incluye + English name",
+      "expected": "200 {clave:'canon-de-prueba'}; last in Tierra (orden 4); public /es tierra cards = 3 seeds + new, its details line 'medio día · principiante · guía y agua', seeds no details line, no '[duración]'; /en: 'Canyon test', Spanish description/details, select options in order + aun-no-se"
+    },
+    {
+      "input": "Subir on the new package",
+      "expected": "POST /panel/paquetes/orden 200; panel and public order Sierra, Pinturas, Cañón, Volcán; Agua untouched"
+    },
+    {
+      "input": "/es/experiencias/tierra Solicitar información on the new card, fill dates 2033-02-10..12, name, email, submit",
+      "expected": "select value canon-de-prueba; card .on; #solicitar in view; gracias?id; D1 solicitudes.paquete = canon-de-prueba; panel detail shows 'Cañón de prueba'"
+    },
+    {
+      "input": "Editar rename; Ocultar; Mostrar",
+      "expected": "key unchanged; oculto → absent from public cards and select; Mostrar → back in its place"
+    },
+    {
+      "input": "Borrar → Cancelar → Borrar → Sí, borrar",
+      "expected": "no browser dialog; status text '¿Borrar «…»?'; axe clean; cancel keeps the row; DELETE 200 removes it from panel, D1 and public page"
+    },
+    {
+      "input": "all Agua packages hidden by SQL",
+      "expected": "/es agua: no .pk, no 'Paquetes' heading, #solicitar tab 'agua · 03 solicitar', select only 'Aún no sé · quiero recomendaciones'; /en tab 'water · 03 request'; restored → 'agua · 04 solicitar' and the three seeds"
+    }
+  ],
+  "side_effects": "paquetes rows (test packages named '… prueba'), one solicitudes row 'Ana Paquete prueba'; both removed in afterAll",
+  "audit_log": "n/a"
+}

@@ -1,0 +1,8 @@
+{
+  "test_id": "paquete-validacion-unit",
+  "spec": "tests/unit/paquete-validacion.test.ts",
+  "requirement": "parsePaquete (Spanish required, optional → NULL, caps per field and language, line breaks only in descripción, control chars, world/activo types, unknown keys ignored), parseOrden, claveBase, textoEn / paquetePublico fallback, inquiry paquete format, labels of stored keys",
+  "harness": "pure",
+  "side_effects": "none",
+  "audit_log": "n/a"
+}

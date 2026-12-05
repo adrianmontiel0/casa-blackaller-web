@@ -27,15 +27,19 @@ for (const lang of ["es", "en", "fr", "de"]) {
       await expect(page.locator(`#${id} h2`)).toHaveText(s.titulo);
       if (s.linea) await expect(page.locator(`#${id} .linea`)).toHaveText(s.linea);
     }
-    // Header "La casa" is the current page.
-    await expect(page.getByRole("navigation", { name: d.chrome.mainNav }).getByRole("link", { name: d.chrome.nav.casa })).toHaveAttribute("aria-current", "page");
+    // Header "La casa" marks the section this page belongs to; it goes to the home's #casa (change
+    // navegacion-home, design D-2), so it is aria-current="true", not "page".
+    const casa = page.getByRole("navigation", { name: d.chrome.mainNav }).getByRole("link", { name: d.chrome.nav.casa });
+    await expect(casa).toHaveAttribute("aria-current", "true");
+    await expect(casa).toHaveAttribute("href", `/${lang}#casa`);
   });
 }
 
 test("only the first photo of the page is eager and high priority; every other photo is lazy", async ({ page }) => {
   await page.goto("/es/la-casa");
   const imgs = page.locator(".lc-secciones .gf-celda img");
-  expect(await imgs.count()).toBe(88);
+  // 88 until change navegacion-home removed the two animal photos of "Fotos adicionales" (design D-8).
+  expect(await imgs.count()).toBe(86);
   await expect(imgs.first()).toHaveAttribute("loading", "eager");
   await expect(imgs.first()).toHaveAttribute("fetchpriority", "high");
   const resto = await imgs.evaluateAll((list) => list.slice(1).map((i) => i.getAttribute("loading")));
@@ -142,11 +146,15 @@ test.describe("phone, 390x844", () => {
   });
 });
 
-test("the home links to the tour: Ver toda la casa and the header La casa from another page", async ({ page }) => {
+// Change navegacion-home (design D-2, D-3): the header's La casa goes to the home's #casa, from any
+// page; the section's "Ver toda la casa" opens the tour.
+test("the home links to the tour: Ver toda la casa, reached from the header La casa on another page", async ({ page }) => {
   await page.goto("/es/");
   await page.locator("[data-ver-casa]").click();
   await expect(page).toHaveURL(/\/es\/la-casa$/);
   await page.goto("/es/reservar");
   await page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: "La casa" }).click();
+  await expect(page).toHaveURL(/\/es#casa$/);
+  await page.locator("[data-ver-casa]").click();
   await expect(page).toHaveURL(/\/es\/la-casa$/);
 });

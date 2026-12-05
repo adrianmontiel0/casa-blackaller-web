@@ -1,0 +1,59 @@
+/*
+ * Home navigation (change navegacion-home). styles.css stays byte-identical to the static site (RD-1);
+ * this sheet is imported by src/app/[lang]/layout.tsx after medios.css.
+ *
+ * Smooth scroll: styles.css already sets html{scroll-behavior:smooth} for every reader, so the header
+ * and menu anchors (#casa, #experiencias, #llegar ...) glide to their section; the anchor offset under
+ * the fixed bar is header.css's scroll-margin-top. Under prefers-reduced-motion the jump is instant
+ * (design D-2).
+ */
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+}
+
+/*
+ * "Volver arriba" (design D-4): a 44 x 44 px button fixed at the bottom right, 20 px from the edges
+ * plus the device's safe-area insets. Ivory with a 1 px ink line and an ink arrow (the site's flat
+ * chrome: no shadow, gradient, blur or rounded pill), shown with a 0.3 s fade once the reader has
+ * scrolled past the hero. Below the header bar (z 40) and the menu (z 50).
+ */
+.volver-arriba{
+  position:fixed;
+  right:calc(20px + env(safe-area-inset-right, 0px));
+  bottom:calc(20px + env(safe-area-inset-bottom, 0px));
+  z-index:30;
+  width:44px;
+  height:44px;
+  padding:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background-color:#F6F1EB;
+  color:#2A2829;
+  border:1px solid rgba(42,40,41,.55);
+  border-radius:0;
+  cursor:pointer;
+  opacity:0;
+  visibility:hidden;
+  transition:opacity .3s ease,visibility 0s linear .3s,background-color .2s ease,color .2s ease;
+}
+.volver-arriba[data-visible="si"]{
+  opacity:1;
+  visibility:visible;
+  transition:opacity .3s ease,visibility 0s linear 0s,background-color .2s ease,color .2s ease;
+}
+.volver-arriba:hover{background-color:#2A2829;color:#F6F1EB}
+.volver-arriba:focus-visible{outline:1px solid #2A2829;outline-offset:3px}
+.volver-arriba svg{display:block}
+
+/* The header receives focus after "Volver arriba" only as a starting point for Tab; it is not a
+   control, so it draws no focus ring. */
+.hdr[tabindex="-1"]:focus{outline:none}
+
+@media (prefers-reduced-motion:reduce){
+  .volver-arriba,.volver-arriba[data-visible="si"]{transition:none}
+}
+
+@media print{
+  .volver-arriba{display:none!important}
+}

@@ -37,6 +37,14 @@
     {
       "archivo": "88-23-exterior.jpg",
       "motivo": "calle empedrada, fachada de acceso y un vehículo estacionado"
+    },
+    {
+      "archivo": "93-24-fotos-adicionales.jpg",
+      "motivo": "foto de animales (tiburón ballena y buzos), no muestra la casa; el dueño pidió quitarla de Fotos adicionales (run cb9nav)"
+    },
+    {
+      "archivo": "94-24-fotos-adicionales.jpg",
+      "motivo": "foto de animales (banco de mantarrayas), no muestra la casa; el dueño pidió quitarla de Fotos adicionales (run cb9nav)"
     }
   ],
   "fotos": [
@@ -1593,34 +1601,6 @@
         "en": "Wooden hallway beside the staircase, with paintings and skylights",
         "fr": "Couloir en bois le long de l’escalier, avec tableaux et puits de lumière",
         "de": "Holzflur neben der Treppe mit Gemälden und Oberlichtern"
-      }
-    },
-    {
-      "id": "ab-93-24-fotos-adicionales",
-      "src": "Airbnb-recorrido/93-24-fotos-adicionales.jpg",
-      "w": 2560,
-      "h": 1920,
-      "o": "h",
-      "espacio": "Fotos adicionales",
-      "alt": {
-        "es": "Tiburón ballena y buzos en el mar azul",
-        "en": "Whale shark and divers in the blue sea",
-        "fr": "Requin-baleine et plongeurs dans la mer bleue",
-        "de": "Walhai und Taucher im blauen Meer"
-      }
-    },
-    {
-      "id": "ab-94-24-fotos-adicionales",
-      "src": "Airbnb-recorrido/94-24-fotos-adicionales.jpg",
-      "w": 2560,
-      "h": 3200,
-      "o": "v",
-      "espacio": "Fotos adicionales",
-      "alt": {
-        "es": "Banco de mantarrayas nadando en el mar",
-        "en": "A school of mobula rays swimming in the sea",
-        "fr": "Un banc de raies mobula nageant dans la mer",
-        "de": "Ein Schwarm Mobularochen im Meer"
       }
     },
     {

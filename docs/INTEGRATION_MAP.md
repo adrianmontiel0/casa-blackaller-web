@@ -1,5 +1,5 @@
 ---
-last_synthesized: 2026-12-04T06:00:00Z  # task 5.4 of run cb4prop-20261204033625: section 0.20 added (proposal-document change: 409 ocupada on the four proposal writes, anticipo_pct / saldo_fecha payload, migration 0002); previous value 2026-12-03T12:00:00Z, task fx-4.5 of run cb3form-20261203063303: section 0.19 added (forms-and-dates change: /api/disponibilidad nights mode, estado JSON answer, enviarPanel formulario + Accept); 0.18 availability row points at it; previous value 2026-12-01T15:03:41Z (doc-updater fix pass of run cb2adm-20261130151525)
+last_synthesized: 2026-12-05T01:30:00Z  # run cb9nav-20261204220000 stage 2: section 0.22 added (paquetes-panel: D1 table paquetes, migration 0006, panel package routes, inquiry step 9a); earlier the same run: section 0.21 added (navegacion-home: no hero video request, anchor navigation boundary, media manifest exclusions); previous value 2026-12-04T06:00:00Z: task 5.4 of run cb4prop-20261204033625: section 0.20 added (proposal-document change: 409 ocupada on the four proposal writes, anticipo_pct / saldo_fecha payload, migration 0002); previous value 2026-12-03T12:00:00Z, task fx-4.5 of run cb3form-20261203063303: section 0.19 added (forms-and-dates change: /api/disponibilidad nights mode, estado JSON answer, enviarPanel formulario + Accept); 0.18 availability row points at it; previous value 2026-12-01T15:03:41Z (doc-updater fix pass of run cb2adm-20261130151525)
 synthesis_ts: 2026-11-27T06:00:50Z  # sections 1 to 12: Phase -1C synthesis of run cb2-20261126220047 against the static site at 6ae98cd
 run_id: cb2adm-20261130151525  # from .architect-team/current-run-id
 baseline_run_id: cb2-20261126220047
@@ -507,6 +507,23 @@ Mapped 2026-12-04 by task 5.4 of run `cb4prop-20261204033625` from the uncommitt
 | D1 → confirmed proposal, exact location (change `como-llegar`) | `ubicacionDePropuesta(db, propuesta, now)` returns null WITHOUT reading D1 unless `confirmada && isPropuestaPublic`; then reads `ajustes.ubicacion_url / ubicacion_indicaciones` (re-validated) for `PropuestaUbicacion` ("Ubicación y acceso", printed with the link's address). A unit scan keeps every other module off those columns. | `src/lib/server/ubicacion.ts`, `src/components/site/PropuestaUbicacion.tsx` |
 
 Verified on the local Worker (:8787, real local D1): `tests/unit/choques.test.ts`, `tests/unit/propuesta-anticipo.test.ts`, `tests/unit/migracion-0002.test.ts`, `tests/e2e/propuesta-ocupada.spec.ts`, `propuesta-anticipo.spec.ts`, `propuesta-opcional.spec.ts`, `propuesta-documento.spec.ts`, `a11y.spec.ts` and the integration journeys.
+
+### 0.21 Home navigation change (`navegacion-home`), as built in the working tree
+
+Run `cb9nav-20261204220000`, on top of `bf1859f`. No new route, endpoint, binding or data.
+
+- **Hero video request removed.** The home no longer renders `<video><source src="/assets/video/hero.mp4">`, so the 404 for the missing file (and WebKit's dead play glyph) is gone; the page requests nothing under `/assets/video/`. The Agua band's `VideoBucle` still fetches `/media/gx010354/1080.{webm,mp4}` from R2 only when scrolled near.
+- **Anchor navigation.** Header and menu links are same-document hashes on the home (`/<lang>` and `/<lang>/` both answer 200; the root redirects to `/<lang>/`) and `/<lang>#<id>` documents elsewhere; no new request type. Targets: `#casa`, `#galeria`, `#experiencias`, `#agua`, `#tierra`, `#llegar`, `#reservar`; `#mesa` no longer exists.
+- **Media manifest.** `ab-93-24-fotos-adicionales` and `ab-94-24-fotos-adicionales` moved to `excluidasRecorrido`; their R2 objects and originals are untouched (no `/media/ab-93…` / `ab-94…` URL is rendered any more).
+
+### 0.22 Packages from the panel (`paquetes-panel`), as built in the working tree
+
+Run `cb9nav-20261204220000` stage 2. **Migration `0006_paquetes.sql` must be applied to each remote D1 before deploying** (the experience pages and the inquiry read the table; without it they show no Paquetes section and refuse every package other than "aun-no-se" with 500 storage).
+
+- **Data.** New D1 table `paquetes` (see CODEBASE_MAP A0000000); seeded with the six original packages under their original keys, so `solicitudes.paquete` values stored before this change keep resolving.
+- **Panel → D1.** `POST /panel/paquetes/crear`, `POST|DELETE /panel/paquetes/[id]`, `POST /panel/paquetes/orden`, all behind Cloudflare Access like the other panel routes, same-origin only, 16 KiB bodies; each write is one D1 batch with its guard inside the statement.
+- **Public pages → D1.** `cargarPaquetes(mundo, lang)` reads active packages per request (fail-soft: D1 error → no section, one log line `datos-publicos: paquetes read failed: <summary>`).
+- **Inquiry.** `POST /api/solicitud` step 9a (after Turnstile, honeypot and the proposal check, before availability): `paquete` other than `aun-no-se` must be a D1 package of the experience form's world (hidden accepted) → else 400 `{paquete:"unknown"}`; lookup failure → 500 `storage`. The owner and guest emails carry the package's D1 name.
 
 ## 1. Overview
 

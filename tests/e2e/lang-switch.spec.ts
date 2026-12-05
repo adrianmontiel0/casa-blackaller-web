@@ -72,8 +72,11 @@ test("header links keep the current language on /en/ (Book → /en/reservar)", a
   await page.goto("/en/experiencias/tierra");
   await page.getByRole("link", { name: "Casa Blackaller — home" }).click();
   await expect(page).toHaveURL(/\/en$/);
-  // Change medios-la-casa (D-10): "The house" opens the /en/la-casa tour.
+  // Change navegacion-home (design D-2): "The house" goes to the home's #casa; its "See the whole
+  // house" opens the /en/la-casa tour.
   await page.locator("header nav").getByRole("link", { name: "The house" }).click();
+  await expect(page).toHaveURL(/\/en#casa$/);
+  await page.locator("#casa").getByRole("link", { name: "See the whole house" }).click();
   await expect(page).toHaveURL(/\/en\/la-casa$/);
 });
 

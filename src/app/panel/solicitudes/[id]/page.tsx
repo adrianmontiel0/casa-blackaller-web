@@ -11,7 +11,8 @@ import { getSolicitud } from "@/db/solicitudes";
 import { fmt } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionary";
 import t from "@/i18n/panel.json";
-import { isPaquete, paqueteLabel } from "@/lib/paquetes";
+import { paquetePorClave } from "@/db/paquetes";
+import { etiquetaPaquete } from "@/lib/paquetes";
 import { requirePanelAccess } from "@/lib/server/access";
 import { parseListQuery } from "@/lib/validation/panel";
 
@@ -38,7 +39,9 @@ export default async function SolicitudPage({ params, searchParams }: Props) {
 
   const f = t.detail.fields;
   const empty = t.detail.vacio;
-  const paquete = row.paquete && isPaquete(row.paquete) ? paqueteLabel(row.paquete, getDictionary("es")) : row.paquete;
+  // Change paquetes-panel (design D-5): the package's Spanish name from D1; a package deleted since
+  // keeps its dictionary label (the six original keys) or shows its key.
+  const paquete = row.paquete ? etiquetaPaquete(row.paquete, getDictionary("es"), (await paquetePorClave(db, row.paquete))?.nombre_es) : row.paquete;
   const fields: Array<[string, string | number | null]> = [
     [f.recibida, recibida(row.creado_en)],
     [f.origen, row.origen],

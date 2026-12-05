@@ -1,0 +1,8 @@
+{
+  "test_id": "panel-paquetes-unit",
+  "spec": "tests/unit/panel-paquetes.test.ts",
+  "requirement": "Guard-first panel cores (401, 405, 403 origin, 413, 400 json/validation, 404, 503, 500 storage without submitted values in the log), create (key from Spanish name, suffix, appended), edit keeps key, hide/show, world move goes last, delete 404s, reorder full-set only, public read active-only ordered with Spanish fallback, fail-soft read",
+  "harness": "real local D1 via getFreshMigratedD1 (seeded by 0006) and getUnmigratedD1 for 500; dev bypass env",
+  "side_effects": "paquetes rows in the test-only D1, reset to the seed before each test",
+  "audit_log": "n/a"
+}

@@ -3,6 +3,7 @@ import { check, index, integer, primaryKey, sqliteTable, text } from "drizzle-or
 import { ORIGENES_BLOQUEO, TIPOS_AIRBNB } from "@/lib/validation/bloqueo";
 import { ESTADOS_TRADUCCION, IDIOMAS_RESENA } from "@/lib/validation/resena";
 import { RESULTADOS_PAGO_STRIPE } from "@/lib/pago";
+import { MUNDOS } from "@/lib/validation/paquete";
 import { ESTADOS, IDIOMAS, ORIGENES } from "@/lib/validation/solicitud";
 
 // D1 schema (RD-24, design "Data model"). Migrations are generated from this file by
@@ -267,6 +268,49 @@ export const resena_traducciones = sqliteTable(
   ],
 );
 
+/**
+ * Experience packages edited in /panel/paquetes (change paquetes-panel, design D-1). `clave` is the
+ * stable key the paquete select submits and `solicitudes.paquete` stores (OQ-10); it is derived once
+ * from the Spanish name and never changes. One column per text field and site language: Spanish
+ * nombre/descripcion are required, everything else is NULL when not captured (the public page then
+ * falls back to Spanish, or hides a detail never captured; no machine translation). `orden` is the
+ * position inside its world. Migration 0006 seeds the six packages of the original site under their
+ * original keys. Validated by parsePaquete (src/lib/validation/paquete.ts), the only writer.
+ */
+export const paquetes = sqliteTable(
+  "paquetes",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    clave: text("clave").notNull().unique(),
+    mundo: text("mundo", { enum: MUNDOS }).notNull(),
+    nombre_es: text("nombre_es").notNull(),
+    nombre_en: text("nombre_en"),
+    nombre_fr: text("nombre_fr"),
+    nombre_de: text("nombre_de"),
+    descripcion_es: text("descripcion_es").notNull(),
+    descripcion_en: text("descripcion_en"),
+    descripcion_fr: text("descripcion_fr"),
+    descripcion_de: text("descripcion_de"),
+    duracion_es: text("duracion_es"),
+    duracion_en: text("duracion_en"),
+    duracion_fr: text("duracion_fr"),
+    duracion_de: text("duracion_de"),
+    nivel_es: text("nivel_es"),
+    nivel_en: text("nivel_en"),
+    nivel_fr: text("nivel_fr"),
+    nivel_de: text("nivel_de"),
+    incluye_es: text("incluye_es"),
+    incluye_en: text("incluye_en"),
+    incluye_fr: text("incluye_fr"),
+    incluye_de: text("incluye_de"),
+    activo: integer("activo", { mode: "boolean" }).notNull().default(true),
+    orden: integer("orden").notNull(),
+    creado_en: text("creado_en").notNull(),
+    actualizado_en: text("actualizado_en").notNull(),
+  },
+  (t) => [check("paquetes_mundo_check", inList("mundo", MUNDOS)), index("paquetes_mundo_activo_orden_idx").on(t.mundo, t.activo, t.orden)],
+);
+
 export type Solicitud = typeof solicitudes.$inferSelect;
 export type NewSolicitud = typeof solicitudes.$inferInsert;
 export type Propuesta = typeof propuestas.$inferSelect;
@@ -276,3 +320,4 @@ export type Ajustes = typeof ajustes.$inferSelect;
 export type Resena = typeof resenas.$inferSelect;
 export type ResenaTraduccion = typeof resena_traducciones.$inferSelect;
 export type PagoStripe = typeof pagos_stripe.$inferSelect;
+export type Paquete = typeof paquetes.$inferSelect;

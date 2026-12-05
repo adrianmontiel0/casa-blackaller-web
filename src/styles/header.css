@@ -6,12 +6,15 @@
  * rule that reaches the hero around the dock (.hero:has(> .hdr-dock[data-variante="hero"]) .veil).
  *
  * Markup (Header.tsx + HeaderDock in MobileMenu.tsx):
- *   .hdr-dock[data-variante="hero|light|minimal"][data-estado="arriba|solido"] > .hdr-bar > header.hdr
+ *   .hdr-dock[data-variante="hero|light|minimal"][data-estado="arriba|sobre-foto|solido"] > .hdr-bar > header.hdr
  *
  * arriba (server default): neither wrapper generates a box, so the .hdr lays out exactly as before.
- * solido (the header's top edge went above the viewport): the dock is a block holding the header's
- * measured height (inline style), and the bar is fixed at the top over the dock parent's horizontal
- * extent (--hdr-izq / --hdr-der), ivory with a 1 px line and charcoal text. Flat colours only: no
+ * sobre-foto (home only, change navegacion-home design D-5, the owner's "alternative 3"): the header's
+ * top edge went above the viewport while the hero photo is still behind the bar. The dock keeps the
+ * header's slot and the bar is fixed exactly as when solid, but it stays transparent with the hero's
+ * ivory text and white isotipo, over the same .68 veil as at the top: nothing changes on screen.
+ * solido (the hero has passed the bar, or any page without a hero once the header would leave the
+ * viewport): the same fixed bar, ivory with a 1 px line and charcoal text. Flat colours only: no
  * shadow, no backdrop filter, no blur, no gradient (P-04).
  */
 
@@ -24,18 +27,21 @@
 /* Hero home link: the white isotipo, and its existing dark twin stacked on it (hidden at the top). */
 .hdr-dock [data-iso="oscuro"]{position:absolute;inset:0;opacity:0}
 
-/* Transitions of the switch (design D-5, owner amendment cb6trans): colours and the isotipo
-   cross-fade, 0.45 s, a softer fade than the first 0.3 s. */
-.hdr-dock .hdr-bar{background-color:transparent;border-bottom:1px solid transparent;transition:background-color .45s ease,border-bottom-color .45s ease,color .45s ease}
-.hdr-dock .hdr{transition:color .45s ease}
-.hdr-dock [data-iso]{transition:opacity .45s ease}
+/* Transitions of the switch (design D-5; owner amendments cb6trans and navegacion-home D-5): colours
+   and the isotipo cross-fade, 0.7 s ease-in-out, gentler than the 0.45 s of run cb6trans. Colours
+   and opacity only: the bar's box, height and position never animate (no layout shift). */
+.hdr-dock .hdr-bar{background-color:transparent;border-bottom:1px solid transparent;transition:background-color .7s ease-in-out,border-bottom-color .7s ease-in-out,color .7s ease-in-out}
+.hdr-dock .hdr{transition:color .7s ease-in-out}
+.hdr-dock [data-iso]{transition:opacity .7s ease-in-out}
 
-/* solido: the dock keeps the header's slot (height set inline by HeaderDock), the bar is fixed. */
-.hdr-dock[data-estado="solido"]{display:block;flex-shrink:0}
+/* sobre-foto and solido: the dock keeps the header's slot (height set inline by HeaderDock), the
+   bar is fixed. Only solido paints it ivory. */
+.hdr-dock[data-estado="sobre-foto"],.hdr-dock[data-estado="solido"]{display:block;flex-shrink:0}
+.hdr-dock[data-estado="sobre-foto"] > .hdr-bar{display:block;position:fixed;top:0;left:var(--hdr-izq,0px);right:var(--hdr-der,0px);z-index:40}
 .hdr-dock[data-estado="solido"] > .hdr-bar{display:block;position:fixed;top:0;left:var(--hdr-izq,0px);right:var(--hdr-der,0px);z-index:40;background-color:#F6F1EB;border-bottom:1px solid rgba(42,40,41,.15);color:#2A2829}
 /* The hero .hdr is a flex item of the hero column (shrink-to-fit, centred by .wrap's auto margins);
    the bar repeats that formatting context so the header keeps its x and width. */
-.hdr-dock[data-variante="hero"][data-estado="solido"] > .hdr-bar{display:flex;flex-direction:column}
+.hdr-dock[data-variante="hero"][data-estado="sobre-foto"] > .hdr-bar,.hdr-dock[data-variante="hero"][data-estado="solido"] > .hdr-bar{display:flex;flex-direction:column}
 .hdr-dock[data-estado="solido"] .hdr{color:#2A2829}
 /* Inactive language codes on the flat ivory bar: ink at 70 % is 5.20:1 (WCAG AA); the 60 % of
    styles.css would be 3.88:1. The current language keeps opacity 1 and its underline. The top state
@@ -68,9 +74,10 @@
    only. Measured worst pixel (tests/e2e/header-contraste.spec.ts): see docs/DESIGN_MAP.md; the
    frame-independent bound over a pure-white frame is 4.98 (tests/unit/header-contraste.test.ts). */
 .hero:has(> .hdr-dock[data-variante="hero"]) .veil{background-color:rgba(42,30,28,.68)}
-/* Hero inactive language codes at full opacity at the top (60 % cannot reach AA over a bright frame);
-   the current language keeps its underline. */
-.hdr-dock[data-variante="hero"][data-estado="arriba"] .lang button:not(.on){opacity:1}
+/* Hero inactive language codes at full opacity over the photo (60 % cannot reach AA over a bright
+   frame), at the top and while the bar is still transparent over the hero; the current language
+   keeps its underline. */
+.hdr-dock[data-variante="hero"][data-estado="arriba"] .lang button:not(.on),.hdr-dock[data-variante="hero"][data-estado="sobre-foto"] .lang button:not(.on){opacity:1}
 
 @media (prefers-reduced-motion:reduce){
   .hdr-dock .hdr-bar,.hdr-dock .hdr,.hdr-dock [data-iso]{transition:none}

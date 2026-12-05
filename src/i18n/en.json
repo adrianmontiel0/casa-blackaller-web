@@ -48,6 +48,7 @@
     "menuOpen": "Open menu",
     "menuDialog": "Menu",
     "close": "Close",
+    "volverArriba": "Back to top",
     "homeLabel": "Casa Blackaller — home",
     "logoAlt": "Casa Blackaller",
     "langGroup": "Language",
@@ -246,16 +247,8 @@
         "cta": "Explore the land"
       }
     },
-    "mesa": {
-      "tab": "05 — the table",
-      "title": "The morning starts at the table.",
-      "lead": "Breakfast served at home, unhurried, with the light coming in sideways. In the evening, the chef's cooking on request.",
-      "note1": "breakfast menu and hours · pending",
-      "note2": "chef's dinners · terms pending",
-      "smallPhotoAlt": "Wooden table and chairs at dusk"
-    },
     "llegar": {
-      "tab": "06 — getting here",
+      "tab": "05 — getting here",
       "title": "The road counts too.",
       "lead": "Pedregal, on the road to Pichilingue. We send you the exact location and access directions when you confirm.",
       "airports": [
@@ -278,8 +271,8 @@
       "abrirMaps": "Open in Google Maps"
     },
     "bitacora": {
-      "tab": "07 — logbook",
-      "title": "What happens out there.",
+      "tab": "06 — outings",
+      "title": "From the sea to the sierra.",
       "instagram": "@[cuenta de instagram]",
       "alts": [
         "Diver next to a wreck",
@@ -292,7 +285,7 @@
       "note": "instagram feed · connects to the client's account"
     },
     "postales": {
-      "tab": "08 — postcards",
+      "tab": "07 — postcards",
       "title": "Take a postcard with you.",
       "lead": "The same cards we leave in your room. Download them or send them to someone who should be here.",
       "script": "from La Paz",
@@ -324,12 +317,13 @@
       ]
     },
     "book": {
-      "tab": "09 — book",
+      "tab": "08 — book",
       "title": "Write to us.",
       "lead": "We confirm availability personally. Tell us your dates and we will reply with everything you need.",
       "whatsapp": "WhatsApp",
       "airbnb": "See on Airbnb",
-      "note": "no public prices · every stay is quoted by dates"
+      "note": "no public prices · every stay is quoted by dates",
+      "verPagina": "See the booking page"
     }
   },
   "sellos": {
@@ -410,11 +404,9 @@
   },
   "experience": {
     "breadcrumb": "experiences / {slug}",
-    "temperature": "temperature of this page",
     "packagesTitle": "Packages",
     "packagesNote": "no published prices · we quote by group and dates",
     "packageNumber": "package {nn}",
-    "packageDetails": "[duración] · [nivel] · [incluye]",
     "requestTitle": "Request information",
     "requestLead": "Tell us how many you are and when you are coming. We reply personally with availability and a proposal.",
     "agua": {
@@ -443,6 +435,7 @@
       ],
       "packagesTab": "water · 03 packages",
       "requestTab": "water · 04 request",
+      "requestTabSinPaquetes": "water · 03 request",
       "packages": [
         {
           "title": "Discover scuba diving",
@@ -484,6 +477,7 @@
       ],
       "packagesTab": "land · 03 packages",
       "requestTab": "land · 04 request",
+      "requestTabSinPaquetes": "land · 03 request",
       "packages": [
         {
           "title": "Sierra de la Laguna",

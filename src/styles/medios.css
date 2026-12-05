@@ -160,3 +160,19 @@ picture.foto {
   margin-top: 8px;
   color: #5d4a50;
 }
+
+/* Change navegacion-home (design D-1): the looping video never shows a play glyph or controls. It is
+   transparent over its poster until it plays (VideoBucle sets data-reproduciendo), and WebKit's
+   start-playback button (iOS shows it when autoplay is refused) is never drawn. */
+.video-bucle video {
+  opacity: 0;
+}
+.video-bucle video[data-reproduciendo="si"] {
+  opacity: 1;
+}
+.video-bucle video::-webkit-media-controls,
+.video-bucle video::-webkit-media-controls-start-playback-button,
+.video-bucle video::-webkit-media-controls-overlay-play-button {
+  display: none !important;
+  -webkit-appearance: none;
+}

@@ -1,7 +1,7 @@
 import { fmt } from "@/i18n/config";
 import { getDictionary, type Dictionary } from "@/i18n/dictionary";
-import { paqueteLabel } from "@/lib/paquetes";
-import type { SolicitudInput } from "@/lib/validation/solicitud";
+import { etiquetaPaquete } from "@/lib/paquetes";
+import type { Idioma, SolicitudInput } from "@/lib/validation/solicitud";
 import type { OutgoingEmail } from "./resend";
 
 // Owner notice and guest confirmation (RD-10: built new on the pattern of
@@ -42,6 +42,12 @@ export type EmailContext = {
   ownerEmail: string;
   /** `"FROM_NAME <FROM_EMAIL>"` */
   from: string;
+  /**
+   * The chosen package's name per language as D1 holds it (change paquetes-panel, design D-5),
+   * already resolved with the Spanish fallback. Absent for "aun-no-se" or no package: the label then
+   * comes from the dictionary (src/lib/paquetes.ts etiquetaPaquete).
+   */
+  paqueteNombres?: Partial<Record<Idioma, string>>;
 };
 
 /** The owner reads the panel in Spanish. */
@@ -55,13 +61,13 @@ const MONO = "font-family:'Courier Prime','Courier New',Courier,monospace";
 type Row = { label: string; value: string };
 
 /** The submitted stay details shared by both emails (only fields that carry a value). */
-function stayRows(s: SolicitudInput, dict: Dictionary): Row[] {
+function stayRows(s: SolicitudInput, dict: Dictionary, paqueteNombre?: string): Row[] {
   const f = dict.form;
   const rows: (Row | null)[] = [
     { label: f.llegada, value: s.llegada },
     { label: f.salida, value: s.salida },
     s.huespedes !== null ? { label: f.huespedes, value: String(s.huespedes) } : null,
-    s.paquete !== null ? { label: f.paquete, value: paqueteLabel(s.paquete, dict) } : null,
+    s.paquete !== null ? { label: f.paquete, value: etiquetaPaquete(s.paquete, dict, paqueteNombre) } : null,
     s.mensaje !== null ? { label: f.mensaje, value: s.mensaje } : null,
   ];
   return rows.filter((r): r is Row => r !== null);
@@ -108,7 +114,7 @@ const label = (text: string) =>
 export function guestEmail(s: SolicitudInput, ctx: EmailContext): OutgoingEmail {
   const dict = getDictionary(s.idioma);
   const g = dict.email.guest;
-  const rows = stayRows(s, dict);
+  const rows = stayRows(s, dict, ctx.paqueteNombres?.[s.idioma]);
   const title = `${dict.gracias.thanks} ${s.nombre}`;
   const body =
     `<p style="margin:0 0 6px;${MONO};font-size:13px;letter-spacing:.05em;color:${C.muted}">${escapeHtml(dict.gracias.received)}</p>` +
@@ -157,7 +163,7 @@ export function ownerEmail(s: SolicitudInput, ctx: EmailContext): OutgoingEmail 
     { label: f.nombre, value: s.nombre },
     { label: f.correo, value: s.correo },
     ...(s.telefono !== null ? [{ label: f.telefono, value: s.telefono }] : []),
-    ...stayRows(s, dict),
+    ...stayRows(s, dict, ctx.paqueteNombres?.[OWNER_LANG]),
     { label: o.origen, value: s.origen },
     { label: o.idioma, value: s.idioma },
     ...(s.propuesta_slug !== null ? [{ label: o.propuesta, value: s.propuesta_slug }] : []),

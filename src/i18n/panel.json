@@ -11,6 +11,7 @@
     "resenas": "Reseñas",
     "airbnb": "Airbnb",
     "ajustes": "Ajustes",
+    "paquetes": "Paquetes",
     "kicker": "panel · casa blackaller"
   },
   "denied": {
@@ -460,6 +461,62 @@
       "traslado": "Escribe un texto corto en una sola línea (máximo {max} caracteres).",
       "mapa": "Pega un enlace de Google Maps que empiece con https:// (google.com/maps, maps.app.goo.gl o goo.gl/maps).",
       "indicaciones": "Escribe como máximo {max} caracteres."
+    }
+  },
+  "paquetes": {
+    "titulo": "Paquetes",
+    "intro": "Los paquetes de las páginas Agua y Tierra, en el orden en que se muestran. El español es obligatorio; si dejas vacío un texto en inglés, francés o alemán, esa página muestra el texto en español. Duración, nivel e incluye solo aparecen si los escribes.",
+    "nuevo": "Nuevo paquete",
+    "editarTitulo": "Editar paquete",
+    "mundo": "mundo",
+    "mundos": {
+      "agua": "Agua",
+      "tierra": "Tierra"
+    },
+    "campos": {
+      "nombre": "nombre",
+      "descripcion": "descripción corta",
+      "duracion": "duración (opcional)",
+      "nivel": "nivel (opcional)",
+      "incluye": "incluye (opcional)"
+    },
+    "guias": {
+      "nombre": "Ej. Bautismo de buceo",
+      "descripcion": "Una o dos frases para la tarjeta",
+      "duracion": "Ej. medio día",
+      "nivel": "Ej. principiante",
+      "incluye": "Ej. equipo y guía"
+    },
+    "idiomas": {
+      "es": "español",
+      "en": "inglés",
+      "fr": "francés",
+      "de": "alemán"
+    },
+    "etiquetaIdioma": "{campo} · {idioma}",
+    "traducciones": "Inglés, francés y alemán (opcional)",
+    "traduccionesAyuda": "Lo que dejes vacío se muestra en español en esa versión del sitio. No se traduce nada automáticamente.",
+    "activo": "visible en el sitio",
+    "guardar": "Guardar paquete",
+    "guardando": "Guardando…",
+    "guardado": "Paquete guardado.",
+    "vacio": "Aún no hay paquetes en {mundo}: la página no muestra la sección Paquetes.",
+    "estadoActivo": "visible",
+    "estadoOculto": "oculto",
+    "editar": "Editar",
+    "subir": "Subir",
+    "bajar": "Bajar",
+    "ocultar": "Ocultar",
+    "mostrar": "Mostrar",
+    "borrar": "Borrar",
+    "confirmarBorrado": "Sí, borrar",
+    "borrarAviso": "¿Borrar «{nombre}»? Ya no se podrá elegir en el sitio. Las solicitudes que ya lo eligieron lo conservan.",
+    "clave": "clave: {clave}",
+    "errors": {
+      "required": "Este dato es necesario.",
+      "invalid": "Revisa este dato.",
+      "too_long": "Es demasiado largo.",
+      "not_found": "Este paquete ya no existe; recarga la página."
     }
   }
 }
