@@ -51,7 +51,7 @@ export function PhotoPlaceholder({
 }) {
   return (
     <div className="ph" style={{ height: "100%", ...style }}>
-      <img className="iso" src={iso} alt="" loading="lazy" />
+      <img className={iso === "/assets/img/isotipo.png" ? "iso marca-oscura" : "iso"} src={iso} alt="" loading="lazy" />
       <span className="mono">{label}</span>
     </div>
   );

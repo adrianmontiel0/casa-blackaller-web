@@ -169,7 +169,7 @@ export default async function PropuestaPage({ params, searchParams }: PageProps)
         <div className="pad">
           <article data-propuesta-doc="" lang={idioma}>
             <section data-doc-seccion="encabezado">
-              <img data-doc-logo="" src="/assets/img/logo-horizontal.png" alt={content.chrome.logoAlt} style={{ width: 188, height: "auto" }} />
+              <img className="marca-oscura" data-doc-logo="" src="/assets/img/logo-horizontal.png" alt={content.chrome.logoAlt} style={{ width: 188, height: "auto" }} />
               <div data-doc-fila="">
                 <p className="mono" data-doc-casa="">
                   {d.casa}

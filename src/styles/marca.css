@@ -1,0 +1,6 @@
+/* CB-01: flatten the RGB channels to neutral charcoal (#292929) on light
+   surfaces only. Keep the PNG alpha, intrinsic dimensions and loading hints.
+   The white assets on dark surfaces and the hero fade stay independent. */
+.marca-oscura{filter:brightness(0) invert(16%)}
+.cb .ph .iso{opacity:1}
+.mnav .marca-oscura{position:absolute;top:28px;left:24px;width:44px;height:auto}

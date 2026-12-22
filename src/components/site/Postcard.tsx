@@ -40,7 +40,7 @@ export function Postcard({
       </div>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
         <p className="mono">{caption}</p>
-        <img src="/assets/img/isotipo.png" alt="" style={{ width: 26, opacity: 0.7 }} loading="lazy" />
+        <img className="marca-oscura" src="/assets/img/isotipo.png" alt="" style={{ width: 26, opacity: 0.7 }} loading="lazy" />
       </div>
       <div style={{ display: "flex", gap: 18 }}>
         <a className="lnk" href={photo} download={download} style={LINK_STYLE}>
@@ -99,7 +99,7 @@ export function ConfirmationPostcard({ fields, t }: { fields: ConfirmationFields
             {t.text2}
           </p>
           <div style={{ marginTop: "auto", display: "flex", alignItems: "center", gap: 14 }}>
-            <img src="/assets/img/isotipo.png" alt="" style={{ width: 34 }} />
+            <img className="marca-oscura" src="/assets/img/isotipo.png" alt="" style={{ width: 34 }} />
             <p className="script" style={{ fontSize: 40 }}>
               {t.signature}
             </p>
@@ -109,7 +109,7 @@ export function ConfirmationPostcard({ fields, t }: { fields: ConfirmationFields
         <div style={{ position: "relative", display: "flex", flexDirection: "column" }}>
           <div style={{ display: "flex", justifyContent: "flex-end" }}>
             <div className="stamp">
-              <img src="/assets/img/isotipo.png" alt={t.stampAlt} style={{ width: "100%" }} />
+              <img className="marca-oscura" src="/assets/img/isotipo.png" alt={t.stampAlt} style={{ width: "100%" }} />
             </div>
           </div>
           <div className="pm" style={{ right: 64, top: 64 }}>

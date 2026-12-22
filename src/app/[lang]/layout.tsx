@@ -11,6 +11,7 @@ import "@/styles/font-map.css";
 import "@/styles/forms.css";
 // The fixed public header: dock / bar states, transitions, anchor offset, print (change header-fijo-contraste-nombres, design D-1).
 import "@/styles/header.css";
+import "@/styles/marca.css";
 // The owner's photos and video: <Foto>, galleries, lightbox, looping video (change medios-la-casa).
 import "@/styles/medios.css";
 // Home navigation: reduced-motion scroll guard and the "Volver arriba" button (change navegacion-home).

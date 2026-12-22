@@ -86,6 +86,7 @@ export function MobileMenu({ lang, t }: { lang: Locale; t: MenuText }) {
   ];
   return (
     <div className="mnav" data-menu hidden={!open} role="dialog" aria-label={t.menuDialog}>
+      <img className="marca-oscura" src="/assets/img/isotipo.png" alt="" aria-hidden="true" loading="lazy" />
       <button ref={closeButton} type="button" className="btn btn-line close" data-menu-close onClick={close}>
         {t.close}
       </button>
@@ -186,10 +187,12 @@ export function HeaderDock({ variante, children }: { variante: "hero" | "light" 
         el.style.opacity = o < 1 ? String(o) : "";
       }
     };
+    let pasoMarca = false;
     const actualizar = () => {
       frame = 0;
       const top = (estado === "arriba" ? hdr : dock).getBoundingClientRect().top;
-      const siguiente = estadoHeader(top, foto ? foto.getBoundingClientRect().bottom : null, cubre);
+      const finFoto = foto?.getBoundingClientRect().bottom ?? null;
+      const siguiente = estadoHeader(top, finFoto, cubre);
       if (siguiente !== estado) {
         if (estado === "arriba") {
           medirAlto();
@@ -198,6 +201,17 @@ export function HeaderDock({ variante, children }: { variante: "hero" | "light" 
         estado = siguiente;
         dock.dataset["estado"] = siguiente;
       }
+      // A fast scroll can already put the light section under the mark
+      // before the bar has faded in. Finish only the two logo transitions.
+      const fuera = finFoto !== null && finFoto <= cubre / 2;
+      if (fuera && !pasoMarca) {
+        for (const iso of hdr.querySelectorAll("[data-iso]")) {
+          for (const anim of iso.getAnimations()) {
+            if (anim instanceof CSSTransition && anim.transitionProperty === "opacity") anim.cancel();
+          }
+        }
+      }
+      pasoMarca = fuera;
       desvanecer();
     };
     const programar = () => {

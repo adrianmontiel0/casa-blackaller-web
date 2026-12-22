@@ -66,6 +66,22 @@ describe("src/styles/forms.css (design D-9)", () => {
   });
 });
 
+describe("CB-01 public brand", () => {
+  const css = leer("src/styles/marca.css").replace(/\/\*[\s\S]*?\*\//g, "");
+
+  it("limits monochrome treatment to the dark variant and preserves placeholder contrast", () => {
+    expect(css).toContain(".marca-oscura{filter:brightness(0) invert(16%)}");
+    expect(css.match(/filter:/g)).toHaveLength(1);
+    expect(css).toContain(".cb .ph .iso{opacity:1}");
+    expect(css).toMatch(/\.mnav \.marca-oscura\{position:absolute;[^}]*width:44px;height:auto/);
+  });
+
+  it("keeps the brand rules out of the admin layout", () => {
+    expect(leer("src/app/[lang]/layout.tsx")).toContain('import "@/styles/marca.css";');
+    expect(leer("src/app/panel/layout.tsx")).not.toContain("marca.css");
+  });
+});
+
 // Change header-fijo-contraste-nombres, task 1.1 (design D-1, D-3, D-5 .. D-7, P-04): the fixed
 // header's own sheet. Flat colours only, every rule scoped to the public header dock (the anchor
 // offset aside), and imported after forms.css by the public layout only.
@@ -108,15 +124,17 @@ describe("src/styles/header.css (design D-1, D-3)", () => {
     expect(sinComentarios).toMatch(/\[data-variante="hero"\]\[data-estado="solido"\] \.btn-sand:hover\s*\{\s*background:#5D4A50\s*\}/);
   });
 
-  it("transitions in 0.7 s ease-in-out, starts from transparent, and stops under reduced motion", () => {
-    // Owner amendment navegacion-home (design D-5, after cb6trans's 0.45 s): a gentler 0.7 s fade for
-    // the bar, the header text and the isotipo cross-fade; no other duration is left in the sheet.
+  it("fades bar and text in 0.7 s, swaps the marks at midpoint and respects reduced motion", () => {
     expect(sinComentarios).toMatch(/\.hdr-dock \.hdr-bar\s*\{[^}]*transition:background-color \.7s ease-in-out,border-bottom-color \.7s ease-in-out,color \.7s ease-in-out\}/);
     expect(sinComentarios).toMatch(/\.hdr-dock \.hdr\s*\{\s*transition:color \.7s ease-in-out\s*\}/);
-    expect(sinComentarios).toMatch(/\.hdr-dock \[data-iso\]\s*\{\s*transition:opacity \.7s ease-in-out\s*\}/);
+    const marks = "opacity .7s steps(1,jump-start) .35s";
+    expect(sinComentarios).toContain(".hdr-dock [data-iso]{transition:" + marks + "}");
     const duraciones = [...sinComentarios.matchAll(/transition:([^;}]+)/g)].map((m) => m[1]!.trim()).filter((t) => t !== "none");
     expect(duraciones).toHaveLength(3);
-    for (const t of duraciones) for (const parte of t.split(",")) expect(parte, t).toMatch(/ \.7s ease-in-out$/);
+    for (const t of duraciones) {
+      if (t === marks) continue;
+      for (const parte of t.split(",")) expect(parte, t).toMatch(/ \.7s ease-in-out$/);
+    }
     expect(sinComentarios).toMatch(/@starting-style\s*\{[^@]*background-color:transparent/);
     expect(sinComentarios).toMatch(/@media \(prefers-reduced-motion:reduce\)\s*\{[^@]*transition:none/);
   });

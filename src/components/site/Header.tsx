@@ -31,7 +31,7 @@ export function Header({
 }) {
   const home = `/${lang}`;
   const logo = (
-    <img src="/assets/img/logo-horizontal.png" alt={t.logoAlt} style={{ width: 188, height: "auto" }} />
+    <img className="marca-oscura" src="/assets/img/logo-horizontal.png" alt={t.logoAlt} style={{ width: 188, height: "auto" }} />
   );
 
   if (variant === "minimal") {
@@ -83,7 +83,7 @@ export function Header({
               <img src="/assets/img/isotipo-blanco.png" alt={t.logoAlt} data-iso="blanco" style={{ width: 44, height: "auto" }} />
               {/* The existing dark twin (same 600x581 file size, same 44 px), stacked on the white one by
                   header.css and shown only in the solid bar (design D-4). */}
-              <img src="/assets/img/isotipo.png" alt="" aria-hidden="true" data-iso="oscuro" loading="lazy" style={{ width: 44, height: "auto" }} />
+              <img className="marca-oscura" src="/assets/img/isotipo.png" alt="" aria-hidden="true" data-iso="oscuro" loading="lazy" style={{ width: 44, height: "auto" }} />
             </>
           ) : (
             logo

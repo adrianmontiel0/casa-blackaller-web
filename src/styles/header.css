@@ -28,11 +28,12 @@
 .hdr-dock [data-iso="oscuro"]{position:absolute;inset:0;opacity:0}
 
 /* Transitions of the switch (design D-5; owner amendments cb6trans and navegacion-home D-5): colours
-   and the isotipo cross-fade, 0.7 s ease-in-out, gentler than the 0.45 s of run cb6trans. Colours
+   and the isotipo switch share the same 0.7 s duration. Colours
    and opacity only: the bar's box, height and position never animate (no layout shift). */
 .hdr-dock .hdr-bar{background-color:transparent;border-bottom:1px solid transparent;transition:background-color .7s ease-in-out,border-bottom-color .7s ease-in-out,color .7s ease-in-out}
 .hdr-dock .hdr{transition:color .7s ease-in-out}
-.hdr-dock [data-iso]{transition:opacity .7s ease-in-out}
+/* Swap the two aligned marks together as the bar reaches a mid tone. */
+.hdr-dock [data-iso]{transition:opacity .7s steps(1,jump-start) .35s}
 
 /* sobre-foto and solido: the dock keeps the header's slot (height set inline by HeaderDock), the
    bar is fixed. Only solido paints it ivory. */
