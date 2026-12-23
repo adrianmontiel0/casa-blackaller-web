@@ -372,10 +372,7 @@
     "book": {
       "tab": "08 — réserver",
       "title": "Écrivez-nous.",
-      "lead": "Nous confirmons la disponibilité personnellement. Indiquez-nous vos dates et nous vous répondons avec tout le nécessaire.",
-      "whatsapp": "WhatsApp",
-      "airbnb": "Voir sur Airbnb",
-      "note": "pas de prix publics · chaque séjour est chiffré selon les dates",
+      "lead": "Nous vérifions personnellement les disponibilités. Indiquez-nous vos dates et nous vous enverrons tous les renseignements utiles.",
       "verPagina": "Voir la page de réservation"
     }
   },
@@ -384,7 +381,8 @@
     "superanfitrion": "Superhôte",
     "luxe": "Luxe",
     "superanfitrionLabel": "Airbnb Superhôte",
-    "luxeLabel": "Airbnb Luxe"
+    "luxeLabel": "Airbnb Luxe",
+    "nuevaPestana": "S’ouvre dans un nouvel onglet."
   },
   "form": {
     "labelReserva": "Demande de réservation",
@@ -407,8 +405,9 @@
     "placeholderMensajeExperiencia": "Expérience préalable, âges, ce que vous souhaitez nous dire",
     "enviar": "Envoyer la demande",
     "solicitar": "Demander des informations",
-    "notaInicio": "nous vous répondons personnellement",
-    "notaReservar": "nous confirmons la disponibilité personnellement",
+    "obligatorios": "Merci d’indiquer votre nom, votre adresse e-mail et vos dates d’arrivée et de départ.",
+    "enviando": "Envoi de votre demande…",
+    "notaSolicitud": "Votre demande ne vaut pas confirmation de réservation.",
     "whatsapp": "WhatsApp",
     "aunNoSe": "Je ne sais pas encore · je souhaite des conseils",
     "huespedMenos": "Une personne de moins",
@@ -445,7 +444,7 @@
       "soloSalida": "départ uniquement",
       "hoy": "aujourd'hui",
       "leyendaOcupadas": "Les dates barrées sont déjà prises.",
-      "sinDisponibilidad": "Nous n'avons pas pu charger les dates prises ; nous les confirmerons à l'envoi.",
+      "sinDisponibilidad": "Impossible de consulter les disponibilités. Nous vérifierons vos dates personnellement.",
       "formato": "Saisissez la date au format AAAA-MM-JJ ou choisissez-la dans le calendrier."
     },
     "resumen": {
@@ -554,16 +553,13 @@
   "reservar": {
     "kicker": "réserver · casa blackaller",
     "sideTitle": "Nous confirmons la disponibilité personnellement.",
-    "sideText": "Nous ne publions pas de prix. Chaque séjour reçoit une réponse personnelle, avec les dates, le tarif et tout ce que vous devez savoir.",
+    "sideText": "Indiquez-nous vos dates de séjour et le nombre de personnes qui vous accompagneront. Nous vous répondrons avec tous les détails de votre séjour.",
     "sideAlt": "Chaise tressée et terrasse au coucher du soleil, floues",
     "eyebrow": "demande de séjour",
     "title": "Dites-nous quand vous venez.",
-    "whatsappKicker": "vous préférez parler",
-    "whatsappTitle": "WhatsApp",
-    "whatsappValue": "[+52 — número pendiente]",
-    "airbnbKicker": "nous sommes aussi sur",
-    "airbnbTitle": "Airbnb",
-    "airbnbValue": "[enlace al anuncio]"
+    "consulta": "Vous pouvez aussi consulter l’annonce de la maison.",
+    "airbnb": "Voir sur Airbnb",
+    "vrbo": "Voir sur VRBO"
   },
   "gracias": {
     "received": "demande reçue",

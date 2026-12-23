@@ -398,7 +398,8 @@ export function InquiryForm({
 
   if (variant === "H") {
     return (
-      <form {...formProps} aria-label={t.labelReserva}>
+      <form {...formProps} id="solicitud-estancia" aria-label={t.labelReserva} style={{ scrollMarginTop: 120 }}>
+        <p className="full small">{t.obligatorios}</p>
         <Celda id="h-nombre" label={t.nombre} mensaje={error("h-nombre")}>
           <Input id="h-nombre" name="nombre" required type="text" placeholder={t.placeholderNombre} error={error("h-nombre")} />
         </Celda>
@@ -419,8 +420,8 @@ export function InquiryForm({
           <button className="btn btn-ink" type="submit" disabled={sending}>
             {t.enviar}
           </button>
-          <p className="mono" style={{ color: "#5D4A50" }}>
-            {t.notaInicio}
+          <p className="mono" role="status" style={{ color: "#5D4A50" }}>
+            {sending ? t.enviando : t.notaSolicitud}
           </p>
           <Consent lang={lang} text={t.consent} style={{ color: "#5D4A50" }} />
         </div>
@@ -430,7 +431,8 @@ export function InquiryForm({
   }
   if (variant === "R") {
     return (
-      <form {...formProps} aria-label={t.labelReserva}>
+      <form {...formProps} id="solicitud-estancia" aria-label={t.labelReserva} style={{ scrollMarginTop: 120 }}>
+        <p className="full small">{t.obligatorios}</p>
         <Celda id="r-nom" label={t.nombre} mensaje={error("r-nom")}>
           <Input id="r-nom" name="nombre" required type="text" placeholder={t.placeholderNombre} error={error("r-nom")} />
         </Celda>
@@ -458,8 +460,8 @@ export function InquiryForm({
           <button className="btn btn-ink" type="submit" disabled={sending}>
             {t.enviar}
           </button>
-          <p className="mono" style={{ color: "#5D4A50" }}>
-            {t.notaReservar}
+          <p className="mono" role="status" style={{ color: "#5D4A50" }}>
+            {sending ? t.enviando : t.notaSolicitud}
           </p>
           <Consent lang={lang} text={t.consent} style={{ color: "#5D4A50" }} />
         </div>

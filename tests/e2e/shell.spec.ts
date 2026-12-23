@@ -1,6 +1,6 @@
 // @prod-safe
 // Shell chrome (task 1.3): mobile menu (R01-6), assets kept byte-identical (DESIGN_MAP §9), hero
-// poster fallback, language-preserving navigation, no-JS rendering, inert placeholder anchors,
+// poster fallback, language-preserving navigation, no-JS rendering, booking anchors,
 // gracias actions and the propuesta template. Read-only: GET navigations and client-side state only.
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -242,15 +242,22 @@ test.describe("without JavaScript", () => {
   });
 });
 
-test("placeholder anchors stay inert (only the hash changes)", async ({ page }) => {
-  await page.goto("/es/reservar");
+test("the mobile booking anchor reaches a real form without reloading or offering placeholder links", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/es/");
+  await page.locator("[data-menu-open]").click();
   const documents: string[] = [];
   page.on("request", (r) => {
     if (r.resourceType() === "document") documents.push(r.url());
   });
-  await page.getByRole("link", { name: /WhatsApp/ }).click();
-  await expect(page).toHaveURL(/\/es\/reservar#whatsapp$/);
+  await page.locator("[data-menu]").getByRole("link", { name: "Reservar" }).click();
+  await expect(page).toHaveURL(/\/es\/?#reservar$/);
+  await expect(page.locator("#reservar form")).toBeVisible();
+  await expect(page.locator('a[href="#whatsapp"], a[href="#airbnb"]')).toHaveCount(0);
   expect(documents).toEqual([]);
+  await page.locator("[data-ver-reservar]").click();
+  await expect(page).toHaveURL(/\/es\/reservar$/);
+  await expect(page.locator('a[href="#whatsapp"], a[href="#airbnb"]')).toHaveCount(0);
 });
 
 test.describe("gracias", () => {

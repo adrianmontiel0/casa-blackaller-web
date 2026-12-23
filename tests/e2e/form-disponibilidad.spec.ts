@@ -192,6 +192,7 @@ test("a double click while the pre-check is pending: button disabled, one check,
   await submit.click();
   await expect(submit).toBeDisabled({ timeout: 200 });
   await expect(submit).toHaveText(es.form.enviar);
+  await expect(page.locator('form p[role="status"]')).toHaveText(es.form.enviando);
   await submit.click({ force: true });
   expect((await post).status()).toBe(200);
   await expect(page).toHaveURL(GRACIAS);

@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import { preload } from "react-dom";
-import { AirbnbSellos, airbnbHref } from "@/components/site/AirbnbSellos";
+import { AirbnbSellos } from "@/components/site/AirbnbSellos";
 import { Amenities } from "@/components/site/Amenities";
 import { ExperienceWorlds } from "@/components/site/ExperienceWorlds";
 import { Foto, type FotoSlot } from "@/components/site/Foto";
 import { FloorPlan } from "@/components/site/FloorPlan";
+import { ConsultaAlojamiento } from "@/components/site/ConsultaAlojamiento";
 import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
 import { InquiryForm } from "@/components/site/InquiryForm";
@@ -144,7 +145,7 @@ export default async function HomePage({ params }: Props) {
   const dict = getDictionary(lang);
   const t = dict.home;
   const datos = await cargarDatosPublicos(lang);
-  const { airbnb, traslados } = datos;
+  const { traslados } = datos;
   // R01-9: the hero poster is the LCP element; fetch it first (its AVIF srcset, the format every
   // current browser takes). Below-the-fold photos load lazily.
   const hero = foto(HERO, lang);
@@ -360,27 +361,19 @@ export default async function HomePage({ params }: Props) {
           <div style={col(28)}>
             <h2 className="disp h2">{t.book.title}</h2>
             <p className="lead">{t.book.lead}</p>
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 14, marginTop: 8 }}>
-              <a className="btn btn-ink" href="#whatsapp">
-                {t.book.whatsapp}
-              </a>
-              <a className="btn btn-line" {...airbnbHref(airbnb.url)}>
-                {t.book.airbnb}
-              </a>
-            </div>
-            <p className="mono" style={mono}>
-              {t.book.note}
-            </p>
             {/* Change navegacion-home (design D-3): the section's entry to its dedicated page. */}
             <a className="lnk" href={`/${lang}/reservar`} style={{ alignSelf: "flex-start" }} data-ver-reservar="">
               {t.book.verPagina}
             </a>
           </div>
-          <InquiryForm lang={lang} t={dict.form} origen="inicio" />
+          <div style={col(32)}>
+            <InquiryForm lang={lang} t={dict.form} origen="inicio" />
+            <ConsultaAlojamiento datos={datos} dict={dict} />
+          </div>
         </div>
       </Section>
 
-      <Footer lang={lang} dict={dict} c="#3A2F33" />
+      <Footer contactoReserva lang={lang} dict={dict} c="#3A2F33" />
       <VolverArriba etiqueta={dict.chrome.volverArriba} umbral="#inicio" />
     </>
   );

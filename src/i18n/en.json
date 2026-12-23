@@ -372,10 +372,7 @@
     "book": {
       "tab": "08 — book",
       "title": "Write to us.",
-      "lead": "We confirm availability personally. Tell us your dates and we will reply with everything you need.",
-      "whatsapp": "WhatsApp",
-      "airbnb": "See on Airbnb",
-      "note": "no public prices · every stay is quoted by dates",
+      "lead": "We confirm availability personally. Share your dates and we’ll get back to you with everything you need.",
       "verPagina": "See the booking page"
     }
   },
@@ -384,7 +381,8 @@
     "superanfitrion": "Superhost",
     "luxe": "Luxe",
     "superanfitrionLabel": "Airbnb Superhost",
-    "luxeLabel": "Airbnb Luxe"
+    "luxeLabel": "Airbnb Luxe",
+    "nuevaPestana": "Opens in a new tab."
   },
   "form": {
     "labelReserva": "Booking request",
@@ -407,8 +405,9 @@
     "placeholderMensajeExperiencia": "Previous experience, ages, anything you would like to tell us",
     "enviar": "Send request",
     "solicitar": "Request information",
-    "notaInicio": "we reply personally",
-    "notaReservar": "we confirm availability personally",
+    "obligatorios": "Please provide your name, email address, arrival and departure dates.",
+    "enviando": "Sending your request…",
+    "notaSolicitud": "Your request does not confirm a booking.",
     "whatsapp": "WhatsApp",
     "aunNoSe": "Not sure yet · I would like recommendations",
     "huespedMenos": "One guest fewer",
@@ -445,7 +444,7 @@
       "soloSalida": "check-out only",
       "hoy": "today",
       "leyendaOcupadas": "Struck-through dates are already taken.",
-      "sinDisponibilidad": "We could not load the taken dates; we will confirm them when you send.",
+      "sinDisponibilidad": "We couldn’t load availability. We’ll check your dates personally.",
       "formato": "Type the date as YYYY-MM-DD or choose it in the calendar."
     },
     "resumen": {
@@ -554,16 +553,13 @@
   "reservar": {
     "kicker": "book · casa blackaller",
     "sideTitle": "We confirm availability personally.",
-    "sideText": "We do not publish prices. Every stay is answered by hand, with dates, rate and anything you need to know.",
+    "sideText": "Let us know when you’d like to visit and how many guests will be joining you. We’ll be in touch with the details of your stay.",
     "sideAlt": "Woven chair and terrace at sunset, out of focus",
     "eyebrow": "stay request",
     "title": "Tell us when you are coming.",
-    "whatsappKicker": "prefer to talk",
-    "whatsappTitle": "WhatsApp",
-    "whatsappValue": "[+52 — número pendiente]",
-    "airbnbKicker": "we are also on",
-    "airbnbTitle": "Airbnb",
-    "airbnbValue": "[enlace al anuncio]"
+    "consulta": "You can also view the house online.",
+    "airbnb": "View on Airbnb",
+    "vrbo": "View on VRBO"
   },
   "gracias": {
     "received": "request received",

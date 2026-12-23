@@ -8,7 +8,7 @@ import { Section } from "./Section";
  * #3A2F33, agua #1B2E33, tierra #3A2A22, propuesta #22393F. Contact lines stay [placeholders]
  * until the client supplies them (P-02); "aviso de privacidad" opens the R03 notice in the page language.
  */
-export function Footer({ lang, dict, c }: { lang: Locale; dict: Dictionary; c: string }) {
+export function Footer({ lang, dict, c, contactoReserva = false }: { contactoReserva?: boolean; lang: Locale; dict: Dictionary; c: string }) {
   const t = dict.footer;
   return (
     <Section
@@ -46,9 +46,15 @@ export function Footer({ lang, dict, c }: { lang: Locale; dict: Dictionary; c: s
           <p className="mono" style={{ opacity: 0.7 }}>
             {t.contacto}
           </p>
-          <p className="small">{t.correo}</p>
-          <p className="small">{t.whatsapp}</p>
-          <p className="small">{t.instagram}</p>
+          {contactoReserva ? (
+            <a className="small" href="#solicitud-estancia" style={{ minHeight: 44 }}>{dict.form.labelReserva}</a>
+          ) : (
+            <>
+              <p className="small">{t.correo}</p>
+              <p className="small">{t.whatsapp}</p>
+              <p className="small">{t.instagram}</p>
+            </>
+          )}
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
           <p className="mono" style={{ opacity: 0.7 }}>

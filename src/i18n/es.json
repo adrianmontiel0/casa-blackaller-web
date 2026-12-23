@@ -372,9 +372,6 @@
       "tab": "08 — reservar",
       "title": "Escríbenos.",
       "lead": "Confirmamos disponibilidad personalmente. Cuéntanos tus fechas y te respondemos con todo lo necesario.",
-      "whatsapp": "WhatsApp",
-      "airbnb": "Ver en Airbnb",
-      "note": "sin precios públicos · cada estancia se cotiza por fechas",
       "verPagina": "Ver la página de reserva"
     }
   },
@@ -383,7 +380,8 @@
     "superanfitrion": "Superanfitrión",
     "luxe": "Luxe",
     "superanfitrionLabel": "Airbnb Superanfitrión",
-    "luxeLabel": "Airbnb Luxe"
+    "luxeLabel": "Airbnb Luxe",
+    "nuevaPestana": "Se abre en una pestaña nueva."
   },
   "form": {
     "labelReserva": "Solicitud de reserva",
@@ -406,8 +404,9 @@
     "placeholderMensajeExperiencia": "Experiencia previa, edades, lo que quieras contarnos",
     "enviar": "Enviar solicitud",
     "solicitar": "Solicitar información",
-    "notaInicio": "te respondemos personalmente",
-    "notaReservar": "confirmamos disponibilidad personalmente",
+    "obligatorios": "Necesitamos tu nombre, correo y fechas de llegada y salida.",
+    "enviando": "Enviando solicitud…",
+    "notaSolicitud": "El envío no confirma tu reserva.",
     "whatsapp": "WhatsApp",
     "aunNoSe": "Aún no sé · quiero recomendaciones",
     "huespedMenos": "Un huésped menos",
@@ -444,7 +443,7 @@
       "soloSalida": "solo como salida",
       "hoy": "hoy",
       "leyendaOcupadas": "Las fechas tachadas ya están ocupadas.",
-      "sinDisponibilidad": "No pudimos cargar las fechas ocupadas; las confirmamos al enviar.",
+      "sinDisponibilidad": "No pudimos consultar la disponibilidad. Revisaremos tus fechas personalmente.",
       "formato": "Escribe la fecha como AAAA-MM-DD o elígela en el calendario."
     },
     "resumen": {
@@ -553,16 +552,13 @@
   "reservar": {
     "kicker": "reservar · casa blackaller",
     "sideTitle": "Confirmamos disponibilidad personalmente.",
-    "sideText": "No publicamos precios. Cada estancia se responde a mano, con fechas, tarifa y lo que necesites saber.",
+    "sideText": "Cuéntanos cuándo te gustaría venir y cuántas personas te acompañan. Te responderemos con los detalles de tu estancia.",
     "sideAlt": "Silla tejida y terraza al atardecer, desenfocadas",
     "eyebrow": "solicitud de estancia",
     "title": "Cuéntanos cuándo vienes.",
-    "whatsappKicker": "prefieres hablar",
-    "whatsappTitle": "WhatsApp",
-    "whatsappValue": "[+52 — número pendiente]",
-    "airbnbKicker": "también estamos en",
-    "airbnbTitle": "Airbnb",
-    "airbnbValue": "[enlace al anuncio]"
+    "consulta": "También puedes consultar el anuncio de la casa.",
+    "airbnb": "Consultar en Airbnb",
+    "vrbo": "Consultar en VRBO"
   },
   "gracias": {
     "received": "solicitud recibida",

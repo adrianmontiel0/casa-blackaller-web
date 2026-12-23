@@ -21,7 +21,7 @@ export type AirbnbPublico = {
   calificacionTexto: string | null;
   /** Review count, or null. */
   resenas: number | null;
-  /** The listing URL (https, Airbnb host), or null: links then stay `#airbnb`. */
+  /** The listing URL (https, Airbnb host), or null when unavailable. */
   url: string | null;
   resenasUrl: string | null;
   superanfitrion: boolean;

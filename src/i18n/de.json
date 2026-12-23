@@ -372,10 +372,7 @@
     "book": {
       "tab": "08 — buchen",
       "title": "Schreiben Sie uns.",
-      "lead": "Wir bestätigen die Verfügbarkeit persönlich. Nennen Sie uns Ihre Daten, und wir antworten mit allem, was Sie brauchen.",
-      "whatsapp": "WhatsApp",
-      "airbnb": "Auf Airbnb ansehen",
-      "note": "keine öffentlichen Preise · jeder Aufenthalt wird nach Datum angeboten",
+      "lead": "Wir bestätigen die Verfügbarkeit persönlich. Teilen Sie uns Ihre Reisedaten mit und wir melden uns mit allen wichtigen Informationen.",
       "verPagina": "Zur Buchungsseite"
     }
   },
@@ -384,7 +381,8 @@
     "superanfitrion": "Superhost",
     "luxe": "Luxe",
     "superanfitrionLabel": "Airbnb Superhost",
-    "luxeLabel": "Airbnb Luxe"
+    "luxeLabel": "Airbnb Luxe",
+    "nuevaPestana": "Öffnet sich in einem neuen Tab."
   },
   "form": {
     "labelReserva": "Buchungsanfrage",
@@ -407,8 +405,9 @@
     "placeholderMensajeExperiencia": "Vorerfahrung, Alter, was Sie uns erzählen möchten",
     "enviar": "Anfrage senden",
     "solicitar": "Informationen anfragen",
-    "notaInicio": "wir antworten persönlich",
-    "notaReservar": "wir bestätigen die Verfügbarkeit persönlich",
+    "obligatorios": "Bitte geben Sie Ihren Namen, Ihre E-Mail-Adresse sowie Ihr An- und Abreisedatum an.",
+    "enviando": "Ihre Anfrage wird gesendet…",
+    "notaSolicitud": "Ihre Anfrage ist noch keine Buchungsbestätigung.",
     "whatsapp": "WhatsApp",
     "aunNoSe": "Noch unsicher · ich hätte gern Empfehlungen",
     "huespedMenos": "Ein Gast weniger",
@@ -445,7 +444,7 @@
       "soloSalida": "nur als Abreise",
       "hoy": "heute",
       "leyendaOcupadas": "Durchgestrichene Daten sind bereits belegt.",
-      "sinDisponibilidad": "Die belegten Daten konnten nicht geladen werden; wir bestätigen sie beim Absenden.",
+      "sinDisponibilidad": "Die Verfügbarkeit konnte nicht geladen werden. Wir prüfen Ihre Reisedaten persönlich.",
       "formato": "Geben Sie das Datum als JJJJ-MM-TT ein oder wählen Sie es im Kalender."
     },
     "resumen": {
@@ -554,16 +553,13 @@
   "reservar": {
     "kicker": "buchen · casa blackaller",
     "sideTitle": "Wir bestätigen die Verfügbarkeit persönlich.",
-    "sideText": "Wir veröffentlichen keine Preise. Jede Anfrage wird persönlich beantwortet, mit Daten, Preis und allem, was Sie wissen müssen.",
+    "sideText": "Wann möchten Sie anreisen und wie viele Personen begleiten Sie? Wir melden uns mit den Einzelheiten zu Ihrem Aufenthalt.",
     "sideAlt": "Geflochtener Stuhl und Terrasse bei Sonnenuntergang, unscharf",
     "eyebrow": "Aufenthaltsanfrage",
     "title": "Sagen Sie uns, wann Sie kommen.",
-    "whatsappKicker": "lieber sprechen",
-    "whatsappTitle": "WhatsApp",
-    "whatsappValue": "[+52 — número pendiente]",
-    "airbnbKicker": "Sie finden uns auch auf",
-    "airbnbTitle": "Airbnb",
-    "airbnbValue": "[enlace al anuncio]"
+    "consulta": "Hier finden Sie weitere Informationen zum Haus.",
+    "airbnb": "Auf Airbnb ansehen",
+    "vrbo": "Auf VRBO ansehen"
   },
   "gracias": {
     "received": "Anfrage erhalten",

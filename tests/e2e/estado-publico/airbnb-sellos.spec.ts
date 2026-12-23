@@ -115,7 +115,7 @@ test("R11-1/R11-2: rating, count, links and both badges from the panel on /es/, 
   await enlaceAirbnb(sa);
   await enlaceAirbnb(lx);
   await enlaceAirbnb(bloque.getByRole("link", { name: "Ver anuncio en Airbnb" }));
-  await enlaceAirbnb(page.locator("#reservar").getByRole("link", { name: "Ver en Airbnb" }));
+  await enlaceAirbnb(page.locator('#reservar a[data-consulta="airbnb"]'));
   await expect(page.locator('a[href="#airbnb"]')).toHaveCount(0);
   // Placement: below the rating lines, before the listing link.
   const fila = bloque.locator("[data-sellos]");
@@ -156,14 +156,15 @@ test("R11-1/R11-2: rating, count, links and both badges from the panel on /es/, 
   });
 
   await page.goto("/es/reservar");
-  const tarjeta = page.getByRole("link", { name: /^también estamos en/ });
-  await enlaceAirbnb(tarjeta);
-  await expect(tarjeta.locator("span").nth(2)).toHaveText("Ver anuncio en Airbnb");
+  const consulta = page.locator('a[data-consulta="airbnb"]');
+  await enlaceAirbnb(consulta);
+  await expect(consulta).toHaveAccessibleName(/Airbnb/);
   await enlaceAirbnb(page.getByRole("link", { name: "Airbnb Superanfitrión", exact: true }));
   await enlaceAirbnb(page.getByRole("link", { name: "Airbnb Luxe", exact: true }));
   await expect(page.locator('a[href="#airbnb"]')).toHaveCount(0);
-  // Beside the card: the card and the badge row share one column wrapper (one grid cell).
-  expect(await tarjeta.evaluate((el) => el.nextElementSibling?.hasAttribute("data-sellos") && el.parentElement?.style.flexDirection)).toBe("column");
+  // CB-04 replaces the card with a secondary listing link. Both badges still belong to Airbnb.
+  await expect(page.locator("main [data-sellos] a")).toHaveCount(2);
+  await expect(page.locator("main [data-sellos] a")).toHaveText([/Airbnb.*Superanfitrión/, /Airbnb.*Luxe/]);
 
   await page.goto("/en/");
   await expect(page.locator("#huespedes").getByText("4.98", { exact: true })).toBeVisible();
@@ -225,13 +226,11 @@ test("R11-5: axe on /es/ and /es/reservar with both badges and a URL, then with 
     await expect(page.locator("[data-sello]")).toHaveCount(2);
     await expect(page.locator("a[data-sello]")).toHaveCount(0);
     expect(await violaciones(page), ruta).toEqual([]);
-    const enlaces = page.locator('a[href="#airbnb"]');
-    await expect(enlaces).toHaveCount(1);
-    for (const a of await enlaces.all()) await expect(a).not.toHaveAttribute("target", /.*/);
+    await expect(page.locator('a[href="#airbnb"], a[data-consulta="airbnb"]')).toHaveCount(0);
   }
 });
 
-test("R11-4/R11-1.b: rating, count and URL emptied in the panel → only badges remain and /reservar keeps its no-URL value", async ({ page }) => {
+test("R11-4/R11-1.b: rating, count and URL emptied in the panel → only badges remain, with no booking placeholder", async ({ page }) => {
   // Start from stored values so the flow proves the transition, not a default.
   await guardarAirbnb(page, { calificacion: "4.98", resenas: "132", url: URL_ANUNCIO, superanfitrion: true, luxe: true });
   await page.goto("/es/");
@@ -252,8 +251,7 @@ test("R11-4/R11-1.b: rating, count and URL emptied in the panel → only badges 
   await expect(bloque.getByText("132 reseñas")).toHaveCount(0);
 
   await page.goto("/es/reservar");
-  const tarjeta = page.getByRole("link", { name: /^también estamos en/ });
-  await expect(tarjeta).toHaveAttribute("href", "#airbnb");
-  await expect(tarjeta.locator("span").nth(2)).toHaveText("[enlace al anuncio]");
-  await expect(tarjeta.locator("span").nth(2)).toBeVisible();
+  await expect(page.locator('a[href="#airbnb"], a[data-consulta="airbnb"]')).toHaveCount(0);
+  await expect(page.getByText("[enlace al anuncio]")).toHaveCount(0);
+  await expect(page.locator("main [data-sellos] [role=img]")).toHaveCount(2);
 });

@@ -27,7 +27,7 @@ const LUXE: CSSProperties = { background: "#2A2829", color: "#F6F1EB", borderCol
 const KICKER: CSSProperties = { display: "block", fontSize: 10, letterSpacing: ".2em", textTransform: "uppercase", opacity: 0.75, lineHeight: "normal" };
 const NAME: CSSProperties = { display: "block", fontSize: 16, letterSpacing: ".14em", textTransform: "uppercase", margin: "6px 0 8px", lineHeight: 1 };
 
-function Sello({ kicker, nombre, label, url, style }: { kicker: string; nombre: string; label: string; url: string | null; style: CSSProperties }) {
+function Sello({ kicker, nombre, label, url, style, nuevaPestana }: { nuevaPestana: string; kicker: string; nombre: string; label: string; url: string | null; style: CSSProperties }) {
   const contenido = (
     <>
       <span className="mono" style={KICKER}>
@@ -41,7 +41,7 @@ function Sello({ kicker, nombre, label, url, style }: { kicker: string; nombre: 
     </>
   );
   return url ? (
-    <a href={url} target="_blank" rel="noopener" aria-label={label} data-sello="" style={style}>
+    <a href={url} target="_blank" rel="noopener noreferrer" title={nuevaPestana} aria-label={label} data-sello="" style={style}>
       {contenido}
     </a>
   ) : (
@@ -51,15 +51,12 @@ function Sello({ kicker, nombre, label, url, style }: { kicker: string; nombre: 
   );
 }
 
-/** `href`/`target`/`rel` of every Airbnb link (R11, D-12): the stored listing in a new tab, or today's `#airbnb`. */
-export const airbnbHref = (url: string | null) => (url ? { href: url, target: "_blank", rel: "noopener" } : { href: "#airbnb" });
-
 export function AirbnbSellos({ t, url, superanfitrion, luxe }: { t: SellosText; url: string | null; superanfitrion: boolean; luxe: boolean }) {
   if (!superanfitrion && !luxe) return null;
   return (
     <div data-sellos="" style={{ display: "flex", gap: 14, flexWrap: "wrap", marginTop: 6 }}>
-      {superanfitrion && <Sello kicker={t.kicker} nombre={t.superanfitrion} label={t.superanfitrionLabel} url={url} style={TAG} />}
-      {luxe && <Sello kicker={t.kicker} nombre={t.luxe} label={t.luxeLabel} url={url} style={{ ...TAG, ...LUXE }} />}
+      {superanfitrion && <Sello nuevaPestana={t.nuevaPestana} kicker={t.kicker} nombre={t.superanfitrion} label={t.superanfitrionLabel} url={url} style={TAG} />}
+      {luxe && <Sello nuevaPestana={t.nuevaPestana} kicker={t.kicker} nombre={t.luxe} label={t.luxeLabel} url={url} style={{ ...TAG, ...LUXE }} />}
     </div>
   );
 }
