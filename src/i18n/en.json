@@ -111,8 +111,63 @@
       "tab": "02 — the house",
       "title": "A house open to the Sea of Cortez.",
       "lead": "Concrete, wood and stone that warm up in the afternoon sun. The glass walls slide open and the whole house becomes a terrace.",
-      "amenities1": "pool · jacuzzi · dive pit",
-      "amenities2": "gym · the residence's tennis courts",
+      "amenities": {
+        "title": "House amenities",
+        "open": "View all amenities",
+        "close": "Close",
+        "shared": "Shared facilities in the residential community",
+        "highlights": {
+          "pool": "Pool",
+          "jacuzzi": "Hot tub",
+          "diving": "Diving pit",
+          "gym": "Private gym",
+          "terraces": "Terraces",
+          "kitchen": "Equipped kitchen"
+        },
+        "groups": {
+          "outdoors": "Pool and outdoor spaces",
+          "rooms": "Bedrooms and bathrooms",
+          "kitchen": "Kitchen and dining",
+          "activity": "Fitness and connectivity",
+          "living": "Living room and reading",
+          "laundry": "Laundry area"
+        },
+        "items": {
+          "outdoors": [
+            "Patio and balcony",
+            "Sun loungers and outdoor furniture",
+            "Grill and outdoor dining area",
+            "Outdoor shower"
+          ],
+          "rooms": [
+            "Four bedrooms, each with a private full bathroom and terrace",
+            "Air conditioning, safe and TV in each bedroom",
+            "Bedroom 1 with a queen bed and travel cot",
+            "Bedrooms 2 and 3 each have two double beds and a sofa bed",
+            "Bedroom 4 with a king bed",
+            "Half bath with hot water, shower gel and cleaning supplies"
+          ],
+          "kitchen": [
+            "Stove, oven, microwave, refrigerator and dishwasher",
+            "Coffee maker, toaster and high chair",
+            "Air-conditioned dining room with a dining table and wine glasses",
+            "First aid kit in the dining room"
+          ],
+          "activity": [
+            "Exercise equipment in the gym and in the terrace area",
+            "TV and Wi-Fi in the gym"
+          ],
+          "living": [
+            "Double-height living room with two sofas and air conditioning",
+            "Board games, books and other reading material"
+          ],
+          "laundry": [
+            "Washer and dryer",
+            "Iron and drying rack"
+          ]
+        },
+        "tennis": "Community tennis courts"
+      },
       "photoAlt": "Concrete and wood façade with terraces and cacti",
       "planNote": "illustrative plan · to be replaced by the client's CAD",
       "photoPending": "photo of the space · pending",

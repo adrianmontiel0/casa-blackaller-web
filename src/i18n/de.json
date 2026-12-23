@@ -111,8 +111,63 @@
       "tab": "02 — das Haus",
       "title": "Ein Haus, offen zum Golf von Kalifornien.",
       "lead": "Beton, Holz und Stein, die sich in der Nachmittagssonne erwärmen. Die Glasfronten lassen sich aufschieben, und das ganze Haus wird zur Terrasse.",
-      "amenities1": "Pool · Jacuzzi · Tauchbecken",
-      "amenities2": "Fitnessraum · Tennisplätze der Anlage",
+      "amenities": {
+        "title": "Ausstattung des Hauses",
+        "open": "Gesamte Ausstattung ansehen",
+        "close": "Schließen",
+        "shared": "Gemeinschaftsbereiche der Wohnanlage",
+        "highlights": {
+          "pool": "Pool",
+          "jacuzzi": "Whirlpool",
+          "diving": "Tauchbecken",
+          "gym": "Privater Fitnessraum",
+          "terraces": "Terrassen",
+          "kitchen": "Ausgestattete Küche"
+        },
+        "groups": {
+          "outdoors": "Pool und Außenbereiche",
+          "rooms": "Schlafzimmer und Bäder",
+          "kitchen": "Küche und Essbereich",
+          "activity": "Fitness und Internet",
+          "living": "Wohnzimmer und Lektüre",
+          "laundry": "Waschbereich"
+        },
+        "items": {
+          "outdoors": [
+            "Innenhof und Balkon",
+            "Sonnenliegen und Gartenmöbel",
+            "Grill und Essplatz im Freien",
+            "Außendusche"
+          ],
+          "rooms": [
+            "Vier Schlafzimmer, jeweils mit eigenem Bad und eigener Terrasse",
+            "Klimaanlage, Safe und Fernseher in jedem Schlafzimmer",
+            "Schlafzimmer 1 mit Queensize-Bett und Babyreisebett",
+            "Schlafzimmer 2 und 3 mit je zwei Doppelbetten und einem Schlafsofa",
+            "Schlafzimmer 4 mit Kingsize-Bett",
+            "Gäste-WC mit Warmwasser, Duschgel und Reinigungsmitteln"
+          ],
+          "kitchen": [
+            "Herd, Backofen, Mikrowelle, Kühlschrank und Geschirrspüler",
+            "Kaffeemaschine, Toaster und Hochstuhl",
+            "Klimatisierter Essbereich mit Esstisch und Weingläsern",
+            "Erste-Hilfe-Set im Essbereich"
+          ],
+          "activity": [
+            "Trainingsgeräte im Fitnessraum und im Terrassenbereich",
+            "Fernseher und WLAN im Fitnessraum"
+          ],
+          "living": [
+            "Wohnzimmer mit doppelter Raumhöhe, zwei Sofas und Klimaanlage",
+            "Brettspiele, Bücher und weiterer Lesestoff"
+          ],
+          "laundry": [
+            "Waschmaschine und Trockner",
+            "Bügeleisen und Wäscheständer"
+          ]
+        },
+        "tennis": "Tennisplätze der Wohnanlage"
+      },
       "photoAlt": "Fassade aus Beton und Holz mit Terrassen und Kakteen",
       "planNote": "Grundriss zur Illustration · wird durch das CAD des Kunden ersetzt",
       "photoPending": "Foto des Raums · folgt",

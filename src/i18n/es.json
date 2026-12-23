@@ -110,8 +110,63 @@
       "tab": "02 — la casa",
       "title": "Una casa abierta al Mar de Cortés.",
       "lead": "Concreto, madera y piedra que se entibian con el sol de la tarde. Los ventanales se recorren y la casa entera se vuelve terraza.",
-      "amenities1": "alberca · jacuzzi · fosa de buceo",
-      "amenities2": "gimnasio · canchas de tenis del residencial",
+      "amenities": {
+        "title": "Amenidades de la casa",
+        "open": "Ver todas las amenidades",
+        "close": "Cerrar",
+        "shared": "Espacios compartidos del residencial",
+        "highlights": {
+          "pool": "Alberca",
+          "jacuzzi": "Jacuzzi",
+          "diving": "Fosa de buceo",
+          "gym": "Gimnasio privado",
+          "terraces": "Terrazas",
+          "kitchen": "Cocina equipada"
+        },
+        "groups": {
+          "outdoors": "Agua y exteriores",
+          "rooms": "Recámaras y baños",
+          "kitchen": "Cocina y comedor",
+          "activity": "Ejercicio y conectividad",
+          "living": "Sala y lectura",
+          "laundry": "Área de lavado"
+        },
+        "items": {
+          "outdoors": [
+            "Patio y balcón",
+            "Camastros y mobiliario exterior",
+            "Parrilla y comedor al aire libre",
+            "Regadera exterior"
+          ],
+          "rooms": [
+            "Cuatro recámaras, cada una con baño completo privado y terraza propia",
+            "Aire acondicionado, caja fuerte y televisión en cada recámara",
+            "Recámara 1 con cama queen y cuna portátil",
+            "Recámaras 2 y 3 con dos camas matrimoniales y un sofá cama cada una",
+            "Recámara 4 con cama king",
+            "Medio baño con agua caliente, gel de baño y productos de limpieza"
+          ],
+          "kitchen": [
+            "Estufa, horno, microondas, refrigerador y lavavajillas",
+            "Cafetera, tostador y periquera",
+            "Comedor con aire acondicionado, mesa y copas de vino",
+            "Botiquín en el comedor"
+          ],
+          "activity": [
+            "Equipo para hacer ejercicio en el gimnasio y en la zona de terrazas",
+            "Televisión y wifi en el gimnasio"
+          ],
+          "living": [
+            "Sala de doble altura con dos sofás y aire acondicionado",
+            "Juegos de mesa, libros y material de lectura"
+          ],
+          "laundry": [
+            "Lavadora y secadora",
+            "Plancha y tendedero"
+          ]
+        },
+        "tennis": "Canchas de tenis del residencial"
+      },
       "photoAlt": "Fachada de concreto y madera con terrazas y cactus",
       "planNote": "planta ilustrativa · sustituir por el CAD del cliente",
       "photoPending": "foto del espacio · pendiente",

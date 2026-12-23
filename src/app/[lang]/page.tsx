@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { preload } from "react-dom";
 import { AirbnbSellos, airbnbHref } from "@/components/site/AirbnbSellos";
+import { Amenities } from "@/components/site/Amenities";
 import { ExperienceWorlds } from "@/components/site/ExperienceWorlds";
 import { Foto, type FotoSlot } from "@/components/site/Foto";
 import { FloorPlan } from "@/components/site/FloorPlan";
@@ -22,6 +23,7 @@ import { idsDeSeccion, RECAMARAS } from "@/lib/medios/la-casa";
 import { cargarDatosPublicos, type DatosPublicos } from "@/lib/server/datos-publicos";
 import { localizedUrl, openGraph, pageAlternates } from "@/lib/seo";
 import "@/styles/llegar.css";
+import "@/styles/amenities.css";
 
 // The reviews, rating, listing URL and badges are read from D1 on every request (design D-10); the
 // read must never run during `next build` (INTEGRATION_MAP 0.15).
@@ -189,11 +191,7 @@ export default async function HomePage({ params }: Props) {
             <div style={{ ...col(28), paddingBottom: 8 }}>
               <h2 className="disp h2">{t.casa.title}</h2>
               <p className="lead">{t.casa.lead}</p>
-              <p className="mono" style={{ ...mono, lineHeight: 2 }}>
-                {t.casa.amenities1}
-                <br />
-                {t.casa.amenities2}
-              </p>
+              <Amenities t={t.casa.amenities} />
               <a className="lnk" href={`/${lang}/la-casa`} style={{ alignSelf: "flex-start" }} data-ver-casa="">
                 {t.casa.verToda}
               </a>

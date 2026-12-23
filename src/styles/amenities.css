@@ -1,0 +1,127 @@
+/* Keep the photograph in the existing .casa grid, even when labels wrap. */
+[data-amenities] {
+  --rule: 1px solid rgba(93, 74, 80, .24);
+  overflow-wrap: anywhere;
+}
+
+[data-amenities] ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.amenities-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 20px;
+  color: #5D4A50;
+}
+
+.amenities-summary li {
+  border-top: var(--rule);
+  padding-block: 9px;
+}
+
+[data-amenities] button {
+  background: transparent;
+  color: inherit;
+  border: 0;
+  border-bottom: 1px solid;
+  padding: 8px 0;
+  min-width: 44px;
+  min-height: 44px;
+  cursor: pointer;
+  text-align: start;
+  line-height: 1.5;
+}
+
+html:has(.amenities-dialog[open]) {
+  overflow: hidden;
+}
+
+.amenities-dialog {
+  --inset: clamp(20px, 4vw, 48px);
+  width: min(850px, 94vw);
+  max-height: 90dvh;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  background-color: #F6F1EB;
+  overflow: hidden;
+}
+
+.amenities-dialog::backdrop {
+  background: rgba(42, 40, 41, .55);
+}
+
+.amenities-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.amenities-dialog header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px var(--inset);
+  border-bottom: var(--rule);
+}
+
+.amenities-dialog h3 {
+  min-width: 0;
+  font-size: clamp(25px, 4vw, 40px);
+  overflow-wrap: normal;
+  hyphens: auto;
+}
+
+.amenities-dialog header button {
+  flex: none;
+  white-space: nowrap;
+}
+
+.amenities-dialog [role="region"] {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-inline: var(--inset);
+  outline-offset: -3px;
+}
+
+.amenities-dialog [data-group] {
+  display: grid;
+  gap: 12px;
+  padding-block: 24px;
+}
+
+.amenities-dialog [data-group] + [data-group] {
+  border-top: var(--rule);
+}
+
+.amenities-dialog [data-group="shared"] {
+  color: #5D4A50;
+  background-color: #EFE4DA;
+  margin-inline: calc(-1 * var(--inset));
+  padding-inline: var(--inset);
+}
+
+.amenities-dialog ul {
+  display: grid;
+  gap: 6px 24px;
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+@media (min-width: 720px) {
+  .amenities-dialog [data-group] {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: 30px;
+  }
+
+  .amenities-dialog ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .amenities-dialog li:only-child {
+    grid-column: 1 / -1;
+  }
+}

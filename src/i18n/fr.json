@@ -111,8 +111,63 @@
       "tab": "02 — la maison",
       "title": "Une maison ouverte sur la mer de Cortés.",
       "lead": "Béton, bois et pierre qui se réchauffent au soleil de l'après-midi. Les baies vitrées coulissent et toute la maison devient terrasse.",
-      "amenities1": "piscine · jacuzzi · fosse de plongée",
-      "amenities2": "salle de sport · courts de tennis de la résidence",
+      "amenities": {
+        "title": "Équipements de la maison",
+        "open": "Voir tous les équipements",
+        "close": "Fermer",
+        "shared": "Espaces communs de la résidence",
+        "highlights": {
+          "pool": "Piscine",
+          "jacuzzi": "Jacuzzi",
+          "diving": "Fosse de plongée",
+          "gym": "Salle de sport privée",
+          "terraces": "Terrasses",
+          "kitchen": "Cuisine équipée"
+        },
+        "groups": {
+          "outdoors": "Piscine et extérieurs",
+          "rooms": "Chambres et salles de bains",
+          "kitchen": "Cuisine et salle à manger",
+          "activity": "Sport et connexion",
+          "living": "Salon et lecture",
+          "laundry": "Buanderie"
+        },
+        "items": {
+          "outdoors": [
+            "Patio et balcon",
+            "Transats et mobilier de jardin",
+            "Barbecue et coin repas en plein air",
+            "Douche extérieure"
+          ],
+          "rooms": [
+            "Quatre chambres avec chacune une salle de bains et une terrasse privatives",
+            "Climatisation, coffre-fort et télévision dans chaque chambre",
+            "Chambre 1 avec lit queen size et lit parapluie",
+            "Chambres 2 et 3 avec chacune deux lits doubles et un canapé-lit",
+            "Chambre 4 avec lit king size",
+            "Cabinet de toilette avec eau chaude, gel douche et produits d’entretien"
+          ],
+          "kitchen": [
+            "Cuisinière, four, micro-ondes, réfrigérateur et lave-vaisselle",
+            "Cafetière, grille-pain et chaise haute",
+            "Salle à manger climatisée avec table et verres à vin",
+            "Trousse de secours dans la salle à manger"
+          ],
+          "activity": [
+            "Matériel de fitness dans la salle de sport et sur les terrasses",
+            "Télévision et Wi-Fi dans la salle de sport"
+          ],
+          "living": [
+            "Salon double hauteur avec deux canapés et climatisation",
+            "Jeux de société, livres et autres lectures"
+          ],
+          "laundry": [
+            "Lave-linge et sèche-linge",
+            "Fer à repasser et étendoir"
+          ]
+        },
+        "tennis": "Courts de tennis de la résidence"
+      },
       "photoAlt": "Façade en béton et bois avec terrasses et cactus",
       "planNote": "plan illustratif · à remplacer par le plan CAD du client",
       "photoPending": "photo de l'espace · à venir",

@@ -1,0 +1,28 @@
+{
+  "test_id": "amenidades",
+  "spec": "tests/e2e/amenidades.spec.ts",
+  "requirement": "CB-02",
+  "steps": [
+    {
+      "action": "GET /{es,en,fr,de}/#casa at each requested viewport",
+      "expected_dom": "Six localized highlights, a button for the inventory and the original link to the house tour. No horizontal overflow."
+    },
+    {
+      "action": "Open the inventory using Enter",
+      "expected_dom": "A named modal with focus on a single-line close button, six private groups and a separate shared group. Every item occurs once, tennis only under shared facilities. Tab and End reach the last group without scrolling the page."
+    },
+    {
+      "action": "Escape, reopen by click and use the close button",
+      "expected_dom": "Both actions dismiss the modal and return focus to the opener. The home URL and reading position stay unchanged."
+    },
+    {
+      "action": "Select a floor plan spot and a bedroom after dismissal, then follow data-ver-casa",
+      "expected_dom": "The respective panels respond and the original tour still renders its 16 sections at /{lang}/la-casa."
+    },
+    {
+      "action": "Navigate directly to /{lang}/#habitaciones from the tour",
+      "expected_dom": "The bedrooms heading appears in the viewport below the solid fixed header."
+    }
+  ],
+  "side_effects": "None. Only GET navigations and local interactions."
+}
