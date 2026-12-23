@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
-import { check, index, integer, primaryKey, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { estadosSalida, estadosTemporada } from "@/lib/comercial";
+import { check, index, integer, primaryKey, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 import { ORIGENES_BLOQUEO, TIPOS_AIRBNB } from "@/lib/validation/bloqueo";
 import { ESTADOS_TRADUCCION, IDIOMAS_RESENA } from "@/lib/validation/resena";
 import { RESULTADOS_PAGO_STRIPE } from "@/lib/pago";
@@ -36,6 +37,7 @@ export const solicitudes = sqliteTable(
     huespedes: integer("huespedes"),
     /** Stable package key (OQ-10, src/lib/paquetes.ts). */
     paquete: text("paquete"),
+    salidaId: integer("salida_id").references(() => paqueteSalidas.id, { onDelete: "restrict" }),
     /** propuestas.slug, checked by the handler. */
     propuesta_slug: text("propuesta_slug"),
     mensaje: text("mensaje"),
@@ -48,6 +50,8 @@ export const solicitudes = sqliteTable(
     check("solicitudes_idioma_check", inList("idioma", IDIOMAS)),
     check("solicitudes_estado_check", inList("estado", ESTADOS)),
     index("solicitudes_creado_en_idx").on(t.creado_en),
+    index("solicitudes_salida_id_idx").on(t.salidaId),
+    index("solicitudes_paquete_idx").on(t.paquete),
     index("solicitudes_estado_creado_en_idx").on(t.estado, t.creado_en),
     index("solicitudes_origen_creado_en_idx").on(t.origen, t.creado_en),
   ],
@@ -322,6 +326,56 @@ export const paquetes = sqliteTable(
   },
   (t) => [check("paquetes_mundo_check", inList("mundo", MUNDOS)), index("paquetes_mundo_activo_orden_idx").on(t.mundo, t.activo, t.orden)],
 );
+
+export const paqueteTemporadas = sqliteTable("paquete_temporadas", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  paqueteId: integer("paquete_id").notNull().references(() => paquetes.id, { onDelete: "restrict" }),
+  anio: integer("anio"),
+  etiqueta: text("etiqueta").notNull().default(""),
+  estado: text("estado", { enum: estadosTemporada }).notNull().default("borrador"),
+  visible: integer("visible").notNull().default(0),
+  notas: text("notas"),
+  orden: integer("orden").notNull().default(0),
+  creadoEn: text("creado_en").notNull(),
+  actualizadoEn: text("actualizado_en").notNull(),
+}, (t) => [
+  check("temporada_estado", inList("estado", estadosTemporada)),
+  check("temporada_anio", sql`(anio IS NULL AND estado IN ('borrador','proximamente','cerrada'))
+    OR (typeof(anio) = 'integer' AND anio BETWEEN 1000 AND 9999)`),
+  check("temporada_orden", sql`typeof(orden) = 'integer' AND orden >= 0`),
+  check("temporada_visible", sql`visible IN (0,1)`),
+  uniqueIndex("temporada_identidad").on(t.paqueteId, sql`coalesce(anio,0)`, sql`lower(trim(etiqueta))`),
+  index("temporada_orden_idx").on(t.paqueteId, t.orden, t.anio),
+]);
+
+export const paqueteSalidas = sqliteTable("paquete_salidas", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  temporadaId: integer("temporada_id").notNull().references(() => paqueteTemporadas.id, { onDelete: "restrict" }),
+  referencia: text("referencia").notNull().default(""),
+  inicio: text("inicio").notNull(),
+  fin: text("fin").notNull(),
+  capacidad: integer("capacidad"),
+  plazas: integer("plazas"),
+  estado: text("estado", { enum: estadosSalida }).notNull().default("borrador"),
+  precioCentavos: integer("precio_centavos"),
+  moneda: text("moneda", { enum: ["MXN", "USD"] }),
+  modalidad: text("modalidad", { enum: ["persona", "grupo"] }),
+  publicarPrecio: integer("publicar_precio").notNull().default(0),
+  visible: integer("visible").notNull().default(0),
+  notas: text("notas"),
+  creadoEn: text("creado_en").notNull(),
+  actualizadoEn: text("actualizado_en").notNull(),
+}, (t) => [
+  check("salida_estado", inList("estado", estadosSalida)),
+  check("salida_fechas", sql`inicio IS date(inicio,'+0 days') AND fin IS date(fin,'+0 days') AND inicio <= fin`),
+  check("salida_capacidad", sql`capacidad IS NULL OR (typeof(capacidad) = 'integer' AND capacidad BETWEEN 1 AND 9007199254740991)`),
+  check("salida_plazas", sql`plazas IS NULL OR (typeof(plazas) = 'integer' AND plazas BETWEEN 0 AND coalesce(capacidad,9007199254740991))`),
+  check("salida_visible", sql`visible IN (0,1) AND publicar_precio IN (0,1)`),
+  check("salida_precio", sql`(precio_centavos IS NULL AND moneda IS NULL AND modalidad IS NULL AND publicar_precio = 0)
+    OR (typeof(precio_centavos) = 'integer' AND precio_centavos BETWEEN 0 AND 9007199254740991
+      AND moneda IS NOT NULL AND moneda IN ('MXN','USD') AND modalidad IS NOT NULL AND modalidad IN ('persona','grupo'))`),
+  uniqueIndex("salida_identidad").on(t.temporadaId, t.inicio, t.fin, sql`lower(trim(referencia))`),
+]);
 
 export type Solicitud = typeof solicitudes.$inferSelect;
 export type NewSolicitud = typeof solicitudes.$inferInsert;

@@ -1,5 +1,7 @@
 import { hayEmpalme } from "@/db/bloqueos";
 import { getDb } from "@/db/client";
+import { salidaPublica } from "@/db/comercial";
+import { todayInMazatlan } from "@/lib/fechas";
 import { paquetePorClave } from "@/db/paquetes";
 import { propuestaIdPorSlug } from "@/db/propuestas";
 import { insertSolicitud, setCorreoError } from "@/db/solicitudes";
@@ -109,8 +111,21 @@ export async function handleSolicitud(req: Request, env: SolicitudEnv, deps: Sol
 
   const id = newId();
   const now = (deps.now ?? (() => new Date()))();
+  if (input.salida_id !== undefined) {
+    try {
+      const salida = await salidaPublica(db, input.salida_id, todayInMazatlan(now));
+      if (!salida?.admiteSolicitudes || salida.clave !== input.paquete || salida.mundo !== mundoDeOrigen(input.origen)) {
+        return json(400, { error: "validation", fields: { salida_id: "unknown" } });
+      }
+    } catch (err) {
+      console.error(`solicitud: salida lookup failed: ${safeErrorSummary(err)}`);
+      return json(500, { error: "storage" });
+    }
+  }
   try {
-    await insertSolicitud(db, toRow(input, id, now));
+    if (!(await insertSolicitud(db, toRow(input, id, now)))) {
+      return json(400, { error: "validation", fields: { salida_id: "unknown" } });
+    }
   } catch (err) {
     console.error(`solicitud: insert failed: ${safeErrorSummary(err)}`);
     return json(500, { error: "storage" });
@@ -153,6 +168,7 @@ function toRow(s: SolicitudInput, id: string, now: Date) {
     salida: s.salida,
     huespedes: s.huespedes,
     paquete: s.paquete,
+    salidaId: s.salida_id ?? null,
     propuesta_slug: s.propuesta_slug,
     mensaje: s.mensaje,
   };

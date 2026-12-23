@@ -7,6 +7,7 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { getDb } from "@/db/client";
 import { crearPaquete } from "@/db/paquetes";
+import { insertSolicitud } from "@/db/solicitudes";
 import type { SolicitudEnv } from "@/lib/server/env";
 import type { OutgoingEmail } from "@/lib/server/resend";
 import { handleSolicitud } from "@/lib/server/solicitud";
@@ -38,7 +39,7 @@ const env = (db: D1Database = d1.db): SolicitudEnv => ({
   NEXT_PUBLIC_SITE_URL: SITE,
 });
 
-const enviar = async (over: Record<string, unknown>, db?: D1Database) => {
+const enviar = async (over: Record<string, unknown>, db?: D1Database, transporte = fetch) => {
   const recorded: OutgoingEmail[] = [];
   const body = {
     nombre: "Ana Prueba",
@@ -55,7 +56,7 @@ const enviar = async (over: Record<string, unknown>, db?: D1Database) => {
   const res = await handleSolicitud(
     new Request(`${SITE}/api/solicitud`, { method: "POST", headers: { "Content-Type": "application/json", Origin: SITE }, body: JSON.stringify(body) }),
     env(db),
-    { fetch, recorder: (e) => recorded.push(e) },
+    { fetch: transporte, recorder: (e) => recorded.push(e), now: () => new Date("2027-01-01T12:00:00Z") },
   );
   return { res, json: (await res.json()) as Record<string, unknown>, recorded };
 };
@@ -63,6 +64,35 @@ const guardada = (id: unknown) => d1.db.prepare("SELECT paquete, origen FROM sol
 const total = async () => (await d1.db.prepare("SELECT COUNT(*) AS n FROM solicitudes").first<{ n: number }>())?.n ?? 0;
 
 describe("POST /api/solicitud step 9a: the paquete against D1", () => {
+  it("requires a matching, public, available departure and never consumes seats", async () => {
+    await d1.db.prepare(`INSERT INTO paquete_temporadas (paquete_id, anio, estado, visible, creado_en, actualizado_en)
+      SELECT id, 2027, 'abierta', 1, datetime('now'), datetime('now') FROM paquetes WHERE clave = 'pecios-y-arrecife'`).run();
+    await d1.db.prepare(`INSERT INTO paquete_salidas (id, temporada_id, inicio, fin, plazas, estado, visible, creado_en, actualizado_en)
+      SELECT 501, id, '2027-05-10', '2027-05-10', 3, 'disponible', 1, datetime('now'), datetime('now')
+      FROM paquete_temporadas WHERE paquete_id = (SELECT id FROM paquetes WHERE clave = 'pecios-y-arrecife')`).run();
+    const enviarSalida = (over: Record<string, unknown>) =>
+      enviar({ paquete: "pecios-y-arrecife", salida_id: 501, ...over }, d1.db, async () => Response.json({ success: true }));
+    const antes = await total();
+    for (const over of [{ salida_id: 0 }, { salida_id: 1.5 }, { salida_id: "501" }, { salida_id: 502 }, { paquete: "bautismo-de-buceo" },
+      { paquete: "aun-no-se" }, { paquete: null }, { origen: "reservar" }, { origen: "experiencias-tierra" }]) {
+      expect((await enviarSalida(over)).res.status, JSON.stringify(over)).toBe(400);
+    }
+    expect(await total()).toBe(antes);
+    const accepted = await enviarSalida({});
+    expect(accepted.res.status).toBe(200);
+    expect(await d1.db.prepare("SELECT salida_id FROM solicitudes WHERE id = ?").bind(accepted.json["id"]).first()).toEqual({ salida_id: 501 });
+    expect(await d1.db.prepare("SELECT plazas FROM paquete_salidas WHERE id = 501").first()).toEqual({ plazas: 3 });
+    await d1.db.prepare("UPDATE paquete_salidas SET plazas = 0 WHERE id = 501").run();
+    // A concurrent close must also be caught when a previously validated request reaches D1.
+    expect(await insertSolicitud(getDb(d1.db), {
+      id: "cb05aaaaaaaaaaaaaaaaa", creado_en: "2027-01-01T12:00:00Z", origen: "experiencias-agua",
+      idioma: "es", nombre: "Prueba", correo: "p@example.com", llegada: "2027-05-10", salida: "2027-05-12",
+      paquete: "pecios-y-arrecife", salidaId: 501,
+    })).toBe(false);
+    expect((await enviarSalida({})).res.status).toBe(400);
+    expect(await total()).toBe(antes + 1);
+  });
+
   it("accepts an original key (backward compatibility) and labels it from D1 in both emails", async () => {
     const { res, json, recorded } = await enviar({ paquete: "pecios-y-arrecife" });
     expect(res.status).toBe(200);

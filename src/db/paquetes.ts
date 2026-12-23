@@ -71,10 +71,16 @@ export async function actualizarPaquete(db: Db, id: number, datos: PaqueteInput,
   return cambios(r) === 1 ? "ok" : "not_found";
 }
 
-/** Deletes one package. False when the id does not exist. Stored requests keep their key (D-5). */
-export async function borrarPaquete(db: Db, id: number): Promise<boolean> {
-  const [r] = await ejecutarLote(db, [db.delete(paquetes).where(eq(paquetes.id, id))]);
-  return cambios(r) === 1;
+/** The write itself guards both the stable historical key and the commercial hierarchy. */
+export async function borrarPaquete(db: Db, id: number): Promise<ResultadoPaquete | "in_use"> {
+  const [r] = await ejecutarLote(db, [
+    db.run(sql`DELETE FROM paquetes WHERE id = ${id}
+      AND NOT EXISTS (SELECT 1 FROM solicitudes s WHERE s.paquete = paquetes.clave)
+      AND NOT EXISTS (SELECT 1 FROM paquete_temporadas t WHERE t.paquete_id = paquetes.id)`),
+  ]);
+  if (cambios(r) === 1) return "ok";
+  const [actual] = await db.select({ id: paquetes.id }).from(paquetes).where(eq(paquetes.id, id));
+  return actual ? "in_use" : "not_found";
 }
 
 /**

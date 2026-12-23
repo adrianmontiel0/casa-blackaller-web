@@ -1,5 +1,23 @@
 {
   "_review": true,
+  "comercial": {
+    "temporada": "Saison",
+    "proxima_salida": "Prochain départ",
+    "sin_fechas": "Aucune date disponible",
+    "persona": "Par personne",
+    "grupo": "Par groupe",
+    "borrador": "Brouillon",
+    "proximamente": "Prochainement",
+    "por_confirmar": "Dates à confirmer",
+    "abierta": "Ouverte",
+    "cerrada": "Fermée",
+    "disponible": "Disponible",
+    "agotada": "Complet",
+    "cancelada": "Annulé",
+    "finalizada": "Terminé",
+    "ultimos_lugares": "Dernières places",
+    "iniciada": "En cours"
+  },
   "meta": {
     "home": {
       "title": "Casa Blackaller · La Paz, Basse-Californie du Sud",

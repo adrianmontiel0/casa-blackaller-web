@@ -39,7 +39,11 @@ export async function handlePaquete(req: Request, rawId: string, env: PaquetesEn
   if (req.method === "DELETE") {
     const id = parseId(rawId);
     if (id === null) return noEncontrado();
-    return conDb(env, async (db) => ((await borrarPaquete(db, id)) ? ok({ id }) : noEncontrado()));
+    return conDb(env, async (db) => {
+      const result = await borrarPaquete(db, id);
+      if (result === "in_use") return json(409, { error: result });
+      return result === "ok" ? ok({ id }) : noEncontrado();
+    });
   }
   const parsed = parsePaquete(pre.body);
   if (!parsed.ok) return json(400, { error: "validation", fields: parsed.fields });

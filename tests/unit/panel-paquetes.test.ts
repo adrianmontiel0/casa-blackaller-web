@@ -39,6 +39,8 @@ beforeAll(async () => {
 beforeEach(async () => {
   const cols = Object.keys(semilla[0] ?? {});
   await fresh.db.batch([
+    fresh.db.prepare("DELETE FROM solicitudes"),
+    fresh.db.prepare("DELETE FROM paquete_temporadas"),
     fresh.db.prepare("DELETE FROM paquetes"),
     ...semilla.map((f) => fresh.db.prepare(`INSERT INTO paquetes (${cols.join(", ")}) VALUES (${cols.map(() => "?").join(", ")})`).bind(...cols.map((c) => f[c]))),
   ]);
@@ -50,6 +52,20 @@ const req = (method: string, path: string, body?: unknown, origin = SITE) =>
     headers: { "Content-Type": "application/json", Origin: origin },
     ...(body === undefined ? {} : { body: typeof body === "string" ? body : JSON.stringify(body) }),
   });
+
+it("protects packages referenced by a season or a historical request", async () => {
+  const id = await idDe("mar-abierto");
+  const remove = () => handlePaquete(req("DELETE", `/panel/paquetes/${id}`), String(id), dev, deps);
+  await fresh.db.prepare("INSERT INTO paquete_temporadas (paquete_id, creado_en, actualizado_en) VALUES (?, datetime('now'), datetime('now'))").bind(id).run();
+  expect((await remove()).status).toBe(409);
+  await fresh.db.prepare("DELETE FROM paquete_temporadas WHERE paquete_id = ?").bind(id).run();
+  await fresh.db.prepare(`INSERT INTO solicitudes (id, creado_en, origen, idioma, nombre, correo, llegada, salida, paquete, estado)
+    VALUES ('cb05aaaaaaaaaaaaaaaaa', datetime('now'), 'experiencias-agua', 'es', 'Prueba', 'p@example.com', '2027-01-10', '2027-01-12', 'mar-abierto', 'nueva')`).run();
+  const conflict = await remove();
+  expect(conflict.status).toBe(409);
+  expect(await conflict.json()).toEqual({ error: "in_use" });
+  expect(await idDe("mar-abierto")).toBe(id);
+});
 
 const nuevo = (over: Record<string, unknown> = {}) => ({
   mundo: "agua",

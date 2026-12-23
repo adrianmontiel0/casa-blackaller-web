@@ -120,8 +120,8 @@ describe("panel list, detail and estado (7.2)", () => {
   it("gets every stored field of one solicitud, or null", async () => {
     const id = agua[7] as string;
     const s = await getSolicitud(pdb, id);
-    expect(Object.keys(s ?? {})).toHaveLength(15);
-    expect(s).toMatchObject({ id, nombre: "Agua 7", origen: "experiencias-agua", estado: "nueva", correo_error: null });
+    expect(Object.keys(s ?? {})).toHaveLength(16);
+    expect(s).toMatchObject({ id, nombre: "Agua 7", origen: "experiencias-agua", estado: "nueva", correo_error: null, salidaId: null });
     expect(await getSolicitud(pdb, newId())).toBeNull();
     expect(await getSolicitud(pdb, "../etc")).toBeNull();
   });

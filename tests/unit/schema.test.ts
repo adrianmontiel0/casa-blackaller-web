@@ -42,7 +42,7 @@ async function insert(row: Record<string, unknown>) {
 }
 
 describe("solicitudes", () => {
-  it("has exactly the 15 designed columns", async () => {
+  it("has exactly the 16 designed columns including the optional departure", async () => {
     const cols = await columns("solicitudes");
     expect(cols.map((c) => c.name)).toEqual([
       "id",
@@ -60,11 +60,13 @@ describe("solicitudes", () => {
       "mensaje",
       "estado",
       "correo_error",
+      "salida_id",
     ]);
     const by = Object.fromEntries(cols.map((c) => [c.name, c]));
     expect(by["id"]?.pk).toBe(1);
     expect(by["huespedes"]?.type.toLowerCase()).toBe("integer");
-    for (const nullable of ["telefono", "huespedes", "paquete", "propuesta_slug", "mensaje", "correo_error"]) {
+    expect(by["salida_id"]?.type.toLowerCase()).toBe("integer");
+    for (const nullable of ["telefono", "huespedes", "paquete", "propuesta_slug", "mensaje", "correo_error", "salida_id"]) {
       expect(by[nullable]?.notnull, nullable).toBe(0);
     }
     for (const required of ["creado_en", "origen", "idioma", "nombre", "correo", "llegada", "salida", "estado"]) {
@@ -88,7 +90,7 @@ describe("solicitudes", () => {
     await expect(insert({ ...base("schema-check-origen-00001"), origen: "otro" })).rejects.toThrow(/CHECK/i);
   });
 
-  it("has the three listing indexes", async () => {
+  it("has the three listing indexes and both commercial reference indexes", async () => {
     const indexes = (await d1.db.prepare("PRAGMA index_list(solicitudes)").all<{ name: string }>()).results;
     const shapes: string[] = [];
     for (const { name } of indexes) {
@@ -96,7 +98,7 @@ describe("solicitudes", () => {
       const info = (await d1.db.prepare(`PRAGMA index_info(${name})`).all<{ name: string }>()).results;
       shapes.push(info.map((c) => c.name).join(","));
     }
-    expect(shapes.sort()).toEqual(["creado_en", "estado,creado_en", "origen,creado_en"]);
+    expect(shapes.sort()).toEqual(["creado_en", "estado,creado_en", "origen,creado_en", "paquete", "salida_id"]);
   });
 });
 

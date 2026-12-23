@@ -38,6 +38,7 @@ const hayTraduccion = (v: Valores) => COLUMNAS_TEXTO.some((c) => !c.endsWith("_e
 function fallo(r: Extract<RespuestaPanel, { ok: false }>): { campos: Record<string, string>; alerta: string | null } {
   if (r.motivo !== "rechazo") return { campos: {}, alerta: textoFallo(r.motivo) };
   if (r.status === 404) return { campos: {}, alerta: t.errors.not_found };
+  if (r.status === 409) return { campos: {}, alerta: t.errors.in_use };
   const campos: Record<string, string> = {};
   let sinCampo = false;
   for (const [k, code] of Object.entries(camposDe(r.data))) {

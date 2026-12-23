@@ -1,4 +1,6 @@
-import { and, count, desc, eq, type SQL } from "drizzle-orm";
+import { and, count, desc, eq, sql, type SQL } from "drizzle-orm";
+import { todayInMazatlan } from "@/lib/fechas";
+import { mundoDeOrigen } from "@/lib/validation/paquete";
 import { SOLICITUD_ID_RE } from "@/lib/server/ids";
 import type { Db } from "./client";
 import { solicitudes, type Estado, type NewSolicitud, type Origen, type Solicitud } from "./schema";
@@ -6,8 +8,27 @@ import { solicitudes, type Estado, type NewSolicitud, type Origen, type Solicitu
 // Data access for solicitudes (RD-24). Intake writes (group 5), the gracias postcard read (6.4) and
 // the panel queries (7.2).
 
-export async function insertSolicitud(db: Db, row: NewSolicitud): Promise<void> {
+export async function insertSolicitud(db: Db, row: NewSolicitud): Promise<boolean> {
+  if (row.salidaId != null) {
+    // Recheck eligibility in the INSERT itself. A panel edit may have followed the public lookup.
+    const hoy = todayInMazatlan(new Date(row.creado_en));
+    const resultado = await db.run(sql`INSERT INTO solicitudes
+      (id, creado_en, origen, idioma, nombre, correo, telefono, llegada, salida, huespedes,
+       paquete, salida_id, propuesta_slug, mensaje, estado, correo_error)
+      SELECT ${row.id}, ${row.creado_en}, ${row.origen}, ${row.idioma}, ${row.nombre}, ${row.correo},
+        ${row.telefono ?? null}, ${row.llegada}, ${row.salida}, ${row.huespedes ?? null}, p.clave, s.id,
+        ${row.propuesta_slug ?? null}, ${row.mensaje ?? null}, ${row.estado ?? "nueva"}, ${row.correo_error ?? null}
+      FROM paquete_salidas s
+      JOIN paquete_temporadas t ON t.id = s.temporada_id
+      JOIN paquetes p ON p.id = t.paquete_id
+      WHERE p.activo = 1 AND p.clave = ${row.paquete ?? null} AND p.mundo = ${mundoDeOrigen(row.origen)}
+        AND t.visible = 1 AND t.estado = 'abierta'
+        AND s.id = ${row.salidaId} AND s.visible = 1 AND s.estado = 'disponible'
+        AND s.inicio > ${hoy} AND (s.plazas IS NULL OR s.plazas > 0)`);
+    return resultado.meta.changes === 1;
+  }
   await db.insert(solicitudes).values(row);
+  return true;
 }
 
 export async function setCorreoError(db: Db, id: string, correoError: string): Promise<void> {

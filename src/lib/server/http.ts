@@ -40,6 +40,7 @@ export type ApiError =
         | "unauthorized"
         | "forbidden"
         | "not_found"
+        | "in_use"
         | "read_only"
         | "no_url"
         | "sync_superseded"

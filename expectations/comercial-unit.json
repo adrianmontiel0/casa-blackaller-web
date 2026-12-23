@@ -1,0 +1,8 @@
+{
+  "test_id": "comercial-unit",
+  "spec": "tests/unit/comercial.test.ts",
+  "requirement": "CB-05: fechas civiles, cupo y precio opcionales, prioridad de estados, gestión de temporadas y salidas, proyección por mundo e id sin importes privados",
+  "harness": "pure and real local D1 via getFreshMigratedD1",
+  "side_effects": "only isolated package catalogue and commercial records",
+  "audit_log": "n/a"
+}

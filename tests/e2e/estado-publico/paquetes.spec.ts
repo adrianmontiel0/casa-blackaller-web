@@ -178,7 +178,7 @@ test("Editar renames it (the key stays); Ocultar removes it from the public page
   expect(await titulos(page)).toEqual(["Sierra de la Laguna", "Pinturas rupestres", "Cañón grande de prueba", "Volcán de las Tres Vírgenes"]);
 });
 
-test("Borrar asks in the page: Cancelar keeps it, «Sí, borrar» deletes it everywhere", async ({ page }) => {
+test("Borrar respects Cancelar, protects history and deletes an independent package", async ({ page }) => {
   await enPanel(page);
   const f = fila(page, "Cañón grande de prueba");
   await f.getByRole("button", { name: "Borrar" }).click();
@@ -189,7 +189,12 @@ test("Borrar asks in the page: Cancelar keeps it, «Sí, borrar» deletes it eve
   expect(queryLocal(`SELECT COUNT(*) AS n FROM paquetes WHERE clave = '${CLAVE}'`)).toEqual([{ n: 1 }]);
 
   await f.getByRole("button", { name: "Borrar" }).click();
-  const res = await accion(page, /^\/panel\/paquetes\/\d+$/, () => f.getByRole("button", { name: "Sí, borrar" }).click());
+  const confirmar = () => accion(page, /^\/panel\/paquetes\/\d+$/, () => f.getByRole("button", { name: "Sí, borrar" }).click());
+  expect((await confirmar()).status()).toBe(409);
+  await expect(f).toContainText("Este paquete tiene temporadas o solicitudes");
+  expect(queryLocal(`SELECT COUNT(*) AS n FROM paquetes WHERE clave = '${CLAVE}'`)).toEqual([{ n: 1 }]);
+  queryLocal(`DELETE FROM solicitudes WHERE nombre = 'Ana Paquete prueba' AND paquete = '${CLAVE}'`);
+  const res = await confirmar();
   expect(res.request().method()).toBe("DELETE");
   expect(res.status()).toBe(200);
   await expect(lista(page, "tierra").locator("[data-paquete-nombre]")).toHaveText(SEMILLA.tierra);

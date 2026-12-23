@@ -530,12 +530,13 @@
     "mostrar": "Mostrar",
     "borrar": "Borrar",
     "confirmarBorrado": "Sí, borrar",
-    "borrarAviso": "¿Borrar «{nombre}»? Ya no se podrá elegir en el sitio. Las solicitudes que ya lo eligieron lo conservan.",
+    "borrarAviso": "¿Borrar «{nombre}»? Ya no se podrá elegir en el sitio.",
     "clave": "clave: {clave}",
     "errors": {
       "required": "Este dato es necesario.",
       "invalid": "Revisa este dato.",
       "too_long": "Es demasiado largo.",
+      "in_use": "Este paquete tiene temporadas o solicitudes. Para retirarlo del sitio sin perder el historial, elige Ocultar.",
       "not_found": "Este paquete ya no existe; recarga la página."
     }
   }

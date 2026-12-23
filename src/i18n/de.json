@@ -1,5 +1,23 @@
 {
   "_review": true,
+  "comercial": {
+    "temporada": "Saison",
+    "proxima_salida": "Nächster Termin",
+    "sin_fechas": "Keine Termine verfügbar",
+    "persona": "Pro Person",
+    "grupo": "Pro Gruppe",
+    "borrador": "Entwurf",
+    "proximamente": "Demnächst",
+    "por_confirmar": "Termine folgen",
+    "abierta": "Offen",
+    "cerrada": "Geschlossen",
+    "disponible": "Verfügbar",
+    "agotada": "Ausgebucht",
+    "cancelada": "Abgesagt",
+    "finalizada": "Beendet",
+    "ultimos_lugares": "Nur noch wenige Plätze",
+    "iniciada": "Bereits begonnen"
+  },
   "meta": {
     "home": {
       "title": "Casa Blackaller · La Paz, Baja California Sur",

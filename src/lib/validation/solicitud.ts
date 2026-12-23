@@ -81,6 +81,8 @@ export const solicitudSchema = z
     idioma: z.enum(IDIOMAS, { message: "invalid" }),
     /** Stable package key or "aun-no-se"; existence in D1 is checked by the handler (step 9a). */
     paquete: z.preprocess(blankToUndefined, z.string({ message: "unknown" }).refine(esClave, "unknown").optional()),
+    /** Scheduled excursion. Independent of salida (the lodging checkout date). */
+    salida_id: z.number().int().positive().max(Number.MAX_SAFE_INTEGER).nullish(),
     /** Existence in propuestas is checked by the handler (pipeline step 9). */
     propuesta_slug: optionalText(64),
     mensaje: optionalText(LIMITS.mensaje),
@@ -108,6 +110,7 @@ export type SolicitudInput = {
   idioma: Idioma;
   /** Stable package key (src/lib/paquetes.ts format) or null. */
   paquete: string | null;
+  salida_id?: number;
   propuesta_slug: string | null;
   mensaje: string | null;
   turnstileToken: string;
@@ -146,6 +149,7 @@ export function parseSolicitud(body: unknown): ParseResult {
       origen: d.origen,
       idioma: d.idioma,
       paquete: d.paquete ?? null,
+      ...(d.salida_id == null ? {} : { salida_id: d.salida_id }),
       propuesta_slug: d.propuesta_slug ?? null,
       mensaje: d.mensaje ?? null,
       turnstileToken: d.turnstileToken,
