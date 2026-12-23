@@ -248,13 +248,18 @@ describe("reorder", () => {
 
 describe("public read (design D-4)", () => {
   it("lists only active packages of the world, in order, localized with the Spanish fallback and only captured details", async () => {
+    // beforeEach restores packages alone. Exercise the same public announcement as migration 0008.
+    await fresh.db.prepare(`INSERT INTO paquete_temporadas (paquete_id, anio, estado, visible, creado_en, actualizado_en)
+      SELECT id, 2027, 'por_confirmar', 1, datetime('now'), datetime('now') FROM paquetes WHERE clave='pinturas-rupestres'`).run();
     await crear(nuevo({ mundo: "tierra", nombre_es: "Cañón prueba", nombre_en: "", duracion_en: "three hours" }));
     const oculto = await crear(nuevo({ mundo: "tierra", nombre_es: "Oculto prueba", activo: false }));
     const en = await leerPaquetes(fresh.db, "tierra", "en");
     expect(en.map((p) => p.clave)).toEqual([...SEMILLA.tierra, "canon-prueba"]);
     expect(en.some((p) => p.clave === oculto.clave)).toBe(false);
-    expect(en[1]).toEqual({ clave: "pinturas-rupestres", nombre: "Cave paintings", descripcion: "The murals of the Sierra de San Francisco, a World Heritage Site.", detalles: [] });
-    expect(en[3]).toEqual({ clave: "canon-prueba", nombre: "Cañón prueba", descripcion: "Una inmersión al caer la noche.", detalles: ["three hours", "intermedio", "equipo y linterna"] });
+    expect(en[1]).toEqual({ clave: "pinturas-rupestres", nombre: "Cave paintings", descripcion: "The murals of the Sierra de San Francisco, a World Heritage Site.", detalles: [],
+      mundo: "tierra", temporadas: [expect.objectContaining({ anio: 2027, estado: "por_confirmar", salidas: [] })], proximaSalidaId: null });
+    expect(en[3]).toEqual({ clave: "canon-prueba", nombre: "Cañón prueba", descripcion: "Una inmersión al caer la noche.", detalles: ["three hours", "intermedio", "equipo y linterna"],
+      mundo: "tierra", temporadas: [], proximaSalidaId: null });
     expect((await leerPaquetes(fresh.db, "agua", "fr")).map((p) => p.nombre)).toEqual(["Baptême de plongée", "Épaves et récif", "Pleine mer"]);
   });
 

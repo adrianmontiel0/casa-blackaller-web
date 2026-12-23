@@ -25,6 +25,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 // Colours and photos of experiencias-agua.html; the words live in the dictionary (experience.agua).
 const AGUA: Experience = {
   slug: "agua",
+  featured: "pecios-y-arrecife",
   palette: ["#E7D2C3", "#DCE4E3", "#B4C8CA", "#2E4A53", "#22393F"],
   footer: "#1B2E33",
   card: "#3D5F6A",

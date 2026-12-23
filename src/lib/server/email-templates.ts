@@ -48,6 +48,7 @@ export type EmailContext = {
    * comes from the dictionary (src/lib/paquetes.ts etiquetaPaquete).
    */
   paqueteNombres?: Partial<Record<Idioma, string>>;
+  temporada?: { anio: number | null; etiqueta: string | null };
 };
 
 /** The owner reads the panel in Spanish. */
@@ -61,13 +62,17 @@ const MONO = "font-family:'Courier Prime','Courier New',Courier,monospace";
 type Row = { label: string; value: string };
 
 /** The submitted stay details shared by both emails (only fields that carry a value). */
-function stayRows(s: SolicitudInput, dict: Dictionary, paqueteNombre?: string): Row[] {
+function inquiryRows(s: SolicitudInput, dict: Dictionary, ctx: EmailContext, lang: Idioma): Row[] {
   const f = dict.form;
+  const actividad = s.salida_id !== undefined;
+  const temporada = [ctx.temporada?.etiqueta, ctx.temporada?.anio].filter(Boolean).join(" ");
+  const mundo = s.origen === "experiencias-agua" ? dict.experience.agua.title : dict.experience.tierra.title;
   const rows: (Row | null)[] = [
-    { label: f.llegada, value: s.llegada },
-    { label: f.salida, value: s.salida },
-    s.huespedes !== null ? { label: f.huespedes, value: String(s.huespedes) } : null,
-    s.paquete !== null ? { label: f.paquete, value: etiquetaPaquete(s.paquete, dict, paqueteNombre) } : null,
+    { label: actividad ? dict.comercial.inicio : f.llegada, value: s.llegada },
+    { label: actividad ? dict.comercial.fin : f.salida, value: s.salida },
+    s.huespedes !== null ? { label: actividad ? f.personas : f.huespedes, value: String(s.huespedes) } : null,
+    s.paquete !== null ? { label: f.paquete, value: (actividad ? mundo + " · " : "") + etiquetaPaquete(s.paquete, dict, ctx.paqueteNombres?.[lang]) } : null,
+    actividad && temporada ? { label: dict.comercial.temporada, value: temporada } : null,
     s.mensaje !== null ? { label: f.mensaje, value: s.mensaje } : null,
   ];
   return rows.filter((r): r is Row => r !== null);
@@ -113,8 +118,9 @@ const label = (text: string) =>
 /** Guest confirmation in the guest's idioma (R05 §Backend). */
 export function guestEmail(s: SolicitudInput, ctx: EmailContext): OutgoingEmail {
   const dict = getDictionary(s.idioma);
-  const g = dict.email.guest;
-  const rows = stayRows(s, dict, ctx.paqueteNombres?.[s.idioma]);
+  const g = s.salida_id === undefined ? dict.email.guest
+    : { ...dict.email.guest, preheader: dict.comercial.recibida, lead: dict.comercial.recibida };
+  const rows = inquiryRows(s, dict, ctx, s.idioma);
   const title = `${dict.gracias.thanks} ${s.nombre}`;
   const body =
     `<p style="margin:0 0 6px;${MONO};font-size:13px;letter-spacing:.05em;color:${C.muted}">${escapeHtml(dict.gracias.received)}</p>` +
@@ -163,7 +169,7 @@ export function ownerEmail(s: SolicitudInput, ctx: EmailContext): OutgoingEmail 
     { label: f.nombre, value: s.nombre },
     { label: f.correo, value: s.correo },
     ...(s.telefono !== null ? [{ label: f.telefono, value: s.telefono }] : []),
-    ...stayRows(s, dict, ctx.paqueteNombres?.[OWNER_LANG]),
+    ...inquiryRows(s, dict, ctx, OWNER_LANG),
     { label: o.origen, value: s.origen },
     { label: o.idioma, value: s.idioma },
     ...(s.propuesta_slug !== null ? [{ label: o.propuesta, value: s.propuesta_slug }] : []),

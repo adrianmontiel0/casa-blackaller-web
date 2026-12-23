@@ -2,13 +2,14 @@ import { fmt, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionary";
 import type { FotoDatos } from "@/lib/medios/claves";
 import type { VideoDatos } from "@/lib/medios/fotos";
-import type { PaquetePublico } from "@/lib/server/datos-publicos";
+import type { PaqueteComercial } from "@/db/comercial";
+import { fechaSalida, precioSalida } from "@/lib/comercial";
+import "@/styles/agenda.css";
 import type { FotoSlot } from "./Foto";
 import { Footer } from "./Footer";
 import { GaleriaFotos } from "./GaleriaFotos";
 import { Header } from "./Header";
-import { InquiryForm } from "./InquiryForm";
-import { PackageCards } from "./PackageCard";
+import { PackageCards, PackageInquiry, PackageSelection } from "./PackageCard";
 import { Section } from "./Section";
 import { VideoBucle } from "./VideoBucle";
 
@@ -26,12 +27,11 @@ export type Experience = {
   bandPhoto: string;
   /** Change medios-la-casa (D-7): a muted looping video over its poster in place of bandPhoto. */
   bandVideo?: VideoDatos;
-  /**
-   * Package photos by stable key (change paquetes-panel, design D-4): a static file (alt = the package
-   * title) or an owner photo from R2. A package without an entry (one added in the panel) shows the
-   * grain placeholder with the white isotipo.
-   */
+  /** Editorial emphasis survives reordering. A departure always requires an explicit choice. */
+  featured: string;
+  /** Only show a photograph explicitly associated with this activity. */
   packagePhotos: Partial<Record<string, string | FotoSlot>>;
+  packagePhotoOverrides?: Partial<Record<string, FotoDatos>>;
   /** Change medios-la-casa (D-8): the photo strip "la salida a las pinturas" after the band (tierra). */
   salida?: FotoDatos[];
 };
@@ -40,20 +40,29 @@ export type Experience = {
 const MUNDOS = ["agua", "tierra"] as const;
 
 /** Experience page template (agua / tierra), docs/ROUTE_MAP.md §4–§5. */
-export function ExperiencePage({ lang, dict, x, paquetes }: { lang: Locale; dict: Dictionary; x: Experience; paquetes: readonly PaquetePublico[] }) {
+export function ExperiencePage({ lang, dict, x, paquetes }: { lang: Locale; dict: Dictionary; x: Experience; paquetes: readonly PaqueteComercial[] }) {
   const [heroC, bandC, pointsC, packagesC, formC] = x.palette;
   const t = dict.experience;
   const page = t[x.slug];
   const col = (gap: number) => ({ display: "flex", flexDirection: "column", gap }) as const;
   // Change paquetes-panel (design D-4): the world's ACTIVE packages from D1 in the owner's order, each
-  // in the page language with the Spanish fallback; `value` is the stable key (OQ-10).
+  // in the page language with the Spanish fallback. Keep CB-05 formatters on the server.
   const packages = paquetes.map((p) => {
     const src = x.packagePhotos[p.clave];
-    const photo: FotoSlot | null = typeof src === "string" ? { src, alt: p.nombre } : (src ?? null);
-    return { value: p.clave, title: p.nombre, text: p.descripcion, details: p.detalles, ...(photo ? { photo } : {}) };
+    const original: FotoSlot | null = typeof src === "string" ? { src, alt: p.nombre } : (src ?? null);
+    const override = x.packagePhotoOverrides?.[p.clave];
+    return {
+      ...p, photo: override ?? original, fallback: override ? original : null,
+      temporadas: p.temporadas.map(periodo => ({
+        ...periodo,
+        salidas: periodo.salidas.map(({ precio, inicio, fin, ...salida }) => ({
+          ...salida,
+          fecha: inicio === fin ? fechaSalida(inicio, lang) : [inicio, fin].map(d => fechaSalida(d, lang)).join(" — "),
+          tarifa: precio ? [precioSalida(precio, lang), dict.comercial[precio.modalidad]].join(" · ") : null,
+        })),
+      })),
+    };
   });
-  // The second card starts selected, as in the static page (the first when there is only one).
-  const inicial = Math.min(1, packages.length - 1);
   return (
     <>
       <Section c={heroC} style={{ paddingTop: 0 }}>
@@ -134,45 +143,29 @@ export function ExperiencePage({ lang, dict, x, paquetes }: { lang: Locale; dict
         </div>
       </Section>
 
-      {/* No active package in this world: no Paquetes section, and the request tab takes its number. */}
-      {packages.length > 0 ? (
-        <Section c={packagesC} tab={page.packagesTab} style={{ color: "#F6F1EB" }}>
-          <div className="pad wrap">
-            <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "end", gap: 24 }}>
-              <h2 className="disp h2">{t.packagesTitle}</h2>
-              <p className="mono" style={{ opacity: 0.8 }}>
-                {t.packagesNote}
-              </p>
+      <PackageSelection packages={packages} featured={x.featured} t={dict.comercial}>
+        {packages.length > 0 ? (
+          <Section c={packagesC} tab={page.packagesTab} style={{ color: "#F6F1EB" }}>
+            <div className="pad wrap">
+              <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "end", gap: 24 }}>
+                <h2 className="disp h2">{t.packagesTitle}</h2>
+                <p className="mono">{t.packagesNote}</p>
+              </div>
+              <PackageCards cardColor={x.card} packageNumber={t.packageNumber} cta={dict.form.solicitar} />
             </div>
-            <PackageCards
-              packages={packages}
-              initial={inicial}
-              cardColor={x.card}
-              t={{
-                packageNumber: t.packageNumber,
-                cta: dict.form.solicitar,
-                photoPending: dict.chrome.photoPending,
-              }}
-            />
+          </Section>
+        ) : null}
+
+        <Section key="solicitar" id="solicitar" c={formC} tab={packages.length > 0 ? page.requestTab : page.requestTabSinPaquetes} extraClass="dark" style={{ color: "#F6F1EB" }}>
+          <div className="pad wrap intro" style={{ alignItems: "start" }}>
+            <div style={col(26)}>
+              <h2 className="disp h2">{t.requestTitle}</h2>
+              <p className="lead">{t.requestLead}</p>
+            </div>
+            <PackageInquiry lang={lang} t={dict.form} mundo={x.slug} />
           </div>
         </Section>
-      ) : null}
-
-      <Section id="solicitar" c={formC} tab={packages.length > 0 ? page.requestTab : page.requestTabSinPaquetes} extraClass="dark" style={{ color: "#F6F1EB" }}>
-        <div className="pad wrap intro" style={{ alignItems: "start" }}>
-          <div style={col(26)}>
-            <h2 className="disp h2">{t.requestTitle}</h2>
-            <p className="lead">{t.requestLead}</p>
-          </div>
-          <InquiryForm
-            lang={lang}
-            t={dict.form}
-            origen={`experiencias-${x.slug}`}
-            packages={packages.map((p) => ({ key: p.value, label: p.title }))}
-            selectedPackage={packages[inicial]?.value}
-          />
-        </div>
-      </Section>
+      </PackageSelection>
 
       <Footer lang={lang} dict={dict} c={x.footer} />
     </>

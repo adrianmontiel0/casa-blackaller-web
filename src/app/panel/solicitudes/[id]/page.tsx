@@ -8,6 +8,7 @@ import { PanelUnavailable } from "@/components/panel/PanelUnavailable";
 import { panelDb } from "@/components/panel/panelDb";
 import { Section } from "@/components/site/Section";
 import { getSolicitud } from "@/db/solicitudes";
+import { obtenerSalida, obtenerTemporada } from "@/db/comercial";
 import { fmt } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionary";
 import t from "@/i18n/panel.json";
@@ -38,6 +39,10 @@ export default async function SolicitudPage({ params, searchParams }: Props) {
   if (!row) notFound();
 
   const f = t.detail.fields;
+  const dict = getDictionary("es");
+  const actividad = row.salidaId ? await obtenerSalida(db, row.salidaId) : null;
+  const temporada = actividad ? await obtenerTemporada(db, actividad.temporadaId) : null;
+  const periodo = [temporada?.etiqueta, temporada?.anio].filter(Boolean).join(" ");
   const empty = t.detail.vacio;
   // Change paquetes-panel (design D-5): the package's Spanish name from D1; a package deleted since
   // keeps its dictionary label (the six original keys) or shows its key.
@@ -48,9 +53,10 @@ export default async function SolicitudPage({ params, searchParams }: Props) {
     [f.idioma, row.idioma],
     [f.correo, row.correo],
     [f.telefono, row.telefono],
-    [f.llegada, row.llegada],
-    [f.salida, row.salida],
-    [f.huespedes, row.huespedes],
+    [actividad ? dict.comercial.inicio : f.llegada, row.llegada],
+    [actividad ? dict.comercial.fin : f.salida, row.salida],
+    [actividad ? dict.form.personas : f.huespedes, row.huespedes],
+    ...(periodo ? [[dict.comercial.temporada, periodo] as [string, string]] : []),
     [f.paquete, paquete],
     [f.propuesta, row.propuesta_slug],
     [f.mensaje, row.mensaje],

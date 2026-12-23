@@ -15,7 +15,18 @@
     "cancelada": "Cancelada",
     "finalizada": "Finalizada",
     "ultimos_lugares": "Últimos lugares",
-    "iniciada": "En curso"
+    "iniciada": "En curso",
+    "recibida": "Recibimos tu solicitud para esta experiencia.",
+    "inicio": "Inicio",
+    "fin": "Fin",
+    "solicitar": "Solicitar esta salida",
+    "cambiar": "Cambiar salida",
+    "resumen": "Tu experiencia",
+    "masFechas": "Ver todas las fechas",
+    "historial": "Salidas anteriores",
+    "noDisponible": "Esta salida ya no está disponible. Elige otra fecha o consulta las próximas expediciones.",
+    "capacidad": "Ya no quedan suficientes lugares para el grupo. Revisa las fechas y el número de personas.",
+    "limite": "Has alcanzado el máximo de plazas disponibles para esta salida."
   },
   "meta": {
     "home": {
@@ -474,7 +485,7 @@
   "experience": {
     "breadcrumb": "experiencias / {slug}",
     "packagesTitle": "Paquetes",
-    "packagesNote": "sin precios publicados · cotizamos según grupo y fechas",
+    "packagesNote": "Elige una experiencia y te contamos los detalles.",
     "packageNumber": "paquete {nn}",
     "requestTitle": "Solicitar información",
     "requestLead": "Dinos cuántos son y cuándo vienen. Te respondemos personalmente con disponibilidad y propuesta.",

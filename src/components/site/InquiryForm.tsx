@@ -188,6 +188,9 @@ export function InquiryForm({
   origen,
   packages,
   selectedPackage,
+  onPackageChange,
+  departure,
+  onSending,
   prefill,
 }: {
   lang: Locale;
@@ -198,6 +201,16 @@ export function InquiryForm({
   /** Form X only: the paquete options (stable key + localized label), in card order. */
   packages?: Array<{ key: string; label: string }>;
   selectedPackage?: string;
+  onPackageChange?: (key: string) => void;
+  onSending?: (sending: boolean) => void;
+  departure?: {
+    id: number;
+    plazas: number | null;
+    limitText: string;
+    stale: boolean;
+    summary: ReactNode;
+    unavailable: (issue: "capacity" | "unknown") => void;
+  };
 }) {
   const variant = origen === "inicio" ? "H" : origen === "reservar" ? "R" : "X";
   const ids = IDS[variant];
@@ -228,6 +241,7 @@ export function InquiryForm({
   };
   const campos: CampoError[] = Object.entries(ids).flatMap(([name, id]) => {
     const codigo = errors[id];
+    if (departure && (name === "llegada" || name === "salida")) return [];
     return codigo ? [{ id, etiqueta: labels[name] ?? name, codigo }] : [];
   });
   useEnfocarPrimerError(campos, intento);
@@ -241,7 +255,7 @@ export function InquiryForm({
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (inFlight.current) return;
+    if (inFlight.current || departure?.stale) return;
     const form = event.currentTarget;
     turnstile.activate();
 
@@ -256,6 +270,7 @@ export function InquiryForm({
     const found: Errors = {};
     for (const [name, id] of Object.entries(ids)) {
       if (name === "llegada" || name === "salida") {
+        if (departure) continue;
         const code = dateCode(value(name));
         if (code) found[id] = code;
         continue;
@@ -268,7 +283,7 @@ export function InquiryForm({
     const llegada = value("llegada");
     const salida = value("salida");
     const salidaId = ids["salida"];
-    if (salidaId && !found[salidaId] && !found[ids["llegada"] ?? ""] && salida <= llegada) {
+    if (!departure && salidaId && !found[salidaId] && !found[ids["llegada"] ?? ""] && salida <= llegada) {
       found[salidaId] = "after_llegada";
     }
     if (Object.keys(found).length > 0) {
@@ -282,13 +297,15 @@ export function InquiryForm({
     // Enter during the wait starts neither a second check nor a second inquiry.
     inFlight.current = true;
     setSending(true);
+    onSending?.(true);
 
     // 2. Availability pre-check (R09): occupied nights → the field error on llegada, no POST, every
     // typed value kept and the guard released. Any failure → continue (the server decides).
     const llegadaId = ids["llegada"];
-    if (llegadaId && (await consultarDisponibilidad(llegada, salida, prefill?.slug)) === false) {
+    if (!departure && llegadaId && (await consultarDisponibilidad(llegada, salida, prefill?.slug)) === false) {
       inFlight.current = false;
       setSending(false);
+      onSending?.(false);
       fallar({ [llegadaId]: "no_disponible" }, false);
       return;
     }
@@ -299,8 +316,7 @@ export function InquiryForm({
       nombre: value("nombre"),
       correo: value("correo"),
       telefono: value("telefono") || null,
-      llegada,
-      salida,
+      ...(departure ? { salida_id: departure.id } : { llegada, salida }),
       huespedes: huespedes === "" ? null : Number(huespedes),
       origen: prefill ? "propuesta" : origen,
       idioma: lang,
@@ -327,6 +343,10 @@ export function InquiryForm({
       const apiErrors: Errors = {};
       let unplaced = res.status !== 400 || !body?.fields;
       for (const [field, code] of Object.entries(body?.fields ?? {})) {
+        if (departure && field === "salida_id") {
+          departure.unavailable(code === "capacity" ? "capacity" : "unknown");
+          continue;
+        }
         const id = ids[field];
         if (id) apiErrors[id] = code;
         else unplaced = true;
@@ -338,6 +358,7 @@ export function InquiryForm({
     }
     inFlight.current = false;
     setSending(false);
+    onSending?.(false);
   }
 
   // Without JavaScript the browser POSTs to the API (no personal data ever goes into a URL).
@@ -472,8 +493,9 @@ export function InquiryForm({
   return (
     <form {...formProps} aria-label={t.labelInfo}>
       <input type="hidden" name="origen" value={origen} />
+      {departure?.summary}
       <Celda id="x-pkg" label={t.paquete} mensaje={error("x-pkg")} full>
-        <select id="x-pkg" name="paquete" defaultValue={selectedPackage} {...propsCampo("x-pkg", error("x-pkg"))}>
+        <select id="x-pkg" name="paquete" value={selectedPackage} disabled={sending} onChange={e => onPackageChange?.(e.target.value)} {...propsCampo("x-pkg", error("x-pkg"))}>
           {[...(packages ?? []), { key: "aun-no-se", label: t.aunNoSe }].map((option) => (
             <option key={option.key} value={option.key}>
               {option.label}
@@ -485,9 +507,19 @@ export function InquiryForm({
         <span className="mono" id="x-pp">
           {t.personas}
         </span>
-        <Stepper max={24} lessLabel={t.personaMenos} moreLabel={t.personaMas} fontSize={34} labelledBy="x-pp" />
+        <Stepper
+          key={departure && !departure.stale ? departure.id : undefined}
+          max={Math.min(LIMITS.huespedesMax, departure?.plazas ?? LIMITS.huespedesMax)}
+          initial={Math.min(2, departure?.plazas ?? 2)}
+          limitText={departure?.plazas != null && departure.plazas <= LIMITS.huespedesMax ? departure.limitText : undefined}
+          disabled={sending || departure?.stale}
+          lessLabel={t.personaMenos}
+          moreLabel={t.personaMas}
+          fontSize={34}
+          labelledBy="x-pp"
+        />
       </div>
-      {fechas("x-lle", "x-sal")}
+      {!departure && fechas("x-lle", "x-sal")}
       <Celda id="x-nom" label={t.nombre} mensaje={error("x-nom")}>
         <Input id="x-nom" name="nombre" required type="text" placeholder={t.placeholderNombre} error={error("x-nom")} />
       </Celda>
@@ -498,12 +530,10 @@ export function InquiryForm({
       {noscript}
       {errorsBlock}
       <div className="full" style={{ display: "flex", flexWrap: "wrap", gap: 14 }}>
-        <button className="btn btn-sand" type="submit" disabled={sending}>
+        <button className="btn btn-sand" type="submit" disabled={sending || departure?.stale}>
           {t.solicitar}
         </button>
-        <a className="btn btn-line" href="#whatsapp" style={{ color: "#F6F1EB" }}>
-          {t.whatsapp}
-        </a>
+        {sending && <span className="mono" role="status">{t.enviando}</span>}
         <Consent lang={lang} text={t.consent} style={{ alignSelf: "center", opacity: 0.8 }} />
       </div>
       {hidden}

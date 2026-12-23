@@ -3,7 +3,7 @@ import { todayInMazatlan } from "@/lib/fechas";
 import { mundoDeOrigen } from "@/lib/validation/paquete";
 import { SOLICITUD_ID_RE } from "@/lib/server/ids";
 import type { Db } from "./client";
-import { solicitudes, type Estado, type NewSolicitud, type Origen, type Solicitud } from "./schema";
+import { paquetes, paqueteSalidas, paqueteTemporadas, solicitudes, type Estado, type NewSolicitud, type Origen, type Solicitud, type Idioma } from "./schema";
 
 // Data access for solicitudes (RD-24). Intake writes (group 5), the gracias postcard read (6.4) and
 // the panel queries (7.2).
@@ -24,7 +24,8 @@ export async function insertSolicitud(db: Db, row: NewSolicitud): Promise<boolea
       WHERE p.activo = 1 AND p.clave = ${row.paquete ?? null} AND p.mundo = ${mundoDeOrigen(row.origen)}
         AND t.visible = 1 AND t.estado = 'abierta'
         AND s.id = ${row.salidaId} AND s.visible = 1 AND s.estado = 'disponible'
-        AND s.inicio > ${hoy} AND (s.plazas IS NULL OR s.plazas > 0)`);
+        AND s.inicio > ${hoy} AND s.inicio = ${row.llegada} AND s.fin = ${row.salida}
+        AND ${row.huespedes ?? null} > 0 AND (s.plazas IS NULL OR s.plazas >= ${row.huespedes ?? null})`);
     return resultado.meta.changes === 1;
   }
   await db.insert(solicitudes).values(row);
@@ -37,6 +38,7 @@ export async function setCorreoError(db: Db, id: string, correoError: string): P
 
 /** What the gracias postcard shows (OQ-2 keeps correo/teléfono; OQ-18 postmark from creado_en). */
 export type Postcard = {
+  experiencia?: string;
   nombre: string;
   correo: string;
   telefono: string | null;
@@ -51,7 +53,7 @@ export type Postcard = {
  * The postcard of a solicitud, or null for an unknown id. A malformed id (not 21 URL-safe chars,
  * e.g. the honeypot's or a hand-edited URL) returns null without querying; never throws for input.
  */
-export async function getPostcardById(db: Db, id: string): Promise<Postcard | null> {
+export async function getPostcardById(db: Db, id: string, lang: Idioma = "es"): Promise<Postcard | null> {
   if (!SOLICITUD_ID_RE.test(id)) return null;
   const rows = await db
     .select({
@@ -62,18 +64,28 @@ export async function getPostcardById(db: Db, id: string): Promise<Postcard | nu
       salida: solicitudes.salida,
       huespedes: solicitudes.huespedes,
       creado_en: solicitudes.creado_en,
+      actividad: sql<string | null>`coalesce(${paquetes[`nombre_${lang}`]}, ${paquetes.nombre_es})`,
+      etiqueta: paqueteTemporadas.etiqueta,
+      anio: paqueteTemporadas.anio,
     })
     .from(solicitudes)
+    .leftJoin(paqueteSalidas, eq(paqueteSalidas.id, solicitudes.salidaId))
+    .leftJoin(paqueteTemporadas, eq(paqueteTemporadas.id, paqueteSalidas.temporadaId))
+    .leftJoin(paquetes, eq(paquetes.id, paqueteTemporadas.paqueteId))
     .where(eq(solicitudes.id, id))
     .limit(1);
-  return rows[0] ?? null;
+  if (!rows[0]) return null;
+  const { actividad, etiqueta, anio, ...contacto } = rows[0];
+  return actividad ? { ...contacto, experiencia: [actividad, etiqueta, anio].filter(Boolean).join(" · ") } : contacto;
 }
 
 /** Rows per panel page (R06). */
 export const PAGE_SIZE = 25;
 
 export type ListFilters = { estado?: Estado | null; origen?: Origen | null; page?: number };
-export type SolicitudListRow = Pick<Solicitud, "id" | "creado_en" | "nombre" | "origen" | "idioma" | "llegada" | "salida" | "estado">;
+export type SolicitudListRow = Pick<Solicitud, "id" | "creado_en" | "nombre" | "origen" | "idioma" | "llegada" | "salida" | "estado"> & {
+  expedicion?: string;
+};
 export type SolicitudList = {
   rows: SolicitudListRow[];
   total: number;
@@ -107,13 +119,21 @@ export async function listSolicitudes(db: Db, filters: ListFilters): Promise<Sol
       llegada: solicitudes.llegada,
       salida: solicitudes.salida,
       estado: solicitudes.estado,
+      actividad: paquetes.nombre_es,
+      etiqueta: paqueteTemporadas.etiqueta,
+      anio: paqueteTemporadas.anio,
     })
     .from(solicitudes)
+    .leftJoin(paqueteSalidas, eq(paqueteSalidas.id, solicitudes.salidaId))
+    .leftJoin(paqueteTemporadas, eq(paqueteTemporadas.id, paqueteSalidas.temporadaId))
+    .leftJoin(paquetes, eq(paquetes.id, paqueteTemporadas.paqueteId))
     .where(where)
     .orderBy(desc(solicitudes.creado_en), desc(solicitudes.id))
     .limit(PAGE_SIZE)
     .offset((page - 1) * PAGE_SIZE);
-  return { rows, total, page, pageSize: PAGE_SIZE, pageCount };
+  const lista = rows.map(({ actividad, etiqueta, anio, ...row }) =>
+    actividad ? { ...row, expedicion: [actividad, etiqueta, anio].filter(Boolean).join(" · ") } : row);
+  return { rows: lista, total, page, pageSize: PAGE_SIZE, pageCount };
 }
 
 /** Every stored column of one solicitud (panel detail), or null for an unknown/malformed id. */

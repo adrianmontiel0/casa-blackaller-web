@@ -106,6 +106,10 @@ test("create a Tierra package with details and an English name: last in the pane
   expect(await titulos(page)).toEqual([...SEMILLA.tierra, NOMBRE]);
   await expect(tarjetas(page).nth(3).locator("[data-pkg-detalles]")).toHaveText("medio día · principiante · guía y agua");
   await expect(tarjetas(page).nth(3)).toContainText("paquete 04");
+  const sinFoto = tarjetas(page).nth(3);
+  await expect(sinFoto.locator("img")).toHaveCount(0);
+  await expect(sinFoto).not.toContainText(/foto pendiente/i);
+  if (process.env.CB06_CAPTURE_DIR) await sinFoto.screenshot({ path: `${process.env.CB06_CAPTURE_DIR}/fixture-sin-foto.png`, style: ".hdr-bar { visibility: hidden !important }" });
   // The seeded packages have no details: no details line at all, and the placeholder is gone.
   for (let i = 0; i < 3; i++) await expect(tarjetas(page).nth(i).locator("[data-pkg-detalles]")).toHaveCount(0);
   expect(await page.locator("body").innerText()).not.toMatch(/\[duración\]|\[nivel\]|\[incluye\]/);
@@ -212,6 +216,7 @@ test("a world without active packages hides its Paquetes section; the request ta
     await expect(page.locator(".tab", { hasText: "paquetes" })).toHaveCount(0);
     await expect(page.locator("#solicitar .tab")).toHaveText("agua · 03 solicitar");
     await expect(page.locator('select[name="paquete"] option')).toHaveText(["Aún no sé · quiero recomendaciones"]);
+    if (process.env.CB06_CAPTURE_DIR) await page.locator("#solicitar").screenshot({ path: `${process.env.CB06_CAPTURE_DIR}/fixture-sin-paquetes.png`, style: ".hdr-bar { visibility: hidden !important }" });
     await page.goto("/en/experiencias/agua");
     await expect(page.locator("#solicitar .tab")).toHaveText("water · 03 request");
     await enPanel(page);

@@ -1,0 +1,45 @@
+/* The expedition agenda inherits the two worlds’ original colours and type. */
+.pk .card, #solicitar .fgrid, #solicitar .fld {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.pk .card { align-self: start; }
+.pk .card, #x-pkg, #x-resumen { scroll-margin-top: 110px; }
+.pk .card > .btn {
+  align-self: flex-start;
+  max-width: 100%;
+  padding: 12px clamp(12px, 1.8cqw, 26px);
+  line-height: 1.45;
+}
+.agenda, .agenda-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-top: 1px solid rgb(246 241 235 / 40%);
+  padding-top: 18px;
+}
+.agenda h4 { margin: 0; text-transform: uppercase; }
+.agenda-row { margin-top: 10px; }
+.agenda-date { font-size: 19px; line-height: 1.35; text-wrap: balance; }
+.agenda-action, .agenda summary {
+  cursor: pointer;
+  color: inherit;
+  min-height: 44px;
+  padding: 12px 0;
+  text-align: left;
+}
+.agenda-action {
+  align-self: flex-start;
+  border: none;
+  background: transparent;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.agenda-action:hover, .agenda-action[aria-pressed="true"] { text-decoration-thickness: 2px; }
+.agenda :focus-visible, .pk button:focus-visible, #x-resumen:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+#x-resumen { border-bottom: 1px solid rgb(246 241 235 / 40%); padding-bottom: 12px; }
+#solicitar select { width: 100%; max-width: 100%; }
+#solicitar button:disabled { opacity: .65; cursor: default; }

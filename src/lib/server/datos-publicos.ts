@@ -2,7 +2,8 @@ import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { sql } from "drizzle-orm";
 import { ejecutarLote, filasDe } from "@/db/bloqueos";
 import { getDb } from "@/db/client";
-import { paquetesPublicos, type PaquetePublico } from "@/db/paquetes";
+import { catalogoComercial, type PaqueteComercial } from "@/db/comercial";
+import type { PaquetePublico } from "@/db/paquetes";
 import { elegirTexto, type ResenaPublica } from "@/db/resenas";
 import { formatCalificacion, type Locale } from "@/i18n/config";
 import { urlPublica } from "@/lib/validation/plataformas";
@@ -138,16 +139,16 @@ export async function cargarDatosPublicos(lang: Locale): Promise<DatosPublicos> 
  * context, no DB binding or a D1 failure → [] (one log line, summary only), and the page then hides
  * its Paquetes section rather than show packages the owner may have deleted.
  */
-export async function leerPaquetes(d1: D1Database, mundo: Mundo, lang: Locale): Promise<PaquetePublico[]> {
+export async function leerPaquetes(d1: D1Database, mundo: Mundo, lang: Locale): Promise<PaqueteComercial[]> {
   try {
-    return await paquetesPublicos(getDb(d1), mundo, lang);
+    return await catalogoComercial(getDb(d1), mundo, lang);
   } catch (err) {
     console.error(`datos-publicos: paquetes read failed: ${safeErrorSummary(err)}`);
     return [];
   }
 }
 
-export async function cargarPaquetes(mundo: Mundo, lang: Locale): Promise<PaquetePublico[]> {
+export async function cargarPaquetes(mundo: Mundo, lang: Locale): Promise<PaqueteComercial[]> {
   let d1: D1Database;
   try {
     const { env } = await getCloudflareContext({ async: true });

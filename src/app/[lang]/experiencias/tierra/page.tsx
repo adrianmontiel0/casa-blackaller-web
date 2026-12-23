@@ -30,7 +30,8 @@ const TIERRA: Experience = {
   card: "#7E5643",
   heroPhoto: "/assets/img/tierra-sierra-san-francisco.jpg",
   bandPhoto: "/assets/img/tierra-pinturas-rupestres.jpg",
-  // By stable package key; a package without an entry shows the grain placeholder.
+  // By stable package key; unmapped activities use the type-only layout.
+  featured: "pinturas-rupestres",
   packagePhotos: { "pinturas-rupestres": "/assets/img/tierra-mural-rupestre.jpg" },
 };
 
@@ -60,7 +61,7 @@ export default async function TierraPage({ params }: Props) {
   // The Pinturas rupestres package shows the red-and-black deer (rupestres 332), legible at 4:3.
   const x: Experience = {
     ...TIERRA,
-    packagePhotos: { "pinturas-rupestres": foto("pr-20250406-124317", lang) },
+    packagePhotoOverrides: { "pinturas-rupestres": foto("pr-20250406-124317", lang) },
     salida: SALIDA.map((id) => foto(id, lang)),
   };
   const paquetes = await cargarPaquetes("tierra", lang);

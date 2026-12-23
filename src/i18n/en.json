@@ -16,7 +16,18 @@
     "cancelada": "Cancelled",
     "finalizada": "Completed",
     "ultimos_lugares": "Last few places",
-    "iniciada": "In progress"
+    "iniciada": "In progress",
+    "recibida": "We received your enquiry about this experience.",
+    "inicio": "Start",
+    "fin": "End",
+    "solicitar": "Enquire about this departure",
+    "cambiar": "Change departure",
+    "resumen": "Your experience",
+    "masFechas": "View all dates",
+    "historial": "Past departures",
+    "noDisponible": "This departure is no longer available. Choose another date or explore upcoming expeditions.",
+    "capacidad": "There are no longer enough places for your group. Check the dates and group size.",
+    "limite": "You’ve reached the number of places available for this departure."
   },
   "meta": {
     "home": {
@@ -475,7 +486,7 @@
   "experience": {
     "breadcrumb": "experiences / {slug}",
     "packagesTitle": "Packages",
-    "packagesNote": "no published prices · we quote by group and dates",
+    "packagesNote": "Choose an experience and we’ll share the details.",
     "packageNumber": "package {nn}",
     "requestTitle": "Request information",
     "requestLead": "Tell us how many you are and when you are coming. We reply personally with availability and a proposal.",

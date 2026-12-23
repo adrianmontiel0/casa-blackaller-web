@@ -16,7 +16,18 @@
     "cancelada": "Abgesagt",
     "finalizada": "Beendet",
     "ultimos_lugares": "Nur noch wenige Plätze",
-    "iniciada": "Bereits begonnen"
+    "iniciada": "Bereits begonnen",
+    "recibida": "Ihre Anfrage zu diesem Erlebnis ist bei uns eingegangen.",
+    "inicio": "Beginn",
+    "fin": "Ende",
+    "solicitar": "Diesen Termin anfragen",
+    "cambiar": "Termin ändern",
+    "resumen": "Ihr Erlebnis",
+    "masFechas": "Alle Termine anzeigen",
+    "historial": "Vergangene Termine",
+    "noDisponible": "Dieser Termin ist nicht mehr verfügbar. Wählen Sie einen anderen Termin oder sehen Sie sich die nächsten Expeditionen an.",
+    "capacidad": "Für Ihre Gruppe sind nicht mehr genügend Plätze frei. Prüfen Sie bitte Termin und Personenzahl.",
+    "limite": "Sie haben die Zahl der verfügbaren Plätze für diesen Termin erreicht."
   },
   "meta": {
     "home": {
@@ -475,7 +486,7 @@
   "experience": {
     "breadcrumb": "Erlebnisse / {slug}",
     "packagesTitle": "Pakete",
-    "packagesNote": "keine veröffentlichten Preise · Angebot nach Gruppe und Datum",
+    "packagesNote": "Wählen Sie ein Erlebnis aus. Wir teilen Ihnen gerne die Einzelheiten mit.",
     "packageNumber": "Paket {nn}",
     "requestTitle": "Informationen anfragen",
     "requestLead": "Sagen Sie uns, wie viele Sie sind und wann Sie kommen. Wir antworten persönlich mit Verfügbarkeit und einem Angebot.",

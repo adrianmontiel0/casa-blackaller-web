@@ -30,7 +30,7 @@ export const ORIGENES_EXPERIENCIA: readonly Origen[] = ["experiencias-agua", "ex
  * (occupied dates, design D-8) has a public dictionary key; `max_visibles` (11th visible review,
  * design D-7) is panel-only copy in panel.json.
  */
-export const ERROR_CODES = ["required", "invalid", "too_long", "out_of_range", "after_llegada", "unknown", "no_disponible", "max_visibles"] as const;
+export const ERROR_CODES = ["required", "invalid", "too_long", "out_of_range", "after_llegada", "unknown", "no_disponible", "max_visibles", "capacity"] as const;
 export type ErrorCode = (typeof ERROR_CODES)[number];
 export type FieldErrors = Record<string, ErrorCode>;
 
@@ -74,8 +74,8 @@ export const solicitudSchema = z
       z.string({ message: "required" }).min(1, "required").max(LIMITS.correo, "too_long").email("invalid"),
     ),
     telefono: optionalText(LIMITS.telefono),
-    llegada: isoDate,
-    salida: isoDate,
+    llegada: isoDate.optional(),
+    salida: isoDate.optional(),
     huespedes,
     origen: z.enum(ORIGENES, { message: "invalid" }),
     idioma: z.enum(IDIOMAS, { message: "invalid" }),
@@ -91,8 +91,18 @@ export const solicitudSchema = z
     sitio_web: z.string({ message: "invalid" }).max(4096, "too_long").default(""),
   })
   .superRefine((v, ctx) => {
+    if (v.salida_id != null) {
+      if (!ORIGENES_EXPERIENCIA.includes(v.origen) || !v.paquete || v.propuesta_slug) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["salida_id"], message: "unknown" });
+      }
+      if (v.huespedes === undefined) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["huespedes"], message: "required" });
+      return; // The server resolves the inclusive activity interval, even for one day.
+    }
+    for (const field of ["llegada", "salida"] as const) {
+      if (!v[field]) ctx.addIssue({ code: z.ZodIssueCode.custom, path: [field], message: "required" });
+    }
     // ISO dates compare correctly as strings. The error belongs to salida (R05-2).
-    if (v.salida <= v.llegada) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["salida"], message: "after_llegada" });
+    if (v.llegada && v.salida && v.salida <= v.llegada) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["salida"], message: "after_llegada" });
     // A stay is for at most 10 guests; experience groups keep the 24 of the field itself.
     if (v.huespedes !== undefined && v.huespedes > LIMITS.huespedesMaxEstancia && !ORIGENES_EXPERIENCIA.includes(v.origen)) {
       ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["huespedes"], message: "out_of_range" });
@@ -130,7 +140,9 @@ export function fieldErrors(error: z.ZodError): FieldErrors {
   return out;
 }
 
-export type ParseResult = { ok: true; data: SolicitudInput } | { ok: false; fields: FieldErrors };
+type ParsedInquiry = Omit<SolicitudInput, "llegada" | "salida" | "salida_id"> &
+  ({ salida_id: number } | { salida_id?: undefined; llegada: string; salida: string });
+export type ParseResult = { ok: true; data: ParsedInquiry } | { ok: false; fields: FieldErrors };
 
 export function parseSolicitud(body: unknown): ParseResult {
   if (body === null || typeof body !== "object" || Array.isArray(body)) return { ok: false, fields: { form: "invalid" } };
@@ -143,13 +155,12 @@ export function parseSolicitud(body: unknown): ParseResult {
       nombre: d.nombre,
       correo: d.correo,
       telefono: d.telefono ?? null,
-      llegada: d.llegada,
-      salida: d.salida,
       huespedes: d.huespedes ?? null,
       origen: d.origen,
       idioma: d.idioma,
       paquete: d.paquete ?? null,
-      ...(d.salida_id == null ? {} : { salida_id: d.salida_id }),
+      // Do not pass client dates to storage or email when a departure is selected.
+      ...(d.salida_id == null ? { llegada: d.llegada!, salida: d.salida! } : { salida_id: d.salida_id }),
       propuesta_slug: d.propuesta_slug ?? null,
       mensaje: d.mensaje ?? null,
       turnstileToken: d.turnstileToken,

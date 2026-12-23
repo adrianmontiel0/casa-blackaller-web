@@ -1,6 +1,6 @@
 import { hayEmpalme } from "@/db/bloqueos";
 import { getDb } from "@/db/client";
-import { salidaPublica } from "@/db/comercial";
+import { obtenerTemporada, salidaPublica } from "@/db/comercial";
 import { todayInMazatlan } from "@/lib/fechas";
 import { paquetePorClave } from "@/db/paquetes";
 import { propuestaIdPorSlug } from "@/db/propuestas";
@@ -23,7 +23,7 @@ import { safeErrorSummary } from "./log";
 //  1 method · 2 same origin · 3 size · 4 JSON · 5 zod · 6 bindings/secrets (503) · 7 Turnstile
 //  · 8 honeypot · 9 propuesta_slug · 9b availability (adm-2.7) · 10 INSERT (500) · 11 two emails
 //  · 12 correo_error · 13 200 {id}
-// Step 9b (design D-8): any block of any origin over [llegada, salida) → 400 {llegada:"no_disponible"};
+// Step 9b (design D-8): except for scheduled expeditions, any block over [llegada, salida) → 400 {llegada:"no_disponible"};
 // with a propuesta_slug, that proposal's own block and Airbnb's echo of it are excluded (D-7,
 // NULL-safe). A read error fails closed (500 storage), like step 9. It sits after Turnstile.
 // Step 9a (change paquetes-panel, design D-5): a paquete other than "aun-no-se" must be a package
@@ -95,35 +95,46 @@ export async function handleSolicitud(req: Request, env: SolicitudEnv, deps: Sol
       return json(500, { error: "storage" });
     }
     const mundo = mundoDeOrigen(input.origen);
-    if (fila === null || (mundo !== null && fila.mundo !== mundo)) return json(400, { error: "validation", fields: { paquete: "unknown" } });
+    if (fila === null || (mundo !== null && fila.mundo !== mundo)) {
+      return json(400, { error: "validation", fields: input.salida_id ? { salida_id: "unknown" } : { paquete: "unknown" } });
+    }
     const elegido = fila;
     paqueteNombres = Object.fromEntries(IDIOMAS.map((l) => [l, textoEn(elegido, "nombre", l) ?? elegido.nombre_es]));
   }
 
-  let ocupado: boolean;
-  try {
-    ocupado = await hayEmpalme(db, input.llegada, input.salida, excluirPropuestaId === undefined ? {} : { excluirPropuestaId });
-  } catch (err) {
-    console.error(`solicitud: availability check failed: ${safeErrorSummary(err)}`);
-    return json(500, { error: "storage" });
-  }
-  if (ocupado) return json(400, { error: "validation", fields: { llegada: "no_disponible" } });
-
   const id = newId();
   const now = (deps.now ?? (() => new Date()))();
+  let solicitud: SolicitudInput;
+  let temporada: EmailContext["temporada"];
   if (input.salida_id !== undefined) {
     try {
       const salida = await salidaPublica(db, input.salida_id, todayInMazatlan(now));
       if (!salida?.admiteSolicitudes || salida.clave !== input.paquete || salida.mundo !== mundoDeOrigen(input.origen)) {
         return json(400, { error: "validation", fields: { salida_id: "unknown" } });
       }
+      if (input.huespedes === null || (salida.plazas !== null && input.huespedes > salida.plazas)) {
+        return json(400, { error: "validation", fields: { salida_id: "capacity" } });
+      }
+      const periodo = await obtenerTemporada(db, salida.temporadaId);
+      if (!periodo) return json(400, { error: "validation", fields: { salida_id: "unknown" } });
+      temporada = { etiqueta: periodo.etiqueta, anio: periodo.anio };
+      solicitud = { ...input, llegada: salida.inicio, salida: salida.fin };
     } catch (err) {
       console.error(`solicitud: salida lookup failed: ${safeErrorSummary(err)}`);
       return json(500, { error: "storage" });
     }
+  } else {
+    solicitud = input;
+    try {
+      const ocupado = await hayEmpalme(db, input.llegada, input.salida, excluirPropuestaId === undefined ? {} : { excluirPropuestaId });
+      if (ocupado) return json(400, { error: "validation", fields: { llegada: "no_disponible" } });
+    } catch (err) {
+      console.error(`solicitud: availability check failed: ${safeErrorSummary(err)}`);
+      return json(500, { error: "storage" });
+    }
   }
   try {
-    if (!(await insertSolicitud(db, toRow(input, id, now)))) {
+    if (!(await insertSolicitud(db, toRow(solicitud, id, now)))) {
       return json(400, { error: "validation", fields: { salida_id: "unknown" } });
     }
   } catch (err) {
@@ -136,11 +147,12 @@ export async function handleSolicitud(req: Request, env: SolicitudEnv, deps: Sol
     siteUrl: ready.siteUrl,
     ownerEmail: ready.ownerEmail,
     from: formatFrom(ready.fromName, ready.fromEmail),
+    temporada,
     ...(paqueteNombres ? { paqueteNombres } : {}),
   };
   const transport = { fetch: deps.fetch, apiKey: ready.resendApiKey, siteEnv: ready.siteEnv, recorder: deps.recorder };
-  const owner = await sendEmail(transport, ownerEmail(input, ctx));
-  const guest = await sendEmail(transport, guestEmail(input, ctx));
+  const owner = await sendEmail(transport, ownerEmail(solicitud, ctx));
+  const guest = await sendEmail(transport, guestEmail(solicitud, ctx));
 
   // The inquiry is already stored: an email failure is recorded on the row, never surfaced.
   const outcome = correoError(owner, guest);

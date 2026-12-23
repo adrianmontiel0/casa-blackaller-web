@@ -41,12 +41,13 @@ export function SolicitudesTable({ rows, query }: { rows: SolicitudListRow[]; qu
             </td>
             <td data-col="origen" style={cell} className="mono">
               {row.origen}
+              {row.expedicion && <div>{row.expedicion}</div>}
             </td>
             <td data-col="idioma" style={cell} className="mono">
               {row.idioma}
             </td>
             <td data-col="fechas" style={cell} className="mono">
-              {fmt(t.list.fechas, { llegada: row.llegada, salida: row.salida })}
+              {row.expedicion && row.llegada === row.salida ? row.llegada : fmt(t.list.fechas, { llegada: row.llegada, salida: row.salida })}
             </td>
             <td data-col="estado" style={cell} className="mono">
               {row.estado}

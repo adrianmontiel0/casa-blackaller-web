@@ -31,7 +31,7 @@ export const solicitudes = sqliteTable(
     telefono: text("telefono"),
     /** ISO date YYYY-MM-DD. */
     llegada: text("llegada").notNull(),
-    /** ISO date YYYY-MM-DD, after llegada (checked by the zod schema). */
+    /** Exclusive checkout for stays. With salidaId, inclusive expedition end (may equal llegada). */
     salida: text("salida").notNull(),
     /** 1–24 or null (OQ-11). */
     huespedes: integer("huespedes"),

@@ -23,7 +23,7 @@ const postmark = (iso: string) =>
   new Date(iso).toLocaleDateString("es-MX", { day: "2-digit", month: "short", year: "numeric", timeZone: "America/Mazatlan" });
 
 /** The postcard of `id`, or the template placeholders for a missing / unknown / malformed id (P-02). */
-async function postcardFields(id: string | undefined): Promise<ConfirmationFields> {
+async function postcardFields(id: string | undefined, lang: Locale): Promise<ConfirmationFields & { experiencia?: string }> {
   if (!id) return EMPTY;
   let db;
   try {
@@ -35,7 +35,7 @@ async function postcardFields(id: string | undefined): Promise<ConfirmationField
   }
   let row;
   try {
-    row = await getPostcardById(db, id);
+    row = await getPostcardById(db, id, lang);
   } catch (err) {
     // A D1 failure must not turn the confirmation into an error page: show the template and log only
     // the shared log-safe summary (never the error object: a Drizzle message carries the bound id).
@@ -45,6 +45,7 @@ async function postcardFields(id: string | undefined): Promise<ConfirmationField
   if (!row) return EMPTY;
   return {
     nombre: row.nombre,
+    experiencia: row.experiencia,
     correo: row.correo,
     telefono: row.telefono,
     llegada: row.llegada, // stay dates stay raw ISO (OQ-18)
@@ -73,9 +74,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function GraciasPage({ params, searchParams }: Props) {
   const lang = (await params).lang as Locale;
   const raw = (await searchParams).id;
-  const fields = await postcardFields(Array.isArray(raw) ? raw[0] : raw);
+  const fields = await postcardFields(Array.isArray(raw) ? raw[0] : raw, lang);
   const dict = getDictionary(lang);
-  const t = dict.gracias;
+  const t = fields.experiencia ? {
+    ...dict.gracias,
+    text1: [dict.comercial.recibida, fields.experiencia, dict.email.guest.confirm].join(" · "),
+    datesLine: fields.llegada === fields.salida ? "{llegada}" : "{llegada} — {salida}",
+    guestsLine: `${dict.form.personas} · {n}`,
+  } : dict.gracias;
   return (
     <Section c="#E7D2C3" style={{ paddingTop: 0, minHeight: 1200 }}>
       <Header lang={lang} t={dict.chrome} variant="light" />

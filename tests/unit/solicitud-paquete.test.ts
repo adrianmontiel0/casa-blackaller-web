@@ -7,7 +7,7 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { getDb } from "@/db/client";
 import { crearPaquete } from "@/db/paquetes";
-import { insertSolicitud } from "@/db/solicitudes";
+import { getPostcardById, insertSolicitud, listSolicitudes } from "@/db/solicitudes";
 import type { SolicitudEnv } from "@/lib/server/env";
 import type { OutgoingEmail } from "@/lib/server/resend";
 import { handleSolicitud } from "@/lib/server/solicitud";
@@ -64,6 +64,60 @@ const guardada = (id: unknown) => d1.db.prepare("SELECT paquete, origen FROM sol
 const total = async () => (await d1.db.prepare("SELECT COUNT(*) AS n FROM solicitudes").first<{ n: number }>())?.n ?? 0;
 
 describe("POST /api/solicitud step 9a: the paquete against D1", () => {
+  it("stores canonical activity dates independently of lodging, without consuming seats or leaking private prices", async () => {
+    await d1.db.prepare(`INSERT INTO paquete_temporadas (id, paquete_id, anio, etiqueta, estado, visible, creado_en, actualizado_en)
+      SELECT 601, id, 2027, 'Verano', 'abierta', 1, datetime('now'), datetime('now') FROM paquetes WHERE clave = 'bautismo-de-buceo'`).run();
+    await d1.db.prepare(`INSERT INTO paquete_salidas (id, temporada_id, inicio, fin, plazas, estado, visible, precio_centavos,
+      moneda, modalidad, creado_en, actualizado_en) VALUES
+      (601,601,'2027-08-10','2027-08-10',2,'disponible',1,89123765,'USD','grupo',datetime('now'),datetime('now')),
+      (602,601,'2027-08-11','2027-08-13',NULL,'disponible',1,NULL,NULL,NULL,datetime('now'),datetime('now')),
+      (603,601,'2027-08-15','2027-08-16',NULL,'agotada',1,NULL,NULL,NULL,datetime('now'),datetime('now')),
+      (604,601,'2027-08-20','2027-08-21',NULL,'disponible',0,NULL,NULL,NULL,datetime('now'),datetime('now')),
+      (605,601,'2027-01-01','2027-01-02',NULL,'disponible',1,NULL,NULL,NULL,datetime('now'),datetime('now'))`).run();
+    await d1.db.prepare(`INSERT INTO bloqueos (origen,llegada,salida,creado_en,actualizado_en)
+      VALUES ('manual','2027-08-10','2027-08-14',datetime('now'),datetime('now'))`).run();
+    const db = getDb(d1.db);
+    const solicitar = (over: Record<string, unknown>) => enviar({
+      paquete: "bautismo-de-buceo", salida_id: 601, llegada: undefined, salida: undefined, huespedes: 1, ...over,
+    }, d1.db, async () => Response.json({ success: true }));
+    const antes = await total();
+    const estancia = { paquete: null, origen: "reservar", salida_id: undefined, llegada: "2027-08-10" };
+    expect((await solicitar({ ...estancia, salida: "2027-08-11" })).json.fields).toEqual({ llegada: "no_disponible" });
+    expect((await solicitar({ ...estancia, salida: "2027-08-10" })).json.fields).toEqual({ salida: "after_llegada" });
+    for (const over of [{ salida_id: 603 }, { salida_id: 604 }, { salida_id: 605 }, { huespedes: null },
+      { huespedes: 0 }, { huespedes: 25 }, { propuesta_slug: "incompatible" }, { paquete: "desconocido" }]) {
+      expect((await solicitar(over)).res.status).toBe(400);
+    }
+    expect((await solicitar({ huespedes: 3 })).json.fields).toEqual({ salida_id: "capacity" });
+    expect(await total()).toBe(antes);
+    const { res, json, recorded } = await solicitar({});
+    expect(res.status).toBe(200);
+    expect(recorded).toHaveLength(2);
+    for (const mail of recorded) {
+      expect(mail.text).toContain("Verano 2027");
+      expect(mail.text).toContain("2027-08-10");
+      expect(JSON.stringify(mail)).not.toMatch(/USD|89123765|check.in|check.out/i);
+    }
+    expect(await getPostcardById(db, String(json.id))).toMatchObject({
+      llegada: "2027-08-10", salida: "2027-08-10", experiencia: "Bautismo de buceo · Verano · 2027",
+    });
+    expect((await listSolicitudes(db, {})).rows.find(r => r.id === json.id)?.expedicion).toContain("Verano");
+    expect(await d1.db.prepare("SELECT plazas FROM paquete_salidas WHERE id=601").first()).toEqual({ plazas: 2 });
+    const multi = await solicitar({ salida_id: 602, huespedes: 24, llegada: "2030-01-01", salida: "2030-02-01" });
+    expect(multi.res.status).toBe(200);
+    expect(await getPostcardById(db, String(multi.json.id))).toMatchObject({ llegada: "2027-08-11", salida: "2027-08-13" });
+    const row = { id: "cb06aaaaaaaaaaaaaaaaa", creado_en: "2027-01-01T12:00:00Z", origen: "experiencias-agua",
+      idioma: "es", nombre: "Prueba", correo: "p@example.com", llegada: "2027-08-10", salida: "2027-08-10",
+      huespedes: 2, paquete: "bautismo-de-buceo", salidaId: 601 } as const;
+    expect(await insertSolicitud(db, { ...row, salida: "2027-08-11" })).toBe(false);
+    await d1.db.prepare("UPDATE paquete_salidas SET plazas = 1 WHERE id = 601").run();
+    expect(await insertSolicitud(db, row)).toBe(false);
+    await d1.db.prepare("UPDATE paquete_temporadas SET estado = 'cerrada' WHERE id = 601").run();
+    expect(await insertSolicitud(db, { ...row, huespedes: 1 })).toBe(false);
+    expect((await solicitar({})).res.status).toBe(400);
+    expect(await total()).toBe(antes + 2);
+  });
+
   it("requires a matching, public, available departure and never consumes seats", async () => {
     await d1.db.prepare(`INSERT INTO paquete_temporadas (paquete_id, anio, estado, visible, creado_en, actualizado_en)
       SELECT id, 2027, 'abierta', 1, datetime('now'), datetime('now') FROM paquetes WHERE clave = 'pecios-y-arrecife'`).run();

@@ -16,7 +16,18 @@
     "cancelada": "Annulé",
     "finalizada": "Terminé",
     "ultimos_lugares": "Dernières places",
-    "iniciada": "En cours"
+    "iniciada": "En cours",
+    "recibida": "Nous avons reçu votre demande pour cette expérience.",
+    "inicio": "Début",
+    "fin": "Fin",
+    "solicitar": "Demander ce départ",
+    "cambiar": "Changer de départ",
+    "resumen": "Votre expérience",
+    "masFechas": "Voir toutes les dates",
+    "historial": "Départs passés",
+    "noDisponible": "Ce départ n’est plus disponible. Choisissez une autre date ou consultez les prochaines expéditions.",
+    "capacidad": "Il ne reste plus assez de places pour votre groupe. Vérifiez les dates et le nombre de personnes.",
+    "limite": "Vous avez atteint le nombre de places disponibles pour ce départ."
   },
   "meta": {
     "home": {
@@ -475,7 +486,7 @@
   "experience": {
     "breadcrumb": "expériences / {slug}",
     "packagesTitle": "Formules",
-    "packagesNote": "pas de prix publiés · devis selon le groupe et les dates",
+    "packagesNote": "Choisissez une expérience et nous vous en donnerons les détails.",
     "packageNumber": "formule {nn}",
     "requestTitle": "Demander des informations",
     "requestLead": "Dites-nous combien vous êtes et quand vous venez. Nous vous répondons personnellement avec la disponibilité et une proposition.",
