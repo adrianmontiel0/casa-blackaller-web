@@ -1,0 +1,11 @@
+{
+  "test_id": "cb03",
+  "spec": "tests/e2e/estado-publico/cb03.spec.ts",
+  "harness": "Isolated local D1 and real Worker. Seed and clear only test fixtures.",
+  "steps": [
+    { "input": "Pending legacy only", "expected_dom": "Empty #huespedes anchor. No names or pending quote in HTML or hydration." },
+    { "input": "Only official metadata", "expected_dom": "Separate ratings / 5 and / 10, no carousel." },
+    { "input": "One VRBO review", "expected_dom": "Initials, no controls, fallback from reviews link to listing to no link." },
+    { "input": "Both platforms, es/en/fr/de, 375/390/768/1440/1920", "expected_dom": "No overflow or control displacement. ArrowRight, ArrowLeft, source links, correct translation and independent counts." }
+  ]
+}

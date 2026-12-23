@@ -5,6 +5,7 @@
   "requirement": "airbnb-sellos/Airbnb data form in the panel (R11-1 dev_api_criteria, R11-2, R11-3; design D-5 AIRBNB_DOMINIOS, D-7 panel/airbnb/guardar row, D-12)",
   "harness": "handleAirbnbGuardar(req, env, deps) called with real Request objects against a real local D1 from getFreshMigratedD1() (reset in beforeEach per design D-15 rule (2)); dev-bypass env (SITE_ENV=development, ACCESS_DEV_BYPASS=1); production env with [placeholder] Access values for the guard; getUnmigratedD1() for the genuine 500 path; no mocks",
   "steps": [
+    { "input": "CB-03 both platforms and optional URLs, then old Airbnb-only request", "expected": "persist hundredths independently and preserve VRBO on legacy writes. Reject non-public links and invalid VRBO ratings atomically." },
     { "input": "POST {calificacion:'4.98', resenas:132, url:'https://www.airbnb.mx/rooms/123456', superanfitrion:true, luxe:true}", "expected": "200 {calificacion:'4.98', resenas:132, url:'https://www.airbnb.mx/rooms/123456', superanfitrion:true, luxe:true}; ajustes airbnb_calificacion=498, airbnb_resenas=132, airbnb_url=that URL, sello_superanfitrion=1, sello_luxe=1; import URL and export token unchanged" },
     { "input": "calificacion '4,98' / number 4.98 / '5' / '0'", "expected": "stored 498 / 498 / 500 / 0; response calificacion '4.98' / '4.98' / '5.00' / '0.00'" },
     { "input": "url 'https://www.airbnb.com.br/rooms/123456'", "expected": "200, stored in ajustes.airbnb_url" },

@@ -1,5 +1,6 @@
 import { and, asc, eq, sql, type SQL } from "drizzle-orm";
-import { MAX_VISIBLES, destinosDe, type EstadoTraduccion, type IdiomaResena, type ResenaInput } from "@/lib/validation/resena";
+import { urlPublica } from "@/lib/validation/plataformas";
+import { contieneFirma, iniciales, type Plataforma, MAX_VISIBLES, destinosDe, type EstadoTraduccion, type IdiomaResena, type ResenaInput } from "@/lib/validation/resena";
 import type { Idioma } from "@/lib/validation/solicitud";
 import { cambios, ejecutarLote } from "./bloqueos";
 import type { Db } from "./client";
@@ -56,8 +57,8 @@ export async function crearResena(db: Db, datos: ResenaInput, ahora: Date): Prom
   const stamp = ahora.toISOString();
   const visible = enteroBool(datos.visible);
   const [review] = await ejecutarLote(db, [
-    db.run(sql`INSERT INTO resenas (nombre, fecha, texto, idioma_original, visible, orden, creado_en, actualizado_en)
-      SELECT ${datos.nombre}, ${datos.fecha}, ${datos.texto}, ${datos.idioma_original}, ${visible},
+    db.run(sql`INSERT INTO resenas (plataforma, url, iniciales, nombre, fecha, texto, idioma_original, visible, orden, creado_en, actualizado_en)
+      SELECT ${datos.plataforma}, ${datos.url}, ${iniciales(datos.nombre)}, ${iniciales(datos.nombre)}, ${datos.fecha}, ${datos.texto}, ${datos.idioma_original}, ${visible},
         (SELECT COALESCE(MAX(orden), 0) + 1 FROM resenas), ${stamp}, ${stamp}
       WHERE ${visible} = 0 OR (SELECT COUNT(*) FROM resenas WHERE visible = 1) < ${MAX_VISIBLES}`),
     db.run(sql`INSERT INTO resena_traducciones (resena_id, idioma, texto, estado, actualizado_en)
@@ -102,7 +103,9 @@ export async function actualizarResena(db: Db, id: number, datos: ResenaInput, a
     db.run(sql`INSERT INTO resena_traducciones (resena_id, idioma, texto, estado, actualizado_en)
       SELECT ${id}, l.idioma, NULL, 'pendiente', ${stamp} FROM ${idiomasComoFilas(destinos)} l WHERE ${guarda}
       ON CONFLICT (resena_id, idioma) DO NOTHING`),
-    db.run(sql`UPDATE resenas SET nombre = ${datos.nombre}, fecha = ${datos.fecha}, texto = ${datos.texto},
+    db.run(sql`UPDATE resenas SET plataforma = ${datos.plataforma}, url = ${datos.url},
+        nombre = CASE WHEN nombre = iniciales THEN ${iniciales(datos.nombre)} ELSE nombre END,
+        iniciales = ${iniciales(datos.nombre)}, fecha = ${datos.fecha}, texto = ${datos.texto},
         idioma_original = ${datos.idioma_original}, visible = ${visible}, actualizado_en = ${stamp}
       WHERE id = ${id} AND (${visible} = 0 OR visible = 1 OR (SELECT COUNT(*) FROM resenas WHERE visible = 1) < ${MAX_VISIBLES})`),
   ]);
@@ -175,6 +178,8 @@ export async function setTraduccionManual(db: Db, resenaId: number, idioma: Idio
 export type ResenaPublica = {
   id: number;
   nombre: string;
+  plataforma: Plataforma;
+  url: string | null;
   fecha: string;
   texto: string;
   /** Language of `texto`: the page language for a translation, `idioma_original` for an original. */
@@ -188,15 +193,22 @@ export type ResenaPublica = {
  * `pendiente` or without text → original, no note; otherwise the translation plus the note.
  */
 export function elegirTexto(
-  r: { id: number; nombre: string; fecha: string; texto: string; idioma_original: IdiomaResena },
+  r: { id: number; nombre: string; iniciales: string | null; plataforma: Plataforma | null; url: string | null; fecha: string; texto: string; idioma_original: IdiomaResena },
   traduccion: { texto: string | null; estado: EstadoTraduccion } | null,
   lang: Idioma,
-): ResenaPublica {
-  const base = { id: r.id, nombre: r.nombre, fecha: r.fecha };
-  if (r.idioma_original === lang || !traduccion || traduccion.estado === "pendiente" || traduccion.texto === null) {
+): ResenaPublica | null {
+  if (r.plataforma !== "airbnb" && r.plataforma !== "vrbo") return null;
+  const nombre = iniciales(r.iniciales ?? r.nombre);
+  if (!nombre) return null;
+  // Withhold a signed legacy review rather than editing the guest's original wording.
+  const usaTraduccion = r.idioma_original !== lang && traduccion && traduccion.estado !== "pendiente" && traduccion.texto !== null;
+  const texto = usaTraduccion ? traduccion.texto! : r.texto;
+  if (contieneFirma(r.nombre, texto)) return null;
+  const base = { id: r.id, nombre, plataforma: r.plataforma, url: urlPublica(r.plataforma, r.url), fecha: r.fecha };
+  if (!usaTraduccion) {
     return { ...base, texto: r.texto, idioma: r.idioma_original, traducidoDe: null };
   }
-  return { ...base, texto: traduccion.texto, idioma: lang, traducidoDe: r.idioma_original };
+  return { ...base, texto, idioma: lang, traducidoDe: r.idioma_original };
 }
 
 /** Visible reviews by `orden`, each with the text chosen for `lang`. */
@@ -205,6 +217,9 @@ export async function resenasPublicas(db: Db, lang: Idioma): Promise<ResenaPubli
     .select({
       id: resenas.id,
       nombre: resenas.nombre,
+      iniciales: resenas.iniciales,
+      plataforma: resenas.plataforma,
+      url: resenas.url,
       fecha: resenas.fecha,
       texto: resenas.texto,
       idioma_original: resenas.idioma_original,
@@ -215,6 +230,6 @@ export async function resenasPublicas(db: Db, lang: Idioma): Promise<ResenaPubli
     .leftJoin(resena_traducciones, and(eq(resena_traducciones.resena_id, resenas.id), eq(resena_traducciones.idioma, lang)))
     .where(eq(resenas.visible, true))
     .orderBy(asc(resenas.orden), asc(resenas.id));
-  return rows.map((r) => elegirTexto(r, r.tEstado === null ? null : { texto: r.tTexto, estado: r.tEstado }, lang));
+  return rows.map((r) => elegirTexto(r, r.tEstado === null ? null : { texto: r.tTexto, estado: r.tEstado }, lang)).filter((r) => r !== null);
 }
 

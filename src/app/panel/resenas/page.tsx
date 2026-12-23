@@ -7,6 +7,7 @@ import { Section } from "@/components/site/Section";
 import { contarVisibles, listarResenas } from "@/db/resenas";
 import panel from "@/i18n/panel.json";
 import { requirePanelAccess } from "@/lib/server/access";
+import { iniciales } from "@/lib/validation/resena";
 import { todayInMazatlan } from "@/lib/validation/propuesta";
 
 export const dynamic = "force-dynamic";
@@ -29,7 +30,9 @@ export default async function ResenasPage() {
         <ResenasManager
           resenas={resenas.map((r) => ({
             id: r.id,
-            nombre: r.nombre,
+            nombre: iniciales(r.iniciales ?? r.nombre),
+            plataforma: r.plataforma,
+            url: r.url,
             fecha: r.fecha,
             texto: r.texto,
             idioma_original: r.idioma_original,

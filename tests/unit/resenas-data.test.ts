@@ -33,7 +33,7 @@ beforeEach(async () => {
 
 const AHORA = new Date("2026-12-01T10:00:00.000Z");
 const LUEGO = new Date("2026-12-01T11:00:00.000Z");
-const emily: ResenaInput = { nombre: "Emily", fecha: "2026-10", texto: "A quiet, beautiful house by the sea.", idioma_original: "en", visible: true };
+const emily: ResenaInput = { plataforma: "airbnb", url: null, nombre: "Emily", fecha: "2026-10", texto: "A quiet, beautiful house by the sea.", idioma_original: "en", visible: true };
 
 const traducciones = async (id: number) =>
   (
@@ -60,7 +60,7 @@ describe("crearResena", () => {
     const id = await crearOk(emily);
     const filas = await listarResenas(db);
     expect(filas.map((r) => r.id)).toEqual([primera, id]);
-    expect(filas[1]).toMatchObject({ nombre: "Emily", fecha: "2026-10", texto: emily.texto, idioma_original: "en", visible: true, creado_en: AHORA.toISOString() });
+    expect(filas[1]).toMatchObject({ nombre: "E.", fecha: "2026-10", texto: emily.texto, idioma_original: "en", visible: true, creado_en: AHORA.toISOString() });
     expect(filas[1]!.orden).toBeGreaterThan(filas[0]!.orden);
     expect(await traducciones(id)).toEqual(
       ["de", "es", "fr"].map((idioma) => ({ idioma, texto: null, estado: "pendiente", actualizado_en: AHORA.toISOString() })),
@@ -97,7 +97,7 @@ describe("actualizarResena / setVisible (visible cap inside the statements)", ()
     expect(await setVisible(db, oculta, true, LUEGO)).toBe("max_visibles");
     expect((await listarResenas(db)).find((r) => r.id === oculta)).toMatchObject({ visible: false, actualizado_en: AHORA.toISOString() });
     expect(await actualizarResena(db, ids[0]!, { ...emily, nombre: "Editada" }, LUEGO)).toBe("ok");
-    expect((await listarResenas(db)).find((r) => r.id === ids[0])).toMatchObject({ nombre: "Editada", visible: true, actualizado_en: LUEGO.toISOString() });
+    expect((await listarResenas(db)).find((r) => r.id === ids[0])).toMatchObject({ nombre: "E.", visible: true, actualizado_en: LUEGO.toISOString() });
     expect(await setVisible(db, ids[1]!, false, LUEGO)).toBe("ok");
     expect(await setVisible(db, oculta, true, LUEGO)).toBe("ok");
     expect(await contarVisibles(db)).toBe(10);
@@ -175,9 +175,9 @@ describe("resenasPublicas (design D-10 display rule)", () => {
       fresh.db.prepare("UPDATE resena_traducciones SET texto = 'Una casa linda.', estado = 'revisada' WHERE resena_id = ? AND idioma = 'es'").bind(otro),
     ]);
     expect(await resenasPublicas(db, "es")).toEqual([
-      { id: enOriginal, nombre: "Emily", fecha: "2026-10", texto: "Una casa tranquila.", idioma: "es", traducidoDe: "en" },
-      { id: esOriginal, nombre: "Lucía", fecha: "2026-10", texto: "Una casa preciosa.", idioma: "es", traducidoDe: null },
-      { id: otro, nombre: "Ana", fecha: "2026-10", texto: "Una casa linda.", idioma: "es", traducidoDe: "otro" },
+      { id: enOriginal, plataforma: "airbnb", url: null, nombre: "E.", fecha: "2026-10", texto: "Una casa tranquila.", idioma: "es", traducidoDe: "en" },
+      { id: esOriginal, plataforma: "airbnb", url: null, nombre: "L.", fecha: "2026-10", texto: "Una casa preciosa.", idioma: "es", traducidoDe: null },
+      { id: otro, plataforma: "airbnb", url: null, nombre: "A.", fecha: "2026-10", texto: "Una casa linda.", idioma: "es", traducidoDe: "otro" },
     ]);
     const en = await resenasPublicas(db, "en");
     expect(en.map((r) => [r.texto, r.idioma, r.traducidoDe])).toEqual([

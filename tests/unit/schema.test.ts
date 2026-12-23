@@ -253,10 +253,15 @@ describe("ajustes", () => {
       "traslado_lto",
       "ubicacion_url",
       "ubicacion_indicaciones",
+      "airbnb_resenas_url",
+      "vrbo_url",
+      "vrbo_resenas_url",
+      "vrbo_calificacion",
+      "vrbo_resenas",
     ]);
     const by = Object.fromEntries(cols.map((c) => [c.name, c]));
     for (const n of ["ical_export_token", "sello_superanfitrion", "sello_luxe", "actualizado_en"]) expect(by[n]?.notnull, n).toBe(1);
-    for (const n of ["ical_import_url", "sync_ultima_en", "sync_ultimo_resultado", "sync_ultimo_detalle", "sync_ultimos_eventos", "airbnb_calificacion", "airbnb_resenas", "airbnb_url", "pago_banco", "pago_beneficiario", "pago_clabe", "pago_whatsapp", "traslado_lap", "traslado_sjd", "traslado_lto", "ubicacion_url", "ubicacion_indicaciones"])
+    for (const n of ["ical_import_url", "sync_ultima_en", "sync_ultimo_resultado", "sync_ultimo_detalle", "sync_ultimos_eventos", "airbnb_calificacion", "airbnb_resenas", "airbnb_url", "pago_banco", "pago_beneficiario", "pago_clabe", "pago_whatsapp", "traslado_lap", "traslado_sjd", "traslado_lto", "ubicacion_url", "ubicacion_indicaciones", "airbnb_resenas_url", "vrbo_url", "vrbo_resenas_url", "vrbo_calificacion", "vrbo_resenas"])
       expect(by[n]?.notnull, n).toBe(0);
   });
 
@@ -287,8 +292,8 @@ describe("resenas and resena_traducciones", () => {
 
   it("has exactly the designed columns, defaults and indexes", async () => {
     const cols = await columns("resenas");
-    expect(cols.map((c) => c.name)).toEqual(["id", "nombre", "fecha", "texto", "idioma_original", "visible", "orden", "creado_en", "actualizado_en"]);
-    for (const c of cols) if (c.name !== "id") expect(c.notnull, c.name).toBe(1);
+    expect(cols.map((c) => c.name)).toEqual(["id", "nombre", "fecha", "texto", "idioma_original", "visible", "orden", "creado_en", "actualizado_en", "plataforma", "iniciales", "url"]);
+    for (const c of cols) if (c.name !== "id") expect(c.notnull, c.name).toBe(["plataforma", "iniciales", "url"].includes(c.name) ? 0 : 1);
     expect(named(await indexShapes("resenas"))).toEqual([{ name: "resenas_visible_orden_idx", unique: 0, cols: "visible,orden" }]);
 
     const tr = await columns("resena_traducciones");

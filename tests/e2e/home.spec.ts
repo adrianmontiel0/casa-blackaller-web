@@ -6,25 +6,16 @@
 // tabindex). Client-side state only; no mutations.
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
-const visibleCaption = (page: Page) => page.locator("#huespedes figure.slide:visible figcaption");
-
-test("reviews: next ×3 → reseña 04, dot 10 → reseña 10, next wraps (R01-2)", async ({ page }) => {
-  await page.goto("/es/");
-  await expect(visibleCaption(page)).toContainText("reseña 01 de 10");
-  const next = page.getByRole("button", { name: "Reseña siguiente" });
-  for (let k = 0; k < 3; k++) await next.click();
-  await expect(visibleCaption(page)).toContainText("reseña 04 de 10");
-  const dot4 = page.getByRole("button", { name: "Reseña 4", exact: true });
-  await expect(dot4).toHaveClass("on");
-  await expect(dot4).toHaveAttribute("aria-current", "true");
-  await page.getByRole("button", { name: "Reseña 10", exact: true }).click();
-  await expect(visibleCaption(page)).toContainText("reseña 10 de 10");
-  await next.click();
-  await expect(visibleCaption(page)).toContainText("reseña 01 de 10");
-  await page.getByRole("button", { name: "Reseña anterior" }).click();
-  await expect(visibleCaption(page)).toContainText("reseña 10 de 10");
+// The 10-dot and wrap checks run with ten local records in estado-publico/resenas.spec.ts.
+test("reviews: empty D1 leaves a working #huespedes anchor without provisional content", async ({ page }) => {
+  await page.goto("/es/#huespedes");
+  const anchor = page.locator("#huespedes");
+  await expect(anchor).toHaveCount(1);
+  await expect(anchor).toBeEmpty();
+  await expect(anchor.locator("[data-carousel]")).toHaveCount(0);
+  await expect.poll(() => anchor.evaluate((e) => e.getBoundingClientRect().top)).toBeLessThan(200);
 });
 
 test("floor plan: spot 06 shows Fosa de buceo (R01-3)", async ({ page }) => {
@@ -82,8 +73,7 @@ test.describe("reduced motion (R01-8)", () => {
   test("no animations, no transitions, no hidden reveal", async ({ page }) => {
     await page.goto("/es/");
     await page.getByRole("tab", { name: "Noche" }).click();
-    await page.getByRole("button", { name: "Reseña 3", exact: true }).click();
-    await expect(visibleCaption(page)).toContainText("reseña 03 de 10");
+    await expect(page.locator("#huespedes button")).toHaveCount(0);
     expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
     const moving = await page.evaluate(() =>
       Array.from(document.querySelectorAll("*"))
@@ -256,15 +246,10 @@ for (const [label, item, panelAttr, count, start] of [
 }
 
 // Interaction gate round 1: every per-instance control activated by the user, not one representative.
-test("reviews: each of the 10 dots shows its own review", async ({ page }) => {
+test("reviews: no simulated positions or links on an empty home", async ({ page }) => {
   await page.goto("/es/");
-  for (let k = 1; k <= 10; k++) {
-    const dot = page.getByRole("button", { name: `Reseña ${k}`, exact: true });
-    await dot.click();
-    await expect(visibleCaption(page)).toContainText(`reseña ${String(k).padStart(2, "0")} de 10`);
-    await expect(dot).toHaveClass("on");
-    await expect(dot).toHaveAttribute("aria-current", "true");
-  }
+  await expect(page.locator("#huespedes [data-dot], #huespedes a, #huespedes figure")).toHaveCount(0);
+  await expect(page.locator("body")).not.toContainText("Reseña real de Airbnb pendiente");
 });
 
 test("floor plan: each of the 6 spots shows its own panel", async ({ page }) => {
@@ -365,15 +350,15 @@ test.describe("section names: La casa holds the rooms (nombres-secciones)", () =
   });
 
   for (const lang of ["es", "en", "fr", "de"]) {
-    test(`/${lang}/ at 1440: nav without the rooms link, tabs 01-08 in page order, rooms inside #casa`, async ({ page }) => {
+    test(`/${lang}/ at 1440: nav without the rooms link, tabs 02-08 in page order when reviews are empty, rooms inside #casa`, async ({ page }) => {
       const d = dict(lang);
       await page.setViewportSize({ width: 1440, height: 900 });
       await page.goto(`/${lang}/`);
       await expect(page.locator("header nav.links a")).toHaveText([d.chrome.nav.casa, d.chrome.nav.experiencias, d.chrome.nav.llegar]);
       await expect(page.locator("header nav.links a[href$='#habitaciones']")).toHaveCount(0);
-      for (const [k, key] of TABS.entries()) await expect(page.locator(`#${IDS[k]} > .tab .mono`)).toHaveText(d.home[key].tab);
+      for (const [k, key] of TABS.entries()) if (key !== "reviews") await expect(page.locator(`#${IDS[k]} > .tab .mono`)).toHaveText(d.home[key].tab);
       // Every section's tab (the footer's own "hasta pronto" tab is not a section tab).
-      await expect(page.locator("section.sec > .tab .mono")).toHaveCount(TABS.length);
+      await expect(page.locator("section.sec > .tab .mono")).toHaveCount(TABS.length - 1);
       // Sections in document order; the rooms block (with its heading) inside #casa, on its colour.
       const orden = await page.evaluate((ids) => ids.map((id) => document.getElementById(id)!.getBoundingClientRect().top + window.scrollY), [...IDS]);
       expect([...orden].sort((a, b) => a - b)).toEqual(orden);

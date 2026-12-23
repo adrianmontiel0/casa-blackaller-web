@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { inspect } from "node:util";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { urlPublica } from "@/lib/validation/plataformas";
 import { getAjustes } from "@/db/ajustes";
 import { getDb, type Db } from "@/db/client";
 import { handleAirbnbGuardar, valoresAirbnb } from "@/lib/server/panel-airbnb";
@@ -27,6 +28,7 @@ const req = (body: unknown, init: { method?: string; origin?: string | null; raw
   return new Request(`${SITE}/panel/airbnb/guardar`, { method, headers, ...(payload === undefined || method === "GET" ? {} : { body: payload }) });
 };
 const fila = async () => fresh.db.prepare("SELECT * FROM ajustes WHERE id = 1").first<Record<string, unknown>>();
+const VACIOS = { resenasUrl: null, vrboCalificacion: null, vrboResenas: null, vrboUrl: null, vrboResenasUrl: null };
 const VALIDO = { calificacion: "4.98", resenas: 132, url: URL_MX, superanfitrion: true, luxe: true };
 
 beforeAll(async () => {
@@ -44,7 +46,7 @@ beforeEach(async () => {
     fresh.db.prepare("DELETE FROM resena_traducciones"),
     fresh.db.prepare("DELETE FROM resenas"),
     fresh.db.prepare(
-      "UPDATE ajustes SET ical_import_url = NULL, sync_ultima_en = NULL, sync_ultimo_resultado = NULL, sync_ultimo_detalle = NULL, sync_ultimos_eventos = NULL, airbnb_calificacion = NULL, airbnb_resenas = NULL, airbnb_url = NULL, sello_superanfitrion = 0, sello_luxe = 0 WHERE id = 1",
+      "UPDATE ajustes SET ical_import_url = NULL, sync_ultima_en = NULL, sync_ultimo_resultado = NULL, sync_ultimo_detalle = NULL, sync_ultimos_eventos = NULL, airbnb_calificacion = NULL, airbnb_resenas = NULL, airbnb_url = NULL, airbnb_resenas_url = NULL, vrbo_calificacion = NULL, vrbo_resenas = NULL, vrbo_url = NULL, vrbo_resenas_url = NULL, sello_superanfitrion = 0, sello_luxe = 0 WHERE id = 1",
     ),
   ]);
 });
@@ -56,7 +58,7 @@ describe("200: saves the Airbnb columns and answers the saved values", () => {
     const res = await handleAirbnbGuardar(req(VALIDO), dev(), deps);
     expect(res.status).toBe(200);
     expect(res.headers.get("Cache-Control")).toBe("no-store");
-    expect(await res.json()).toEqual({ calificacion: "4.98", resenas: 132, url: URL_MX, superanfitrion: true, luxe: true });
+    expect(await res.json()).toEqual({ ...VACIOS, calificacion: "4.98", resenas: 132, url: URL_MX, superanfitrion: true, luxe: true });
     const despues = await fila();
     expect(despues).toMatchObject({ airbnb_calificacion: 498, airbnb_resenas: 132, airbnb_url: URL_MX, sello_superanfitrion: 1, sello_luxe: 1 });
     // Only the Airbnb column group (plus actualizado_en) is written.
@@ -64,7 +66,44 @@ describe("200: saves the Airbnb columns and answers the saved values", () => {
     expect(despues?.["ical_export_token"]).toBe(antes?.["ical_export_token"]);
     expect(despues?.["actualizado_en"]).not.toBe(antes?.["actualizado_en"]);
     // The panel page's initial values are the same shape as the response.
-    expect(valoresAirbnb(await getAjustes(db))).toEqual({ calificacion: "4.98", resenas: 132, url: URL_MX, superanfitrion: true, luxe: true });
+    expect(valoresAirbnb(await getAjustes(db))).toEqual({ ...VACIOS, calificacion: "4.98", resenas: 132, url: URL_MX, superanfitrion: true, luxe: true });
+  });
+
+  it("keeps VRBO and Airbnb independent, including on legacy writes and intentional clears", async () => {
+    const campos = {
+      resenasUrl: URL_MX + "?modal=REVIEWS",
+      vrboCalificacion: "9,75", vrboResenas: 31,
+      vrboUrl: "https://www.vrbo.com/es-mx/propiedad/p123vb",
+      vrboResenasUrl: "https://www.vrbo.com/123#reviews",
+    };
+    const res = await handleAirbnbGuardar(req({ ...VALIDO, ...campos }), dev(), deps);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ ...VALIDO, ...campos, vrboCalificacion: "9.75" });
+    await handleAirbnbGuardar(req({ ...VALIDO, calificacion: "4.5" }), dev(), deps);
+    expect(await fila()).toMatchObject({
+      airbnb_calificacion: 450, airbnb_resenas_url: campos.resenasUrl, vrbo_calificacion: 975,
+      vrbo_resenas: 31, vrbo_url: campos.vrboUrl, vrbo_resenas_url: campos.vrboResenasUrl,
+    });
+    const cleared = await handleAirbnbGuardar(req({ ...VALIDO, ...VACIOS }), dev(), deps);
+    expect(await cleared.json()).toEqual({ ...VALIDO, ...VACIOS });
+  });
+
+  it("only allows direct public destinations on the selected platform", () => {
+    for (const url of ["https://vrbo.com/12345", "https://www.vrbo.com/fr-ca/location/p123vb", "https://vrbo.com/en-ca/cottage-rental/p123ha#reviews"]) {
+      expect(urlPublica("vrbo", url)).toBe(url);
+      expect(urlPublica("airbnb", url)).toBeNull();
+    }
+    expect(urlPublica("airbnb", URL_MX + "?reviewId=12")).toBe(URL_MX + "?reviewId=12");
+    for (const url of [
+      "http://vrbo.com/123", "https://vrbo.com.evil.com/123", "https://owner.vrbo.com/123",
+      "https://name:secret@vrbo.com/123", "https://vrbo.com:8443/123", "https://vrbo.com/admin",
+      "https://vrbo.com/123?token=secret", "https://vrbo.com/123#private", URL_MX,
+    ]) expect(urlPublica("vrbo", url)).toBeNull();
+    for (const url of [
+      URL_MX + "?access_token=private", URL_MX + "?modal=REVIEWS&token=a", URL_MX + "?review_id=1&review_id=2",
+      "https://airbnb.com/calendar/ical/123.ics?s=secret", "https://admin.airbnb.com/rooms/1",
+      "https://airbnb.com/hosting/listings/1", "https://name@airbnb.com/rooms/1",
+    ]) expect(urlPublica("airbnb", url)).toBeNull();
   });
 
   it("accepts a decimal comma, a JSON number and whole values", async () => {
@@ -95,7 +134,7 @@ describe("200: saves the Airbnb columns and answers the saved values", () => {
     await handleAirbnbGuardar(req(VALIDO), dev(), deps);
     const res = await handleAirbnbGuardar(req({ calificacion: "", resenas: "", url: "  ", superanfitrion: false, luxe: true }), dev(), deps);
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ calificacion: null, resenas: null, url: null, superanfitrion: false, luxe: true });
+    expect(await res.json()).toEqual({ ...VACIOS, calificacion: null, resenas: null, url: null, superanfitrion: false, luxe: true });
     expect(await fila()).toMatchObject({ airbnb_calificacion: null, airbnb_resenas: null, airbnb_url: null, sello_superanfitrion: 0, sello_luxe: 1 });
   });
 });
@@ -109,6 +148,13 @@ describe("400: validation errors leave D1 unchanged", () => {
     expect(await res.json(), JSON.stringify(body)).toEqual({ error: "validation", fields });
     expect(await fila(), JSON.stringify(body)).toEqual(antes);
   };
+
+  it("reports all invalid VRBO inputs without touching Airbnb", async () => {
+    await rechaza(
+      { ...VALIDO, vrboCalificacion: "10.01", vrboResenas: -1, vrboUrl: URL_MX, vrboResenasUrl: "https://vrbo.com/1?key=secret" },
+      { vrboCalificacion: "out_of_range", vrboResenas: "invalid", vrboUrl: "invalid", vrboResenasUrl: "invalid" },
+    );
+  });
 
   it("rejects a rating above 5 as out_of_range", async () => {
     await rechaza({ ...VALIDO, calificacion: "5.3" }, { calificacion: "out_of_range" });

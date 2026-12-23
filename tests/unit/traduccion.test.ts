@@ -27,7 +27,7 @@ beforeEach(async () => {
 const ORIGINAL = "A quiet, beautiful house by the sea.";
 const NUEVO = "A quiet, beautiful house by the sea. We loved the breakfast.";
 const FR_DUENA = "Une maison calme et belle au bord de la mer (révisée).";
-const emily: ResenaInput = { nombre: "Emily", fecha: "2026-10", texto: ORIGINAL, idioma_original: "en", visible: true };
+const emily: ResenaInput = { plataforma: "airbnb", url: null, nombre: "Emily", fecha: "2026-10", texto: ORIGINAL, idioma_original: "en", visible: true };
 const KEY = process.env.ANTHROPIC_API_KEY;
 
 /** A fetch that records every call and must never be reached (no key → no network, design D-9). */
@@ -75,7 +75,7 @@ describe("guardarResena: the save is complete before any translation (design D-9
     expect(r).toEqual({ resultado: "ok", id: expect.any(Number), traducciones: { de: "pendiente", es: "pendiente", fr: "pendiente" } });
     if (r.resultado !== "ok") return;
     const review = await fresh.db.prepare("SELECT nombre, fecha, texto, idioma_original, visible FROM resenas WHERE id = ?").bind(r.id).first();
-    expect(review).toEqual({ nombre: "Emily", fecha: "2026-10", texto: ORIGINAL, idioma_original: "en", visible: 1 });
+    expect(review).toEqual({ nombre: "E.", fecha: "2026-10", texto: ORIGINAL, idioma_original: "en", visible: 1 });
     expect((await filas(r.id)).map((f) => [f.idioma, f.estado, f.texto])).toEqual([
       ["de", "pendiente", null],
       ["es", "pendiente", null],

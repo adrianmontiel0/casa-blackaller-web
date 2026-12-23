@@ -1,8 +1,10 @@
 {
   "test_id": "home-reviews",
-  "spec": "tests/e2e/home.spec.ts",
-  "requirement": "R01-2",
+  "spec": "tests/e2e/estado-publico/resenas.spec.ts",
+  "requirement": "R01-2 / CB03",
   "steps": [
+    { "action": "tests/e2e/home.spec.ts with empty D1", "expected_dom": "#huespedes is an empty anchor without provisional content" },
+    { "action": "Seed ten visible local records with confirmed source", "expected_dom": "Ten real positions in administrative order" },
     {
       "action": "click 'Reseña siguiente' x3",
       "expected_dom": "visible figcaption contains 'reseña 04 de 10'; dot 'Reseña 4' has class on and aria-current true"

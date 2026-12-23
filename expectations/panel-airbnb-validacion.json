@@ -10,7 +10,7 @@
     },
     {
       "action": "goto /panel/airbnb",
-      "expected_dom": "h1 'Airbnb'; nav link 'Airbnb' aria-current=page; the five fields show the stored values (calificacion as decimal text, resenas, url, two switches)"
+      "expected_dom": "h1 and current nav link 'Airbnb y VRBO'. Airbnb and VRBO have separate /5 and /10 scales, count, listing and reviews URLs, and only Airbnb has switches. An invalid VRBO rating or private URL keeps all input and writes nothing."
     },
     {
       "action": "fill calificacion '5.3', click Guardar",

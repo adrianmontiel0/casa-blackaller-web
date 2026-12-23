@@ -5,24 +5,13 @@ import { getDb } from "@/db/client";
 import { paquetesPublicos, type PaquetePublico } from "@/db/paquetes";
 import { elegirTexto, type ResenaPublica } from "@/db/resenas";
 import { formatCalificacion, type Locale } from "@/i18n/config";
-import { parseUrlAnuncio } from "@/lib/validation/airbnb";
+import { urlPublica } from "@/lib/validation/plataformas";
 import { parseTraslado, type Traslados } from "@/lib/validation/llegada";
 import type { Mundo } from "@/lib/validation/paquete";
-import type { EstadoTraduccion, IdiomaResena } from "@/lib/validation/resena";
+import type { EstadoTraduccion, IdiomaResena, Plataforma } from "@/lib/validation/resena";
 import { safeErrorSummary } from "./log";
 
-// Public data of the home and /reservar (task adm-4.3; design D-10, D-12, AD-19): the visible
-// reviews with the text chosen for the page language, and the Airbnb rating, count, listing URL and
-// badge switches. Same fail-soft shape as the gracias page (gracias/page.tsx:28-44), split in two:
-//   leerDatosPublicos(d1, lang) — the core: ONE batch of two reads, any throw → VACIO plus one log
-//     line carrying only safeErrorSummary (never the error object, RD-53);
-//   cargarDatosPublicos(lang)  — the page entry: no OpenNext context, a throw or no DB → VACIO.
-// Change como-llegar (design D-4, D-6): also the three airport transfer times of "cómo llegar". The
-// house's exact location (ubicacion_* columns) is NEVER selected here: it is private to confirmed
-// proposals (./ubicacion.ts), so no public page can carry it, not even in its RSC payload.
-// Nothing is invented (P-02): a value that is not stored is null / off, and the pages then render
-// today's [placeholder] text exactly as before.
-
+// Public home data. Never include private location, calendar or payment details.
 export type { PaquetePublico, ResenaPublica };
 
 export type AirbnbPublico = {
@@ -34,16 +23,18 @@ export type AirbnbPublico = {
   resenas: number | null;
   /** The listing URL (https, Airbnb host), or null: links then stay `#airbnb`. */
   url: string | null;
+  resenasUrl: string | null;
   superanfitrion: boolean;
   luxe: boolean;
 };
 
-export type DatosPublicos = { resenas: ResenaPublica[]; airbnb: AirbnbPublico; traslados: Traslados };
+export type DatosPublicos = { resenas: ResenaPublica[]; airbnb: AirbnbPublico; vrbo: Omit<AirbnbPublico, "superanfitrion" | "luxe">; traslados: Traslados };
 
-/** No reviews, every Airbnb value null, both switches off: renders exactly today's placeholders. */
+/** No publishable reviews or platform data. */
 export const VACIO: DatosPublicos = Object.freeze({
   resenas: Object.freeze([]) as unknown as ResenaPublica[],
-  airbnb: Object.freeze({ calificacion: null, calificacionTexto: null, resenas: null, url: null, superanfitrion: false, luxe: false }),
+  vrbo: Object.freeze({ resenasUrl: null, calificacion: null, calificacionTexto: null, resenas: null, url: null }),
+  airbnb: Object.freeze({ resenasUrl: null, calificacion: null, calificacionTexto: null, resenas: null, url: null, superanfitrion: false, luxe: false }),
   traslados: Object.freeze({ lap: null, sjd: null, lto: null }),
 }) as DatosPublicos;
 
@@ -51,6 +42,11 @@ type FilaAjustes = {
   airbnb_calificacion: number | null;
   airbnb_resenas: number | null;
   airbnb_url: string | null;
+  airbnb_resenas_url: string | null;
+  vrbo_url: string | null;
+  vrbo_resenas_url: string | null;
+  vrbo_calificacion: number | null;
+  vrbo_resenas: number | null;
   sello_superanfitrion: number;
   sello_luxe: number;
   traslado_lap: string | null;
@@ -60,6 +56,9 @@ type FilaAjustes = {
 type FilaResena = {
   id: number;
   nombre: string;
+  plataforma: Plataforma | null;
+  iniciales: string | null;
+  url: string | null;
   fecha: string;
   texto: string;
   idioma_original: IdiomaResena;
@@ -67,18 +66,21 @@ type FilaResena = {
   t_estado: EstadoTraduccion | null;
 };
 
-function airbnbDe(fila: FilaAjustes | undefined, lang: Locale): AirbnbPublico {
-  if (!fila) return VACIO.airbnb;
-  const url = parseUrlAnuncio(fila.airbnb_url);
+function plataformasDe(fila: FilaAjustes | undefined, lang: Locale) {
+  if (!fila) return { airbnb: VACIO.airbnb, vrbo: VACIO.vrbo };
+  const datos = (p: Plataforma) => {
+    const calificacion = fila[`${p}_calificacion`];
+    return {
+      calificacion,
+      calificacionTexto: calificacion === null ? null : formatCalificacion(lang, calificacion),
+      resenas: fila[`${p}_resenas`],
+      url: urlPublica(p, fila[`${p}_url`]),
+      resenasUrl: urlPublica(p, fila[`${p}_resenas_url`]),
+    };
+  };
   return {
-    calificacion: fila.airbnb_calificacion,
-    calificacionTexto: fila.airbnb_calificacion === null ? null : formatCalificacion(lang, fila.airbnb_calificacion),
-    resenas: fila.airbnb_resenas,
-    // Re-checked on read: only an https Airbnb URL ever becomes a public href, even if a row was
-    // written outside the panel's validation.
-    url: url.ok ? url.value : null,
-    superanfitrion: fila.sello_superanfitrion === 1,
-    luxe: fila.sello_luxe === 1,
+    airbnb: { ...datos("airbnb"), superanfitrion: fila.sello_superanfitrion === 1, luxe: fila.sello_luxe === 1 },
+    vrbo: datos("vrbo"),
   };
 }
 
@@ -97,20 +99,21 @@ export async function leerDatosPublicos(d1: D1Database, lang: Locale): Promise<D
   try {
     const db = getDb(d1);
     const [ajustes, resenas] = await ejecutarLote(db, [
-      db.run(sql`SELECT airbnb_calificacion, airbnb_resenas, airbnb_url, sello_superanfitrion, sello_luxe, traslado_lap, traslado_sjd, traslado_lto FROM ajustes WHERE id = 1`),
-      db.run(sql`SELECT r.id, r.nombre, r.fecha, r.texto, r.idioma_original, t.texto AS t_texto, t.estado AS t_estado
+      db.run(sql`SELECT airbnb_calificacion, airbnb_resenas, airbnb_url, airbnb_resenas_url,
+        vrbo_calificacion, vrbo_resenas, vrbo_url, vrbo_resenas_url, sello_superanfitrion, sello_luxe, traslado_lap, traslado_sjd, traslado_lto FROM ajustes WHERE id = 1`),
+      db.run(sql`SELECT r.id, r.nombre, r.iniciales, r.plataforma, r.url, r.fecha, r.texto, r.idioma_original, t.texto AS t_texto, t.estado AS t_estado
         FROM resenas r
         LEFT JOIN resena_traducciones t ON t.resena_id = r.id AND t.idioma = ${lang}
-        WHERE r.visible = 1
+        WHERE r.visible = 1 AND r.plataforma IS NOT NULL
         ORDER BY r.orden, r.id`),
     ]);
     return {
-      resenas: filasDe<FilaResena>(resenas).map((r) => elegirTexto(r, r.t_estado === null ? null : { texto: r.t_texto, estado: r.t_estado }, lang)),
-      airbnb: airbnbDe(filasDe<FilaAjustes>(ajustes)[0], lang),
+      resenas: filasDe<FilaResena>(resenas).map((r) => elegirTexto(r, r.t_estado === null ? null : { texto: r.t_texto, estado: r.t_estado }, lang)).filter((r) => r !== null),
+      ...plataformasDe(filasDe<FilaAjustes>(ajustes)[0], lang),
       traslados: trasladosDe(filasDe<FilaAjustes>(ajustes)[0]),
     };
   } catch (err) {
-    // A D1 failure must not break a public page: show the placeholders and log only the summary.
+    // A D1 failure must not break a public page: hide unavailable data and log only the summary.
     console.error(`datos-publicos: read failed: ${safeErrorSummary(err)}`);
     return VACIO;
   }

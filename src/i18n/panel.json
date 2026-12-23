@@ -9,7 +9,7 @@
     "propuestas": "Propuestas",
     "calendario": "Calendario",
     "resenas": "Reseñas",
-    "airbnb": "Airbnb",
+    "airbnb": "Airbnb y VRBO",
     "ajustes": "Ajustes",
     "paquetes": "Paquetes",
     "kicker": "panel · casa blackaller"
@@ -327,10 +327,21 @@
   "resenas": {
     "titulo": "Reseñas",
     "contador": "{n} de {max} visibles",
-    "limite": "El sitio muestra como máximo 10 reseñas a la vez. Para mostrar otra, oculta antes una de las visibles.",
+    "limite": "El sitio muestra hasta 10 reseñas. Las que esperan confirmación de plataforma reservan su posición si estaban visibles. Revisa que los textos y traducciones no incluyan nombres ni datos personales.",
     "nueva": "Nueva reseña",
     "editarTitulo": "Editar reseña",
-    "nombre": "nombre",
+    "nombre": "Iniciales del huésped",
+    "previa": "Vista previa",
+    "firma": "Revisa la firma. El texto debe estar libre de nombres y datos personales.",
+    "plataforma": "Plataforma",
+    "plataformas": { "airbnb": "Airbnb", "vrbo": "VRBO" },
+    "origenPendiente": "Sin publicar · Edita para confirmar la plataforma",
+    "url": "Enlace de la reseña (opcional)",
+    "urlInvalida": "Usa un enlace público HTTPS de la plataforma seleccionada, sin datos privados.",
+    "filtro": "Filtrar por plataforma",
+    "todas": "Todas",
+    "pendientes": "Por confirmar",
+    "sinResultados": "No hay reseñas con este filtro.",
     "mes": "Mes",
     "anio": "Año",
     "elegir": "—",
@@ -397,8 +408,15 @@
     "guiaTraduccion": "La traducción del texto original a este idioma"
   },
   "airbnb": {
-    "titulo": "Airbnb",
-    "intro": "Datos de tu anuncio que el sitio muestra. Captúralos tal como aparecen en Airbnb; un campo vacío no se muestra.",
+    "titulo": "Airbnb y VRBO",
+    "intro": "Todos los datos son opcionales. Copia la calificación y el total de reseñas de cada anuncio, sin cambiar la escala. Deja en blanco lo que no quieras mostrar. Usa enlaces públicos directos, sin datos de seguimiento ni enlaces de calendario.",
+    "airbnb": "Airbnb",
+    "vrbo": "VRBO",
+    "resenasUrl": "URL de las reseñas en Airbnb",
+    "vrboCalificacion": "calificación de VRBO (de 0 a 10)",
+    "vrboResenas": "total de reseñas en VRBO",
+    "vrboUrl": "URL del anuncio en VRBO",
+    "vrboResenasUrl": "URL de las reseñas en VRBO",
     "calificacion": "calificación (de 0 a 5, por ejemplo 4.98)",
     "resenas": "número de reseñas",
     "url": "URL del anuncio en Airbnb",
@@ -409,7 +427,9 @@
     "errors": {
       "invalid": "Revisa este dato.",
       "out_of_range": "La calificación va de 0 a 5, con dos decimales como máximo.",
-      "url": "La URL debe empezar con https:// y ser de un dominio de Airbnb."
+      "url": "Pega el enlace público de Airbnb que empieza por https:// y contiene /rooms/ y el número del anuncio.",
+      "vrboUrl": "Pega el enlace público de https://www.vrbo.com con el número del anuncio.",
+      "vrboRango": "La calificación de VRBO va de 0 a 10, con dos decimales como máximo."
     }
   },
   "ajustes": {

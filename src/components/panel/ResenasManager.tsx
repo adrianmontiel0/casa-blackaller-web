@@ -6,7 +6,7 @@ import { AreaTexto } from "@/components/forms/AreaTexto";
 import { AvisoFormulario, MensajeCampo, propsCampo, ResumenErrores, useEnfocarPrimerError, type CampoError } from "@/components/forms/ErroresFormulario";
 import { fmt } from "@/i18n/config";
 import panel from "@/i18n/panel.json";
-import { IDIOMAS_RESENA, MAX_VISIBLES, RESENA_LIMITS, type EstadoTraduccion, type IdiomaResena } from "@/lib/validation/resena";
+import { iniciales, PLATAFORMAS, type Plataforma, IDIOMAS_RESENA, MAX_VISIBLES, RESENA_LIMITS, type EstadoTraduccion, type IdiomaResena } from "@/lib/validation/resena";
 import { camposDe, enviarPanel, textoFallo, type RespuestaPanel } from "./panelFetch";
 
 const t = panel.resenas;
@@ -18,6 +18,8 @@ export type TraduccionPanel = { idioma: "es" | "en" | "fr" | "de"; texto: string
 export type ResenaPanel = {
   id: number;
   nombre: string;
+  plataforma: Plataforma | null;
+  url: string | null;
   /** `YYYY-MM`. */
   fecha: string;
   texto: string;
@@ -26,12 +28,14 @@ export type ResenaPanel = {
   traducciones: TraduccionPanel[];
 };
 
-type Valores = { nombre: string; mes: string; anio: string; texto: string; idioma_original: IdiomaResena; visible: boolean };
+type Valores = { plataforma: Plataforma | ""; url: string; nombre: string; mes: string; anio: string; texto: string; idioma_original: IdiomaResena; visible: boolean };
 type ErrorKey = keyof typeof t.errors;
 const mensaje = (code: string) => t.errors[(code in t.errors ? code : "invalid") as ErrorKey];
-const CAMPOS = ["nombre", "fecha", "texto", "idioma_original", "visible"] as const;
+const CAMPOS = ["plataforma", "url", "nombre", "fecha", "texto", "idioma_original", "visible"] as const;
 
 const valoresDe = (r: ResenaPanel): Valores => ({
+  plataforma: r.plataforma ?? "",
+  url: r.url ?? "",
   nombre: r.nombre,
   mes: r.fecha.slice(5, 7),
   anio: r.fecha.slice(0, 4),
@@ -40,6 +44,8 @@ const valoresDe = (r: ResenaPanel): Valores => ({
   visible: r.visible,
 });
 const cuerpoDe = (v: Valores) => ({
+  plataforma: v.plataforma,
+  url: v.url,
   nombre: v.nombre,
   fecha: v.anio && v.mes ? `${v.anio}-${v.mes}` : "",
   texto: v.texto,
@@ -115,13 +121,20 @@ function FormResena({
   // The control (id suffix) and label of each server field; `fecha` is the month + year pair, its
   // message sits under the year and the summary links to the month.
   const control: Record<(typeof CAMPOS)[number], { id: string; etiqueta: string }> = {
+    plataforma: { id: `${prefijo}-plataforma`, etiqueta: t.plataforma },
+    url: { id: `${prefijo}-url`, etiqueta: t.url },
     nombre: { id: `${prefijo}-nombre`, etiqueta: t.nombre },
     idioma_original: { id: `${prefijo}-idioma`, etiqueta: t.idioma },
     fecha: { id: `${prefijo}-mes`, etiqueta: t.mes },
     texto: { id: `${prefijo}-texto`, etiqueta: t.texto },
     visible: { id: `${prefijo}-visible`, etiqueta: t.visible },
   };
-  const error = (k: (typeof CAMPOS)[number]) => (errores[k] ? mensaje(errores[k]) : null);
+  const error = (k: (typeof CAMPOS)[number]) => {
+    if (!errores[k]) return null;
+    if (k === "url") return t.urlInvalida;
+    if (k === "texto" && errores[k] === "invalid") return t.firma;
+    return mensaje(errores[k]);
+  };
   const resumen: CampoError[] = CAMPOS.filter((k) => errores[k]).map((k) => ({ ...control[k], codigo: errores[k] as string }));
   useEnfocarPrimerError(resumen, intento);
   const idAnio = `${prefijo}-anio`;
@@ -151,6 +164,21 @@ function FormResena({
     <form aria-label={titulo} onSubmit={submit} noValidate aria-busy={ocupado !== null} style={{ display: "flex", flexDirection: "column", gap: 24 }}>
       <div className="fgrid">
         <div className="fld">
+          <label htmlFor={control.plataforma.id}>{t.plataforma}</label>
+          <select id={control.plataforma.id} value={v.plataforma} onChange={(e) => set("plataforma", e.target.value as Valores["plataforma"])}
+            {...propsCampo(control.plataforma.id, error("plataforma"))}>
+            <option value="">{t.elegir}</option>
+            {PLATAFORMAS.map((p) => <option key={p} value={p}>{t.plataformas[p]}</option>)}
+          </select>
+          <MensajeCampo id={control.plataforma.id} mensaje={error("plataforma")} />
+        </div>
+        <div className="fld">
+          <label htmlFor={control.url.id}>{t.url}</label>
+          <input id={control.url.id} type="url" value={v.url} onChange={(e) => set("url", e.target.value)}
+            {...propsCampo(control.url.id, error("url"))} />
+          <MensajeCampo id={control.url.id} mensaje={error("url")} />
+        </div>
+        <div className="fld">
           <label htmlFor={`${prefijo}-nombre`}>{t.nombre}</label>
           <input
             id={`${prefijo}-nombre`}
@@ -160,6 +188,7 @@ function FormResena({
             onChange={(e) => set("nombre", e.target.value)}
             {...propsCampo(`${prefijo}-nombre`, error("nombre"))}
           />
+          <p className="mono" data-iniciales="" aria-live="polite">{t.previa} · {iniciales(v.nombre) || t.elegir}</p>
           <MensajeCampo id={`${prefijo}-nombre`} mensaje={error("nombre")} />
         </div>
         <div className="fld">
@@ -315,6 +344,7 @@ function Traduccion({ resenaId, tr }: { resenaId: number; tr: TraduccionPanel })
 }
 
 function FilaResena({
+  filtrado,
   r,
   indice,
   orden,
@@ -322,6 +352,7 @@ function FilaResena({
   visiblesLlenos,
 }: {
   r: ResenaPanel;
+  filtrado: boolean;
   indice: number;
   orden: readonly number[];
   anioActual: number;
@@ -382,7 +413,8 @@ function FilaResena({
               {" · "}
               <span>{t.idiomas[r.idioma_original]}</span>
               {" · "}
-              <span data-resena-estado="">{r.visible ? t.estadoVisible : t.estadoOculta}</span>
+              {r.plataforma && <>{t.plataformas[r.plataforma]}{" · "}</>}
+              <span data-resena-estado="">{!r.plataforma ? t.origenPendiente : r.visible ? t.estadoVisible : t.estadoOculta}</span>
             </p>
           </div>
           <p className="small" style={{ whiteSpace: "pre-line", overflowWrap: "anywhere" }} data-resena-texto="">
@@ -406,17 +438,17 @@ function FilaResena({
                 <button type="button" className="lnk" style={LINK_BUTTON} disabled={ocupado !== null} onClick={() => setModo("editar")}>
                   {t.editar}
                 </button>
-                <button type="button" className="lnk" style={LINK_BUTTON} disabled={ocupado !== null || indice === 0} onClick={() => mover(-1)}>
+                <button type="button" className="lnk" style={LINK_BUTTON} disabled={filtrado || ocupado !== null || indice === 0} onClick={() => mover(-1)}>
                   {t.subir}
                 </button>
-                <button type="button" className="lnk" style={LINK_BUTTON} disabled={ocupado !== null || indice === orden.length - 1} onClick={() => mover(1)}>
+                <button type="button" className="lnk" style={LINK_BUTTON} disabled={filtrado || ocupado !== null || indice === orden.length - 1} onClick={() => mover(1)}>
                   {t.bajar}
                 </button>
                 <button
                   type="button"
                   className="lnk"
                   style={LINK_BUTTON}
-                  disabled={ocupado !== null}
+                  disabled={ocupado !== null || !r.plataforma}
                   onClick={() => hacer("visible", `/panel/resenas/${r.id}`, { body: { ...cuerpoDe(valoresDe(r)), visible: !r.visible } })}
                 >
                   {r.visible ? t.ocultar : t.mostrar}
@@ -465,7 +497,9 @@ export function ResenasManager({ resenas, visibles, anioActual }: { resenas: rea
   const router = useRouter();
   const llenos = visibles >= MAX_VISIBLES;
   const orden = resenas.map((r) => r.id);
-  const nueva: Valores = { nombre: "", mes: "", anio: "", texto: "", idioma_original: "es", visible: !llenos };
+  const [filtro, filtrar] = useState("");
+  const filtradas = resenas.filter((r) => !filtro || (r.plataforma ?? "pendiente") === filtro);
+  const nueva: Valores = { plataforma: "", url: "", nombre: "", mes: "", anio: "", texto: "", idioma_original: "es", visible: !llenos };
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 48 }}>
       <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
@@ -489,14 +523,24 @@ export function ResenasManager({ resenas, visibles, anioActual }: { resenas: rea
           onGuardada={() => router.refresh()}
         />
       </section>
-      {resenas.length === 0 ? (
+      {resenas.length > 0 && (
+        <div className="fld">
+          <label htmlFor="filtro-plataforma">{t.filtro}</label>
+          <select id="filtro-plataforma" value={filtro} onChange={(e) => filtrar(e.target.value)}>
+            <option value="">{t.todas}</option>
+            {PLATAFORMAS.map((p) => <option key={p} value={p}>{t.plataformas[p]}</option>)}
+            <option value="pendiente">{t.pendientes}</option>
+          </select>
+        </div>
+      )}
+      {filtradas.length === 0 ? (
         <p className="mono" style={{ color: "#5D4A50" }}>
-          {t.vacio}
+          {resenas.length ? t.sinResultados : t.vacio}
         </p>
       ) : (
         <ol data-resenas="" style={{ listStyle: "none", margin: 0, padding: 0 }}>
-          {resenas.map((r, i) => (
-            <FilaResena key={r.id} r={r} indice={i} orden={orden} anioActual={anioActual} visiblesLlenos={llenos} />
+          {filtradas.map((r) => (
+            <FilaResena key={r.id} r={r} indice={orden.indexOf(r.id)} orden={orden} filtrado={!!filtro} anioActual={anioActual} visiblesLlenos={llenos} />
           ))}
         </ol>
       )}

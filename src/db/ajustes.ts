@@ -85,7 +85,7 @@ export async function registrarSync(db: Db, urlLeida: string, resultado: Resulta
   return cambios(r) === 1;
 }
 
-/** The Airbnb columns (design D-12); empty values are NULL. */
+/** Public platform metadata. Drizzle skips undefined keys from older Airbnb-only clients. */
 export async function setAirbnb(db: Db, datos: AirbnbInput, ahora: Date): Promise<void> {
   await db
     .update(ajustes)
@@ -93,6 +93,11 @@ export async function setAirbnb(db: Db, datos: AirbnbInput, ahora: Date): Promis
       airbnb_calificacion: datos.calificacion,
       airbnb_resenas: datos.resenas,
       airbnb_url: datos.url,
+      airbnb_resenas_url: datos.resenasUrl,
+      vrbo_calificacion: datos.vrboCalificacion,
+      vrbo_resenas: datos.vrboResenas,
+      vrbo_url: datos.vrboUrl,
+      vrbo_resenas_url: datos.vrboResenasUrl,
       sello_superanfitrion: datos.superanfitrion,
       sello_luxe: datos.luxe,
       actualizado_en: ahora.toISOString(),

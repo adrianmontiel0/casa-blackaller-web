@@ -42,7 +42,7 @@ const req = (method: string, path: string, body?: unknown) =>
   });
 
 const ORIGINAL = "A quiet, beautiful house by the sea.";
-const emily = { nombre: "Emily", fecha: "2026-10", texto: ORIGINAL, idioma_original: "en", visible: true };
+const emily = { plataforma: "airbnb", url: null, nombre: "Emily", fecha: "2026-10", texto: ORIGINAL, idioma_original: "en", visible: true };
 
 const n = async (sql: string, ...binds: unknown[]) => (await fresh.db.prepare(sql).bind(...binds).first<{ n: number }>())?.n ?? 0;
 const visibles = () => n("SELECT COUNT(*) AS n FROM resenas WHERE visible = 1");
@@ -114,13 +114,13 @@ describe("POST /panel/resenas/crear", () => {
     expect(r.headers.get("Cache-Control")).toBe("no-store");
     const filas = await fresh.db.prepare("SELECT id, nombre, fecha, texto, idioma_original, visible FROM resenas ORDER BY orden").all();
     expect(filas.results.map((f) => (f as { id: number }).id)).toEqual([primera, body.id]);
-    expect(filas.results[1]).toEqual({ id: body.id, nombre: "Emily", fecha: "2026-10", texto: ORIGINAL, idioma_original: "en", visible: 1 });
+    expect(filas.results[1]).toEqual({ id: body.id, nombre: "E.", fecha: "2026-10", texto: ORIGINAL, idioma_original: "en", visible: 1 });
     expect(await n("SELECT COUNT(*) AS n FROM resena_traducciones WHERE resena_id = ? AND estado = 'pendiente'", body.id)).toBe(3);
   });
 
   it("answers 400 with the field codes for an invalid review and writes nothing", async () => {
     const r = await handleResenaCrear(
-      req("POST", "/panel/resenas/crear", { nombre: "Prueba", fecha: "2026-09", texto: "", idioma_original: "xx", visible: false }),
+      req("POST", "/panel/resenas/crear", { plataforma: "airbnb", nombre: "Prueba", fecha: "2026-09", texto: "", idioma_original: "xx", visible: false }),
       dev,
       deps,
     );
@@ -132,7 +132,7 @@ describe("POST /panel/resenas/crear", () => {
   it("refuses an 11th visible review with visible:max_visibles and writes no review and no translation", async () => {
     await sembrar(10);
     const antes = await totales();
-    const r = await handleResenaCrear(req("POST", "/panel/resenas/crear", { nombre: "K", fecha: "2026-01", texto: "Texto", idioma_original: "es", visible: true }), dev, deps);
+    const r = await handleResenaCrear(req("POST", "/panel/resenas/crear", { plataforma: "airbnb", nombre: "K", fecha: "2026-01", texto: "Texto", idioma_original: "es", visible: true }), dev, deps);
     expect(r.status).toBe(400);
     expect(await r.json()).toEqual({ error: "validation", fields: { visible: "max_visibles" } });
     expect(await totales()).toEqual(antes);

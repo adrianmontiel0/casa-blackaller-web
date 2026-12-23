@@ -27,8 +27,8 @@ const FR_MANUAL = "Une maison calme et belle au bord de la mer.";
 function resetear() {
   queryLocal(
     "DELETE FROM resena_traducciones; DELETE FROM resenas; " +
-      "UPDATE ajustes SET airbnb_calificacion = NULL, airbnb_resenas = NULL, airbnb_url = NULL, sello_superanfitrion = 0, sello_luxe = 0 WHERE id = 1 " +
-      "AND (airbnb_calificacion IS NOT NULL OR airbnb_resenas IS NOT NULL OR airbnb_url IS NOT NULL OR sello_superanfitrion = 1 OR sello_luxe = 1);",
+      "UPDATE ajustes SET airbnb_calificacion = NULL, airbnb_resenas = NULL, airbnb_url = NULL, airbnb_resenas_url = NULL, vrbo_calificacion = NULL, vrbo_resenas = NULL, vrbo_url = NULL, vrbo_resenas_url = NULL, sello_superanfitrion = 0, sello_luxe = 0 WHERE id = 1 " +
+      "AND (airbnb_calificacion IS NOT NULL OR airbnb_resenas IS NOT NULL OR airbnb_url IS NOT NULL OR airbnb_resenas_url IS NOT NULL OR vrbo_calificacion IS NOT NULL OR vrbo_resenas IS NOT NULL OR vrbo_url IS NOT NULL OR vrbo_resenas_url IS NOT NULL OR sello_superanfitrion = 1 OR sello_luxe = 1);",
   );
 }
 test.beforeAll(resetear);
@@ -41,7 +41,8 @@ const traduccion = (id: number, idioma: string) =>
 async function crear(page: Page, d: { nombre: string; mes: string; anio: string; texto: string; idioma: string }) {
   await page.goto("/panel/resenas");
   const form = page.getByRole("form", { name: "Nueva reseña" });
-  await form.getByLabel("nombre").fill(d.nombre);
+  await form.getByLabel("Plataforma").selectOption(d.nombre === "L." ? "vrbo" : "airbnb");
+  await form.getByLabel("Iniciales del huésped").fill(d.nombre);
   await form.getByLabel("Mes").selectOption({ label: d.mes });
   await form.getByLabel("Año").selectOption(d.anio);
   await form.getByLabel("texto original").fill(d.texto);
@@ -67,22 +68,23 @@ async function guardarTraduccion(page: Page, id: number, idioma: string, etiquet
 }
 
 test("R10-1: an English review reaches /en/ as the original and /es/ per its translation state", async ({ page }) => {
-  const id = await crear(page, { nombre: "Emily", mes: "octubre", anio: "2026", texto: ORIGINAL, idioma: "inglés" });
+  const id = await crear(page, { nombre: "E.", mes: "octubre", anio: "2026", texto: ORIGINAL, idioma: "inglés" });
   expect(queryLocal(`SELECT visible, idioma_original FROM resenas WHERE id = ${id}`)).toEqual([{ visible: 1, idioma_original: "en" }]);
   for (const idioma of ["es", "fr", "de"]) expect(traduccion(id, idioma)?.estado).toBe(CON_CLAVE ? "automatica" : "pendiente");
 
   await page.goto("/en/");
   await expect(slides(page)).toHaveCount(1);
-  await expect(dots(page)).toHaveCount(1);
+  await expect(dots(page)).toHaveCount(0);
+  await expect(page.locator("#huespedes button")).toHaveCount(0);
   const en = visible(page);
   await expect(en.locator("blockquote")).toHaveText(`“${ORIGINAL}”`);
   await expect(en.locator("blockquote")).not.toHaveAttribute("lang", /.*/);
   await expect(en.locator("[data-traducido]")).toHaveCount(0);
-  await expect(en.locator("figcaption")).toHaveText("Emily · October 2026 · review 01 of 1");
+  await expect(en.locator("figcaption")).toHaveText("E. · Airbnb · October 2026 · review 01 of 1");
 
   await page.goto("/es/");
   const es = visible(page);
-  await expect(es.locator("figcaption")).toHaveText("Emily · octubre de 2026 · reseña 01 de 1");
+  await expect(es.locator("figcaption")).toHaveText("E. · Airbnb · octubre de 2026 · reseña 01 de 1");
   if (CON_CLAVE) {
     const texto = traduccion(id, "es")!.texto!;
     await expect(es.locator("blockquote")).toHaveText(`“${texto}”`);
@@ -98,7 +100,7 @@ test("R10-1: an English review reaches /en/ as the original and /es/ per its tra
 });
 
 test("R10-2: manual es/fr translations become revisada and show with the note; an original change makes fr desactualizada", async ({ page }) => {
-  const id = idDe("Emily");
+  const id = idDe("E.");
   await page.goto("/panel/resenas");
   await guardarTraduccion(page, id, "es", "traducción al español", ES_MANUAL);
   await guardarTraduccion(page, id, "fr", "traducción al francés", FR_MANUAL);
@@ -113,7 +115,7 @@ test("R10-2: manual es/fr translations become revisada and show with the note; a
   await page.goto("/fr/");
   await expect(visible(page).locator("blockquote")).toHaveText(`« ${FR_MANUAL} »`);
   await expect(visible(page).locator("[data-traducido]")).toHaveText("traduit de l'anglais");
-  await expect(visible(page).locator("figcaption")).toHaveText("Emily · octobre 2026 · avis 01 sur 1");
+  await expect(visible(page).locator("figcaption")).toHaveText("E. · Airbnb · octobre 2026 · avis 01 sur 1");
 
   // The original changes: revisada → desactualizada with its text kept; de is regenerated (key) or pendiente.
   const deAntes = traduccion(id, "de")!;
@@ -146,28 +148,28 @@ test("R10-2: manual es/fr translations become revisada and show with the note; a
 });
 
 test("R10-3: three visible reviews → 3 dots and wrap; Subir and Ocultar are reflected in the carousel", async ({ page }) => {
-  const lucia = await crear(page, { nombre: "Lucía", mes: "marzo", anio: "2025", texto: "Una casa preciosa frente al mar.", idioma: "español" });
-  const marc = await crear(page, { nombre: "Marc", mes: "enero", anio: "2025", texto: "Todo perfecto, volveremos.", idioma: "español" });
-  const emily = idDe("Emily");
+  const lucia = await crear(page, { nombre: "L.", mes: "marzo", anio: "2025", texto: "Una casa preciosa frente al mar.", idioma: "español" });
+  const marc = await crear(page, { nombre: "M.", mes: "enero", anio: "2025", texto: "Todo perfecto, volveremos.", idioma: "español" });
+  const emily = idDe("E.");
 
   await page.goto("/es/");
   await expect(dots(page)).toHaveCount(3);
-  await expect(visible(page).locator("figcaption")).toHaveText("Emily · octubre de 2026 · reseña 01 de 3");
+  await expect(visible(page).locator("figcaption")).toHaveText("E. · Airbnb · octubre de 2026 · reseña 01 de 3");
   const next = page.getByRole("button", { name: "Reseña siguiente" });
   await next.click();
-  await expect(visible(page).locator("figcaption")).toHaveText("Lucía · marzo de 2025 · reseña 02 de 3");
+  await expect(visible(page).locator("figcaption")).toHaveText("L. · VRBO · marzo de 2025 · reseña 02 de 3");
   await next.click();
-  await expect(visible(page).locator("figcaption")).toHaveText("Marc · enero de 2025 · reseña 03 de 3");
+  await expect(visible(page).locator("figcaption")).toHaveText("M. · Airbnb · enero de 2025 · reseña 03 de 3");
   await expect(visible(page).locator("blockquote")).not.toHaveAttribute("lang", /.*/);
   await next.click();
-  await expect(visible(page).locator("figcaption")).toHaveText("Emily · octubre de 2026 · reseña 01 de 3");
+  await expect(visible(page).locator("figcaption")).toHaveText("E. · Airbnb · octubre de 2026 · reseña 01 de 3");
   // Backwards with N = 3 real reviews: 01 wraps to 03, then 02.
   const prev = page.getByRole("button", { name: "Reseña anterior" });
   await prev.click();
-  await expect(visible(page).locator("figcaption")).toHaveText("Marc · enero de 2025 · reseña 03 de 3");
+  await expect(visible(page).locator("figcaption")).toHaveText("M. · Airbnb · enero de 2025 · reseña 03 de 3");
   await expect(dots(page).nth(2)).toHaveAttribute("aria-current", "true");
   await prev.click();
-  await expect(visible(page).locator("figcaption")).toHaveText("Lucía · marzo de 2025 · reseña 02 de 3");
+  await expect(visible(page).locator("figcaption")).toHaveText("L. · VRBO · marzo de 2025 · reseña 02 de 3");
   await expect(visible(page)).toHaveCount(1);
 
   await page.goto("/panel/resenas");
@@ -179,16 +181,16 @@ test("R10-3: three visible reviews → 3 dots and wrap; Subir and Ocultar are re
 
   await page.goto("/es/");
   await expect(dots(page)).toHaveCount(2);
-  await expect(visible(page).locator("figcaption")).toHaveText("Lucía · marzo de 2025 · reseña 01 de 2");
+  await expect(visible(page).locator("figcaption")).toHaveText("L. · VRBO · marzo de 2025 · reseña 01 de 2");
   await page.getByRole("button", { name: "Reseña siguiente" }).click();
-  await expect(visible(page).locator("figcaption")).toHaveText("Emily · octubre de 2026 · reseña 02 de 2");
-  await expect(page.locator("#huespedes")).not.toContainText("Marc");
+  await expect(visible(page).locator("figcaption")).toHaveText("E. · Airbnb · octubre de 2026 · reseña 02 de 2");
+  await expect(page.locator("#huespedes")).not.toContainText("M.");
   await expect(page.locator("#huespedes")).not.toContainText("Todo perfecto, volveremos.");
   expect(emily).toBeGreaterThan(0);
 });
 
 test("R10-3: Mostrar on a hidden review (2 visible) shows it: 200, row and counter update, D1 visible=1, back in the carousel", async ({ page }) => {
-  const marc = idDe("Marc");
+  const marc = idDe("M.");
   expect(queryLocal("SELECT COUNT(*) AS n FROM resenas WHERE visible = 1")).toEqual([{ n: 2 }]);
   await page.goto("/panel/resenas");
   await expect(page.locator("[data-contador-visibles]")).toHaveText("2 de 10 visibles");
@@ -200,7 +202,7 @@ test("R10-3: Mostrar on a hidden review (2 visible) shows it: 200, row and count
     row.getByRole("button", { name: "Mostrar" }).click(),
   ]);
   expect(res.status()).toBe(200);
-  expect(JSON.parse(res.request().postData() ?? "{}")).toMatchObject({ visible: true, nombre: "Marc", fecha: "2025-01" });
+  expect(JSON.parse(res.request().postData() ?? "{}")).toMatchObject({ visible: true, nombre: "M.", fecha: "2025-01" });
   await expect(row).toHaveAttribute("data-visible", "1");
   await expect(row.locator("[data-resena-estado]")).toHaveText("visible");
   await expect(row.getByRole("button", { name: "Ocultar" })).toBeVisible();
@@ -210,9 +212,9 @@ test("R10-3: Mostrar on a hidden review (2 visible) shows it: 200, row and count
 
   await page.goto("/es/");
   await expect(dots(page)).toHaveCount(3);
-  await expect(visible(page).locator("figcaption")).toHaveText("Lucía · marzo de 2025 · reseña 01 de 3");
+  await expect(visible(page).locator("figcaption")).toHaveText("L. · VRBO · marzo de 2025 · reseña 01 de 3");
   await page.getByRole("button", { name: "Reseña anterior" }).click();
-  await expect(visible(page).locator("figcaption")).toHaveText("Marc · enero de 2025 · reseña 03 de 3");
+  await expect(visible(page).locator("figcaption")).toHaveText("M. · Airbnb · enero de 2025 · reseña 03 de 3");
   await expect(visible(page).locator("blockquote")).toHaveText("“Todo perfecto, volveremos.”");
 
   // Back to 2 visible for the cap test below (Ocultar, through the panel).
@@ -223,7 +225,7 @@ test("R10-3: Mostrar on a hidden review (2 visible) shows it: 200, row and count
 });
 
 test("R10-3: the edit form's visible switch shows a hidden review (Editar → Guardar reseña) and hides it again", async ({ page }) => {
-  const marc = idDe("Marc");
+  const marc = idDe("M.");
   expect(queryLocal("SELECT COUNT(*) AS n FROM resenas WHERE visible = 1")).toEqual([{ n: 2 }]);
   await page.goto("/panel/resenas");
   const row = fila(page, marc);
@@ -239,7 +241,7 @@ test("R10-3: the edit form's visible switch shows a hidden review (Editar → Gu
     edit.getByRole("button", { name: "Guardar reseña" }).click(),
   ]);
   expect(on.status()).toBe(200);
-  expect(JSON.parse(on.request().postData() ?? "{}")).toMatchObject({ visible: true, nombre: "Marc", fecha: "2025-01" });
+  expect(JSON.parse(on.request().postData() ?? "{}")).toMatchObject({ visible: true, nombre: "M.", fecha: "2025-01" });
   await expect(row.getByRole("form", { name: "Editar reseña" })).toHaveCount(0);
   await expect(row).toHaveAttribute("data-visible", "1");
   await expect(row.locator("[data-resena-estado]")).toHaveText("visible");
@@ -271,11 +273,11 @@ test("R10-3: the edit form's visible switch shows a hidden review (Editar → Gu
 });
 
 test("R10-3: with 10 visible the 11th (Mostrar) is refused in the panel with the limit message; the carousel shows 10", async ({ page }) => {
-  // 2 visible (Lucía, Emily) + 8 seeded visible = 10.
-  const valores = Array.from({ length: 8 }, (_, k) => `('Huésped ${k + 1}', '2024-0${k + 1}', 'Reseña de prueba ${k + 1}.', 'es', 1, ${100 + k}, '${T}', '${T}')`).join(", ");
-  queryLocal(`INSERT INTO resenas (nombre, fecha, texto, idioma_original, visible, orden, creado_en, actualizado_en) VALUES ${valores};`);
+  // 2 visible (L., E.) + 8 seeded visible = 10.
+  const valores = Array.from({ length: 8 }, (_, k) => `('airbnb', 'Huésped ${k + 1}', '2024-0${k + 1}', 'Reseña de prueba ${k + 1}.', 'es', 1, ${100 + k}, '${T}', '${T}')`).join(", ");
+  queryLocal(`INSERT INTO resenas (plataforma, nombre, fecha, texto, idioma_original, visible, orden, creado_en, actualizado_en) VALUES ${valores};`);
   expect(queryLocal("SELECT COUNT(*) AS n FROM resenas WHERE visible = 1")).toEqual([{ n: 10 }]);
-  const marc = idDe("Marc");
+  const marc = idDe("M.");
 
   await page.goto("/panel/resenas");
   await expect(page.locator("[data-contador-visibles]")).toHaveText("10 de 10 visibles");
@@ -294,7 +296,7 @@ test("R10-3: with 10 visible the 11th (Mostrar) is refused in the panel with the
   await edit.getByRole("button", { name: "Cancelar" }).click();
   await expect(row.getByRole("form", { name: "Editar reseña" })).toHaveCount(0);
   // The edit form of a VISIBLE review keeps its switch enabled (it may be hidden at the cap).
-  const luciaRow = fila(page, idDe("Lucía"));
+  const luciaRow = fila(page, idDe("L."));
   await luciaRow.getByRole("button", { name: "Editar" }).click();
   const editLucia = luciaRow.getByRole("form", { name: "Editar reseña" });
   await expect(editLucia.getByLabel("visible en el sitio")).toBeEnabled();
@@ -315,9 +317,21 @@ test("R10-3: with 10 visible the 11th (Mostrar) is refused in the panel with the
 
   await page.goto("/es/");
   await expect(dots(page)).toHaveCount(10);
-  await expect(visible(page).locator("figcaption")).toHaveText("Lucía · marzo de 2025 · reseña 01 de 10");
-  await page.getByRole("button", { name: "Reseña 10" }).click();
-  await expect(visible(page).locator("figcaption")).toHaveText("Huésped 8 · agosto de 2024 · reseña 10 de 10");
+  await expect(visible(page).locator("figcaption")).toHaveText("L. · VRBO · marzo de 2025 · reseña 01 de 10");
+  const next = page.getByRole("button", { name: "Reseña siguiente" });
+  for (let k = 0; k < 3; k++) await next.click();
+  await expect(visible(page).locator("figcaption")).toContainText("reseña 04 de 10");
+  for (let k = 1; k <= 10; k++) {
+    const dot = page.getByRole("button", { name: `Reseña ${k}`, exact: true });
+    await dot.click();
+    await expect(visible(page).locator("figcaption")).toContainText(`reseña ${String(k).padStart(2, "0")} de 10`);
+    await expect(dot).toHaveClass("on");
+    await expect(dot).toHaveAttribute("aria-current", "true");
+  }
+  await next.click();
+  await expect(visible(page).locator("figcaption")).toContainText("reseña 01 de 10");
+  await page.getByRole("button", { name: "Reseña anterior" }).click();
+  await expect(visible(page).locator("figcaption")).toHaveText("H. · Airbnb · agosto de 2024 · reseña 10 de 10");
 });
 
 test("R10-3: creating an 11th visible review from a stale tab (form loaded at 9, cap reached in another tab) is refused under the switch; nothing is written", async ({ page, context }) => {
@@ -343,7 +357,8 @@ test("R10-3: creating an 11th visible review from a stale tab (form loaded at 9,
   expect(queryLocal("SELECT COUNT(*) AS n FROM resenas WHERE visible = 1")).toEqual([{ n: 10 }]);
 
   // Tab A: a new review saved as visible is refused with the limit message under the switch.
-  await nueva.getByLabel("nombre").fill("Pestaña vieja");
+  await nueva.getByLabel("Plataforma").selectOption("airbnb");
+  await nueva.getByLabel("Iniciales del huésped").fill("P. V.");
   await nueva.getByLabel("Mes").selectOption({ label: "mayo" });
   await nueva.getByLabel("Año").selectOption("2025");
   await nueva.getByLabel("texto original").fill("Reseña enviada desde una pestaña vieja.");
@@ -354,7 +369,7 @@ test("R10-3: creating an 11th visible review from a stale tab (form loaded at 9,
     nueva.getByRole("button", { name: "Guardar reseña" }).click(),
   ]);
   expect(res.status()).toBe(400);
-  expect(JSON.parse(res.request().postData() ?? "{}")).toMatchObject({ visible: true, nombre: "Pestaña vieja", fecha: "2025-05" });
+  expect(JSON.parse(res.request().postData() ?? "{}")).toMatchObject({ visible: true, nombre: "P. V.", fecha: "2025-05" });
   expect(await res.json()).toEqual({ error: "validation", fields: { visible: "max_visibles" } });
   await expect(nueva.locator("#nueva-visible-error")).toHaveText("Ya hay 10 reseñas visibles. Oculta una antes de mostrar otra.");
   await expect(casilla).toHaveAttribute("aria-invalid", "true");
@@ -365,8 +380,8 @@ test("R10-3: creating an 11th visible review from a stale tab (form loaded at 9,
   await expect(nueva.locator("#nueva-visible-error")).not.toHaveAttribute("role", /.*/);
   await expect(nueva.getByRole("status")).toHaveCount(0);
   // The typed values are kept; D1 is unchanged.
-  await expect(nueva.getByLabel("nombre")).toHaveValue("Pestaña vieja");
+  await expect(nueva.getByLabel("Iniciales del huésped")).toHaveValue("P. V.");
   await expect(nueva.getByLabel("texto original")).toHaveValue("Reseña enviada desde una pestaña vieja.");
-  expect(queryLocal("SELECT id FROM resenas WHERE nombre = 'Pestaña vieja'")).toEqual([]);
+  expect(queryLocal("SELECT id FROM resenas WHERE nombre = 'P. V.'")).toEqual([]);
   expect(queryLocal("SELECT COUNT(*) AS n FROM resenas WHERE visible = 1")).toEqual([{ n: 10 }]);
 });

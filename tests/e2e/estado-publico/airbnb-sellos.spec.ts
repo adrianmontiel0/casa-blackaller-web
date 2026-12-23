@@ -20,8 +20,8 @@ const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
 function resetear() {
   queryLocal(
     "DELETE FROM resena_traducciones; DELETE FROM resenas; " +
-      "UPDATE ajustes SET airbnb_calificacion = NULL, airbnb_resenas = NULL, airbnb_url = NULL, sello_superanfitrion = 0, sello_luxe = 0 WHERE id = 1 " +
-      "AND (airbnb_calificacion IS NOT NULL OR airbnb_resenas IS NOT NULL OR airbnb_url IS NOT NULL OR sello_superanfitrion = 1 OR sello_luxe = 1);",
+      "UPDATE ajustes SET airbnb_calificacion = NULL, airbnb_resenas = NULL, airbnb_url = NULL, airbnb_resenas_url = NULL, vrbo_calificacion = NULL, vrbo_resenas = NULL, vrbo_url = NULL, vrbo_resenas_url = NULL, sello_superanfitrion = 0, sello_luxe = 0 WHERE id = 1 " +
+      "AND (airbnb_calificacion IS NOT NULL OR airbnb_resenas IS NOT NULL OR airbnb_url IS NOT NULL OR airbnb_resenas_url IS NOT NULL OR vrbo_calificacion IS NOT NULL OR vrbo_resenas IS NOT NULL OR vrbo_url IS NOT NULL OR vrbo_resenas_url IS NOT NULL OR sello_superanfitrion = 1 OR sello_luxe = 1);",
   );
 }
 test.beforeAll(resetear);
@@ -98,7 +98,7 @@ async function enlaceAirbnb(loc: Locator) {
 test("R11-1/R11-2: rating, count, links and both badges from the panel on /es/, /es/reservar and /en/", async ({ page }) => {
   // Typed with a decimal comma: the server normalizes it, and the form then shows the saved "4.98".
   const res = await guardarAirbnb(page, { calificacion: "4,98", resenas: "132", url: URL_ANUNCIO, superanfitrion: true, luxe: true });
-  expect(await res.json()).toEqual({ calificacion: "4.98", resenas: 132, url: URL_ANUNCIO, superanfitrion: true, luxe: true });
+  expect(await res.json()).toMatchObject({ calificacion: "4.98", resenas: 132, url: URL_ANUNCIO, superanfitrion: true, luxe: true });
   const guardados = { calificacion: "4.98", resenas: "132", url: URL_ANUNCIO, superanfitrion: true, luxe: true };
   await formMuestra(page, guardados);
   await page.reload();
@@ -108,8 +108,8 @@ test("R11-1/R11-2: rating, count, links and both badges from the panel on /es/, 
   await page.goto("/es/");
   const bloque = page.locator("#huespedes");
   await expect(bloque.getByText("4,98", { exact: true })).toBeVisible();
-  await expect(bloque.locator("p.small")).toHaveText("Calificación real de Airbnb132 reseñas verificadas");
-  await expect(bloque.getByText("132 reseñas verificadas")).toBeVisible();
+  await expect(bloque.locator(".review-rating")).toHaveText("4,98 / 5");
+  await expect(bloque.getByText("132 reseñas")).toBeVisible();
   const sa = page.getByRole("link", { name: "Airbnb Superanfitrión", exact: true });
   const lx = page.getByRole("link", { name: "Airbnb Luxe", exact: true });
   await enlaceAirbnb(sa);
@@ -167,7 +167,7 @@ test("R11-1/R11-2: rating, count, links and both badges from the panel on /es/, 
 
   await page.goto("/en/");
   await expect(page.locator("#huespedes").getByText("4.98", { exact: true })).toBeVisible();
-  await expect(page.locator("#huespedes").getByText("132 verified reviews")).toBeVisible();
+  await expect(page.locator("#huespedes").getByText("132 reviews")).toBeVisible();
   const superhost = page.getByRole("link", { name: "Airbnb Superhost", exact: true });
   await enlaceAirbnb(superhost);
   await expect(superhost.locator("span").nth(1)).toHaveText("Superhost");
@@ -226,12 +226,12 @@ test("R11-5: axe on /es/ and /es/reservar with both badges and a URL, then with 
     await expect(page.locator("a[data-sello]")).toHaveCount(0);
     expect(await violaciones(page), ruta).toEqual([]);
     const enlaces = page.locator('a[href="#airbnb"]');
-    await expect(enlaces).toHaveCount(ruta === "/es/" ? 2 : 1);
+    await expect(enlaces).toHaveCount(1);
     for (const a of await enlaces.all()) await expect(a).not.toHaveAttribute("target", /.*/);
   }
 });
 
-test("R11-4/R11-1.b: rating, count and URL emptied in the panel → the '[ — ]' / '[n] reseñas verificadas' placeholders and the /reservar card's no-URL value come back", async ({ page }) => {
+test("R11-4/R11-1.b: rating, count and URL emptied in the panel → only badges remain and /reservar keeps its no-URL value", async ({ page }) => {
   // Start from stored values so the flow proves the transition, not a default.
   await guardarAirbnb(page, { calificacion: "4.98", resenas: "132", url: URL_ANUNCIO, superanfitrion: true, luxe: true });
   await page.goto("/es/");
@@ -244,12 +244,12 @@ test("R11-4/R11-1.b: rating, count and URL emptied in the panel → the '[ — ]
 
   await page.goto("/es/");
   const bloque = page.locator("#huespedes");
-  await expect(bloque.getByText("[ — ]", { exact: true })).toBeVisible();
+  await expect(bloque.getByText("[ — ]", { exact: true })).toHaveCount(0);
   await expect(bloque.getByText("4,98", { exact: true })).toHaveCount(0);
-  await expect(bloque.locator("p.small")).toHaveText("Calificación real de Airbnb · pendiente[n] reseñas verificadas");
-  await expect(bloque.getByText("Calificación real de Airbnb · pendiente")).toBeVisible();
-  await expect(bloque.getByText("[n] reseñas verificadas")).toBeVisible();
-  await expect(bloque.getByText("132 reseñas verificadas")).toHaveCount(0);
+  await expect(bloque.locator("p.small, [data-carousel], a")).toHaveCount(0);
+  await expect(bloque.getByText("Calificación real de Airbnb · pendiente")).toHaveCount(0);
+  await expect(bloque.getByText("[n] reseñas verificadas")).toHaveCount(0);
+  await expect(bloque.getByText("132 reseñas")).toHaveCount(0);
 
   await page.goto("/es/reservar");
   const tarjeta = page.getByRole("link", { name: /^también estamos en/ });

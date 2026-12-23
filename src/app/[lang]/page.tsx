@@ -24,6 +24,7 @@ import { cargarDatosPublicos, type DatosPublicos } from "@/lib/server/datos-publ
 import { localizedUrl, openGraph, pageAlternates } from "@/lib/seo";
 import "@/styles/llegar.css";
 import "@/styles/amenities.css";
+import "@/styles/reviews.css";
 
 // The reviews, rating, listing URL and badges are read from D1 on every request (design D-10); the
 // read must never run during `next build` (INTEGRATION_MAP 0.15).
@@ -76,14 +77,65 @@ const AIRPORT_CODES = ["lap", "sjd", "lto"] as const;
 const ZONA_MAPS = `https://www.google.com/maps/search/?${new URLSearchParams({ api: "1", query: "Pedregal, Carretera a Pichilingue, La Paz, B.C.S." })}`;
 const OSM_COPYRIGHT = "https://www.openstreetmap.org/copyright";
 
-/** Carousel items from the visible reviews (design D-10/D-11); empty → the placeholder slides. */
-function carrusel(lang: Locale, t: Dictionary["home"]["reviews"], resenas: DatosPublicos["resenas"]) {
-  return resenas.map((r, k) => ({
-    texto: r.texto,
-    idioma: r.idioma,
-    nota: r.traducidoDe ? t.traducidoDe[r.traducidoDe] : null,
-    pie: fmt(t.pie, { nombre: r.nombre, fecha: formatMesAnio(lang, r.fecha), nn: pad2(k + 1), total: resenas.length }),
-  }));
+const plataformas = { airbnb: "Airbnb", vrbo: "VRBO" } as const;
+type Plataforma = keyof typeof plataformas;
+
+function Resenas({ lang, dict, datos }: { lang: Locale; dict: Dictionary; datos: DatosPublicos }) {
+  const t = dict.home.reviews;
+  const { airbnb, resenas } = datos;
+  const fuentes = (Object.keys(plataformas) as Plataforma[]).filter((key) => {
+    const p = datos[key];
+    return p.calificacionTexto !== null || p.resenas !== null || p.url || p.resenasUrl ||
+      (key === "airbnb" && (airbnb.superanfitrion || airbnb.luxe));
+  });
+  // Keep existing deep links usable even when there is nothing publishable.
+  if (!resenas.length && !fuentes.length) return <div id="huespedes" />;
+  const numero = new Intl.NumberFormat(NUMERO_LOCALE[lang]);
+  const carrusel = resenas.map((r, k) => {
+    const p = datos[r.plataforma];
+    const plataforma = plataformas[r.plataforma];
+    const href = r.url ?? p.resenasUrl ?? p.url;
+    const link = r.url ? t.reviewLink : p.resenasUrl ? t.reviewsLink : t.listingLink;
+    return {
+      id: r.id,
+      texto: r.texto,
+      idioma: r.idioma,
+      nota: r.traducidoDe ? t.traducidoDe[r.traducidoDe] : null,
+      pie: fmt(t.pie, { nombre: r.nombre, plataforma, fecha: formatMesAnio(lang, r.fecha), nn: pad2(k + 1), total: resenas.length }),
+      origen: href ? { href, label: fmt(link, { plataforma }) } : null,
+    };
+  });
+
+  return (
+    <Section id="huespedes" c="#F6F1EB" tab={t.tab} aria-labelledby="reviews-title">
+      <div className="pad wrap rev">
+        <div style={col(28)}>
+          <h2 className="disp" id="reviews-title">{t.kicker}</h2>
+          <div className="review-platforms">
+            {fuentes.map((key) => {
+              const p = datos[key];
+              const plataforma = plataformas[key];
+              return (
+                <div key={key} data-plataforma={key}>
+                  <h3 className="mono">{plataforma}</h3>
+                  {p.calificacionTexto !== null && (
+                    <p className="disp review-rating"><span>{p.calificacionTexto}</span> / {key === "airbnb" ? 5 : 10}</p>
+                  )}
+                  {p.resenas !== null && <p className="small">{fmt(p.resenas === 1 ? t.ratingOne : t.ratingCount, { n: numero.format(p.resenas) })}</p>}
+                  {key === "airbnb" && <AirbnbSellos t={dict.sellos} url={airbnb.url} superanfitrion={airbnb.superanfitrion} luxe={airbnb.luxe} />}
+                  {p.url && <a className="lnk" href={p.url} target="_blank" rel="noopener noreferrer">{fmt(t.listingLink, { plataforma })}</a>}
+                  {p.resenasUrl && p.resenasUrl !== p.url && (
+                    <a className="lnk" href={p.resenasUrl} target="_blank" rel="noopener noreferrer">{fmt(t.reviewsLink, { plataforma })}</a>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+        {carrusel.length > 0 && <ReviewsCarousel t={t} resenas={carrusel} lang={lang} />}
+      </div>
+    </Section>
+  );
 }
 
 /** Inicio (index.html of the static site, docs/ROUTE_MAP.md §3). */
@@ -91,7 +143,8 @@ export default async function HomePage({ params }: Props) {
   const lang = (await params).lang as Locale;
   const dict = getDictionary(lang);
   const t = dict.home;
-  const { resenas, airbnb, traslados } = await cargarDatosPublicos(lang);
+  const datos = await cargarDatosPublicos(lang);
+  const { airbnb, traslados } = datos;
   // R01-9: the hero poster is the LCP element; fetch it first (its AVIF srcset, the format every
   // current browser takes). Below-the-fold photos load lazily.
   const hero = foto(HERO, lang);
@@ -158,32 +211,7 @@ export default async function HomePage({ params }: Props) {
         </div>
       </section>
 
-      <Section id="huespedes" c="#F6F1EB" tab={t.reviews.tab}>
-        <div className="pad wrap rev">
-          <div style={col(18)}>
-            <p className="mono" style={mono}>
-              {t.reviews.kicker}
-            </p>
-            <p className="disp" style={{ fontSize: "clamp(64px, 7cqw, 104px)", lineHeight: 1 }}>
-              {airbnb.calificacionTexto ?? t.reviews.rating}
-            </p>
-            <p className="small" style={mono}>
-              {airbnb.calificacionTexto === null ? t.reviews.ratingLine1 : t.reviews.ratingLine1Real}
-              <br />
-              {airbnb.resenas === null
-                ? t.reviews.ratingLine2
-                : fmt(t.reviews.ratingCount, { n: new Intl.NumberFormat(NUMERO_LOCALE[lang]).format(airbnb.resenas) })}
-            </p>
-            <AirbnbSellos t={dict.sellos} url={airbnb.url} superanfitrion={airbnb.superanfitrion} luxe={airbnb.luxe} />
-            <a className="lnk" {...airbnbHref(airbnb.url)} style={{ alignSelf: "flex-start", marginTop: 10 }}>
-              {t.reviews.airbnbLink}
-            </a>
-          </div>
-          <div>
-            <ReviewsCarousel t={t.reviews} resenas={carrusel(lang, t.reviews, resenas)} lang={lang} />
-          </div>
-        </div>
-      </Section>
+      <Resenas lang={lang} dict={dict} datos={datos} />
 
       <Section id="casa" c="#EFE4DA" tab={t.casa.tab}>
         <div className="pad wrap">

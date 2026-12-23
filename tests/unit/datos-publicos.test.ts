@@ -32,16 +32,17 @@ beforeEach(async () => {
 
 const resena = (id: number, nombre: string, fecha: string, texto: string, idioma: string, visible: number, orden: number) =>
   fresh.db
-    .prepare("INSERT INTO resenas (id, nombre, fecha, texto, idioma_original, visible, orden, creado_en, actualizado_en) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)")
+    .prepare("INSERT INTO resenas (plataforma, id, nombre, fecha, texto, idioma_original, visible, orden, creado_en, actualizado_en) VALUES ('airbnb', ?, ?, ?, ?, ?, ?, ?, ?, ?)")
     .bind(id, nombre, fecha, texto, idioma, visible, orden, T, T);
 const traduccion = (id: number, idioma: string, texto: string | null, estado: string) =>
   fresh.db.prepare("INSERT INTO resena_traducciones (resena_id, idioma, texto, estado, actualizado_en) VALUES (?, ?, ?, ?, ?)").bind(id, idioma, texto, estado, T);
 
 describe("empty database", () => {
-  it("is VACIO in every language (the pages keep today's placeholders)", async () => {
+  it("is VACIO in every language (no simulated reviews)", async () => {
     expect(VACIO).toEqual({
       resenas: [],
-      airbnb: { calificacion: null, calificacionTexto: null, resenas: null, url: null, superanfitrion: false, luxe: false },
+      vrbo: { resenasUrl: null, calificacion: null, calificacionTexto: null, resenas: null, url: null },
+      airbnb: { resenasUrl: null, calificacion: null, calificacionTexto: null, resenas: null, url: null, superanfitrion: false, luxe: false },
       traslados: { lap: null, sjd: null, lto: null },
     });
     for (const lang of ["es", "en", "fr", "de"] as const) expect(await leerDatosPublicos(fresh.db, lang), lang).toEqual(VACIO);
@@ -60,6 +61,7 @@ describe("Airbnb values", () => {
         calificacionTexto: "4,98",
         resenas: 132,
         url: URL_MX,
+        resenasUrl: null,
         superanfitrion: true,
         luxe: false,
       });
@@ -95,9 +97,9 @@ describe("visible reviews and the display rule (design D-10)", () => {
     ]);
   });
 
-  const emily = { id: 11, nombre: "Emily", fecha: "2026-10" };
-  const lucia = { id: 12, nombre: "Lucía", fecha: "2026-09" };
-  const ana = { id: 13, nombre: "Ana", fecha: "2026-08" };
+  const emily = { id: 11, plataforma: "airbnb", url: null, nombre: "E.", fecha: "2026-10" };
+  const lucia = { id: 12, plataforma: "airbnb", url: null, nombre: "L.", fecha: "2026-09" };
+  const ana = { id: 13, plataforma: "airbnb", url: null, nombre: "A.", fecha: "2026-08" };
 
   it("es: same-language original, a translation with its source language, a pending one as original", async () => {
     expect((await leerDatosPublicos(fresh.db, "es")).resenas).toEqual([

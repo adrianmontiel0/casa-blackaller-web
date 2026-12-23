@@ -14,7 +14,7 @@
   "ix_round1": {
     "written": "written before the tests (interaction convergence gate, round 1)",
     "tests": {
-      "reviews: every dot": "for k in 1..10 click 'Reseña k' → visible caption 'reseña 0k de 10' (10 → 'reseña 10'), that dot .on + aria-current true",
+      "reviews: every dot": "CB03 empty D1 has only #huespedes. With isolated local data in estado-publico/resenas.spec.ts, for k in 1..10 click 'Reseña k' → visible caption 'reseña 0k de 10' (10 → 'reseña 10'), that dot .on + aria-current true",
       "floor plan: every spot": "in .planbox click each spot 01..06 (Terraza y alberca, Sala, Comedor y cocina, Habitaciones, Casa de huéspedes, Fosa de buceo) → aria-pressed true, only [data-spot-panel=k] visible, its h3 shows the title",
       "gallery: Atardecer after a user action": "click Noche (--c #3A2F33), Mediodía (aria-selected, --c #EFE4DA, panel 1 visible), then Atardecer → aria-selected true, --c #E7D2C3, [data-tod-panel=2] visible, panel 3 hidden",
       "postcards: every Descargar": "each .post nth(0..3) Descargar → download event, suggested name postal-terraza/sierra/mar/detalle.jpg, url pathname = its photo",

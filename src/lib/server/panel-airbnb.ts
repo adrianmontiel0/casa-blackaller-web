@@ -7,11 +7,7 @@ import { json } from "./http";
 import { PANEL_MAX_BODY_BYTES, ok, preamble, withDb } from "./panel-http";
 import type { PanelEnv } from "./panel-solicitudes";
 
-// Panel Airbnb data (task adm-4.1; airbnb-sellos spec; design D-7, D-12). One JSON mutation:
-//   POST /panel/airbnb/guardar  body {calificacion, resenas, url, superanfitrion, luxe}
-//     → 200 the saved values {calificacion: "4.98" | null, resenas, url, superanfitrion, luxe}
-//     → 400 {error:"validation", fields} (calificacion "out_of_range" | "invalid", resenas, url,
-//       superanfitrion, luxe "invalid"; form "invalid" for a non-object body) — nothing written
+// POST /panel/airbnb/guardar saves both platforms atomically and returns the persisted values.
 // Pipeline (shared, ./panel-http): Access guard (401/403) · POST only (405) · same origin (403) ·
 // 16 KiB body (413) · JSON (400) · validation (400) · DB binding (503) · D1 (500).
 
@@ -20,6 +16,11 @@ export type ValoresAirbnb = {
   calificacion: string | null;
   resenas: number | null;
   url: string | null;
+  resenasUrl: string | null;
+  vrboCalificacion: string | null;
+  vrboResenas: number | null;
+  vrboUrl: string | null;
+  vrboResenasUrl: string | null;
   superanfitrion: boolean;
   luxe: boolean;
 };
@@ -28,11 +29,16 @@ export type ValoresAirbnb = {
 const decimal = (centesimas: number) => `${Math.trunc(centesimas / 100)}.${pad2(centesimas % 100)}`;
 
 /** The stored Airbnb columns of the `ajustes` row (the 200 body and the panel page's initial values). */
-export function valoresAirbnb(a: Pick<Ajustes, "airbnb_calificacion" | "airbnb_resenas" | "airbnb_url" | "sello_superanfitrion" | "sello_luxe">): ValoresAirbnb {
+export function valoresAirbnb(a: Ajustes): ValoresAirbnb {
   return {
     calificacion: a.airbnb_calificacion === null ? null : decimal(a.airbnb_calificacion),
     resenas: a.airbnb_resenas,
     url: a.airbnb_url,
+    resenasUrl: a.airbnb_resenas_url,
+    vrboCalificacion: a.vrbo_calificacion === null ? null : decimal(a.vrbo_calificacion),
+    vrboResenas: a.vrbo_resenas,
+    vrboUrl: a.vrbo_url,
+    vrboResenasUrl: a.vrbo_resenas_url,
     superanfitrion: a.sello_superanfitrion,
     luxe: a.sello_luxe,
   };

@@ -252,7 +252,7 @@ describe("enmascararUrl and the sync detail vocabulary", () => {
 });
 
 describe("parseResena (design D-1, resenas spec)", () => {
-  const valid = { nombre: " Emily ", fecha: "2026-10", texto: " A quiet, beautiful house by the sea. ", idioma_original: "en", visible: true };
+  const valid = { plataforma: "airbnb", nombre: " Emily ", fecha: "2026-10", texto: " A quiet, beautiful house by the sea. ", idioma_original: "en", visible: true };
   const fields = (over: Record<string, unknown>) => {
     const p = parseResena({ ...valid, ...over });
     return p.ok ? {} : p.fields;
@@ -260,12 +260,17 @@ describe("parseResena (design D-1, resenas spec)", () => {
   it("accepts the spec's review with trimmed text", () => {
     expect(parseResena(valid)).toEqual({
       ok: true,
-      data: { nombre: "Emily", fecha: "2026-10", texto: "A quiet, beautiful house by the sea.", idioma_original: "en", visible: true },
+      data: { plataforma: "airbnb", url: null, nombre: "E.", fecha: "2026-10", texto: "A quiet, beautiful house by the sea.", idioma_original: "en", visible: true },
     });
     expect(RESENA_LIMITS).toMatchObject({ nombre: 60, texto: 2000 });
     expect(fields({ nombre: "n".repeat(60), texto: "t".repeat(2000), idioma_original: "otro", visible: false })).toEqual({});
   });
   it("reports field codes", () => {
+    expect(fields({ nombre: "Ana", texto: "Una semana" })).toEqual({});
+    expect(fields({ nombre: "Ana María", texto: "Test. ANA  MARÍA" })).toEqual({ texto: "invalid" });
+    expect(fields({ plataforma: undefined })).toEqual({ plataforma: "invalid" });
+    expect(fields({ plataforma: "otra" })).toEqual({ plataforma: "invalid" });
+    expect(fields({ url: "https://vrbo.com/123" })).toEqual({ url: "invalid" });
     expect(fields({ nombre: "" })).toEqual({ nombre: "required" });
     expect(fields({ nombre: "n".repeat(61) })).toEqual({ nombre: "too_long" });
     expect(fields({ fecha: "2026-13" })).toEqual({ fecha: "invalid" });

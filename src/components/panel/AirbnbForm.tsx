@@ -4,31 +4,38 @@ import { useRouter } from "next/navigation";
 import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import { MensajeCampo, propsCampo, ResumenErrores, useEnfocarPrimerError, type CampoError } from "@/components/forms/ErroresFormulario";
 import panel from "@/i18n/panel.json";
-import { AIRBNB_URL_MAX } from "@/lib/validation/airbnb";
+import type { ValoresAirbnb as ValoresAirbnbForm } from "@/lib/server/panel-airbnb";
+import { URL_PUBLICA_MAX } from "@/lib/validation/plataformas";
 import { camposDe, enviarPanel, textoFallo } from "./panelFetch";
 
 const t = panel.airbnb;
 
-/** The stored Airbnb values as the panel shows them (the rating as decimal text, `"4.98"`). */
-export type ValoresAirbnbForm = { calificacion: string | null; resenas: number | null; url: string | null; superanfitrion: boolean; luxe: boolean };
-type Valores = { calificacion: string; resenas: string; url: string; superanfitrion: boolean; luxe: boolean };
+const ETIQUETAS = {
+  calificacion: t.calificacion, resenas: t.resenas, url: t.url, resenasUrl: t.resenasUrl,
+  vrboCalificacion: t.vrboCalificacion, vrboResenas: t.vrboResenas, vrboUrl: t.vrboUrl, vrboResenasUrl: t.vrboResenasUrl,
+};
+type Clave = keyof typeof ETIQUETAS;
+type Valores = Record<Clave, string> & Pick<ValoresAirbnbForm, "superanfitrion" | "luxe">;
 
 const aForm = (v: ValoresAirbnbForm): Valores => ({
   calificacion: v.calificacion ?? "",
   resenas: v.resenas === null ? "" : String(v.resenas),
   url: v.url ?? "",
+  resenasUrl: v.resenasUrl ?? "",
+  vrboCalificacion: v.vrboCalificacion ?? "",
+  vrboResenas: String(v.vrboResenas ?? ""),
+  vrboUrl: v.vrboUrl ?? "",
+  vrboResenasUrl: v.vrboResenasUrl ?? "",
   superanfitrion: v.superanfitrion,
   luxe: v.luxe,
 });
 const esValores = (d: Record<string, unknown>): d is ValoresAirbnbForm =>
-  typeof d["superanfitrion"] === "boolean" && typeof d["luxe"] === "boolean" && "calificacion" in d && "resenas" in d && "url" in d;
+  typeof d["superanfitrion"] === "boolean" && typeof d["luxe"] === "boolean" && Object.keys(ETIQUETAS).every((key) => key in d);
 
-type Clave = "calificacion" | "resenas" | "url";
-const ETIQUETAS: Record<Clave, string> = { calificacion: t.calificacion, resenas: t.resenas, url: t.url };
-
-/** Server field code → the field's message (`url: invalid` has its own rule text). */
 function mensaje(campo: string, code: string): string {
-  if (campo === "url") return t.errors.url;
+  if (campo === "url" || campo === "resenasUrl") return t.errors.url;
+  if (campo === "vrboUrl" || campo === "vrboResenasUrl") return t.errors.vrboUrl;
+  if (campo === "vrboCalificacion" && code === "out_of_range") return t.errors.vrboRango;
   return code === "out_of_range" ? t.errors.out_of_range : t.errors.invalid;
 }
 
@@ -59,7 +66,7 @@ export function AirbnbForm({ guardados }: { guardados: ValoresAirbnbForm }) {
     enCurso.current = true;
     setOcupado(true);
     const r = await enviarPanel("/panel/airbnb/guardar", {
-      body: { calificacion: v.calificacion, resenas: v.resenas, url: v.url, superanfitrion: v.superanfitrion, luxe: v.luxe },
+      body: v,
     });
     enCurso.current = false;
     setOcupado(false);
@@ -80,7 +87,7 @@ export function AirbnbForm({ guardados }: { guardados: ValoresAirbnbForm }) {
     const found: Partial<Record<Clave, string>> = {};
     let sinCampo = false;
     for (const [k, code] of Object.entries(camposDe(r.data))) {
-      if (k === "calificacion" || k === "resenas" || k === "url") found[k] = code;
+      if (Object.hasOwn(ETIQUETAS, k)) found[k as Clave] = code;
       else sinCampo = true;
     }
     setErrores(found);
@@ -102,33 +109,42 @@ export function AirbnbForm({ guardados }: { guardados: ValoresAirbnbForm }) {
   };
   const interruptor = (key: "superanfitrion" | "luxe", label: string) => (
     <label className="mono" style={{ display: "inline-flex", alignItems: "center", gap: 10 }}>
-      <input type="checkbox" role="switch" checked={v[key]} onChange={(e) => setV((s) => ({ ...s, [key]: e.target.checked }))} />
+      <input type="checkbox" role="switch" checked={v[key]} onChange={(e) => setV({ ...v, [key]: e.currentTarget.checked })} />
       {label}
     </label>
   );
 
+  const entrada = (key: Clave, modo: "url" | "decimal" | "numeric") =>
+    campo(key, ETIQUETAS[key], (p) => (
+      <input {...p} type={modo === "url" ? "url" : "text"} inputMode={modo} autoComplete="off"
+        maxLength={modo === "url" ? URL_PUBLICA_MAX : undefined} value={v[key]}
+        onChange={(e) => setV({ ...v, [key]: e.currentTarget.value })} />
+    ), modo === "url");
+
   return (
     <form aria-label={t.titulo} onSubmit={submit} noValidate aria-busy={ocupado} style={{ display: "flex", flexDirection: "column", gap: 36 }}>
-      <div className="fgrid">
-        {campo("calificacion", t.calificacion, (p) => (
-          <input {...p} type="text" inputMode="decimal" autoComplete="off" value={v.calificacion} onChange={(e) => setV((s) => ({ ...s, calificacion: e.target.value }))} />
-        ))}
-        {campo("resenas", t.resenas, (p) => (
-          <input {...p} type="text" inputMode="numeric" autoComplete="off" value={v.resenas} onChange={(e) => setV((s) => ({ ...s, resenas: e.target.value }))} />
-        ))}
-        {campo(
-          "url",
-          t.url,
-          (p) => (
-            <input {...p} type="url" inputMode="url" autoComplete="off" maxLength={AIRBNB_URL_MAX} value={v.url} onChange={(e) => setV((s) => ({ ...s, url: e.target.value }))} />
-          ),
-          true,
-        )}
-      </div>
-      <div style={{ display: "flex", flexWrap: "wrap", gap: "14px 36px" }}>
-        {interruptor("superanfitrion", t.superanfitrion)}
-        {interruptor("luxe", t.luxe)}
-      </div>
+      <section aria-labelledby="ajustes-airbnb" style={{ display: "grid", gap: 20 }}>
+        <h2 className="disp" id="ajustes-airbnb">{t.airbnb}</h2>
+        <div className="fgrid">
+          {entrada("calificacion", "decimal")}
+          {entrada("resenas", "numeric")}
+          {entrada("url", "url")}
+          {entrada("resenasUrl", "url")}
+        </div>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "14px 36px" }}>
+          {interruptor("superanfitrion", t.superanfitrion)}
+          {interruptor("luxe", t.luxe)}
+        </div>
+      </section>
+      <section aria-labelledby="ajustes-vrbo" style={{ display: "grid", gap: 20 }}>
+        <h2 className="disp" id="ajustes-vrbo">{t.vrbo}</h2>
+        <div className="fgrid">
+          {entrada("vrboCalificacion", "decimal")}
+          {entrada("vrboResenas", "numeric")}
+          {entrada("vrboUrl", "url")}
+          {entrada("vrboResenasUrl", "url")}
+        </div>
+      </section>
       <ResumenErrores campos={resumen} aviso={alerta} textos={panel.comun.resumen} />
       <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 20 }}>
         <button className="btn btn-ink" type="submit" disabled={ocupado}>

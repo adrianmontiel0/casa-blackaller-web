@@ -22,12 +22,12 @@ const SEMILLA = ["bautismo-de-buceo", "pecios-y-arrecife", "mar-abierto", "sierr
 const PAQUETES_RESET =
   "DELETE FROM paquetes WHERE lower(nombre_es) LIKE '%prueba%'; " +
   SEMILLA.map((clave, i) => `UPDATE paquetes SET activo = 1, orden = ${(i % 3) + 1} WHERE clave = '${clave}' AND (activo <> 1 OR orden <> ${(i % 3) + 1});`).join(" ");
-const AIRBNB_SET = "airbnb_calificacion IS NOT NULL OR airbnb_resenas IS NOT NULL OR airbnb_url IS NOT NULL OR sello_superanfitrion = 1 OR sello_luxe = 1";
+const AIRBNB_SET = "airbnb_calificacion IS NOT NULL OR airbnb_resenas IS NOT NULL OR airbnb_url IS NOT NULL OR airbnb_resenas_url IS NOT NULL OR vrbo_calificacion IS NOT NULL OR vrbo_resenas IS NOT NULL OR vrbo_url IS NOT NULL OR vrbo_resenas_url IS NOT NULL OR sello_superanfitrion = 1 OR sello_luxe = 1";
 
 test("public state is empty: no visible review, no Airbnb value, no payment data, no cómo llegar data; the six seeded packages", () => {
   queryLocal(
     "DELETE FROM resena_traducciones WHERE resena_id IN (SELECT id FROM resenas WHERE visible = 1); DELETE FROM resenas WHERE visible = 1; " +
-      `UPDATE ajustes SET airbnb_calificacion = NULL, airbnb_resenas = NULL, airbnb_url = NULL, sello_superanfitrion = 0, sello_luxe = 0 WHERE id = 1 AND (${AIRBNB_SET}); ` +
+      `UPDATE ajustes SET airbnb_calificacion = NULL, airbnb_resenas = NULL, airbnb_url = NULL, airbnb_resenas_url = NULL, vrbo_calificacion = NULL, vrbo_resenas = NULL, vrbo_url = NULL, vrbo_resenas_url = NULL, sello_superanfitrion = 0, sello_luxe = 0 WHERE id = 1 AND (${AIRBNB_SET}); ` +
       `UPDATE ajustes SET pago_banco = NULL, pago_beneficiario = NULL, pago_clabe = NULL, pago_whatsapp = NULL WHERE id = 1 AND (${PAGO_SET}); ` +
       "UPDATE ajustes SET traslado_lap = NULL, traslado_sjd = NULL, traslado_lto = NULL, ubicacion_url = NULL, ubicacion_indicaciones = NULL " +
       `WHERE id = 1 AND (${LLEGADA_SET}); ` +

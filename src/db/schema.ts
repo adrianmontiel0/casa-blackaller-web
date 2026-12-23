@@ -195,8 +195,15 @@ export const ajustes = sqliteTable(
      */
     ubicacion_url: text("ubicacion_url"),
     ubicacion_indicaciones: text("ubicacion_indicaciones"),
+    airbnb_resenas_url: text("airbnb_resenas_url"),
+    vrbo_url: text("vrbo_url"),
+    vrbo_resenas_url: text("vrbo_resenas_url"),
+    vrbo_calificacion: integer("vrbo_calificacion"),
+    vrbo_resenas: integer("vrbo_resenas"),
   },
   () => [
+    check("vrbo_calificacion_check", sql`vrbo_calificacion BETWEEN 0 AND 1000`),
+    check("vrbo_resenas_check", sql`vrbo_resenas >= 0`),
     check("ajustes_singleton_check", sql`id = 1`),
     check("ajustes_sync_resultado_check", sql`sync_ultimo_resultado IN ('ok', 'error')`),
     check("ajustes_calificacion_check", sql`airbnb_calificacion BETWEEN 0 AND 500`),
@@ -244,8 +251,13 @@ export const resenas = sqliteTable(
     orden: integer("orden").notNull(),
     creado_en: text("creado_en").notNull(),
     actualizado_en: text("actualizado_en").notNull(),
+    /** NULL until the owner confirms a legacy source. Keep historical nombre private. */
+    plataforma: text("plataforma", { enum: ["airbnb", "vrbo"] }),
+    iniciales: text("iniciales"),
+    url: text("url"),
   },
   (t) => [
+    check("resenas_plataforma_check", sql`plataforma IN ('airbnb','vrbo')`),
     check("resenas_idioma_original_check", inList("idioma_original", IDIOMAS_RESENA)),
     index("resenas_visible_orden_idx").on(t.visible, t.orden),
   ],

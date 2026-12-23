@@ -4,15 +4,15 @@
 import { expect, test } from "@playwright/test";
 import { queryLocal } from "./integration/support";
 
-const COLS = "airbnb_calificacion, airbnb_resenas, airbnb_url, sello_superanfitrion, sello_luxe, actualizado_en";
+const COLS = "airbnb_calificacion, airbnb_resenas, airbnb_url, airbnb_resenas_url, vrbo_resenas, vrbo_calificacion, vrbo_url, vrbo_resenas_url, sello_superanfitrion, sello_luxe, actualizado_en";
 const snapshot = () => queryLocal(`SELECT ${COLS} FROM ajustes WHERE id = 1`);
 
 test("R11-3: 5.3 and https://example.com/rooms/1 show field errors and leave ajustes unchanged", async ({ page }) => {
   const antes = snapshot();
   expect(antes).toHaveLength(1);
   await page.goto("/panel/airbnb");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Airbnb");
-  await expect(page.locator("nav[aria-label='Panel'] a[aria-current='page']")).toHaveText("Airbnb");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Airbnb y VRBO");
+  await expect(page.locator("nav[aria-label='Panel'] a[aria-current='page']")).toHaveText("Airbnb y VRBO");
   const form = page.getByRole("form", { name: "Airbnb" });
   const calificacion = form.getByLabel("calificación (de 0 a 5, por ejemplo 4.98)");
   const url = form.getByLabel("URL del anuncio en Airbnb");
@@ -38,7 +38,7 @@ test("R11-3: 5.3 and https://example.com/rooms/1 show field errors and leave aju
   const [r2] = await Promise.all([page.waitForResponse((r) => r.url().endsWith("/panel/airbnb/guardar")), guardar.click()]);
   expect(r2.status()).toBe(400);
   expect((await r2.json()).fields).toEqual({ url: "invalid" });
-  await expect(form.locator("#airbnb-url-error")).toHaveText("La URL debe empezar con https:// y ser de un dominio de Airbnb.");
+  await expect(form.locator("#airbnb-url-error")).toHaveText("Pega el enlace público de Airbnb que empieza por https:// y contiene /rooms/ y el número del anuncio.");
   await expect(form.locator("#airbnb-calificacion-error")).toHaveCount(0);
   await expect(url).toHaveValue("https://example.com/rooms/1");
   await expect(form.getByText("Datos guardados.")).toHaveCount(0);
@@ -91,5 +91,20 @@ test("the Superanfitrión and Airbnb Luxe switches are sent with the save (refus
   expect((await res.json()).fields).toEqual({ resenas: "invalid" });
   await expect(form.locator("#airbnb-resenas-error")).toHaveText("Revisa este dato.");
   await expect(superanfitrion).toBeChecked({ checked: !s0 });
+  expect(snapshot()).toEqual(antes);
+});
+
+test("CB-03 rejects a private VRBO link and a score over 10, keeping both sets of inputs", async ({ page }) => {
+  const antes = snapshot();
+  await page.goto("/panel/airbnb");
+  const form = page.getByRole("form", { name: "Airbnb y VRBO" });
+  await form.getByLabel("número de reseñas").fill("12");
+  await form.getByLabel("calificación de VRBO").fill("10,1");
+  await form.getByLabel("URL del anuncio en VRBO").fill("https://www.vrbo.com/123?token=private");
+  await form.getByRole("button", { name: "Guardar" }).click();
+  await expect(form.getByLabel("calificación de VRBO")).toBeFocused();
+  await expect(form.locator("#airbnb-vrboUrl-error")).toBeVisible();
+  await expect(form.getByLabel("número de reseñas")).toHaveValue("12");
+  await expect(form.getByLabel("URL del anuncio en VRBO")).toHaveValue("https://www.vrbo.com/123?token=private");
   expect(snapshot()).toEqual(antes);
 });

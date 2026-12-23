@@ -12,7 +12,7 @@ import { queryLocal, ROOT } from "./integration/support";
 test.describe.configure({ mode: "serial" });
 test.setTimeout(90_000);
 
-const PREFIJO = "Prueba panel";
+const PREFIJO = "P. P.";
 const ESTADO_PANEL: Record<string, string> = { automatica: "automática", revisada: "revisada", pendiente: "pendiente", desactualizada: "desactualizada" };
 
 function limpiar() {
@@ -29,7 +29,9 @@ test.afterAll(limpiar);
 async function nueva(page: Page, datos: { nombre: string; mes: string; anio: string; texto: string; idioma: string }) {
   const form = page.getByRole("form", { name: "Nueva reseña" });
   await sinSelectorDeMes(form);
-  await form.getByLabel("nombre").fill(datos.nombre);
+  await form.getByLabel("Plataforma").selectOption("airbnb");
+  await form.getByLabel("Iniciales del huésped").fill(datos.nombre);
+  await expect(form.locator("[data-iniciales]")).toContainText(datos.nombre);
   await form.getByLabel("Mes").selectOption({ label: datos.mes });
   await form.getByLabel("Año").selectOption(datos.anio);
   await form.getByLabel("texto original").fill(datos.texto);
@@ -60,8 +62,8 @@ test("validation: an empty texto is refused inline and nothing is written", asyn
   await expect(page.locator("nav[aria-label='Panel'] a[aria-current='page']")).toHaveText("Reseñas");
   const visibles = Number(queryLocal("SELECT COUNT(*) AS n FROM resenas WHERE visible = 1")[0]?.["n"]);
   await expect(page.locator("[data-contador-visibles]")).toHaveText(`${visibles} de 10 visibles`);
-  await expect(page.getByText("El sitio muestra como máximo 10 reseñas a la vez.", { exact: false })).toBeVisible();
-  const form = await nueva(page, { nombre: `${PREFIJO} Vacía`, mes: "marzo", anio: "2025", texto: "", idioma: "español" });
+  await expect(page.getByText("El sitio muestra hasta 10 reseñas.", { exact: false })).toBeVisible();
+  const form = await nueva(page, { nombre: `${PREFIJO} V.`, mes: "marzo", anio: "2025", texto: "", idioma: "español" });
   const [res] = await Promise.all([page.waitForResponse((r) => r.url().endsWith("/panel/resenas/crear")), form.getByRole("button", { name: "Guardar reseña" }).click()]);
   expect(res.status()).toBe(400);
   await expect(form.locator("#nueva-texto-error")).toHaveText("Este dato es necesario.");
@@ -72,13 +74,13 @@ test("validation: an empty texto is refused inline and nothing is written", asyn
   await expect(form.locator("[data-form-errors] a[data-error-link]")).toHaveText(["texto original"]);
   await expect(form.getByLabel("texto original")).toBeFocused();
   await expect(form.getByLabel("texto original")).toHaveAttribute("data-area-texto", "");
-  await expect(form.getByLabel("nombre")).toHaveValue(`${PREFIJO} Vacía`);
-  expect(queryLocal(`SELECT id FROM resenas WHERE nombre = '${PREFIJO} Vacía'`)).toEqual([]);
+  await expect(form.getByLabel("Iniciales del huésped")).toHaveValue(`${PREFIJO} V.`);
+  expect(queryLocal(`SELECT id FROM resenas WHERE nombre = '${PREFIJO} V.'`)).toEqual([]);
 });
 
 test("create a hidden English review: listed last, translations rows with the states the panel shows", async ({ page }) => {
   await page.goto("/panel/resenas");
-  const form = await nueva(page, { nombre: `${PREFIJO} Emily`, mes: "octubre", anio: "2026", texto: "A quiet, beautiful house by the sea.", idioma: "inglés" });
+  const form = await nueva(page, { nombre: `${PREFIJO} E.`, mes: "octubre", anio: "2026", texto: "A quiet, beautiful house by the sea.", idioma: "inglés" });
   let soltar: () => void = () => {};
   const retenido = new Promise<void>((ok) => (soltar = ok));
   await page.route("**/panel/resenas/crear", async (route) => {
@@ -91,17 +93,17 @@ test("create a hidden English review: listed last, translations rows with the st
   await expect(form.getByRole("status")).toHaveText("Reseña guardada.", { timeout: 40_000 });
   await page.unroute("**/panel/resenas/crear");
 
-  const id = idDe(`${PREFIJO} Emily`);
+  const id = idDe(`${PREFIJO} E.`);
   expect(id).toBeGreaterThan(0);
   expect(queryLocal(`SELECT nombre, fecha, texto, idioma_original, visible FROM resenas WHERE id = ${id}`)).toEqual([
-    { nombre: `${PREFIJO} Emily`, fecha: "2026-10", texto: "A quiet, beautiful house by the sea.", idioma_original: "en", visible: 0 },
+    { nombre: `${PREFIJO} E.`, fecha: "2026-10", texto: "A quiet, beautiful house by the sea.", idioma_original: "en", visible: 0 },
   ]);
   const filas = traducciones(id);
   expect(filas.map((f) => f.idioma)).toEqual(["de", "es", "fr"]);
 
   const ultimo = page.locator("ol[data-resenas] > li").last();
   await expect(ultimo).toHaveAttribute("data-resena-id", String(id));
-  await expect(ultimo).toContainText(`${PREFIJO} Emily`);
+  await expect(ultimo).toContainText(`${PREFIJO} E.`);
   await expect(ultimo.locator("[data-resena-fecha]")).toHaveText("octubre 2026");
   await expect(ultimo.locator("[data-resena-estado]")).toHaveText("oculta");
   await ultimo.locator("summary", { hasText: "traducciones" }).click();
@@ -111,7 +113,7 @@ test("create a hidden English review: listed last, translations rows with the st
 });
 
 test("edit the original text; manual French translation becomes revisada; Volver a traducir on German", async ({ page }) => {
-  const id = idDe(`${PREFIJO} Emily`);
+  const id = idDe(`${PREFIJO} E.`);
   await page.goto("/panel/resenas");
   const row = fila(page, id);
   await row.getByRole("button", { name: "Editar" }).click();
@@ -157,11 +159,11 @@ test("edit the original text; manual French translation becomes revisada; Volver
 
 test("Subir moves a review above the previous one (order stored in D1)", async ({ page }) => {
   await page.goto("/panel/resenas");
-  const form = await nueva(page, { nombre: `${PREFIJO} Ana`, mes: "enero", anio: "2025", texto: "Una casa tranquila.", idioma: "español" });
+  const form = await nueva(page, { nombre: `${PREFIJO} A.`, mes: "enero", anio: "2025", texto: "Una casa tranquila.", idioma: "español" });
   await form.getByRole("button", { name: "Guardar reseña" }).click();
   await expect(form.getByRole("status")).toHaveText("Reseña guardada.", { timeout: 40_000 });
-  const emily = idDe(`${PREFIJO} Emily`);
-  const ana = idDe(`${PREFIJO} Ana`);
+  const emily = idDe(`${PREFIJO} E.`);
+  const ana = idDe(`${PREFIJO} A.`);
   await expect(page.locator("ol[data-resenas] > li").last()).toHaveAttribute("data-resena-id", String(ana));
   await fila(page, ana).getByRole("button", { name: "Subir" }).click();
   await expect(page.locator("ol[data-resenas] > li").last()).toHaveAttribute("data-resena-id", String(emily));
@@ -174,8 +176,8 @@ test("Subir moves a review above the previous one (order stored in D1)", async (
 
 test("Bajar moves it back; Cancelar closes the edit form without saving", async ({ page }) => {
   await page.goto("/panel/resenas");
-  const emily = idDe(`${PREFIJO} Emily`);
-  const ana = idDe(`${PREFIJO} Ana`);
+  const emily = idDe(`${PREFIJO} E.`);
+  const ana = idDe(`${PREFIJO} A.`);
   await fila(page, ana).getByRole("button", { name: "Bajar" }).click();
   await expect(page.locator("ol[data-resenas] > li").last()).toHaveAttribute("data-resena-id", String(ana));
   const o = Object.fromEntries((queryLocal(`SELECT id, orden FROM resenas WHERE id IN (${emily}, ${ana})`) as { id: number; orden: number }[]).map((r) => [r.id, r.orden]));
@@ -200,7 +202,7 @@ test("Bajar moves it back; Cancelar closes the edit form without saving", async 
 // (RCA .architect-team/rca/master-fix-r1-resenas-conjunto-20261203.json). Nothing is saved.
 test("review and translation textareas: guides present, both grow with 8 lines", async ({ page }) => {
   // Ana: a Spanish original with an English translation row, created and deleted by this file.
-  const id = idDe(`${PREFIJO} Ana`);
+  const id = idDe(`${PREFIJO} A.`);
   const textoAntes = queryLocal(`SELECT texto FROM resenas WHERE id = ${id}`);
   await page.goto("/panel/resenas");
   const row = fila(page, id);
@@ -229,18 +231,19 @@ test("review and translation textareas: guides present, both grow with 8 lines",
 });
 
 test("edit nombre, Mes/Año and idioma original of a hidden review: row, date, language and D1 follow; translation targets follow the language", async ({ page }) => {
-  const ana = idDe(`${PREFIJO} Ana`);
+  const ana = idDe(`${PREFIJO} A.`);
   await page.goto("/panel/resenas");
   const row = fila(page, ana);
   await row.getByRole("button", { name: "Editar" }).click();
   const edit = row.getByRole("form", { name: "Editar reseña" });
   await sinSelectorDeMes(edit);
-  await expect(edit.getByLabel("nombre")).toHaveValue(`${PREFIJO} Ana`);
+  await expect(edit.getByLabel("Iniciales del huésped")).toHaveValue(`${PREFIJO} A.`);
   await expect(edit.getByLabel("Mes")).toHaveValue("01");
   await expect(edit.getByLabel("Año")).toHaveValue("2025");
   await expect(edit.getByLabel("idioma original")).toHaveValue("es");
   await expect(edit.getByLabel("visible en el sitio")).not.toBeChecked();
-  await edit.getByLabel("nombre").fill(`${PREFIJO} Ana María`);
+  await edit.getByLabel("Plataforma").selectOption("vrbo");
+  await edit.getByLabel("Iniciales del huésped").fill(`${PREFIJO} A. M.`);
   await edit.getByLabel("Mes").selectOption({ label: "febrero" });
   await edit.getByLabel("Año").selectOption("2024");
   await edit.getByLabel("idioma original").selectOption({ label: "francés" });
@@ -250,25 +253,25 @@ test("edit nombre, Mes/Año and idioma original of a hidden review: row, date, l
   ]);
   expect(res.status()).toBe(200);
   expect(JSON.parse(res.request().postData() ?? "{}")).toMatchObject({
-    nombre: `${PREFIJO} Ana María`,
+    nombre: `${PREFIJO} A. M.`,
     fecha: "2024-02",
     texto: "Una casa tranquila.",
     idioma_original: "fr",
     visible: false,
   });
   await expect(row.getByRole("form", { name: "Editar reseña" })).toHaveCount(0);
-  await expect(row).toContainText(`${PREFIJO} Ana María`);
+  await expect(row).toContainText(`${PREFIJO} A. M.`);
   await expect(row.locator("[data-resena-fecha]")).toHaveText("febrero 2024");
-  await expect(row).toContainText("febrero 2024 · francés · oculta");
+  await expect(row).toContainText("febrero 2024 · francés · VRBO · oculta");
   await expect(row.locator("[data-resena-estado]")).toHaveText("oculta");
   expect(queryLocal(`SELECT nombre, fecha, texto, idioma_original, visible FROM resenas WHERE id = ${ana}`)).toEqual([
-    { nombre: `${PREFIJO} Ana María`, fecha: "2024-02", texto: "Una casa tranquila.", idioma_original: "fr", visible: 0 },
+    { nombre: `${PREFIJO} A. M.`, fecha: "2024-02", texto: "Una casa tranquila.", idioma_original: "fr", visible: 0 },
   ]);
   expect(traducciones(ana).map((f) => f.idioma)).toEqual(["de", "en", "es"]);
   // The saved values come back into the edit form.
   await row.getByRole("button", { name: "Editar" }).click();
   const otra = row.getByRole("form", { name: "Editar reseña" });
-  await expect(otra.getByLabel("nombre")).toHaveValue(`${PREFIJO} Ana María`);
+  await expect(otra.getByLabel("Iniciales del huésped")).toHaveValue(`${PREFIJO} A. M.`);
   await expect(otra.getByLabel("Mes")).toHaveValue("02");
   await expect(otra.getByLabel("Año")).toHaveValue("2024");
   await expect(otra.getByLabel("idioma original")).toHaveValue("fr");
@@ -276,7 +279,7 @@ test("edit nombre, Mes/Año and idioma original of a hidden review: row, date, l
 });
 
 test("axe: no violation with review rows, the open translations, the edit form, field errors and the delete confirm", async ({ page }) => {
-  const id = idDe(`${PREFIJO} Emily`);
+  const id = idDe(`${PREFIJO} E.`);
   await page.goto("/panel/resenas");
   const row = fila(page, id);
   await expect(row).toBeVisible();
@@ -299,7 +302,7 @@ test("axe: no violation with review rows, the open translations, the edit form, 
   // The create form's field errors (refused, nothing written).
   const form = page.getByRole("form", { name: "Nueva reseña" });
   await form.getByRole("button", { name: "Guardar reseña" }).click();
-  await expect(form.getByLabel("nombre")).toHaveAttribute("aria-invalid", "true");
+  await expect(form.getByLabel("Iniciales del huésped")).toHaveAttribute("aria-invalid", "true");
   expect(await violaciones(page), "create errors").toEqual([]);
 
   await row.getByRole("button", { name: "Borrar" }).click();
@@ -309,7 +312,7 @@ test("axe: no violation with review rows, the open translations, the edit form, 
 });
 
 test("Cancelar in the two-step delete keeps the review; no request is sent", async ({ page }) => {
-  const id = idDe(`${PREFIJO} Emily`);
+  const id = idDe(`${PREFIJO} E.`);
   await page.goto("/panel/resenas");
   const row = fila(page, id);
   let peticiones = 0;
@@ -327,7 +330,7 @@ test("Cancelar in the two-step delete keeps the review; no request is sent", asy
 });
 
 test("two-step delete removes the review and its translations", async ({ page }) => {
-  const id = idDe(`${PREFIJO} Emily`);
+  const id = idDe(`${PREFIJO} E.`);
   await page.goto("/panel/resenas");
   const row = fila(page, id);
   await row.getByRole("button", { name: "Borrar" }).click();

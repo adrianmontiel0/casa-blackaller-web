@@ -12,7 +12,7 @@
     },
     {
       "input": "GET /es/",
-      "expected_dom": "rating '4,98'; 'Calificación real de Airbnb' / '132 reseñas verificadas'; links 'Airbnb Superanfitrión' and 'Airbnb Luxe' with href=URL target=_blank rel~=noopener, between the rating lines and the 'Ver anuncio en Airbnb' link; every Airbnb link href=URL; no a[href='#airbnb']"
+      "expected_dom": "rating '4,98 / 5'; '132 reseñas'; links 'Airbnb Superanfitrión' and 'Airbnb Luxe' with href=URL target=_blank rel~=noopener, between the rating lines and the 'Ver anuncio en Airbnb' link; every Airbnb link href=URL; no a[href='#airbnb']"
     },
     {
       "input": "computed styles on /es/",
@@ -24,7 +24,7 @@
     },
     {
       "input": "GET /en/",
-      "expected_dom": "'4.98', '132 verified reviews', link 'Airbnb Superhost' with text 'Superhost'"
+      "expected_dom": "'4.98', '132 reviews', link 'Airbnb Superhost' with text 'Superhost'"
     },
     {
       "input": "panel: Superanfitrión off → Guardar",
@@ -37,7 +37,7 @@
     {
       "input": "panel: URL cleared → Guardar; axe on /es/ and /es/reservar",
       "expected_db": "airbnb_url NULL",
-      "expected_dom": "violations [] (no aria-prohibited-attr); badges role=img named 'Airbnb Superanfitrión' / 'Airbnb Luxe'; the three Airbnb links back to href=#airbnb without target"
+      "expected_dom": "violations [] (no aria-prohibited-attr); badges role=img named 'Airbnb Superanfitrión' / 'Airbnb Luxe'; only the two pre-existing booking links retain href=#airbnb without target, no #huespedes link"
     }
   ],
   "side_effects": "ajustes Airbnb columns in the :8787 D1 (cleared in afterAll)",
